@@ -1,0 +1,111 @@
+{
+  "candidate": {
+    "name": "prismarine-physics",
+    "version": "1.11.1",
+    "gitHead": "a5353a922f1dee075aa797cb53be31919f9e1f46",
+    "main": "index.js",
+    "license": "MIT",
+    "dependencies": {
+      "vec3": "^0.2.0",
+      "minecraft-data": "^3.0.0",
+      "prismarine-nbt": "^2.0.0"
+    },
+    "resolved": "https://registry.npmjs.org/prismarine-physics/-/prismarine-physics-1.11.1.tgz",
+    "integrity": "sha512-GO9Pqqg5Khs0YxvPqRXYi3Ep3/OoxnL3RtfMknrgddY0ogpT91bTna6HDTQXVeBinfCB3WU9vXaFoTND/3xqyA==",
+    "shasum": "149321c449e50470daca650985a6134b28ca7764"
+  },
+  "isolatedAddition": {
+    "name": "vec3",
+    "version": "0.2.0",
+    "gitHead": "3d6b2dc99b78b7c6280ff13f8067bb2ccda7c4e2",
+    "main": "index.js",
+    "license": "BSD",
+    "dependencies": {},
+    "resolved": "https://registry.npmjs.org/vec3/-/vec3-0.2.0.tgz",
+    "integrity": "sha512-jOjU4zbCNWOKOGLHop1I0J2Ar4h5Zz76455LJhJKhiOJwI21QP6d5TnKklNZDKG+c5h71zWtPAbd9wh+Va57OQ==",
+    "shasum": "44581d6eabf9188e1f6d803b02ac55b6406da75d"
+  },
+  "actualDependencies": {
+    "minecraft-data": "3.117.0",
+    "prismarine-nbt": "2.8.0",
+    "vec3": "0.2.0"
+  },
+  "sharedClosure": {
+    "path": "research/protocol/package-lock.json",
+    "bytes": 31349,
+    "sha256": "81b7dd7a2484fbf8b1429bf6ecb601b6d49d18a92e373c33715803d1621898d5"
+  },
+  "publishedInputs": [
+    {
+      "path": "var/recovery/2026-10-14-movement-collision/physics-candidate/prismarine-physics-1.11.1.tgz",
+      "bytes": 17320,
+      "sha256": "f27ba6dba4409400b7180f71ba27b0c0290d098efe8aa0f50024509716835f0c"
+    },
+    {
+      "path": "var/recovery/2026-10-14-movement-collision/physics-candidate/package/index.js",
+      "bytes": 31162,
+      "sha256": "90f1c249a2a7b43f8e8cae8ef3a7f06b5f1fee5dad8d3efa09d8d9b2dd5a2719"
+    },
+    {
+      "path": "var/recovery/2026-10-14-movement-collision/physics-candidate/vec3/vec3-0.2.0.tgz",
+      "bytes": 8845,
+      "sha256": "a07eb141fd0fea6408370a84c17f24d1eec0d87d32e90a00a70f7c6fb550cc72"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "research/protocol/probes/physics-candidate-probe.mjs",
+      "bytes": 2536,
+      "sha256": "3b35960547aa14eb39264116e4b299253e1e35e6bdbd1fa8ff6278756dca0cfe"
+    },
+    {
+      "path": "research/protocol/reference/physics-candidate-1.11.1-result.json",
+      "bytes": 1599,
+      "sha256": "f823b1b0c2c96d25c71142052665d4e8d24109b8801f569a25dba23bed1be17b"
+    },
+    {
+      "path": "research/protocol/reference/licenses/prismarine-physics-1.11.1-MIT.txt",
+      "bytes": 1069,
+      "sha256": "2bd8d8d734c5e4186c01918a2539111fe22474615680d31a9a2f820d9136cea4"
+    },
+    {
+      "path": "research/protocol/reference/licenses/vec3-0.2.0-package.json",
+      "bytes": 820,
+      "sha256": "4b62d843af514efe839385b863f1a839994648e17803c2e2b808b87680469444"
+    },
+    {
+      "path": "research/protocol/reference/licenses/vec3-0.2.0-upstream-tree.json",
+      "bytes": 4244,
+      "sha256": "ccd2528d32c2abdc04984b1769acf8bc734b05ca414bbc03f1926b9d19da28ff"
+    }
+  ],
+  "licenses": {
+    "prismarine-physics": "MIT text archived",
+    "vec3": {
+      "declared": "BSD",
+      "specificTerms": "notPresentInPublishedPackageOrFixedUpstreamTree",
+      "upstreamCommit": "3d6b2dc99b78b7c6280ff13f8067bb2ccda7c4e2",
+      "sourceTreeUrl": "https://api.github.com/repos/PrismarineJS/node-vec3/git/trees/3d6b2dc99b78b7c6280ff13f8067bb2ccda7c4e2?recursive=1"
+    }
+  },
+  "scope": {
+    "publicEntries": [
+      "Physics",
+      "PlayerState",
+      "simulatePlayer"
+    ],
+    "referenceId": "diagonal-z-first",
+    "candidateMovement": {
+      "x": 1,
+      "y": 0,
+      "z": 0.10000000000000003
+    },
+    "officialMovement": {
+      "x": 1,
+      "y": 0,
+      "z": 2
+    },
+    "disposition": "notAdmitted",
+    "reason": "horizontal collision order differs from Java 1.21.1"
+  }
+}

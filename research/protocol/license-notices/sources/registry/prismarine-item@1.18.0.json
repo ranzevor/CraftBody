@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "registryUrl": "https://registry.npmjs.org/prismarine-item/1.18.0",
+  "package": {
+    "name": "prismarine-item",
+    "version": "1.18.0",
+    "license": "MIT",
+    "publicEntry": "index.js",
+    "typeEntry": "index.d.ts"
+  },
+  "distribution": {
+    "lockPath": "node_modules/prismarine-item",
+    "tarball": "https://registry.npmjs.org/prismarine-item/-/prismarine-item-1.18.0.tgz",
+    "fileCount": 12,
+    "unpackedSize": 99716
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PrismarineJS/prismarine-item.git"
+  },
+  "dependencies": {
+    "prismarine-nbt": "^2.0.0",
+    "prismarine-registry": "^1.4.0"
+  },
+  "peerDependencies": {}
+}

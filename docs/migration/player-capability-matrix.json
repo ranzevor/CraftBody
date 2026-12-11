@@ -1,0 +1,3525 @@
+{
+  "matrixVersion": 2,
+  "gameVersion": "1.21.1",
+  "purpose": "migration-requirements",
+  "stageMeaning": "startStage 安排首次接入，完整机制验收在 M5；映射不表示已实现或已验收。",
+  "catalogSource": "src/contracts/player-tool-catalog.json",
+  "documents": [
+    {
+      "path": "docs/design/player-tools.md",
+      "sha256": "19a70dee2537ffede4ed155a38fb87792f6304f00adcb71b910fbe0b3af1338f"
+    },
+    {
+      "path": "docs/design/minecraft-1.21.1.md",
+      "sha256": "8c48f51de1140b06bc2a00e85ff2cc5c323e303d1120ada0df5ae491f2a344d7"
+    }
+  ],
+  "deliveryRequirements": [
+    "strict-input-output-schema",
+    "default-preparation-and-precision",
+    "budget-and-effects",
+    "completion-and-confirmation",
+    "cancellation-and-recovery",
+    "role-and-object-authorization",
+    "behavior-regression",
+    "dedicated-world-acceptance",
+    "matching-documentation"
+  ],
+  "branches": [
+    {
+      "tool": "get_game_context",
+      "intent": "capabilities",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 177
+      }
+    },
+    {
+      "tool": "get_game_context",
+      "intent": "roles",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "session"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 177
+      }
+    },
+    {
+      "tool": "get_game_context",
+      "intent": "connection",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "session"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 177
+      }
+    },
+    {
+      "tool": "get_game_context",
+      "intent": "player",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "session",
+        "world"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 177
+      }
+    },
+    {
+      "tool": "get_game_context",
+      "intent": "world",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "session",
+        "world"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 177
+      }
+    },
+    {
+      "tool": "get_game_context",
+      "intent": "survival",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "session",
+        "world",
+        "inventory",
+        "perception"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 177
+      }
+    },
+    {
+      "tool": "get_game_context",
+      "intent": "death",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "session"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 177
+      }
+    },
+    {
+      "tool": "get_game_context",
+      "intent": "notifications",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "session",
+        "configuration",
+        "events"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 177
+      }
+    },
+    {
+      "tool": "observe_world",
+      "intent": "resolve",
+      "execution": "directRead",
+      "startStage": "S4",
+      "completeBy": "M5",
+      "owner": "src/perception",
+      "requires": [
+        "authorization",
+        "world",
+        "perception"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 178
+      }
+    },
+    {
+      "tool": "observe_world",
+      "intent": "block",
+      "execution": "directRead",
+      "startStage": "S4",
+      "completeBy": "M5",
+      "owner": "src/perception",
+      "requires": [
+        "authorization",
+        "world",
+        "perception"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 178
+      }
+    },
+    {
+      "tool": "observe_world",
+      "intent": "entity",
+      "execution": "directRead",
+      "startStage": "S4",
+      "completeBy": "M5",
+      "owner": "src/perception",
+      "requires": [
+        "authorization",
+        "world",
+        "perception"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 178
+      }
+    },
+    {
+      "tool": "observe_world",
+      "intent": "blocks",
+      "execution": "directRead",
+      "startStage": "S4",
+      "completeBy": "M5",
+      "owner": "src/perception",
+      "requires": [
+        "authorization",
+        "world",
+        "perception"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 178
+      }
+    },
+    {
+      "tool": "observe_world",
+      "intent": "entities",
+      "execution": "directRead",
+      "startStage": "S4",
+      "completeBy": "M5",
+      "owner": "src/perception",
+      "requires": [
+        "authorization",
+        "world",
+        "perception"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 178
+      }
+    },
+    {
+      "tool": "observe_world",
+      "intent": "region",
+      "execution": "directRead",
+      "startStage": "S4",
+      "completeBy": "M5",
+      "owner": "src/perception",
+      "requires": [
+        "authorization",
+        "world",
+        "perception"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 178
+      }
+    },
+    {
+      "tool": "observe_world",
+      "intent": "danger",
+      "execution": "directRead",
+      "startStage": "S4",
+      "completeBy": "M5",
+      "owner": "src/perception",
+      "requires": [
+        "authorization",
+        "world",
+        "perception"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 178
+      }
+    },
+    {
+      "tool": "observe_world",
+      "intent": "interaction",
+      "execution": "directRead",
+      "startStage": "S4",
+      "completeBy": "M5",
+      "owner": "src/perception",
+      "requires": [
+        "authorization",
+        "world",
+        "perception"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 178
+      }
+    },
+    {
+      "tool": "observe_world",
+      "intent": "redstone",
+      "execution": "directRead",
+      "startStage": "S4",
+      "completeBy": "M5",
+      "owner": "src/perception",
+      "requires": [
+        "authorization",
+        "world",
+        "perception"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 178
+      }
+    },
+    {
+      "tool": "observe_world",
+      "intent": "workstation",
+      "execution": "directRead",
+      "startStage": "S4",
+      "completeBy": "M5",
+      "owner": "src/perception",
+      "requires": [
+        "authorization",
+        "world",
+        "perception"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 178
+      }
+    },
+    {
+      "tool": "observe_world",
+      "intent": "route_preview",
+      "execution": "directRead",
+      "startStage": "S4",
+      "completeBy": "M5",
+      "owner": "src/perception",
+      "requires": [
+        "authorization",
+        "world",
+        "perception",
+        "navigation",
+        "physics",
+        "rules",
+        "safety"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 178
+      }
+    },
+    {
+      "tool": "observe_world",
+      "intent": "build_preview",
+      "execution": "directRead",
+      "startStage": "S4",
+      "completeBy": "M5",
+      "owner": "src/perception",
+      "requires": [
+        "authorization",
+        "world",
+        "perception",
+        "rules",
+        "structure-analysis"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 178
+      }
+    },
+    {
+      "tool": "observe_world",
+      "intent": "lighting_preview",
+      "execution": "directRead",
+      "startStage": "S4",
+      "completeBy": "M5",
+      "owner": "src/perception",
+      "requires": [
+        "authorization",
+        "world",
+        "perception",
+        "rules",
+        "lighting-analysis"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 178
+      }
+    },
+    {
+      "tool": "inspect_inventory",
+      "intent": "inventory",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/inventory",
+      "requires": [
+        "authorization",
+        "inventory"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 179
+      }
+    },
+    {
+      "tool": "inspect_inventory",
+      "intent": "equipment",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/inventory",
+      "requires": [
+        "authorization",
+        "inventory"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 179
+      }
+    },
+    {
+      "tool": "inspect_inventory",
+      "intent": "item",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/inventory",
+      "requires": [
+        "authorization",
+        "inventory"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 179
+      }
+    },
+    {
+      "tool": "inspect_inventory",
+      "intent": "window",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/inventory",
+      "requires": [
+        "authorization",
+        "inventory",
+        "windows"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 179
+      }
+    },
+    {
+      "tool": "inspect_inventory",
+      "intent": "classify",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/inventory",
+      "requires": [
+        "authorization",
+        "inventory"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 179
+      }
+    },
+    {
+      "tool": "query_rules",
+      "intent": "items",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/world",
+      "requires": [
+        "authorization",
+        "rules"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 180
+      }
+    },
+    {
+      "tool": "query_rules",
+      "intent": "item",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/world",
+      "requires": [
+        "authorization",
+        "rules"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 180
+      }
+    },
+    {
+      "tool": "query_rules",
+      "intent": "recipes",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/world",
+      "requires": [
+        "authorization",
+        "rules"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 180
+      }
+    },
+    {
+      "tool": "query_rules",
+      "intent": "workstation",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/world",
+      "requires": [
+        "authorization",
+        "rules"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 180
+      }
+    },
+    {
+      "tool": "query_rules",
+      "intent": "materials",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/world",
+      "requires": [
+        "authorization",
+        "rules"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 180
+      }
+    },
+    {
+      "tool": "read_content",
+      "intent": "chat",
+      "execution": "directRead",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/perception",
+      "requires": [
+        "authorization",
+        "world",
+        "content"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 181
+      }
+    },
+    {
+      "tool": "read_content",
+      "intent": "visible_text",
+      "execution": "directRead",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/perception",
+      "requires": [
+        "authorization",
+        "world",
+        "content"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 181
+      }
+    },
+    {
+      "tool": "read_content",
+      "intent": "document",
+      "execution": "directRead",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/perception",
+      "requires": [
+        "authorization",
+        "world",
+        "content",
+        "inventory",
+        "windows"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 181
+      }
+    },
+    {
+      "tool": "inspect_operations",
+      "intent": "list",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "scheduler",
+        "events"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 182
+      }
+    },
+    {
+      "tool": "inspect_operations",
+      "intent": "status",
+      "execution": "directRead",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "scheduler",
+        "events"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 182
+      }
+    },
+    {
+      "tool": "control_session",
+      "intent": "connect",
+      "execution": "directControl",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/sessions",
+      "requires": [
+        "authorization",
+        "session",
+        "events"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 183
+      }
+    },
+    {
+      "tool": "control_session",
+      "intent": "disconnect",
+      "execution": "directControl",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/sessions",
+      "requires": [
+        "authorization",
+        "session",
+        "events"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 183
+      }
+    },
+    {
+      "tool": "control_session",
+      "intent": "respawn",
+      "execution": "directControl",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/sessions",
+      "requires": [
+        "authorization",
+        "session",
+        "events"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 183
+      }
+    },
+    {
+      "tool": "control_operations",
+      "intent": "cancel",
+      "execution": "directControl",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "scheduler",
+        "events"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 184
+      }
+    },
+    {
+      "tool": "control_operations",
+      "intent": "interrupt",
+      "execution": "directControl",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "scheduler",
+        "events"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 184
+      }
+    },
+    {
+      "tool": "control_operations",
+      "intent": "clear_pending",
+      "execution": "directControl",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "scheduler",
+        "events"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 184
+      }
+    },
+    {
+      "tool": "control_operations",
+      "intent": "stop_motion",
+      "execution": "directControl",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "scheduler",
+        "events"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 184
+      }
+    },
+    {
+      "tool": "control_operations",
+      "intent": "stop_behavior",
+      "execution": "directControl",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "scheduler",
+        "events"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 184
+      }
+    },
+    {
+      "tool": "control_operations",
+      "intent": "release_item",
+      "execution": "directControl",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "scheduler",
+        "events"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 184
+      }
+    },
+    {
+      "tool": "set_notification_rules",
+      "intent": "update",
+      "execution": "directControl",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "configuration",
+        "events"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 185
+      }
+    },
+    {
+      "tool": "set_notification_rules",
+      "intent": "replace",
+      "execution": "directControl",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "configuration",
+        "events"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 185
+      }
+    },
+    {
+      "tool": "send_chat",
+      "intent": "send",
+      "execution": "directControl",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "session"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 186
+      }
+    },
+    {
+      "tool": "control_motion",
+      "intent": "orient",
+      "execution": "directControl",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/physics",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "physics",
+        "safety"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 187
+      }
+    },
+    {
+      "tool": "control_motion",
+      "intent": "jump",
+      "execution": "queuedAction",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/physics",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "physics",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 187
+      }
+    },
+    {
+      "tool": "control_motion",
+      "intent": "input",
+      "execution": "directControl",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/physics",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "physics",
+        "safety"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 187
+      }
+    },
+    {
+      "tool": "navigate",
+      "intent": "reach",
+      "execution": "queuedAction",
+      "startStage": "S4",
+      "completeBy": "M5",
+      "owner": "src/navigation",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "physics",
+        "navigation",
+        "interaction",
+        "inventory",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 188
+      }
+    },
+    {
+      "tool": "navigate",
+      "intent": "follow",
+      "execution": "persistentAction",
+      "startStage": "S4",
+      "completeBy": "M5",
+      "owner": "src/navigation",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "physics",
+        "navigation",
+        "interaction",
+        "inventory",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 188
+      }
+    },
+    {
+      "tool": "navigate",
+      "intent": "flee",
+      "execution": "persistentAction",
+      "startStage": "S4",
+      "completeBy": "M5",
+      "owner": "src/navigation",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "physics",
+        "navigation",
+        "interaction",
+        "inventory",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 188
+      }
+    },
+    {
+      "tool": "navigate",
+      "intent": "patrol",
+      "execution": "persistentAction",
+      "startStage": "S4",
+      "completeBy": "M5",
+      "owner": "src/navigation",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "physics",
+        "navigation",
+        "interaction",
+        "inventory",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 188
+      }
+    },
+    {
+      "tool": "navigate",
+      "intent": "portal",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/navigation",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "physics",
+        "navigation",
+        "interaction",
+        "inventory",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 188
+      }
+    },
+    {
+      "tool": "navigate",
+      "intent": "pearl",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/navigation",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "physics",
+        "navigation",
+        "interaction",
+        "inventory",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 188
+      }
+    },
+    {
+      "tool": "operate_block",
+      "intent": "dig",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 189
+      }
+    },
+    {
+      "tool": "operate_block",
+      "intent": "place",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 189
+      }
+    },
+    {
+      "tool": "operate_block",
+      "intent": "interact",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 189
+      }
+    },
+    {
+      "tool": "operate_block",
+      "intent": "redstone",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 189
+      }
+    },
+    {
+      "tool": "operate_block",
+      "intent": "plant",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 189
+      }
+    },
+    {
+      "tool": "operate_block",
+      "intent": "harvest",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 189
+      }
+    },
+    {
+      "tool": "operate_block",
+      "intent": "treat",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 189
+      }
+    },
+    {
+      "tool": "operate_block",
+      "intent": "sleep",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 189
+      }
+    },
+    {
+      "tool": "operate_block",
+      "intent": "wake",
+      "execution": "directControl",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "safety"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 189
+      }
+    },
+    {
+      "tool": "operate_block",
+      "intent": "spawn_point",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 189
+      }
+    },
+    {
+      "tool": "interact_entity",
+      "intent": "interact",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 190
+      }
+    },
+    {
+      "tool": "interact_entity",
+      "intent": "care",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 190
+      }
+    },
+    {
+      "tool": "interact_entity",
+      "intent": "breed",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 190
+      }
+    },
+    {
+      "tool": "interact_entity",
+      "intent": "tame",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 190
+      }
+    },
+    {
+      "tool": "interact_entity",
+      "intent": "equipment",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 190
+      }
+    },
+    {
+      "tool": "interact_entity",
+      "intent": "display",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 190
+      }
+    },
+    {
+      "tool": "interact_entity",
+      "intent": "mount",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 190
+      }
+    },
+    {
+      "tool": "interact_entity",
+      "intent": "dismount",
+      "execution": "directControl",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "safety"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 190
+      }
+    },
+    {
+      "tool": "use_item",
+      "intent": "use",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 191
+      }
+    },
+    {
+      "tool": "use_item",
+      "intent": "sustain",
+      "execution": "persistentAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 191
+      }
+    },
+    {
+      "tool": "use_item",
+      "intent": "eat",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 191
+      }
+    },
+    {
+      "tool": "use_item",
+      "intent": "defend",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 191
+      }
+    },
+    {
+      "tool": "use_item",
+      "intent": "cast",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 191
+      }
+    },
+    {
+      "tool": "use_item",
+      "intent": "reel",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "interaction",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 191
+      }
+    },
+    {
+      "tool": "manage_inventory",
+      "intent": "equip",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/inventory",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 192
+      }
+    },
+    {
+      "tool": "manage_inventory",
+      "intent": "unequip",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/inventory",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 192
+      }
+    },
+    {
+      "tool": "manage_inventory",
+      "intent": "hotbar",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/inventory",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 192
+      }
+    },
+    {
+      "tool": "manage_inventory",
+      "intent": "drop",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/inventory",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 192
+      }
+    },
+    {
+      "tool": "manage_inventory",
+      "intent": "transfer",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/inventory",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 192
+      }
+    },
+    {
+      "tool": "manage_inventory",
+      "intent": "split",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/inventory",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 192
+      }
+    },
+    {
+      "tool": "manage_inventory",
+      "intent": "swap",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/inventory",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 192
+      }
+    },
+    {
+      "tool": "manage_inventory",
+      "intent": "arrange",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/inventory",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 192
+      }
+    },
+    {
+      "tool": "manage_inventory",
+      "intent": "organize",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/inventory",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 192
+      }
+    },
+    {
+      "tool": "manage_inventory",
+      "intent": "restock",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/inventory",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 192
+      }
+    },
+    {
+      "tool": "access_object",
+      "intent": "container",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 193
+      }
+    },
+    {
+      "tool": "access_object",
+      "intent": "offers",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 193
+      }
+    },
+    {
+      "tool": "access_object",
+      "intent": "workstation",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 193
+      }
+    },
+    {
+      "tool": "access_object",
+      "intent": "content",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 193
+      }
+    },
+    {
+      "tool": "access_object",
+      "intent": "open",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 193
+      }
+    },
+    {
+      "tool": "access_object",
+      "intent": "close",
+      "execution": "directControl",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "inventory",
+        "windows",
+        "interaction"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 193
+      }
+    },
+    {
+      "tool": "operate_workstation",
+      "intent": "craft",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/crafting",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 194
+      }
+    },
+    {
+      "tool": "operate_workstation",
+      "intent": "smelt",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/crafting",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 194
+      }
+    },
+    {
+      "tool": "operate_workstation",
+      "intent": "collect",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/crafting",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 194
+      }
+    },
+    {
+      "tool": "operate_workstation",
+      "intent": "process",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/crafting",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 194
+      }
+    },
+    {
+      "tool": "operate_workstation",
+      "intent": "configure",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/crafting",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "rules",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 194
+      }
+    },
+    {
+      "tool": "trade",
+      "intent": "execute",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "windows",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 195
+      }
+    },
+    {
+      "tool": "combat",
+      "intent": "attack",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/combat",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "navigation",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 196
+      }
+    },
+    {
+      "tool": "combat",
+      "intent": "fight",
+      "execution": "persistentAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/combat",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "navigation",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 196
+      }
+    },
+    {
+      "tool": "combat",
+      "intent": "load",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/combat",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "navigation",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 196
+      }
+    },
+    {
+      "tool": "combat",
+      "intent": "charge",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/combat",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "navigation",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 196
+      }
+    },
+    {
+      "tool": "combat",
+      "intent": "release",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/combat",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "navigation",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 196
+      }
+    },
+    {
+      "tool": "combat",
+      "intent": "projectile",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/combat",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "navigation",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 196
+      }
+    },
+    {
+      "tool": "collect_resources",
+      "intent": "items",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/gathering",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "navigation",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 197
+      }
+    },
+    {
+      "tool": "collect_resources",
+      "intent": "experience",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/gathering",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "navigation",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 197
+      }
+    },
+    {
+      "tool": "collect_resources",
+      "intent": "gather",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/gathering",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "navigation",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 197
+      }
+    },
+    {
+      "tool": "collect_resources",
+      "intent": "food",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/gathering",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "navigation",
+        "preparation",
+        "safety",
+        "windows",
+        "crafting",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 197
+      }
+    },
+    {
+      "tool": "collect_resources",
+      "intent": "fish",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/gathering",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "navigation",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 197
+      }
+    },
+    {
+      "tool": "build",
+      "intent": "blueprint",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/building",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "navigation",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 198
+      }
+    },
+    {
+      "tool": "build",
+      "intent": "shelter",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/building",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "navigation",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 198
+      }
+    },
+    {
+      "tool": "build",
+      "intent": "fence",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/building",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "navigation",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 198
+      }
+    },
+    {
+      "tool": "build",
+      "intent": "illuminate",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/building",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "world",
+        "rules",
+        "inventory",
+        "interaction",
+        "navigation",
+        "preparation",
+        "safety",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 198
+      }
+    },
+    {
+      "tool": "write_content",
+      "intent": "edit",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "inventory",
+        "content",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 199
+      }
+    },
+    {
+      "tool": "write_content",
+      "intent": "sign",
+      "execution": "queuedAction",
+      "startStage": "S5",
+      "completeBy": "M5",
+      "owner": "src/actions/interaction",
+      "requires": [
+        "authorization",
+        "context",
+        "leases",
+        "inventory",
+        "content",
+        "interaction",
+        "preparation",
+        "scheduler"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 199
+      }
+    },
+    {
+      "tool": "wait_for",
+      "intent": "duration",
+      "execution": "queuedAction",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "context",
+        "scheduler",
+        "events"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 200
+      }
+    },
+    {
+      "tool": "wait_for",
+      "intent": "condition",
+      "execution": "queuedAction",
+      "startStage": "S3",
+      "completeBy": "M5",
+      "owner": "src/application",
+      "requires": [
+        "authorization",
+        "context",
+        "scheduler",
+        "events",
+        "condition-evaluation",
+        "world",
+        "inventory",
+        "content"
+      ],
+      "contractSource": {
+        "document": "docs/design/player-tools.md",
+        "line": 200
+      }
+    }
+  ],
+  "legacy": [
+    {
+      "name": "connect",
+      "source": "single-bot-mcp",
+      "targets": [
+        "control_session/connect"
+      ],
+      "semantics": "短时登记连接请求，生命周期服务确认游戏就绪；离线映射服务器地址、端口、玩家名与基准版本。",
+      "documentLine": 411
+    },
+    {
+      "name": "disconnect",
+      "source": "single-bot-mcp",
+      "targets": [
+        "control_session/disconnect"
+      ],
+      "semantics": "直接请求离开，取消/中断相关动作并确认连接与资源释放，不等待游戏队列。",
+      "documentLine": 412
+    },
+    {
+      "name": "get_critical_blocks",
+      "source": "single-bot-mcp",
+      "targets": [
+        "get_game_context/notifications"
+      ],
+      "semantics": "读取关注方块规则，不返回工程监控配置。",
+      "documentLine": 413
+    },
+    {
+      "name": "set_critical_blocks",
+      "source": "single-bot-mcp",
+      "targets": [
+        "set_notification_rules/replace"
+      ],
+      "semantics": "替换方块类别列表，保留其他类别；名称、版本与角色隔离校验。",
+      "documentLine": 414
+    },
+    {
+      "name": "get_friendly_mobs",
+      "source": "single-bot-mcp",
+      "targets": [
+        "get_game_context/notifications"
+      ],
+      "semantics": "读取关注生物规则。",
+      "documentLine": 415
+    },
+    {
+      "name": "set_friendly_mobs",
+      "source": "single-bot-mcp",
+      "targets": [
+        "set_notification_rules/replace"
+      ],
+      "semantics": "替换生物类别列表，保留其他类别；名称、版本与角色隔离校验。",
+      "documentLine": 416
+    },
+    {
+      "name": "get_status",
+      "source": "single-bot-mcp",
+      "targets": [
+        "get_game_context/player",
+        "inspect_inventory/inventory",
+        "inspect_inventory/equipment"
+      ],
+      "semantics": "状态读取可按字段取得完整背包/装备；离线适配保留旧逐槽物品清单和装备，不能降为摘要或仅提示再查。未知值不补满。",
+      "documentLine": 417
+    },
+    {
+      "name": "get_survival_snapshot",
+      "source": "single-bot-mcp",
+      "targets": [
+        "get_game_context/survival"
+      ],
+      "semantics": "同一时刻玩家、世界、危险及原有完整背包/装备快照，字段选择不破坏时间一致性；保留字段可用性。",
+      "documentLine": 418
+    },
+    {
+      "name": "get_latest_death",
+      "source": "single-bot-mcp",
+      "targets": [
+        "get_game_context/death"
+      ],
+      "semantics": "最近死亡时间、位置和原因，死亡事实不自动触发重生或恢复任务。",
+      "documentLine": 419
+    },
+    {
+      "name": "get_nearby_blocks",
+      "source": "single-bot-mcp",
+      "targets": [
+        "observe_world/blocks"
+      ],
+      "semantics": "保留精确名称集合/关键词、水平和垂直范围；补形状、观测策略、多重截断和完整度。",
+      "documentLine": 420
+    },
+    {
+      "name": "get_placeable_positions",
+      "source": "single-bot-mcp",
+      "targets": [
+        "observe_world/build_preview"
+      ],
+      "semantics": "读取单次放置候选，保留水平半径、垂直范围、面向、触及筛选和结果上限。返回坐标、参考方块、放置面、距离与评分，明确可见性、危险、实体占位和支撑筛选。候选筛选不扩大观测边界，后续放置仍复核实际条件。",
+      "documentLine": 421
+    },
+    {
+      "name": "get_nearby_entities",
+      "source": "single-bot-mcp",
+      "targets": [
+        "observe_world/entities"
+      ],
+      "semantics": "类别、物种与名称分别筛选；返回可回传引用、有效范围和完整度，不透视。",
+      "documentLine": 422
+    },
+    {
+      "name": "get_visible_text",
+      "source": "single-bot-mcp",
+      "targets": [
+        "read_content/visible_text"
+      ],
+      "semantics": "保留世界及已收到屏幕来源、回溯和范围；命令方块内部输出不返回玩家。",
+      "documentLine": 423
+    },
+    {
+      "name": "move_to",
+      "source": "single-bot-mcp",
+      "targets": [
+        "navigate/reach"
+      ],
+      "semantics": "保留到达模式、坐标/距离、路线/施工限制；water 与全程水路分开，交通方式明确。",
+      "documentLine": 424
+    },
+    {
+      "name": "follow_entity",
+      "source": "single-bot-mcp",
+      "targets": [
+        "navigate/follow"
+      ],
+      "semantics": "精确引用或明确最近选择，保持距离与范围；持续运行直到停止、目标条件或时限。",
+      "documentLine": 425
+    },
+    {
+      "name": "stop_following",
+      "source": "single-bot-mcp",
+      "targets": [
+        "control_operations/stop_behavior"
+      ],
+      "semantics": "定向停止跟随所有者并收敛，不中断无关行为。",
+      "documentLine": 426
+    },
+    {
+      "name": "stop_moving",
+      "source": "single-bot-mcp",
+      "targets": [
+        "control_operations/stop_motion"
+      ],
+      "semantics": "停止当前移动所有者及持续输入，不能仅清键后让旧任务恢复。",
+      "documentLine": 427
+    },
+    {
+      "name": "use_vehicle",
+      "source": "single-bot-mcp",
+      "targets": [
+        "interact_entity/mount",
+        "interact_entity/dismount"
+      ],
+      "semantics": "按旧 action 分开上下车，保留类型/范围与实际乘坐确认；部署策略另行限定，驾驶不由上车推断。",
+      "documentLine": 428
+    },
+    {
+      "name": "flee_from",
+      "source": "single-bot-mcp",
+      "targets": [
+        "navigate/flee"
+      ],
+      "semantics": "保留威胁集合、目标距离与范围；持续或有界退出条件明确。",
+      "documentLine": 429
+    },
+    {
+      "name": "stop_fleeing",
+      "source": "single-bot-mcp",
+      "targets": [
+        "control_operations/stop_behavior"
+      ],
+      "semantics": "定向停止逃离并收敛。",
+      "documentLine": 430
+    },
+    {
+      "name": "patrol_area",
+      "source": "single-bot-mcp",
+      "targets": [
+        "navigate/patrol"
+      ],
+      "semantics": "按旧区域和中心生成具名巡逻路线，保留区域边界与时限。",
+      "documentLine": 431
+    },
+    {
+      "name": "stop_patrol",
+      "source": "single-bot-mcp",
+      "targets": [
+        "control_operations/stop_behavior"
+      ],
+      "semantics": "定向停止巡逻。",
+      "documentLine": 432
+    },
+    {
+      "name": "teleport_with_pearl",
+      "source": "single-bot-mcp",
+      "targets": [
+        "navigate/pearl"
+      ],
+      "semantics": "保留专门传送安全、已有珍珠选择、消耗与实际落点确认。",
+      "documentLine": 433
+    },
+    {
+      "name": "use_elytra",
+      "source": "single-bot-mcp",
+      "targets": [
+        "navigate/reach"
+      ],
+      "semantics": "按滑翔方式区分 start 与 fly_to。start 仅展开已装备鞘翅并确认实际滑翔，不自动选择落点。fly_to 保留坐标、三维落地误差、航道及期限，实际着地才完成。烟花推进需要明确允许，停止导航不宣称原版滑翔立即结束。",
+      "documentLine": 434
+    },
+    {
+      "name": "look_at",
+      "source": "single-bot-mcp",
+      "targets": [
+        "control_motion/orient"
+      ],
+      "semantics": "坐标转换为目标朝向，默认不移动；反馈不足不编造已转向。",
+      "documentLine": 435
+    },
+    {
+      "name": "break_block",
+      "source": "single-bot-mcp",
+      "targets": [
+        "operate_block/dig"
+      ],
+      "semantics": "锁定位置及可选现状；旧接近/清障/拾取策略转为明确任务限制，方块移除与所得分开。",
+      "documentLine": 436
+    },
+    {
+      "name": "gather_blocks",
+      "source": "single-bot-mcp",
+      "targets": [
+        "collect_resources/gather"
+      ],
+      "semantics": "保留允许方块、目标物品、区域及批次限制；targetCount 转为背包最终总量，maxBlocks 为本批最大挖掘量，不误作本次净增。",
+      "documentLine": 437
+    },
+    {
+      "name": "place_block",
+      "source": "single-bot-mcp",
+      "targets": [
+        "operate_block/place"
+      ],
+      "semantics": "保留材料和坐标，补期望属性、完整占位与合法准备；异常后其他方块出现不算本次放置。",
+      "documentLine": 438
+    },
+    {
+      "name": "equip",
+      "source": "single-bot-mcp",
+      "targets": [
+        "manage_inventory/equip"
+      ],
+      "semantics": "物品/组件、主副手或盔甲目的槽明确，确认实际装备。",
+      "documentLine": 439
+    },
+    {
+      "name": "use_item",
+      "source": "single-bot-mcp",
+      "targets": [
+        "use_item/use"
+      ],
+      "semantics": "保留桶、点火、末影之眼、骨粉、锄和锹适配；目标/手/时长与当前装备限制按需提供，消耗不替代效果。",
+      "documentLine": 440
+    },
+    {
+      "name": "attack_nearest",
+      "source": "single-bot-mcp",
+      "targets": [
+        "combat/fight"
+      ],
+      "semantics": "明确旧最近选择策略和目标集合；times 为攻击尝试次数，-1 转为持续战斗目标及停止/时限条件，不说明为必然击杀。",
+      "documentLine": 441
+    },
+    {
+      "name": "stop_attacking",
+      "source": "single-bot-mcp",
+      "targets": [
+        "control_operations/stop_behavior"
+      ],
+      "semantics": "定向停止战斗并释放相关控制。",
+      "documentLine": 442
+    },
+    {
+      "name": "jump",
+      "source": "single-bot-mcp",
+      "targets": [
+        "control_motion/jump"
+      ],
+      "semantics": "一次起跳与落地目标，输入结束、起跳和实际位移分别确认。",
+      "documentLine": 443
+    },
+    {
+      "name": "wait",
+      "source": "single-bot-mcp",
+      "targets": [
+        "wait_for/duration"
+      ],
+      "semantics": "保留原地计时意图，排队可取消，不阻塞通信或代替终态订阅。",
+      "documentLine": 444
+    },
+    {
+      "name": "get_action_queue",
+      "source": "single-bot-mcp",
+      "targets": [
+        "inspect_operations/list"
+      ],
+      "semantics": "保留当前/等待项及 includeFinished、limit 的终态读取范围；接受与终结分开。",
+      "documentLine": 445
+    },
+    {
+      "name": "cancel_action",
+      "source": "single-bot-mcp",
+      "targets": [
+        "control_operations/cancel"
+      ],
+      "semantics": "只取消尚未运行的操作；引用和角色绑定，已开始时给正确停止方式。",
+      "documentLine": 446
+    },
+    {
+      "name": "interrupt_action",
+      "source": "single-bot-mcp",
+      "targets": [
+        "control_operations/interrupt"
+      ],
+      "semantics": "中断指定或当前运行项，真实游戏清理与请求接受分开。",
+      "documentLine": 447
+    },
+    {
+      "name": "clear_action_queue",
+      "source": "single-bot-mcp",
+      "targets": [
+        "control_operations/clear_pending"
+      ],
+      "semantics": "只清待执行项，不打断当前项。",
+      "documentLine": 448
+    },
+    {
+      "name": "chat",
+      "source": "single-bot-mcp",
+      "targets": [
+        "send_chat/send"
+      ],
+      "semantics": "保留消息文本与通道，发送与回显确认分开。",
+      "documentLine": 449
+    },
+    {
+      "name": "drop_item",
+      "source": "single-bot-mcp",
+      "targets": [
+        "manage_inventory/drop"
+      ],
+      "semantics": "数量明确，旧 -1 转为 amountMode:all；库存净减与实际丢弃确认。",
+      "documentLine": 450
+    },
+    {
+      "name": "collect_item",
+      "source": "single-bot-mcp",
+      "targets": [
+        "collect_resources/items"
+      ],
+      "semantics": "保留物品筛选、搜索范围和拾取要求；件数/掉落堆、实际与额外所得分开。",
+      "documentLine": 451
+    },
+    {
+      "name": "craft_item",
+      "source": "single-bot-mcp",
+      "targets": [
+        "operate_workstation/craft"
+      ],
+      "semantics": "count 为最少产出，保留材料/工作台限制；配方批次、多产上限与实际产物分别定义。",
+      "documentLine": 452
+    },
+    {
+      "name": "enchant_item",
+      "source": "single-bot-mcp",
+      "targets": [
+        "access_object/workstation",
+        "operate_workstation/process"
+      ],
+      "semantics": "未指定 option 时读取附魔选项并归还临时放入的物品，不消耗经验或青金石。指定档位时锁定来源槽、附魔台和选项，复核等级要求及实际费用，确认最终附魔、归还槽与剩余材料。",
+      "documentLine": 453
+    },
+    {
+      "name": "use_anvil",
+      "source": "single-bot-mcp",
+      "targets": [
+        "access_object/workstation",
+        "operate_workstation/process"
+      ],
+      "semantics": "保留待处理槽、材料槽及数量，区分维修、合并、改名与 preview。newName 省略保留原名，空字符串移除自定义名称。预览归还输入，执行确认产物、实际等级费用、原槽归还及剩余材料。",
+      "documentLine": 454
+    },
+    {
+      "name": "use_workstation",
+      "source": "single-bot-mcp",
+      "targets": [
+        "access_object/workstation",
+        "operate_workstation/process",
+        "operate_workstation/configure"
+      ],
+      "semantics": "保留砂轮、锻造台、制图台和 Crafter 类型，输入槽角色、预览与目标坐标。锻造的模板、基底和材料分开，制图操作保留地图身份。Crafter 未提供 grid/disabledSlots 时只读取，配置时保留九格布局、数量和禁用状态，材料留在机器内，实际红石触发另行确认。",
+      "documentLine": 455
+    },
+    {
+      "name": "use_beacon",
+      "source": "single-bot-mcp",
+      "targets": [
+        "access_object/workstation",
+        "operate_workstation/process"
+      ],
+      "semantics": "未指定 primary 时读取层数和设置，不消耗材料。设置时保留主副效果、支付槽及目标，复核层数条件，确认实际设置与一份支付材料消耗，不由设置推断玩家已获得效果。",
+      "documentLine": 456
+    },
+    {
+      "name": "brew_potions",
+      "source": "single-bot-mcp",
+      "targets": [
+        "access_object/workstation",
+        "operate_workstation/process",
+        "manage_inventory/transfer",
+        "operate_workstation/collect"
+      ],
+      "semantics": "brew 保留一至三个药水槽、材料槽、燃料槽及补料上限，区分已有燃料与补充燃料。refuel 仅补料，take 只取指定容器槽。保留期限，确认酿成与取回。中断先收敛当前酿造，归还物品或报告留在目标酿造台的实际余量。",
+      "documentLine": 457
+    },
+    {
+      "name": "acquire_food",
+      "source": "single-bot-mcp",
+      "targets": [
+        "collect_resources/food"
+      ],
+      "semantics": "保留饥饿目标、食物储备及允许来源；获取、加工、进食和储备分别核验，不扩大生存任务。",
+      "documentLine": 458
+    },
+    {
+      "name": "eat_food",
+      "source": "single-bot-mcp",
+      "targets": [
+        "use_item/eat"
+      ],
+      "semantics": "只选用已有允许食物进食，缺食物不转成获取任务。",
+      "documentLine": 459
+    },
+    {
+      "name": "get_recipe",
+      "source": "single-bot-mcp",
+      "targets": [
+        "query_rules/recipes"
+      ],
+      "semantics": "固定基准的配方与工作台要求；静态规则和服务端配方分别标明。",
+      "documentLine": 460
+    },
+    {
+      "name": "get_world_info",
+      "source": "single-bot-mcp",
+      "targets": [
+        "get_game_context/world"
+      ],
+      "semantics": "保留时间、天气、月相、模式和维度。",
+      "documentLine": 461
+    },
+    {
+      "name": "chest_interact",
+      "source": "single-bot-mcp",
+      "targets": [
+        "access_object/container",
+        "manage_inventory/transfer"
+      ],
+      "semantics": "list 访问后读取；deposit/withdraw 自动访问并转移。旧 -1 为全部，保留物品/组件、源目标槽及实际数量。",
+      "documentLine": 462
+    },
+    {
+      "name": "smelt_item",
+      "source": "single-bot-mcp",
+      "targets": [
+        "operate_workstation/smelt"
+      ],
+      "semantics": "旧启动至少确认 processing_started 和材料转移；load/start/until_output 分开，不能仅装料就报告已开始。",
+      "documentLine": 463
+    },
+    {
+      "name": "take_smelted_output",
+      "source": "single-bot-mcp",
+      "targets": [
+        "operate_workstation/collect"
+      ],
+      "semantics": "旧无数量请求转为 amountMode:all，只取请求炉的已有成品、不等待新产出，不自动重新启动加工；数量、库存变化与实际取回确认。",
+      "documentLine": 464
+    },
+    {
+      "name": "build_structure",
+      "source": "single-bot-mcp",
+      "targets": [
+        "build/shelter",
+        "build/fence"
+      ],
+      "semantics": "保留 shelter/farm_fence 模板、起点和 width/length/height；转为声明式结构与材料/施工预算，缺料返回未完成部分。",
+      "documentLine": 465
+    },
+    {
+      "name": "illuminate_area",
+      "source": "single-bot-mcp",
+      "targets": [
+        "build/illuminate"
+      ],
+      "semantics": "保留范围、间距和允许制作光源策略；不静默裁剪，实测光照、布设与未知分别返回。",
+      "documentLine": 466
+    },
+    {
+      "name": "manage_storage",
+      "source": "single-bot-mcp",
+      "targets": [
+        "manage_inventory/organize",
+        "manage_inventory/restock",
+        "access_object/container"
+      ],
+      "semantics": "deposit_surplus 按具名保留配置归档余物到选定容器，restock 按具名探险配置补给；list/categorize 实际访问后读取和分类，不能转为写入整理。逐项报告缺货、失败与剩余需求。",
+      "documentLine": 467
+    },
+    {
+      "name": "sleep_in_bed",
+      "source": "single-bot-mcp",
+      "targets": [
+        "operate_block/sleep"
+      ],
+      "semantics": "保留床选择和睡眠目标，入睡/白天/起床/设施回收分别确认。",
+      "documentLine": 468
+    },
+    {
+      "name": "wake_up",
+      "source": "single-bot-mcp",
+      "targets": [
+        "operate_block/wake"
+      ],
+      "semantics": "直接起床；重复调用返回已有状态。",
+      "documentLine": 469
+    },
+    {
+      "name": "shoot_bow",
+      "source": "single-bot-mcp",
+      "targets": [
+        "combat/projectile"
+      ],
+      "semantics": "离线映射限定弓并保留目标选择与射程；发射、命中位置和目标受伤分别确认。",
+      "documentLine": 470
+    },
+    {
+      "name": "go_fishing",
+      "source": "single-bot-mcp",
+      "targets": [
+        "collect_resources/fish"
+      ],
+      "semantics": "保留已有鱼竿、合法水面与时限；收竿不等于战利品入包。",
+      "documentLine": 471
+    },
+    {
+      "name": "trade_with_villager",
+      "source": "single-bot-mcp",
+      "targets": [
+        "access_object/offers",
+        "trade/execute"
+      ],
+      "semantics": "未指定 tradeIndex 时取得报价；指定时客户端将同一商人报价转换为报价引用，保留交易次数、材料/价格及报价变化复核。",
+      "documentLine": 472
+    },
+    {
+      "name": "get_chat_history",
+      "source": "single-bot-mcp",
+      "targets": [
+        "read_content/chat"
+      ],
+      "semantics": "保留有界消息数量、来源与截断。",
+      "documentLine": 473
+    },
+    {
+      "name": "search_item",
+      "source": "single-bot-mcp",
+      "targets": [
+        "query_rules/items"
+      ],
+      "semantics": "保留名称/中文等搜索、精确/建议/未找到与裁剪含义；版本相关标识由规则适配处理，不包装为业务编号。",
+      "documentLine": 474
+    },
+    {
+      "name": "get_item_info",
+      "source": "single-bot-mcp",
+      "targets": [
+        "query_rules/item"
+      ],
+      "semantics": "保留物品资料和堆叠规则；具体实例组件由 inspect_inventory/item 读取。",
+      "documentLine": 475
+    },
+    {
+      "name": "get_danger_status",
+      "source": "single-bot-mcp",
+      "targets": [
+        "observe_world/danger"
+      ],
+      "semantics": "保留当前危险与具体威胁，生命或范围未知不判低风险。",
+      "documentLine": 476
+    },
+    {
+      "name": "get_environment_status",
+      "source": "single-bot-mcp",
+      "targets": [
+        "get_game_context/world"
+      ],
+      "semantics": "保留时间、天气和位置环境状态，未知与估算不混为事实。",
+      "documentLine": 477
+    },
+    {
+      "name": "inspect_environment_3d",
+      "source": "single-bot-mcp",
+      "targets": [
+        "observe_world/region"
+      ],
+      "semantics": "保留 full/topography/shelter_analysis 的不同结果；观测、未知、实测与估算分开，不透视或宣称永久安全。",
+      "documentLine": 478
+    },
+    {
+      "name": "list_bots",
+      "source": "gateway-mcp",
+      "targets": [
+        "get_game_context/roles"
+      ],
+      "semantics": "只列获授权角色、游戏身份、连接状态及 roleRef，不继承进程、PID 或原始错误。",
+      "documentLine": 479
+    },
+    {
+      "name": "get_action_status",
+      "source": "web-development",
+      "targets": [
+        "inspect_operations/status"
+      ],
+      "semantics": "来源为旧 Web 调试查询，不计入旧 MCP 注册数。迁移为有界、默认非消费的玩家查询，显式确认安全终态后可释放，单/多 Bot 均有处理。不继承三十秒解锁、隐式一次消费或缺失 worker 处理。",
+      "documentLine": 480
+    }
+  ],
+  "engineering": [
+    {
+      "name": "get_pathfinder_config",
+      "channel": "web-development",
+      "source": "single-bot-mcp",
+      "destination": "导航算法配置和运行统计迁入 Web 开发诊断及工程 CLI",
+      "playerBoundary": "无 MCP 注册或旧别名；玩家路线限制在具体动作中表达",
+      "documentLine": 496
+    },
+    {
+      "name": "run_pathfinder_benchmark",
+      "channel": "web-development",
+      "source": "planned-development",
+      "destination": "规划中的开发基准入口，来源基线未包含此 MCP 注册。Web 开发端或 CLI 发起离线策略基准、专用世界测试，真实移动经过同一安全执行服务",
+      "playerBoundary": "无 MCP 注册或旧别名，基准不进入日常游戏世界",
+      "documentLine": 497
+    },
+    {
+      "name": "reset_pathfinder",
+      "channel": "web-development",
+      "source": "single-bot-mcp",
+      "destination": "导航内核恢复由服务内部处理；显式历史/配置重置作为独立 Web 开发操作或工程测试",
+      "playerBoundary": "无 MCP 注册或旧别名；玩家停止与取消使用 control_operations",
+      "documentLine": 498
+    },
+    {
+      "name": "create_bot",
+      "channel": "web-management",
+      "source": "gateway-mcp",
+      "destination": "创建空闲工作进程与运行实例，迁入 Web 管理接口或管理 CLI",
+      "playerBoundary": "无 MCP 注册或旧别名；control_session/connect 内部准备获授权角色的运行实例",
+      "documentLine": 499
+    },
+    {
+      "name": "remove_bot",
+      "channel": "web-management",
+      "source": "gateway-mcp",
+      "destination": "停止、断开并销毁运行实例，迁入 Web 管理接口或管理 CLI",
+      "playerBoundary": "无 MCP 注册或旧别名；玩家离开使用 control_session/disconnect，内部回收运行资源",
+      "documentLine": 500
+    },
+    {
+      "name": "contract_queue_probe",
+      "channel": "test-only",
+      "source": "test-only",
+      "destination": "队列、worker、取消与通知的独立契约测试夹具，不计入旧 MCP 注册数",
+      "playerBoundary": "只在测试程序注册，不通过生产环境变量开启，不进入运行发布产物",
+      "documentLine": 501
+    }
+  ],
+  "mechanisms": [
+    {
+      "name": "工作站选项与操作",
+      "targets": [
+        "access_object/workstation",
+        "observe_world/workstation",
+        "operate_workstation/process"
+      ],
+      "behavior": "access_object 取得实际窗口选项，observe_world 仅观察工作站状态；operate_workstation 选料、选择菜单、处理输入输出和收尾",
+      "precisionAndOutcome": "按具名操作定义物品、输入角色、目标产物、选项与成本。选项显示、操作提交、产出和入包分别确认",
+      "documentLine": 31
+    },
+    {
+      "name": "自动合成器与设施配置",
+      "targets": [
+        "operate_workstation/configure",
+        "operate_workstation/craft",
+        "operate_block/redstone",
+        "manage_inventory/arrange"
+      ],
+      "behavior": "operate_workstation 的配置意图处理 Crafter 九格布局和槽位启停；制作组合复用库存与 operate_block 的红石意图。信标按自身菜单操作适配",
+      "precisionAndOutcome": "锁定对象、布局、状态和允许供电机关；触发、制作、弹出、进入容器和入包分别确认，不把预览当可取输出",
+      "documentLine": 32
+    },
+    {
+      "name": "种植与收获",
+      "targets": [
+        "operate_block/plant",
+        "operate_block/harvest",
+        "operate_block/treat",
+        "use_item/use",
+        "collect_resources/gather"
+      ],
+      "behavior": "operate_block、use_item 和 collect_resources 补播种、合法表面处理、按作物机制收获；不要求先实现完整农场任务",
+      "precisionAndOutcome": "位置、作物、成熟要求、保留部分、数量与补种要求按需限定。作物形成、收获动作和所得入包分别确认",
+      "documentLine": 33
+    },
+    {
+      "name": "动物及实体护理",
+      "targets": [
+        "interact_entity/care",
+        "interact_entity/equipment",
+        "interact_entity/display",
+        "interact_entity/interact"
+      ],
+      "behavior": "interact_entity 覆盖适用对象的喂食、治疗、剪毛、挤奶、牵引/解除、命名、染色、姿态、装备及物品展示操作",
+      "precisionAndOutcome": "物种、归属与当前状态限制来自真实规则；健康、成长、姿态、附件、装备、掉落和入包分别确认",
+      "documentLine": 34
+    },
+    {
+      "name": "繁殖与驯服",
+      "targets": [
+        "interact_entity/breed",
+        "interact_entity/tame"
+      ],
+      "behavior": "interact_entity 的繁殖、驯服意图接受明确目标，内部安排合法交互和有界尝试；长期养殖另作组合",
+      "precisionAndOutcome": "配对或允许集合、目标归属、材料与尝试限额。繁殖状态不等于产生幼体，骑上不等于驯服，归因不足保留未知",
+      "documentLine": 35
+    },
+    {
+      "name": "防御与武器生命周期",
+      "targets": [
+        "use_item/defend",
+        "use_item/sustain",
+        "combat/attack",
+        "combat/load",
+        "combat/charge",
+        "combat/release",
+        "combat/projectile",
+        "combat/fight"
+      ],
+      "behavior": "use_item 的持续使用覆盖主动举盾；combat 按弓、弩、三叉戟及真实武器属性分派装填、投射或近战意图",
+      "precisionAndOutcome": "武器、手、弹药、装填状态、次数、目标、回收及成本按需限定。装填、蓄力、发射、格挡、伤害和击败分别确认",
+      "documentLine": 36
+    },
+    {
+      "name": "乘骑与驾驶",
+      "targets": [
+        "interact_entity/mount",
+        "interact_entity/dismount",
+        "navigate/reach",
+        "control_motion/input"
+      ],
+      "behavior": "运动服务增加坐骑和载具控制，navigate 按明确交通方式调用对应控制器；interact_entity 的乘坐意图不承担驾驶结果，control_motion 保留有界主动输入",
+      "precisionAndOutcome": "区分乘客与控制位置、载具种类、路线与停稳条件。矿车轨道、船和动物乘骑分别适配，不套用自由步行模型",
+      "documentLine": 37
+    },
+    {
+      "name": "跨维度通行",
+      "targets": [
+        "navigate/portal",
+        "get_game_context/world"
+      ],
+      "behavior": "navigate 的传送门意图处理合法接近、进入、加载与抵达；新维度重新获取观察对象",
+      "precisionAndOutcome": "指定传送门、目标维度及必要限制；抵达实际维度和位置才完成。未知出口不伪造，不能用坐标缩放计算代替实际传送",
+      "documentLine": 38
+    },
+    {
+      "name": "书籍、告示牌、地图及游戏界面",
+      "targets": [
+        "read_content/document",
+        "access_object/content",
+        "write_content/edit",
+        "write_content/sign",
+        "use_item/use",
+        "operate_workstation/process"
+      ],
+      "behavior": "read_content 读取已合法取得的书籍、讲台、告示牌或地图内容，必要访问由 access_object 完成；write_content 处理书籍/告示牌的合法编辑与签名",
+      "precisionAndOutcome": "对象、页、面、内容、标题和签名意图精确。地图只呈现玩家实际取得的数据；填图、标记和制图操作通过对应合法物品/工作站机制完成，不直接改像素或 NBT",
+      "documentLine": 39
+    },
+    {
+      "name": "玩家状态与条件等待",
+      "targets": [
+        "get_game_context/player",
+        "get_game_context/survival",
+        "wait_for/condition"
+      ],
+      "behavior": "get_game_context 补经验等级、升级进度、效果、适用冷却、姿态、乘骑及控制状态；wait_for 使用有界时长或具名游戏条件",
+      "precisionAndOutcome": "等待方块状态、库存变化、实体状态、天气/时间或已收到消息；条件成立才完成，不开放原始协议或工程事件订阅",
+      "documentLine": 40
+    },
+    {
+      "name": "经验收集与重生点",
+      "targets": [
+        "collect_resources/experience",
+        "operate_block/spawn_point",
+        "control_session/respawn"
+      ],
+      "behavior": "collect_resources 的经验意图与物品拾取共享接近服务；operate_block 增加合法床/重生锚的重生点设置与充能意图，control_session 负责明确请求重生",
+      "precisionAndOutcome": "吸收经验球、经验点、等级净增与相关修复效果分开，归因不足不算本操作所得；充能、设置重生点与实际重生分开。维度不允许该意图时不盲目使用，重生不恢复旧任务",
+      "documentLine": 41
+    }
+  ],
+  "workstations": [
+    {
+      "name": "附魔台",
+      "targets": [
+        "access_object/workstation",
+        "observe_world/workstation",
+        "operate_workstation/process"
+      ],
+      "behavior": "按可见提示与限制选择，区分所需等级和实际等级/青金石消耗；显示提示不保证完整附魔结果，不为追求未知结果无限重试",
+      "documentLine": 55
+    },
+    {
+      "name": "铁砧",
+      "targets": [
+        "access_object/workstation",
+        "observe_world/workstation",
+        "operate_workstation/process"
+      ],
+      "behavior": "改名、维修、合并分开；保留输入顺序、结果属性、实际等级费用与上限，取输出前复核",
+      "documentLine": 56
+    },
+    {
+      "name": "锻造台",
+      "targets": [
+        "access_object/workstation",
+        "observe_world/workstation",
+        "operate_workstation/process"
+      ],
+      "behavior": "模板、基底、添加材料三个输入角色；升级与纹饰分开，核验模板消耗和结果组件",
+      "documentLine": 57
+    },
+    {
+      "name": "酿造台",
+      "targets": [
+        "access_object/workstation",
+        "observe_world/workstation",
+        "operate_workstation/process"
+      ],
+      "behavior": "按药水、容器形态和效果处理原料、瓶、燃料和阶段；瓶数与酿造批次分开，装料、酿成、取回分别确认",
+      "documentLine": 58
+    },
+    {
+      "name": "切石机",
+      "targets": [
+        "access_object/workstation",
+        "observe_world/workstation",
+        "operate_workstation/process"
+      ],
+      "behavior": "选择当前可用目标产物，核验材料、批次和实际产量，处理多产约束",
+      "documentLine": 59
+    },
+    {
+      "name": "砂轮",
+      "targets": [
+        "access_object/workstation",
+        "observe_world/workstation",
+        "operate_workstation/process"
+      ],
+      "behavior": "维修与去附魔分开，复核允许保留/移除的属性和实际结果，不承诺删除所有附魔",
+      "documentLine": 60
+    },
+    {
+      "name": "织布机",
+      "targets": [
+        "access_object/workstation",
+        "observe_world/workstation",
+        "operate_workstation/process"
+      ],
+      "behavior": "旗帜、染料、适用图案及层次顺序；选项依赖输入，按最终图案确认",
+      "documentLine": 61
+    },
+    {
+      "name": "制图台",
+      "targets": [
+        "access_object/workstation",
+        "observe_world/workstation",
+        "operate_workstation/process"
+      ],
+      "behavior": "复制、扩展与锁定分开，保留地图身份、比例、锁定状态和实际数量变化，不将地图内容当作当前世界实测",
+      "documentLine": 62
+    },
+    {
+      "name": "信标",
+      "targets": [
+        "access_object/workstation",
+        "observe_world/workstation",
+        "operate_workstation/process"
+      ],
+      "behavior": "按当前可选效果与有效等级选择，处理支付材料并确认设置；不能从设置提交推断玩家已取得效果",
+      "documentLine": 63
+    },
+    {
+      "name": "Crafter",
+      "targets": [
+        "access_object/workstation",
+        "observe_world/workstation",
+        "operate_workstation/configure"
+      ],
+      "behavior": "配置九格启停与输入布局，尊重共享窗口和外部补料；非空槽禁用前按允许转移规则处理，不能丢物清槽",
+      "documentLine": 64
+    }
+  ]
+}

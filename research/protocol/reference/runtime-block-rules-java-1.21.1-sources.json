@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "version": {
+    "minecraftVersion": "1.21.1",
+    "version": 767,
+    "dataVersion": 3955
+  },
+  "generator": "research/protocol/export-runtime-block-rules.mjs",
+  "input": {
+    "path": "tests/fixtures/minecraft-block-rules-1.21.1.json",
+    "bytes": 1007008,
+    "sha256": "e335464f2702c58391edcab548adc2e8d252bf48e260798390c151ee66b89ce9"
+  },
+  "reference": {
+    "path": "research/protocol/reference/block-rules-java-1.21.1-sources.json",
+    "sha256": "60e0498b0ddce31d9daecf52a9e9dbd30ad4f225b68f391c02dfbc016fdf2ed3"
+  },
+  "output": {
+    "path": "src/adapters/minecraft/data/block-rules-1.21.1.json",
+    "bytes": 1007008,
+    "sha256": "e335464f2702c58391edcab548adc2e8d252bf48e260798390c151ee66b89ce9"
+  },
+  "license": {
+    "declared": "MIT",
+    "notice": "src/adapters/minecraft/data/COPYING-minecraft-data.txt"
+  },
+  "scope": "固定方块属性与碰撞输入；动态注册、服务器标签、实体及游戏就绪分别验证。"
+}

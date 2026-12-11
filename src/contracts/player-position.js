@@ -1,0 +1,6 @@
+/** @typedef {Readonly<{x:number,y:number,z:number,yaw:number,pitch:number,onGround:false}>} AppliedPositionReply */
+/** @typedef {Readonly<{teleportId:number,position:AppliedPositionReply,isCurrent:()=>boolean,complete:()=>true}>} PositionCorrectionReply */
+/** @typedef {Readonly<{sequence:number,teleportId:number,flags:number,x:number,y:number,z:number,yaw:number,pitch:number}>} PositionCorrectionInput */
+/** @typedef {Readonly<{x:number|null,y:number|null,z:number|null,yaw:number|null,pitch:number|null}>} PlayerPositionBaseline */
+/** @typedef {Readonly<{x:number|null,y:number|null,z:number|null}>} PlayerVelocityBaseline */
+/** @typedef {Readonly<{scope:import('./player-identity.js').PlayerEntityScope,revision:number,sampledMonoMs:number|null,source:'uninitialized'|'construction'|'correction'|'physics'|'metadata',position:PlayerPositionBaseline,velocity:PlayerVelocityBaseline,lastCorrection:PositionCorrectionInput|null,lastVelocityInput:Readonly<{sequence:number,velocity:Readonly<import('./kernel.js').Position>,receivedMonoMs:number}>|null,lastSleepingMove:Readonly<{sequence:number,entryOrdinal:number,blockPosition:Readonly<{x:number,y:number,z:number}>}>|null,replyCompleted:boolean}>} PlayerPositionSnapshot */

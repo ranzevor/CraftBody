@@ -1,0 +1,208 @@
+[
+  {
+    "id": "bind-invalid-and-duplicates",
+    "operation": "payload",
+    "input": {
+      "minecraft:water": [
+        1,
+        2
+      ],
+      "minecraft:lava": [
+        3,
+        4
+      ],
+      "craftbody:invalid": [
+        -1,
+        5,
+        2147483647,
+        1,
+        1
+      ]
+    },
+    "membership": {
+      "minecraft:water": [
+        1,
+        2
+      ],
+      "minecraft:lava": [
+        3,
+        4
+      ],
+      "craftbody:invalid": [
+        1
+      ]
+    },
+    "namedContents": {
+      "minecraft:water": [
+        1,
+        2
+      ],
+      "minecraft:lava": [
+        3,
+        4
+      ],
+      "craftbody:invalid": [
+        1,
+        1
+      ]
+    }
+  },
+  {
+    "id": "empty-payload-noop",
+    "operation": "payload",
+    "input": {},
+    "membership": {
+      "minecraft:water": [
+        1,
+        2
+      ],
+      "minecraft:lava": [
+        3,
+        4
+      ],
+      "craftbody:invalid": [
+        1
+      ]
+    },
+    "namedContents": {
+      "minecraft:water": [
+        1,
+        2
+      ],
+      "minecraft:lava": [
+        3,
+        4
+      ],
+      "craftbody:invalid": [
+        1,
+        1
+      ]
+    }
+  },
+  {
+    "id": "nonempty-replaces-holder-membership",
+    "operation": "payload",
+    "input": {
+      "minecraft:lava": [
+        3
+      ]
+    },
+    "membership": {
+      "minecraft:water": [],
+      "minecraft:lava": [
+        3
+      ],
+      "craftbody:invalid": []
+    },
+    "namedContents": {
+      "minecraft:water": [
+        1,
+        2
+      ],
+      "minecraft:lava": [
+        3
+      ],
+      "craftbody:invalid": [
+        1,
+        1
+      ]
+    }
+  },
+  {
+    "id": "reset-clears-membership-and-named",
+    "operation": "reset",
+    "input": {},
+    "membership": {
+      "minecraft:water": [],
+      "minecraft:lava": [],
+      "craftbody:invalid": []
+    },
+    "namedContents": {
+      "minecraft:water": [],
+      "minecraft:lava": [],
+      "craftbody:invalid": []
+    }
+  },
+  {
+    "id": "remote-static-reset-and-apply",
+    "operation": "collector",
+    "input": {
+      "minecraft:water": [
+        0,
+        2
+      ]
+    },
+    "membership": {
+      "minecraft:water": [
+        0,
+        2
+      ],
+      "minecraft:lava": [],
+      "craftbody:invalid": []
+    },
+    "namedContents": {
+      "minecraft:water": [
+        0,
+        2
+      ],
+      "minecraft:lava": [],
+      "craftbody:invalid": []
+    }
+  },
+  {
+    "id": "remote-empty-payload-still-resets-static",
+    "operation": "collector",
+    "input": {},
+    "membership": {
+      "minecraft:water": [],
+      "minecraft:lava": [],
+      "craftbody:invalid": []
+    },
+    "namedContents": {
+      "minecraft:water": [],
+      "minecraft:lava": [],
+      "craftbody:invalid": []
+    }
+  },
+  {
+    "id": "remote-empty-collector-resets-static",
+    "operation": "emptyCollector",
+    "input": {},
+    "membership": {
+      "minecraft:water": [],
+      "minecraft:lava": [],
+      "craftbody:invalid": []
+    },
+    "namedContents": {
+      "minecraft:water": [],
+      "minecraft:lava": [],
+      "craftbody:invalid": []
+    }
+  },
+  {
+    "id": "configuration-last-registry-payload-wins",
+    "operation": "collectorReplace",
+    "input": {
+      "minecraft:water": [
+        0,
+        2
+      ]
+    },
+    "membership": {
+      "minecraft:water": [
+        0,
+        2
+      ],
+      "minecraft:lava": [],
+      "craftbody:invalid": []
+    },
+    "namedContents": {
+      "minecraft:water": [
+        0,
+        2
+      ],
+      "minecraft:lava": [],
+      "craftbody:invalid": []
+    }
+  }
+]

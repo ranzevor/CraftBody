@@ -1,0 +1,18 @@
+name: 功能或兼容提案
+description: 说明需求、边界及可验证结果
+body:
+  - type: textarea
+    id: problem
+    attributes: {label: 受众与问题}
+    validations: {required: true}
+  - type: textarea
+    id: scope
+    attributes: {label: 适用版本与范围}
+    validations: {required: true}
+  - type: textarea
+    id: acceptance
+    attributes: {label: 可执行的接受条件、正例与反例}
+    validations: {required: true}
+  - type: textarea
+    id: dependencies
+    attributes: {label: 依赖、未知条件和迁移影响}

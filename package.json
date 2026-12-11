@@ -1,0 +1,52 @@
+{
+  "name": "craftbody",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CraftBody：面向 Minecraft Java 1.21.1 玩家的 MCP 行动服务",
+  "type": "module",
+  "engines": {
+    "node": "22.15.0",
+    "npm": "10.9.2"
+  },
+  "packageManager": "npm@10.9.2",
+  "scripts": {
+    "check": "npm run typecheck && npm run validate && npm test",
+    "typecheck": "tsc --project tsconfig.json && tsc --project web/tsconfig.json",
+    "validate": "node tools/validate.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "migration:generate": "node tools/generate-migration-matrix.mjs --write",
+    "migration:check": "node tools/generate-migration-matrix.mjs",
+    "reference:network": "node tools/replay-network-item-reference.mjs",
+    "release:check": "node tools/release-readiness.mjs",
+    "source:build": "node tools/source-distribution.mjs build",
+    "source:check": "node tools/source-distribution.mjs check",
+    "check:install": "node tools/check-runtime-install.mjs",
+    "build:web": "node tools/build-web.mjs",
+    "test:protocol": "node --test --test-concurrency=1 research/protocol/fixtures/*.test.mjs",
+    "protocol:data": "node research/protocol/export-runtime-protocol.mjs",
+    "start": "node bin/craftbody.js",
+    "rules:data": "node tools/check-item-defaults.mjs",
+    "rules:generate": "node tools/generate-item-rules.mjs",
+    "reference:items": "node tools/replay-item-defaults-reference.mjs",
+    "rules:names": "node tools/generate-item-names.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@types/pngjs": "6.0.5",
+    "@types/three": "0.187.0",
+    "@types/ws": "8.18.2",
+    "acorn": "8.19.0",
+    "pngjs": "7.0.0",
+    "three": "0.187.0",
+    "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ws": "8.22.0"
+  },
+  "bin": {
+    "craftbody": "bin/craftbody.js"
+  },
+  "license": "Apache-2.0",
+  "author": "Ranzevor"
+}

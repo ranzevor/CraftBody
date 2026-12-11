@@ -1,0 +1,21 @@
+name: 缺陷报告
+description: 报告可复现的项目缺陷；安全问题先阅读 SECURITY.md
+body:
+  - type: markdown
+    attributes:
+      value: 不要提交令牌、真实玩家/客户数据或漏洞细节。安全报告渠道尚未配置，请先发送至 ranzevor@gmail.com确认。
+  - type: input
+    id: version
+    attributes: {label: 准确候选或提交, description: 包括协议/Node/操作系统版本}
+    validations: {required: true}
+  - type: textarea
+    id: reproduce
+    attributes: {label: 最小复现, description: 使用合成输入，提供命令和实际输出}
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: 预期与实际行为}
+    validations: {required: true}
+  - type: textarea
+    id: impact
+    attributes: {label: 影响、恢复情况及验收条件}

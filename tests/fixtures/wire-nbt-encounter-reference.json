@@ -1,0 +1,44 @@
+{
+  "minecraft": "1.21.1",
+  "jdk": "21.0.12.1",
+  "resultsSha256": "7586946098a578e9634b6fda427b68d77c1324da61420fa56b84c70de78c6486",
+  "cases": [
+    {
+      "name": "wire-repeat-between",
+      "hex": "0a0a00157772697461626c655f626f6f6b5f636f6e74656e740900057061676573080000000100036f6c64000a00072164616d616765000a00157772697461626c655f626f6f6b5f636f6e74656e740900057061676573080000000100036e65770000",
+      "sourceOrder": [
+        "writable_book_content",
+        "!damage"
+      ],
+      "encoded": {
+        "minecraft:writable_book_content": {
+          "pages": [
+            {
+              "raw": "new"
+            }
+          ]
+        },
+        "!minecraft:damage": {}
+      }
+    },
+    {
+      "name": "wire-nested-list",
+      "hex": "0a0a00157772697461626c655f626f6f6b5f636f6e74656e7409000570616765730a0000000108000372617700017208000866696c7465726564000166000000",
+      "sourceOrder": [
+        "writable_book_content"
+      ],
+      "encoded": {
+        "minecraft:writable_book_content": {
+          "pages": [
+            {
+              "raw": "r",
+              "filtered": "f"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "probeSha256": "a69bdee55d5cc3a6efb8af4f63e147f92784d7d8d0f1f0e031c5df21d536702d",
+  "inputsSha256": "489093a69fd5e623be3bf3f5a7bb2e53470324f012faaedd99126bd4e5ed0f6a"
+}

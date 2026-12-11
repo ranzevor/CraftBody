@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "project": "CraftBody",
+  "requirements": [
+    {
+      "id": "CB-PROTOCOL",
+      "implementation": "socketConnector、frameTransport、wirePreflight、wireEncoder、packetBoundary、protocolLifecycle、minecraftConnectionDriver",
+      "acceptance_and_limits": "入站按解码窗口从 TCP 读取，普通批量实体更新按序交付。包处理期限与协议回复期限独立。专用 1.21.1 服务器已验证双 Bot 就绪、物品同步、换维度与重连，在线认证与加密待接入",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-CODEC",
+      "implementation": "Component Ops、registryEntryCodec、networkItemStack、itemNbtComponent、Component Hover、recipeSync",
+      "acceptance_and_limits": "本地从自备游戏资源生成后，生产物品入口覆盖1332个非空气默认原型、57类网络组件、55类持久化组件及嵌套文本。动态注册支持11表与实体/物品谓词，23类配方序列化器已接入，真实双Bot各同步1290条配方。有形与无形工作台配方已接入合成，其他业务配方与出站组件继续完善",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-REPAIR",
+      "implementation": "itemComponentDispatch 的 repair_cost",
+      "acceptance_and_limits": "官方负数失败已复现；转换后 0..INT_MAX 修复及 JSON/SNBT 邻例进入真实根和递归路径",
+      "status": "verified-within-declared-scope",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-INVENTORY",
+      "implementation": "玩家与窗口库存、私有网络来源、有限点击发送、数量转移/分栈/交换及受限归还",
+      "acceptance_and_limits": "46槽及cursor复用完整物品与包体来源，实体metadata共享预算。真实服务器已验证数量转移、分栈、交换、取消后归还与部分结果，同父连续转移和Bot隔离。专用服务器验证快捷栏选择及主手物品、重复请求和角色隔离。穿戴、替换、脱装及绑定诅咒已经专服核验。主动关窗绑定窗口引用，工作台收回光标及材料格物品。专服验证满包时不点击、不关窗，腾格后收回材料且无掉落。3×3 工作台按回执区分材料消耗、余料、产出和入包数。炉类区分装入、实际烧炼进展、结果槽产出和取回入包",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-NETWORK-SOURCE",
+      "implementation": "wirePreflight、packetBoundary、protocolLifecycle、networkItemSources 与 minecraftInventory",
+      "acceptance_and_limits": "私有 discriminator/Slot/span/Packet/Stamp 链绑定活动库存预算；捕获前累计限额，换代/关闭使旧来源失效。Reflect.ownKeys 后置检查不能提供任意候选对象的原生分配前上界",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-WORLD",
+      "implementation": "chunkWorld、注册表/标签、方块/实体变化、世界边界及玩家状态",
+      "acceptance_and_limits": "动态注册313条原版配置已完成语义解析，规则就绪要求标签封存及完整配方同步。专用1.21.1服务器中双Bot的规则、世界、玩家、位置及库存同步就绪已验证。生物群系增量按当前维度原子归约",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-PHYSICS",
+      "implementation": "playerPhysicsOwner、playerCollisionStep、playerTravel、playerMotionSamples、碰撞/流体查询和运动进度监测",
+      "acceptance_and_limits": "生产节拍消费控制输入并发送移动和姿态包。专用服务器验证角度与坐标转向、步行和疾跑、半砖迈步、悬崖潜行、跳跃与受阻、校正后恢复及单角色停止。水/熔岩、飞行、滑翔的动力学另有离线回归，载具和导航待实现",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-ACTIONS",
+      "implementation": "actionContext、operationScope、effectLedger、playerTools 与运动控制",
+      "acceptance_and_limits": "37 个意图有处理器，包括运动、装备、主动重生、箱体与工作站交互、关窗、3×3 工作台合成，以及熔炉、高炉与烟熏炉的烧炼和取回。专服核对了面包和木板的整批产量、配方重载与窗口隔离；三种炉另核对装料、烧炼、精确取回、选炉和中断。其余 85 个意图待接入，材料组件筛选、导航、其他专用工作站与完整感知继续实施",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-SCHEDULER",
+      "implementation": "actionQueue 的每 Bot 有界串行队列；controlArbiter 控制租约与紧急收敛",
+      "acceptance_and_limits": "队列支持绝对期限、同请求复用、取消、终态与资源收尾；通用动作替换、持续动作运行器及进程重启后的持久恢复仍未实现",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-MULTIBOT",
+      "implementation": "每 Bot 独立 Node 工作进程、会话和时钟；主进程监督、固定私有 IPC 与管理路由",
+      "acceptance_and_limits": "玩家、管理与观看按Bot隔离。专用1.21.1服务器已验证双Bot就绪、独立库存、单 Bot 换维度、重连及死亡后主动重生，公平调度、自动恢复及持续运行继续实施",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-MCP",
+      "implementation": "固定24工具/122意图目录、stdio 适配器、玩家 application 分发与有界结果投影",
+      "acceptance_and_limits": "37 个意图有处理器，其余 85 个明确不可用；availability 按处理器和角色状态计算，122个意图的 gameVerification 均为 unverified",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-WEB",
+      "implementation": "HTTP 登录、按角色/Bot 授权、独立管理接口、原生 ESM 页面；本机管理事件 WS 与同一 worker 玩家应用的有界桥接",
+      "acceptance_and_limits": "HTTP 与合成客户端本机 WS 已覆盖身份、续接、快照恢复、限额和撤权回收。玩家调试表单支持运动、装备、工作台合成与炉类参数，呈现命中面、窗口引用、合成批次、余料、烧炼阶段和已存入背包的产物数，页面事件订阅已接入同一 worker。Viewer 的浏览器验证见 CB-VIEWER，辅助技术、远程 WSS、持续手动控制与完整游戏流程待验收",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-VIEWER",
+      "implementation": "Three.js、自有网格与状态层、gameStream、workerSource、资源导入器",
+      "acceptance_and_limits": "合法客户端素材可读取24406/26684状态，实际浏览器已验证地形、水/熔岩、含水与覆盖、跨区段更新、双Bot切换、游戏重连及观看释放。实际IPC/HTTP/WS覆盖只读权限、Bot隔离、额度与背压。2278个专用方块实体状态、完整实体/装备/效果、WASM及多观看者持续负载继续实施与验收",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-TOOLCHAIN",
+      "implementation": "精确 Node/npm、锁文件、typecheck/validate/根回归、生产安装检查与双 worker/stdio/HTTP 入口",
+      "acceptance_and_limits": "根检查、生产依赖闭包、CLI/Web 资源及双 worker/stdio/HTTP 按各自入口验证；远端 CI、远端干净安装和目标平台兼容分别按对应环境核验",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-DOCS",
+      "implementation": "中文 README、索引、兼容/来源/维护/回退和贡献模板",
+      "acceptance_and_limits": "中文 README、英文首页和文档索引按当前实现同步。当前候选的真实浏览器、屏幕阅读器、其他辅助技术及完整游戏界面按对应范围验收",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-SECURITY",
+      "implementation": "输入限额、来源/代次/发送守卫及 SECURITY 私密报告入口",
+      "acceptance_and_limits": "私密安全报告入口已配置。Windows 合成私密文件已通过真实句柄读取、非法编码与长度、硬链接拒绝及恢复回归。完整产品攻击面随未实现能力继续验收",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-LICENSE",
+      "implementation": "Apache-2.0 根许可、锁定依赖与第三方通知；LICENSE-NOTICE",
+      "acceptance_and_limits": "项目自有源码与文档采用 Apache-2.0，第三方材料按各自许可。1.21.1 默认组件及双语名称在本地生成；源码分发校验核对实际字节、完整字典和发行文件清单。Viewer 和未来资源按实际分发范围核验",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-OPERATIONS",
+      "implementation": "资源收尾、关闭、未知结果不重发的内核与维护政策",
+      "acceptance_and_limits": "无完整服务运维、真实数据迁移器或端到端升级回退结果",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-REVIEW",
+      "implementation": "独立源码审查、原失败/修复回执与精确候选清单",
+      "acceptance_and_limits": "自审、独审、静态、模块运行、官方运行和实际游戏分别登记",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    },
+    {
+      "id": "CB-RELEASE",
+      "implementation": "compatibility.json、CHANGELOG、release:check、冻结清单",
+      "acceptance_and_limits": "v0.1.0 按初始源码版范围单独核验，准备、实际发布和完整产品验收分别记录。完整游戏发行仍需完成相应能力与真实验收",
+      "status": "partial",
+      "owner": "unassigned",
+      "evidence": [
+        "docs/coverage.md",
+        "docs/verification.md"
+      ]
+    }
+  ],
+  "initialSourceRelease": {
+    "version": "0.1.0",
+    "kind": "initial-source",
+    "scopeDocument": "docs/release-v0.1.0.md",
+    "implementedIntents": [
+      "get_game_context.capabilities",
+      "get_game_context.roles",
+      "get_game_context.connection",
+      "get_game_context.player",
+      "get_game_context.world",
+      "get_game_context.survival",
+      "get_game_context.death",
+      "inspect_inventory.inventory",
+      "inspect_inventory.equipment",
+      "inspect_inventory.item",
+      "inspect_inventory.window",
+      "manage_inventory.equip",
+      "manage_inventory.unequip",
+      "manage_inventory.hotbar",
+      "manage_inventory.transfer",
+      "manage_inventory.split",
+      "manage_inventory.swap",
+      "query_rules.items",
+      "query_rules.item",
+      "inspect_operations.list",
+      "inspect_operations.status",
+      "control_session.connect",
+      "control_session.disconnect",
+      "control_session.respawn",
+      "control_operations.cancel",
+      "control_operations.interrupt",
+      "control_operations.clear_pending",
+      "control_operations.stop_motion",
+      "control_motion.orient",
+      "control_motion.input",
+      "control_motion.jump",
+      "operate_block.interact",
+      "access_object.close",
+      "operate_workstation.craft",
+      "operate_workstation.smelt",
+      "operate_workstation.collect",
+      "wait_for.duration"
+    ],
+    "requiredChecks": [
+      "SRC-SCOPE",
+      "SRC-CONTENT",
+      "SRC-RIGHTS",
+      "SRC-QUALITY",
+      "SRC-BUILD",
+      "SRC-INSTALL",
+      "SRC-RECOVERY",
+      "SRC-REVIEW"
+    ],
+    "plannedCapabilities": [
+      "complete-game-synchronization",
+      "full-item-codec-and-inventory-transactions",
+      "physics-control-and-navigation",
+      "remaining-player-intents",
+      "web-events-and-manual-control",
+      "first-person-viewer",
+      "product-platform-and-game-acceptance"
+    ]
+  },
+  "completeProductAcceptance": false,
+  "version": "0.1.0"
+}

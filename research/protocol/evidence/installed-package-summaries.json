@@ -1,0 +1,2154 @@
+[
+  {
+    "path": "node_modules/@azure/msal-common",
+    "name": "@azure/msal-common",
+    "version": "14.16.1",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {
+      "node": ">=0.8.0"
+    },
+    "exports": {
+      "./browser": {
+        "import": {
+          "types": "./dist/index-browser.d.ts",
+          "default": "./dist/index-browser.mjs"
+        },
+        "require": {
+          "types": "./lib/types/index-browser.d.ts",
+          "default": "./lib/index-browser.cjs"
+        }
+      },
+      "./node": {
+        "import": {
+          "types": "./dist/index-node.d.ts",
+          "default": "./dist/index-node.mjs"
+        },
+        "require": {
+          "types": "./lib/types/index-node.d.ts",
+          "default": "./lib/index-node.cjs"
+        }
+      },
+      ".": {
+        "import": {
+          "types": "./dist/index.d.ts",
+          "default": "./dist/index.mjs"
+        },
+        "require": {
+          "types": "./lib/types/index.d.ts",
+          "default": "./lib/index.cjs"
+        }
+      },
+      "./package.json": "./package.json"
+    },
+    "main": "./lib/index.cjs",
+    "scripts": {
+      "clean": "shx rm -rf dist lib",
+      "clean:coverage": "rimraf ../../.nyc_output/*",
+      "lint": "eslint src --ext .ts",
+      "lint:fix": "npm run lint -- --fix",
+      "test": "jest",
+      "test:coverage": "jest --coverage",
+      "test:coverage:only": "npm run clean:coverage && npm run test:coverage",
+      "build:modules": "rollup -c --strictDeprecations --bundleConfigAsCjs",
+      "build:modules:watch": "rollup -cw --bundleConfigAsCjs",
+      "build": "npm run clean && npm run build:modules",
+      "build:all": "npm run build",
+      "prepack": "npm run build",
+      "metadata:check": "ts-node scripts/metadata.ts",
+      "format:check": "prettier --ignore-path .gitignore --check src test",
+      "format:fix": "prettier --ignore-path .gitignore --write src test",
+      "apiExtractor": "api-extractor run"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/@azure/msal-node",
+    "name": "@azure/msal-node",
+    "version": "2.16.3",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {
+      "node": ">=16"
+    },
+    "exports": {
+      ".": {
+        "import": {
+          "types": "./dist/index.d.ts",
+          "default": "./dist/index.mjs"
+        },
+        "require": {
+          "types": "./lib/types/index.d.ts",
+          "default": "./lib/msal-node.cjs"
+        }
+      },
+      "./package.json": "./package.json"
+    },
+    "main": "lib/msal-node.cjs",
+    "scripts": {
+      "build": "npm run clean && rollup -c --strictDeprecations --bundleConfigAsCjs",
+      "build:watch": "rollup -c --watch --strictDeprecations --bundleConfigAsCjs",
+      "clean": "shx rm -rf dist lib",
+      "test": "jest",
+      "test:watch": "jest --watch",
+      "test:coverage": "jest --coverage",
+      "lint": "eslint src --ext .ts",
+      "lint:fix": "npm run lint -- --fix",
+      "build:all": "cd ../.. && npm run build --workspace=@azure/msal-common --workspace=@azure/msal-node",
+      "prepack": "npm run build:all",
+      "format:check": "prettier --ignore-path .gitignore --check src test",
+      "format:fix": "prettier --ignore-path .gitignore --write src test",
+      "apiExtractor": "api-extractor run"
+    },
+    "dependencies": {
+      "@azure/msal-common": "14.16.1",
+      "jsonwebtoken": "^9.0.0",
+      "uuid": "^8.3.0"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/@types/node",
+    "name": "@types/node",
+    "version": "26.6.5",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "",
+    "scripts": {},
+    "dependencies": {
+      "undici-types": "~8.9.0"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/@types/node-rsa",
+    "name": "@types/node-rsa",
+    "version": "1.1.4",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "",
+    "scripts": {},
+    "dependencies": {
+      "@types/node": "*"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/@types/readable-stream",
+    "name": "@types/readable-stream",
+    "version": "4.0.25",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "",
+    "scripts": {},
+    "dependencies": {
+      "@types/node": "*"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/@xboxreplay/xboxlive-auth",
+    "name": "@xboxreplay/xboxlive-auth",
+    "version": "5.1.0",
+    "license": "Apache-2.0",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {
+      "node": ">=16.0.0"
+    },
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "require": "./dist/index.js"
+      }
+    },
+    "main": "./dist/index.js",
+    "scripts": {
+      "build": "npm run clean && tsc",
+      "clean": "rimraf ./dist",
+      "prepublishOnly": "npm run test && npm run build",
+      "test:integration": "jest --runInBand ./tests/integration",
+      "test:e2e": "touch .env.test && dotenv -e .env.test -- jest --runInBand ./tests/e2e",
+      "test": "npm run test:integration && npm run test:e2e",
+      "typecheck": "tsc --noEmit"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/abort-controller",
+    "name": "abort-controller",
+    "version": "3.0.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {
+      "node": ">=6.5"
+    },
+    "exports": null,
+    "main": "dist/abort-controller",
+    "scripts": {
+      "preversion": "npm test",
+      "version": "npm run -s build && git add dist/*",
+      "postversion": "git push && git push --tags",
+      "clean": "rimraf .nyc_output coverage",
+      "coverage": "opener coverage/lcov-report/index.html",
+      "lint": "eslint . --ext .ts",
+      "build": "run-s -s build:*",
+      "build:rollup": "rollup -c",
+      "build:dts": "dts-bundle-generator -o dist/abort-controller.d.ts src/abort-controller.ts && ts-node scripts/fix-dts",
+      "test": "run-s -s lint test:*",
+      "test:mocha": "nyc mocha test/*.ts",
+      "test:karma": "karma start --single-run",
+      "watch": "run-p -s watch:*",
+      "watch:mocha": "mocha test/*.ts --require ts-node/register --watch-extensions ts --watch --growl",
+      "watch:karma": "karma start --watch",
+      "codecov": "codecov"
+    },
+    "dependencies": {
+      "event-target-shim": "^5.0.0"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/aes-js",
+    "name": "aes-js",
+    "version": "3.1.2",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE.txt"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "./node_modules/.bin/nodeunit test/index.js"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/ajv",
+    "name": "ajv",
+    "version": "6.15.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "lib/ajv.js",
+    "scripts": {
+      "eslint": "eslint lib/{compile/,}*.js spec/{**/,}*.js scripts --ignore-pattern spec/JSON-Schema-Test-Suite",
+      "jshint": "jshint lib/{compile/,}*.js",
+      "lint": "npm run jshint && npm run eslint",
+      "test-spec": "mocha spec/{**/,}*.spec.js -R spec",
+      "test-fast": "AJV_FAST_TEST=true npm run test-spec",
+      "test-debug": "npm run test-spec -- --inspect-brk",
+      "test-cov": "nyc npm run test-spec",
+      "test-ts": "tsc --target ES5 --noImplicitAny --noEmit spec/typescript/index.ts",
+      "bundle": "del-cli dist && node ./scripts/bundle.js . Ajv pure_getters",
+      "bundle-beautify": "node ./scripts/bundle.js js-beautify",
+      "build": "del-cli lib/dotjs/*.js \"!lib/dotjs/index.js\" && node scripts/compile-dots.js",
+      "test-karma": "karma start",
+      "test-browser": "del-cli .browser && npm run bundle && scripts/prepare-tests && npm run test-karma",
+      "test-all": "npm run test-cov && if-node-version 10 npm run test-browser",
+      "test": "npm run lint && npm run build && npm run test-all",
+      "prepublish": "npm run build && npm run bundle",
+      "watch": "watch \"npm run build\" ./lib/dot"
+    },
+    "dependencies": {
+      "fast-deep-equal": "^3.1.1",
+      "fast-json-stable-stringify": "^2.0.0",
+      "json-schema-traverse": "^0.4.1",
+      "uri-js": "^4.2.2"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/asn1",
+    "name": "asn1",
+    "version": "0.2.3",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "lib/index.js",
+    "scripts": {
+      "test": "./node_modules/.bin/tap ./tst"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/base64-js",
+    "name": "base64-js",
+    "version": "1.5.1",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "build": "browserify -s base64js -r ./ | minify > base64js.min.js",
+      "lint": "standard",
+      "test": "npm run lint && npm run unit",
+      "unit": "tape test/*.js"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/buffer",
+    "name": "buffer",
+    "version": "6.0.3",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "perf": "browserify --debug perf/bracket-notation.js > perf/bundle.js && open perf/index.html",
+      "perf-node": "node perf/bracket-notation.js && node perf/concat.js && node perf/copy-big.js && node perf/copy.js && node perf/new-big.js && node perf/new.js && node perf/readDoubleBE.js && node perf/readFloatBE.js && node perf/readUInt32LE.js && node perf/slice.js && node perf/writeFloatBE.js",
+      "size": "browserify -r ./ | uglifyjs -c -m | gzip | wc -c",
+      "test": "standard && node ./bin/test.js",
+      "test-browser-old": "airtap -- test/*.js",
+      "test-browser-old-local": "airtap --local -- test/*.js",
+      "test-browser-new": "airtap -- test/*.js test/node/*.js",
+      "test-browser-new-local": "airtap --local -- test/*.js test/node/*.js",
+      "test-node": "tape test/*.js test/node/*.js",
+      "update-authors": "./bin/update-authors.sh"
+    },
+    "dependencies": {
+      "base64-js": "^1.3.1",
+      "ieee754": "^1.2.1"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/buffer-equal",
+    "name": "buffer-equal",
+    "version": "1.0.1",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {
+      "node": ">=0.4"
+    },
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "prepack": "npmignore --auto --commentLines=autogenerated",
+      "prepublish": "not-in-publish || npm run prepublishOnly",
+      "prepublishOnly": "safe-publish-latest",
+      "lint": "eslint --ext=js,mjs .",
+      "pretest": "npm run lint",
+      "tests-only": "tape 'test/**/*.js'",
+      "test": "npm run tests-only",
+      "posttest": "aud --production",
+      "version": "auto-changelog && git add CHANGELOG.md",
+      "postversion": "auto-changelog && git add CHANGELOG.md && git commit --no-edit --amend && git tag -f \"v$(node -e \"console.log(require('./package.json').version)\")\""
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/buffer-equal-constant-time",
+    "name": "buffer-equal-constant-time",
+    "version": "1.0.1",
+    "license": "BSD-3-Clause",
+    "licenseFiles": [
+      {
+        "path": "LICENSE.txt"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "mocha test.js"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/commander",
+    "name": "commander",
+    "version": "2.20.3",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index",
+    "scripts": {
+      "lint": "eslint index.js",
+      "test": "node test/run.js && npm run test-typings",
+      "test-typings": "tsc -p tsconfig.json"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/debug",
+    "name": "debug",
+    "version": "4.4.3",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {
+      "node": ">=6.0"
+    },
+    "exports": null,
+    "main": "./src/index.js",
+    "scripts": {
+      "lint": "xo",
+      "test": "npm run test:node && npm run test:browser && npm run lint",
+      "test:node": "mocha test.js test.node.js",
+      "test:browser": "karma start --single-run",
+      "test:coverage": "cat ./coverage/lcov.info | coveralls"
+    },
+    "dependencies": {
+      "ms": "^2.1.3"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/discontinuous-range",
+    "name": "discontinuous-range",
+    "version": "1.0.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "./node_modules/mocha/bin/mocha -R spec test/*-test.js"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/ecdsa-sig-formatter",
+    "name": "ecdsa-sig-formatter",
+    "version": "1.0.11",
+    "license": "Apache-2.0",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "src/ecdsa-sig-formatter.js",
+    "scripts": {
+      "check-style": "eslint .",
+      "pretest": "npm run check-style",
+      "test": "istanbul cover --root src _mocha -- spec",
+      "report-cov": "cat ./coverage/lcov.info | coveralls"
+    },
+    "dependencies": {
+      "safe-buffer": "^5.0.1"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/endian-toggle",
+    "name": "endian-toggle",
+    "version": "0.0.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "tap test/*.js"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/event-target-shim",
+    "name": "event-target-shim",
+    "version": "5.0.1",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {
+      "node": ">=6"
+    },
+    "exports": null,
+    "main": "dist/event-target-shim",
+    "scripts": {
+      "preversion": "npm test",
+      "version": "npm run build && git add dist/*",
+      "postversion": "git push && git push --tags",
+      "clean": "rimraf .nyc_output coverage",
+      "coverage": "nyc report --reporter lcov && opener coverage/lcov-report/index.html",
+      "lint": "eslint src test scripts --ext .js,.mjs",
+      "build": "rollup -c scripts/rollup.config.js",
+      "pretest": "npm run lint",
+      "test": "run-s test:*",
+      "test:mocha": "nyc --require ./scripts/babel-register mocha test/*.mjs",
+      "test:karma": "karma start scripts/karma.conf.js --single-run",
+      "watch": "run-p watch:*",
+      "watch:mocha": "mocha test/*.mjs --require ./scripts/babel-register --watch --watch-extensions js,mjs --growl",
+      "watch:karma": "karma start scripts/karma.conf.js --watch",
+      "codecov": "codecov"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/events",
+    "name": "events",
+    "version": "3.3.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {
+      "node": ">=0.8.x"
+    },
+    "exports": null,
+    "main": "./events.js",
+    "scripts": {
+      "test": "node tests/index.js",
+      "test:browsers": "airtap -- tests/index.js"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/fast-deep-equal",
+    "name": "fast-deep-equal",
+    "version": "3.1.3",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "eslint": "eslint *.js benchmark/*.js spec/*.js",
+      "build": "node build",
+      "benchmark": "npm i && npm run build && cd ./benchmark && npm i && node ./",
+      "test-spec": "mocha spec/*.spec.js -R spec",
+      "test-cov": "nyc npm run test-spec",
+      "test-ts": "tsc --target ES5 --noImplicitAny index.d.ts",
+      "test": "npm run build && npm run eslint && npm run test-ts && npm run test-cov",
+      "prepublish": "npm run build"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/fast-json-stable-stringify",
+    "name": "fast-json-stable-stringify",
+    "version": "2.1.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "eslint": "eslint index.js test",
+      "test-spec": "tape test/*.js",
+      "test": "npm run eslint && nyc npm run test-spec"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/ieee754",
+    "name": "ieee754",
+    "version": "1.2.1",
+    "license": "BSD-3-Clause",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "standard && npm run test-node && npm run test-browser",
+      "test-browser": "airtap -- test/*.js",
+      "test-browser-local": "airtap --local -- test/*.js",
+      "test-node": "tape test/*.js"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/json-schema-traverse",
+    "name": "json-schema-traverse",
+    "version": "0.4.1",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "eslint": "eslint index.js spec",
+      "test-spec": "mocha spec -R spec",
+      "test": "npm run eslint && nyc npm run test-spec"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/jsonwebtoken",
+    "name": "jsonwebtoken",
+    "version": "9.0.3",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {
+      "npm": ">=6",
+      "node": ">=12"
+    },
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "lint": "eslint .",
+      "coverage": "nyc mocha --use_strict",
+      "test": "mocha"
+    },
+    "dependencies": {
+      "jws": "^4.0.1",
+      "lodash.includes": "^4.3.0",
+      "lodash.isboolean": "^3.0.3",
+      "lodash.isinteger": "^4.0.4",
+      "lodash.isnumber": "^3.0.3",
+      "lodash.isplainobject": "^4.0.6",
+      "lodash.isstring": "^4.0.1",
+      "lodash.once": "^4.0.0",
+      "ms": "^2.1.1",
+      "semver": "^7.5.4"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/jwa",
+    "name": "jwa",
+    "version": "2.0.1",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "make test"
+    },
+    "dependencies": {
+      "buffer-equal-constant-time": "^1.0.1",
+      "ecdsa-sig-formatter": "1.0.11",
+      "safe-buffer": "^5.0.1"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/jws",
+    "name": "jws",
+    "version": "4.0.1",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "make test"
+    },
+    "dependencies": {
+      "jwa": "^2.0.1",
+      "safe-buffer": "^5.0.1"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/lodash.includes",
+    "name": "lodash.includes",
+    "version": "4.3.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": null,
+    "scripts": {
+      "test": "echo \"See https://travis-ci.org/lodash/lodash-cli for testing details.\""
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/lodash.isboolean",
+    "name": "lodash.isboolean",
+    "version": "3.0.3",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": null,
+    "scripts": {
+      "test": "echo \"See https://travis-ci.org/lodash/lodash-cli for testing details.\""
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/lodash.isinteger",
+    "name": "lodash.isinteger",
+    "version": "4.0.4",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": null,
+    "scripts": {
+      "test": "echo \"See https://travis-ci.org/lodash/lodash-cli for testing details.\""
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/lodash.isnumber",
+    "name": "lodash.isnumber",
+    "version": "3.0.3",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": null,
+    "scripts": {
+      "test": "echo \"See https://travis-ci.org/lodash/lodash-cli for testing details.\""
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/lodash.isplainobject",
+    "name": "lodash.isplainobject",
+    "version": "4.0.6",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": null,
+    "scripts": {
+      "test": "echo \"See https://travis-ci.org/lodash/lodash-cli for testing details.\""
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/lodash.isstring",
+    "name": "lodash.isstring",
+    "version": "4.0.1",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": null,
+    "scripts": {
+      "test": "echo \"See https://travis-ci.org/lodash/lodash-cli for testing details.\""
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/lodash.merge",
+    "name": "lodash.merge",
+    "version": "4.6.2",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": null,
+    "scripts": {
+      "test": "echo \"See https://travis-ci.org/lodash/lodash-cli for testing details.\""
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/lodash.once",
+    "name": "lodash.once",
+    "version": "4.1.1",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": null,
+    "scripts": {
+      "test": "echo \"See https://travis-ci.org/lodash/lodash-cli for testing details.\""
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/lodash.reduce",
+    "name": "lodash.reduce",
+    "version": "4.6.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": null,
+    "scripts": {
+      "test": "echo \"See https://travis-ci.org/lodash/lodash-cli for testing details.\""
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/macaddress",
+    "name": "macaddress",
+    "version": "0.5.4",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "node test.js"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/minecraft-data",
+    "name": "minecraft-data",
+    "version": "3.117.0",
+    "license": "MIT",
+    "licenseFiles": [],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "generate:types": "node typings/generate-typings.js",
+      "generate:data": "node ./bin/generate_data.js",
+      "test:types": "tsc typings/test-typings && node typings/test-typings.js",
+      "test": "npm run generate:types && npm run generate:data && npm run lint && npm run test:types && mocha",
+      "lint": "standard",
+      "prepare": "npm run generate:data && npm run generate:types",
+      "fix": "standard --fix"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/minecraft-folder-path",
+    "name": "minecraft-folder-path",
+    "version": "1.2.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "echo \"Error: no test specified\" && exit 1"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/minecraft-protocol",
+    "name": "minecraft-protocol",
+    "version": "1.68.0",
+    "license": "BSD-3-Clause",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {
+      "node": ">=22"
+    },
+    "exports": null,
+    "main": "src/index.js",
+    "scripts": {
+      "test": "npm run mochaTest",
+      "mochaTest": "mocha --recursive --reporter spec --exit",
+      "lint": "standard",
+      "fix": "standard --fix",
+      "pretest": "npm run lint",
+      "prepublishOnly": "cp docs/README.md README.md"
+    },
+    "dependencies": {
+      "@types/node-rsa": "^1.1.4",
+      "@types/readable-stream": "^4.0.0",
+      "aes-js": "^3.1.2",
+      "buffer-equal": "^1.0.0",
+      "debug": "^4.3.2",
+      "endian-toggle": "^0.0.0",
+      "lodash.merge": "^4.3.0",
+      "minecraft-data": "^3.109.0",
+      "minecraft-folder-path": "^1.2.0",
+      "node-fetch": "^2.6.1",
+      "node-rsa": "^0.4.2",
+      "prismarine-auth": "^3.1.1",
+      "prismarine-chat": "^1.10.0",
+      "prismarine-nbt": "^2.5.0",
+      "prismarine-realms": "^1.2.0",
+      "protodef": "^1.17.0",
+      "readable-stream": "^4.1.0",
+      "uuid-1345": "^1.0.1",
+      "yggdrasil": "^1.4.0"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/mojangson",
+    "name": "mojangson",
+    "version": "2.1.0",
+    "license": "MIT",
+    "licenseFiles": [],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "prepublish": "nearleyc grammar.ne -o grammar.js",
+      "test": "mocha --reporter spec",
+      "pretest": "npm run lint",
+      "lint": "standard",
+      "fix": "standard --fix"
+    },
+    "dependencies": {
+      "nearley": "^2.19.5"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/moo",
+    "name": "moo",
+    "version": "0.5.3",
+    "license": "BSD-3-Clause",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "moo.js",
+    "scripts": {
+      "test": "jest .",
+      "benchmark": "benchr test/benchmark.js",
+      "moo": "echo 'Mooooo!'"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/ms",
+    "name": "ms",
+    "version": "2.1.3",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "license.md"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "./index",
+    "scripts": {
+      "precommit": "lint-staged",
+      "lint": "eslint lib/* bin/*",
+      "test": "mocha tests.js"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/nearley",
+    "name": "nearley",
+    "version": "2.20.1",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE.txt"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "lib/nearley.js",
+    "scripts": {
+      "bootstrap": "mocha test/bootstrap.test.js && bin/nearleyc.js lib/nearley-language-bootstrapped.ne > tmp && mv tmp lib/nearley-language-bootstrapped.js && echo bootstrapped ok",
+      "benchmark": "benchr test/benchmark.js",
+      "test": "mocha test/*.test.js",
+      "doctoc": "doctoc --notitle README.md",
+      "profile": "bin/nearleyc.js test/grammars/parens.ne > test/grammars/parens.js && node test/profile.js"
+    },
+    "dependencies": {
+      "commander": "^2.19.0",
+      "moo": "^0.5.0",
+      "railroad-diagrams": "^1.0.0",
+      "randexp": "0.4.6"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/node-fetch",
+    "name": "node-fetch",
+    "version": "2.7.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE.md"
+      }
+    ],
+    "engines": {
+      "node": "4.x || >=6.0.0"
+    },
+    "exports": null,
+    "main": "lib/index.js",
+    "scripts": {
+      "build": "cross-env BABEL_ENV=rollup rollup -c",
+      "prepare": "npm run build",
+      "test": "cross-env BABEL_ENV=test mocha --require babel-register --throw-deprecation test/test.js",
+      "report": "cross-env BABEL_ENV=coverage nyc --reporter lcov --reporter text mocha -R spec test/test.js",
+      "coverage": "cross-env BABEL_ENV=coverage nyc --reporter json --reporter text mocha -R spec test/test.js && codecov -f coverage/coverage-final.json"
+    },
+    "dependencies": {
+      "whatwg-url": "^5.0.0"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {
+      "encoding": "^0.1.0"
+    },
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/node-rsa",
+    "name": "node-rsa",
+    "version": "0.4.2",
+    "license": "MIT",
+    "licenseFiles": [],
+    "engines": {},
+    "exports": null,
+    "main": "src/NodeRSA.js",
+    "scripts": {
+      "test": "grunt test"
+    },
+    "dependencies": {
+      "asn1": "0.2.3"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/prismarine-auth",
+    "name": "prismarine-auth",
+    "version": "3.1.1",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "mocha": "mocha test/*.test.js --reporter spec --exit",
+      "test": "npm run mocha",
+      "pretest": "npm run lint",
+      "lint": "standard",
+      "fix": "standard --fix"
+    },
+    "dependencies": {
+      "@azure/msal-node": "^2.0.2",
+      "@xboxreplay/xboxlive-auth": "^5.1.0",
+      "debug": "^4.3.3",
+      "smart-buffer": "^4.1.0",
+      "uuid-1345": "^1.0.2"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/prismarine-biome",
+    "name": "prismarine-biome",
+    "version": "1.4.0",
+    "license": "MIT",
+    "licenseFiles": [],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "npm run lint",
+      "fix": "standard --fix",
+      "lint": "standard"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {
+      "prismarine-registry": "^1.1.0"
+    },
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/prismarine-block",
+    "name": "prismarine-block",
+    "version": "1.23.0",
+    "license": "MIT",
+    "licenseFiles": [],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "mocha --reporter spec --exit",
+      "pretest": "npm run lint",
+      "fix": "standard --fix",
+      "lint": "standard"
+    },
+    "dependencies": {
+      "minecraft-data": "^3.38.0",
+      "prismarine-biome": "^1.1.0",
+      "prismarine-chat": "^1.5.0",
+      "prismarine-item": "^1.10.1",
+      "prismarine-nbt": "^2.0.0",
+      "prismarine-registry": "^1.1.0"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/prismarine-chat",
+    "name": "prismarine-chat",
+    "version": "1.13.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "mocha --reporter spec --exit",
+      "pretest": "npm run lint",
+      "lint": "standard",
+      "fix": "standard --fix"
+    },
+    "dependencies": {
+      "debug": "^4.3.2",
+      "mojangson": "^2.0.1",
+      "prismarine-nbt": "^2.0.0",
+      "prismarine-registry": "^1.4.0"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/prismarine-item",
+    "name": "prismarine-item",
+    "version": "1.18.0",
+    "license": "MIT",
+    "licenseFiles": [],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "mocha --reporter spec --exit",
+      "pretest": "npm run lint",
+      "fix": "standard --fix",
+      "lint": "standard"
+    },
+    "dependencies": {
+      "prismarine-nbt": "^2.0.0",
+      "prismarine-registry": "^1.4.0"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/prismarine-nbt",
+    "name": "prismarine-nbt",
+    "version": "2.8.0",
+    "license": "MIT",
+    "licenseFiles": [],
+    "engines": {},
+    "exports": null,
+    "main": "nbt",
+    "scripts": {
+      "test": "mocha --reporter spec",
+      "pretest": "npm run lint",
+      "lint": "standard",
+      "fix": "standard --fix"
+    },
+    "dependencies": {
+      "protodef": "^1.18.0"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/prismarine-realms",
+    "name": "prismarine-realms",
+    "version": "1.6.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "mocha --recursive --reporter spec --exit",
+      "pretest": "npm run lint",
+      "lint": "standard",
+      "fix": "standard --fix"
+    },
+    "dependencies": {
+      "debug": "^4.3.3",
+      "node-fetch": "^2.6.1"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/prismarine-registry",
+    "name": "prismarine-registry",
+    "version": "1.12.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "lib/index.js",
+    "scripts": {
+      "test": "mocha --reporter spec --bail --exit",
+      "pretest": "npm run lint",
+      "lint": "standard",
+      "fix": "standard --fix"
+    },
+    "dependencies": {
+      "minecraft-data": "^3.70.0",
+      "prismarine-block": "^1.17.1",
+      "prismarine-nbt": "^2.0.0"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/process",
+    "name": "process",
+    "version": "0.11.10",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {
+      "node": ">= 0.6.0"
+    },
+    "exports": null,
+    "main": "./index.js",
+    "scripts": {
+      "test": "mocha test.js",
+      "browser": "zuul --no-coverage --ui mocha-bdd --local 8080 -- test.js"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/protodef",
+    "name": "protodef",
+    "version": "1.19.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {
+      "node": ">=14"
+    },
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "lint": "standard",
+      "fix": "standard --fix",
+      "unit-test": "mocha --recursive --reporter spec",
+      "test": "npm run lint && npm run unit-test",
+      "benchmark": "mocha benchmark/benchmark_unified.js"
+    },
+    "dependencies": {
+      "lodash.reduce": "^4.6.0",
+      "protodef-validator": "^1.3.0",
+      "readable-stream": "^4.4.0"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/protodef-validator",
+    "name": "protodef-validator",
+    "version": "1.5.0",
+    "license": "MIT",
+    "licenseFiles": [],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "node example.js"
+    },
+    "dependencies": {
+      "ajv": "^6.5.4"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/punycode",
+    "name": "punycode",
+    "version": "2.3.1",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE-MIT.txt"
+      }
+    ],
+    "engines": {
+      "node": ">=6"
+    },
+    "exports": null,
+    "main": "punycode.js",
+    "scripts": {
+      "test": "mocha tests",
+      "build": "node scripts/prepublish.js"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/railroad-diagrams",
+    "name": "railroad-diagrams",
+    "version": "1.0.0",
+    "license": "CC0-1.0",
+    "licenseFiles": [],
+    "engines": {},
+    "exports": null,
+    "main": "railroad-diagrams.js",
+    "scripts": {},
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/randexp",
+    "name": "randexp",
+    "version": "0.4.6",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {
+      "node": ">=0.12"
+    },
+    "exports": null,
+    "main": "./lib/randexp.js",
+    "scripts": {
+      "version": "gulp build && git add build",
+      "test": "istanbul cover node_modules/.bin/_mocha -- test/*-test.js"
+    },
+    "dependencies": {
+      "discontinuous-range": "1.0.0",
+      "ret": "~0.1.10"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/readable-stream",
+    "name": "readable-stream",
+    "version": "4.8.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {
+      "node": "^12.22.0 || ^14.17.0 || >=16.0.0"
+    },
+    "exports": null,
+    "main": "lib/ours/index.js",
+    "scripts": {
+      "build": "node build/build.mjs 18.19.0",
+      "postbuild": "prettier -w lib test",
+      "test": "tap --rcfile=./tap.yml test/parallel/test-*.js test/ours/test-*.js",
+      "test:prepare": "node test/browser/runner-prepare.mjs",
+      "test:browsers": "node test/browser/runner-browser.mjs",
+      "test:bundlers": "node test/browser/runner-node.mjs",
+      "test:readable-stream-only": "node readable-stream-test/runner-prepare.mjs",
+      "coverage": "c8 -c ./c8.json tap --rcfile=./tap.yml test/parallel/test-*.js test/ours/test-*.js",
+      "format": "prettier -w src lib test",
+      "test:format": "prettier -c src lib test",
+      "lint": "eslint src"
+    },
+    "dependencies": {
+      "abort-controller": "^3.0.0",
+      "buffer": "^6.0.3",
+      "events": "^3.3.0",
+      "process": "^0.11.10",
+      "string_decoder": "^1.3.0"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/ret",
+    "name": "ret",
+    "version": "0.1.15",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {
+      "node": ">=0.12"
+    },
+    "exports": null,
+    "main": "./lib/index.js",
+    "scripts": {
+      "test": "istanbul cover vows -- --spec test/*-test.js"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/safe-buffer",
+    "name": "safe-buffer",
+    "version": "5.2.1",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "standard && tape test/*.js"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/semver",
+    "name": "semver",
+    "version": "7.8.5",
+    "license": "ISC",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {
+      "node": ">=10"
+    },
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "tap",
+      "snap": "tap",
+      "lint": "npm run eslint",
+      "postlint": "template-oss-check",
+      "lintfix": "npm run eslint -- --fix",
+      "posttest": "npm run lint",
+      "template-oss-apply": "template-oss-apply --force",
+      "eslint": "eslint \"**/*.{js,cjs,ts,mjs,jsx,tsx}\""
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/smart-buffer",
+    "name": "smart-buffer",
+    "version": "4.2.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {
+      "node": ">= 6.0.0",
+      "npm": ">= 3.0.0"
+    },
+    "exports": null,
+    "main": "build/smartbuffer.js",
+    "scripts": {
+      "prepublish": "npm install -g typescript && npm run build",
+      "test": "NODE_ENV=test mocha --recursive --require ts-node/register test/**/*.ts",
+      "coverage": "NODE_ENV=test nyc npm test",
+      "coveralls": "NODE_ENV=test nyc npm test && nyc report --reporter=text-lcov | coveralls",
+      "lint": "tslint --type-check --project tsconfig.json 'src/**/*.ts'",
+      "build": "tsc -p ./"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/string_decoder",
+    "name": "string_decoder",
+    "version": "1.3.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "lib/string_decoder.js",
+    "scripts": {
+      "test": "tap test/parallel/*.js && node test/verify-dependencies",
+      "ci": "tap test/parallel/*.js test/ours/*.js --tap | tee test.tap && node test/verify-dependencies.js"
+    },
+    "dependencies": {
+      "safe-buffer": "~5.2.0"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/tr46",
+    "name": "tr46",
+    "version": "0.0.3",
+    "license": "MIT",
+    "licenseFiles": [],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "mocha",
+      "pretest": "node scripts/getLatestUnicodeTests.js",
+      "prepublish": "node scripts/generateMappingTable.js"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/undici-types",
+    "name": "undici-types",
+    "version": "8.9.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": null,
+    "scripts": {},
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/uri-js",
+    "name": "uri-js",
+    "version": "4.4.1",
+    "license": "BSD-2-Clause",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "dist/es5/uri.all.js",
+    "scripts": {
+      "build:esnext": "tsc",
+      "build:es5": "rollup -c && cp dist/esnext/uri.d.ts dist/es5/uri.all.d.ts && npm run build:es5:fix-sourcemap",
+      "build:es5:fix-sourcemap": "sorcery -i dist/es5/uri.all.js",
+      "build:es5:min": "uglifyjs dist/es5/uri.all.js --support-ie8 --output dist/es5/uri.all.min.js --in-source-map dist/es5/uri.all.js.map --source-map uri.all.min.js.map --comments --compress --mangle --pure-funcs merge subexp && mv uri.all.min.js.map dist/es5/ && cp dist/es5/uri.all.d.ts dist/es5/uri.all.min.d.ts",
+      "build": "npm run build:esnext && npm run build:es5 && npm run build:es5:min",
+      "clean": "rm -rf dist",
+      "test": "mocha -u mocha-qunit-ui dist/es5/uri.all.js tests/tests.js"
+    },
+    "dependencies": {
+      "punycode": "^2.1.0"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/uuid",
+    "name": "uuid",
+    "version": "11.1.1",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE.md"
+      }
+    ],
+    "engines": {},
+    "exports": {
+      ".": {
+        "node": {
+          "import": "./dist/esm/index.js",
+          "require": "./dist/cjs/index.js"
+        },
+        "browser": {
+          "import": "./dist/esm-browser/index.js",
+          "require": "./dist/cjs-browser/index.js"
+        },
+        "default": "./dist/esm-browser/index.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "main": "./dist/cjs/index.js",
+    "scripts": {
+      "build": "./scripts/build.sh",
+      "build:watch": "tsc --watch -p tsconfig.esm.json",
+      "bundlewatch": "npm run pretest:browser && bundlewatch --config bundlewatch.config.json",
+      "docs:diff": "npm run docs && git diff --quiet README.md",
+      "docs": "npm run build && npx runmd --output=README.md README_js.md",
+      "eslint:check": "eslint src/ test/ examples/ *.[jt]s",
+      "eslint:fix": "eslint --fix src/ test/ examples/ *.[jt]s",
+      "examples:browser:rollup:build": "cd examples/browser-rollup && npm run build",
+      "examples:browser:webpack:build": "cd examples/browser-webpack && npm run build",
+      "examples:node:commonjs:test": "cd examples/node-commonjs && npm test",
+      "examples:node:esmodules:test": "cd examples/node-esmodules && npm test",
+      "examples:node:jest:test": "cd examples/node-jest && npm test",
+      "examples:node:typescript:test": "cd examples/typescript && npm test",
+      "lint": "npm run eslint:check && npm run prettier:check",
+      "md": "runmd --watch --output=README.md README_js.md",
+      "prepack": "npm run build -- --no-pack",
+      "prepare": "husky",
+      "prepublishOnly": "npm run build",
+      "pretest:benchmark": "npm run build",
+      "pretest:browser": "./scripts/iodd && npm run build && npm-run-all --parallel examples:browser:**",
+      "pretest:node": "npm run build",
+      "pretest": "npm run build",
+      "prettier:check": "prettier --check .",
+      "prettier:fix": "prettier --write .",
+      "release": "standard-version --no-verify",
+      "test:benchmark": "cd examples/benchmark && npm test",
+      "test:browser": "wdio run ./wdio.conf.js",
+      "test:node": "npm-run-all --parallel examples:node:**",
+      "test:watch": "node --test --enable-source-maps --watch dist/esm/test/*.js",
+      "test": "node --test --enable-source-maps dist/esm/test/*.js"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/uuid-1345",
+    "name": "uuid-1345",
+    "version": "1.0.2",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "index.js",
+    "scripts": {
+      "test": "gulp test"
+    },
+    "dependencies": {
+      "macaddress": "^0.5.1"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/webidl-conversions",
+    "name": "webidl-conversions",
+    "version": "3.0.1",
+    "license": "BSD-2-Clause",
+    "licenseFiles": [
+      {
+        "path": "LICENSE.md"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "lib/index.js",
+    "scripts": {
+      "test": "mocha test/*.js"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/whatwg-url",
+    "name": "whatwg-url",
+    "version": "5.0.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE.txt"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "lib/public-api.js",
+    "scripts": {
+      "build": "node scripts/transform.js && node scripts/convert-idl.js",
+      "coverage": "istanbul cover node_modules/mocha/bin/_mocha",
+      "lint": "eslint .",
+      "prepublish": "npm run build",
+      "pretest": "node scripts/get-latest-platform-tests.js && npm run build",
+      "test": "mocha"
+    },
+    "dependencies": {
+      "tr46": "~0.0.3",
+      "webidl-conversions": "^3.0.0"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/yggdrasil",
+    "name": "yggdrasil",
+    "version": "1.8.0",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE"
+      }
+    ],
+    "engines": {},
+    "exports": null,
+    "main": "./src/index.js",
+    "scripts": {
+      "test": "mocha -R spec",
+      "pretest": "npm run lint",
+      "lint": "standard",
+      "fix": "standard --fix"
+    },
+    "dependencies": {
+      "node-fetch": "^2.6.1",
+      "uuid": "^10.0.0"
+    },
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  },
+  {
+    "path": "node_modules/yggdrasil/node_modules/uuid",
+    "name": "uuid",
+    "version": "11.1.1",
+    "license": "MIT",
+    "licenseFiles": [
+      {
+        "path": "LICENSE.md"
+      }
+    ],
+    "engines": {},
+    "exports": {
+      ".": {
+        "node": {
+          "import": "./dist/esm/index.js",
+          "require": "./dist/cjs/index.js"
+        },
+        "browser": {
+          "import": "./dist/esm-browser/index.js",
+          "require": "./dist/cjs-browser/index.js"
+        },
+        "default": "./dist/esm-browser/index.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "main": "./dist/cjs/index.js",
+    "scripts": {
+      "build": "./scripts/build.sh",
+      "build:watch": "tsc --watch -p tsconfig.esm.json",
+      "bundlewatch": "npm run pretest:browser && bundlewatch --config bundlewatch.config.json",
+      "docs:diff": "npm run docs && git diff --quiet README.md",
+      "docs": "npm run build && npx runmd --output=README.md README_js.md",
+      "eslint:check": "eslint src/ test/ examples/ *.[jt]s",
+      "eslint:fix": "eslint --fix src/ test/ examples/ *.[jt]s",
+      "examples:browser:rollup:build": "cd examples/browser-rollup && npm run build",
+      "examples:browser:webpack:build": "cd examples/browser-webpack && npm run build",
+      "examples:node:commonjs:test": "cd examples/node-commonjs && npm test",
+      "examples:node:esmodules:test": "cd examples/node-esmodules && npm test",
+      "examples:node:jest:test": "cd examples/node-jest && npm test",
+      "examples:node:typescript:test": "cd examples/typescript && npm test",
+      "lint": "npm run eslint:check && npm run prettier:check",
+      "md": "runmd --watch --output=README.md README_js.md",
+      "prepack": "npm run build -- --no-pack",
+      "prepare": "husky",
+      "prepublishOnly": "npm run build",
+      "pretest:benchmark": "npm run build",
+      "pretest:browser": "./scripts/iodd && npm run build && npm-run-all --parallel examples:browser:**",
+      "pretest:node": "npm run build",
+      "pretest": "npm run build",
+      "prettier:check": "prettier --check .",
+      "prettier:fix": "prettier --write .",
+      "release": "standard-version --no-verify",
+      "test:benchmark": "cd examples/benchmark && npm test",
+      "test:browser": "wdio run ./wdio.conf.js",
+      "test:node": "npm-run-all --parallel examples:node:**",
+      "test:watch": "node --test --enable-source-maps --watch dist/esm/test/*.js",
+      "test": "node --test --enable-source-maps dist/esm/test/*.js"
+    },
+    "dependencies": {},
+    "optionalDependencies": {},
+    "peerDependencies": {},
+    "os": null,
+    "cpu": null
+  }
+]

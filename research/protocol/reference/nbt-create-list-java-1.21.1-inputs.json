@@ -1,0 +1,116 @@
+[
+  {
+    "name": "empty",
+    "input": []
+  },
+  {
+    "name": "bytes",
+    "input": [
+      "1b",
+      "2b"
+    ]
+  },
+  {
+    "name": "ints",
+    "input": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "name": "longs",
+    "input": [
+      "1L",
+      "2L"
+    ]
+  },
+  {
+    "name": "shorts",
+    "input": [
+      "1s",
+      "2s"
+    ]
+  },
+  {
+    "name": "floats",
+    "input": [
+      "1f",
+      "2f"
+    ]
+  },
+  {
+    "name": "strings",
+    "input": [
+      "\"a\"",
+      "\"b\""
+    ]
+  },
+  {
+    "name": "compounds.marker",
+    "input": [
+      "{}",
+      "$marker"
+    ]
+  },
+  {
+    "name": "mixed.byteInt",
+    "input": [
+      "1b",
+      "2"
+    ]
+  },
+  {
+    "name": "mixed.stringCompound",
+    "input": [
+      "\"a\"",
+      "{x:1}"
+    ]
+  },
+  {
+    "name": "mixed.markerCompound",
+    "input": [
+      "$marker",
+      "2"
+    ]
+  },
+  {
+    "name": "byteArrays",
+    "input": [
+      "[B;1b]",
+      "[B;2b]"
+    ]
+  },
+  {
+    "name": "lists",
+    "input": [
+      "[1]",
+      "[2]"
+    ]
+  },
+  {
+    "name": "end.first",
+    "input": [
+      "$end"
+    ]
+  },
+  {
+    "name": "end.afterInt",
+    "input": [
+      "1",
+      "$end"
+    ]
+  },
+  {
+    "name": "null.first",
+    "input": [
+      "$null"
+    ]
+  },
+  {
+    "name": "null.afterInt",
+    "input": [
+      "1",
+      "$null"
+    ]
+  }
+]

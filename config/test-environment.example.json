@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 2,
+  "kind": "testEnvironmentManifest",
+  "mode": "disabled",
+  "environmentRef": "example-test-environment",
+  "authorization": {
+    "status": "pending",
+    "approvalRef": null,
+    "worldMutationAllowed": false,
+    "faultInjectionAllowed": false
+  },
+  "server": {
+    "endpoint": {
+      "host": "example.invalid",
+      "port": 25565
+    },
+    "edition": "java",
+    "gameVersion": "1.21.1",
+    "protocol": 767,
+    "auth": "offline",
+    "distribution": "vanilla",
+    "build": null,
+    "artifactSha256": null,
+    "configurationSha256": null,
+    "java": {
+      "major": 21,
+      "vendor": null,
+      "runtimeVersion": null
+    },
+    "controllerSecretRef": "env:CRAFTBODY_TEST_CONTROLLER",
+    "marker": {
+      "key": "craftbodyTestEnvironment",
+      "value": "example-test-environment"
+    },
+    "plugins": []
+  },
+  "world": {
+    "worldRef": "example-disposable-world",
+    "dedicated": true,
+    "disposable": true,
+    "marker": {
+      "key": "craftbodyTestWorld",
+      "value": "example-disposable-world"
+    },
+    "seed": null,
+    "dimensions": [
+      "minecraft:overworld",
+      "minecraft:the_nether",
+      "minecraft:the_end"
+    ],
+    "rules": {
+      "difficulty": "normal",
+      "doDaylightCycle": false,
+      "mobGriefing": false,
+      "pvp": false
+    }
+  },
+  "isolation": {
+    "excludedWorldRefs": [
+      "example-daily-world"
+    ],
+    "excludedUsernames": [
+      "DailyPlayer"
+    ],
+    "excludedEndpoints": [
+      {
+        "host": "daily.invalid",
+        "port": 25565
+      }
+    ],
+    "leaseScope": "exclusiveEnvironment"
+  },
+  "accounts": [
+    {
+      "accountRef": "actor-a",
+      "username": "CraftTestA",
+      "credentialRef": null,
+      "authorizationRef": null,
+      "exclusiveLeaseRef": null
+    },
+    {
+      "accountRef": "actor-b",
+      "username": "CraftTestB",
+      "credentialRef": null,
+      "authorizationRef": null,
+      "exclusiveLeaseRef": null
+    }
+  ],
+  "fixtures": [
+    {
+      "fixtureRef": "dig-place-fixture",
+      "worldRef": "example-disposable-world",
+      "dimension": "minecraft:overworld",
+      "region": {
+        "min": {
+          "x": 0,
+          "y": 60,
+          "z": 0
+        },
+        "max": {
+          "x": 16,
+          "y": 80,
+          "z": 16
+        }
+      },
+      "initialState": {
+        "artifactRef": "dig-place-initial-state",
+        "sha256": null
+      },
+      "requiredCheckCategories": [
+        "environment",
+        "effect",
+        "isolation",
+        "safety",
+        "reset",
+        "cleanup"
+      ],
+      "reset": {
+        "strategy": "recreateDisposableWorld",
+        "procedureRef": "recreate-dig-place-world",
+        "snapshot": null,
+        "timeoutMs": null,
+        "requiresNoActiveActors": true,
+        "postAssertionRefs": [
+          "fixture-restored",
+          "resources-released"
+        ],
+        "onFailure": "quarantineEnvironment"
+      },
+      "assertions": [
+        {
+          "assertionRef": "environment-matches",
+          "category": "environment",
+          "confirmation": "stateMatch",
+          "allowedSources": [
+            "serverState"
+          ]
+        },
+        {
+          "assertionRef": "block-and-inventory-confirmed",
+          "category": "effect",
+          "confirmation": "stateDelta",
+          "allowedSources": [
+            "serverState"
+          ]
+        },
+        {
+          "assertionRef": "other-actor-unchanged",
+          "category": "isolation",
+          "confirmation": "stateMatch",
+          "allowedSources": [
+            "serverState"
+          ]
+        },
+        {
+          "assertionRef": "movement-and-cancel-safe",
+          "category": "safety",
+          "confirmation": "stateMatch",
+          "allowedSources": [
+            "serverState"
+          ]
+        },
+        {
+          "assertionRef": "fixture-restored",
+          "category": "reset",
+          "confirmation": "stateMatch",
+          "allowedSources": [
+            "serverState"
+          ]
+        },
+        {
+          "assertionRef": "resources-released",
+          "category": "cleanup",
+          "confirmation": "runtimeInvariant",
+          "allowedSources": [
+            "runtimeState"
+          ]
+        }
+      ]
+    }
+  ],
+  "faults": [
+    {
+      "faultRef": "disconnect-after-send",
+      "fixtureRef": "dig-place-fixture",
+      "accountRef": "actor-a",
+      "kind": "networkDisconnect",
+      "phase": "afterWriteSent",
+      "isolation": "dedicatedEnvironment",
+      "recoveryFixtureRef": "dig-place-fixture",
+      "expectedAssertionRefs": [
+        "block-and-inventory-confirmed",
+        "other-actor-unchanged",
+        "resources-released"
+      ]
+    }
+  ],
+  "measurement": {
+    "enabled": false,
+    "freezeBeforeRun": true,
+    "warmupMs": null,
+    "durationMs": null,
+    "repetitions": null,
+    "loads": [
+      {
+        "loadRef": "single-bot",
+        "accountRefs": [
+          "actor-a"
+        ],
+        "viewers": 0,
+        "entities": 0,
+        "loadedChunks": 1,
+        "mapRadiusBlocks": 16,
+        "scenarioRefs": [
+          "dig-place-fixture"
+        ]
+      },
+      {
+        "loadRef": "multi-bot-viewer",
+        "accountRefs": [
+          "actor-a",
+          "actor-b"
+        ],
+        "viewers": 2,
+        "entities": 0,
+        "loadedChunks": 1,
+        "mapRadiusBlocks": 16,
+        "scenarioRefs": [
+          "dig-place-fixture"
+        ]
+      }
+    ],
+    "latency": {
+      "accepted": {
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null
+      },
+      "effectConfirmation": {
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null
+      },
+      "stopSettlement": {
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null
+      },
+      "observation": {
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null
+      },
+      "lateSnapshot": {
+        "p50Ms": null,
+        "p95Ms": null,
+        "p99Ms": null
+      }
+    },
+    "limits": {
+      "rssBytes": null,
+      "cpuPercent": null,
+      "bufferedBytes": null,
+      "eventLoopP99Ms": null,
+      "serverTickP99Ms": null,
+      "allowedRegressionPercent": null,
+      "minSuccessRatio": null,
+      "maxUnknownRatio": null
+    }
+  },
+  "safety": {
+    "movementProgress": {
+      "windowMs": 2000,
+      "minimumDisplacementBlocks": 0.5
+    },
+    "navigationPolicy": "capabilityAndTravelCost",
+    "pausePolicy": "verifiedWorkWithinParentDeadline",
+    "maxInputDurationMs": 250,
+    "cancelPolicy": "settleOrIsolateBeforeRelease",
+    "effectConfirmation": "serverState",
+    "repeatPolicy": "deduplicateWrites"
+  },
+  "evidence": {
+    "schemaRef": "urn:craftbody:test-environment:2#/$defs/RunEvidence",
+    "outputRootRef": "test-run-artifacts",
+    "includeRequests": true,
+    "includeObservations": true,
+    "retainSecrets": false
+  }
+}

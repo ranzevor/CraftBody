@@ -1,0 +1,116 @@
+[
+  {
+    "path": "bench/compiled_nbt.js",
+    "bytes": 2355,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "compiler-compound.js",
+    "bytes": 1340,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "compiler-tagname.js",
+    "bytes": 551,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "compound.js",
+    "bytes": 1310,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "HISTORY.md",
+    "bytes": 3529,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "nbt.js",
+    "bytes": 7986,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "optional.js",
+    "bytes": 1552,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "sample/bigtest.js",
+    "bytes": 14407,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "sample/builderExample.js",
+    "bytes": 455,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "sample/readmeExample.js",
+    "bytes": 737,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "sample/sample.js",
+    "bytes": 380,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "sample/sampleLE.js",
+    "bytes": 273,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "test/datatypes.js",
+    "bytes": 4704,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "test/equal.js",
+    "bytes": 3595,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "test/nbt-cross-encode.js",
+    "bytes": 1404,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "test/nbt-spec.js",
+    "bytes": 3748,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "test/protodef.js",
+    "bytes": 155,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "typings/index.d.ts",
+    "bytes": 5634,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "typings/tag-type.js",
+    "bytes": 283,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  }
+]

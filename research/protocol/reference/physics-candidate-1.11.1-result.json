@@ -1,0 +1,101 @@
+{
+  "candidate": {
+    "name": "prismarine-physics",
+    "version": "1.11.1",
+    "entries": [
+      "Physics",
+      "PlayerState",
+      "simulatePlayer"
+    ]
+  },
+  "referenceId": "diagonal-z-first",
+  "input": {
+    "bounds": {
+      "minX": -0.3,
+      "minY": 0,
+      "minZ": -0.3,
+      "maxX": 0.3,
+      "maxY": 1.8,
+      "maxZ": 0.3
+    },
+    "movement": {
+      "x": 1,
+      "y": 0,
+      "z": 2
+    },
+    "shapes": [
+      {
+        "coordinates": {
+          "x": [
+            0.4,
+            1
+          ],
+          "y": [
+            0,
+            1
+          ],
+          "z": [
+            0.4,
+            1
+          ]
+        },
+        "boxes": [
+          {
+            "minX": 0.4,
+            "minY": 0,
+            "minZ": 0.4,
+            "maxX": 1,
+            "maxY": 1,
+            "maxZ": 1
+          }
+        ]
+      }
+    ],
+    "stepShapes": [
+      {
+        "coordinates": {
+          "x": [
+            0.4,
+            1
+          ],
+          "y": [
+            0,
+            1
+          ],
+          "z": [
+            0.4,
+            1
+          ]
+        },
+        "boxes": [
+          {
+            "minX": 0.4,
+            "minY": 0,
+            "minZ": 0.4,
+            "maxX": 1,
+            "maxY": 1,
+            "maxZ": 1
+          }
+        ]
+      }
+    ],
+    "stepHeight": 0,
+    "onGround": false
+  },
+  "actual": {
+    "x": 1,
+    "y": 0,
+    "z": 0.10000000000000003
+  },
+  "official": {
+    "x": 1,
+    "y": 0,
+    "z": 2
+  },
+  "defaults": {
+    "width": 0.6,
+    "height": 1.8,
+    "stepHeight": 0.6,
+    "gravity": 0.08
+  }
+}

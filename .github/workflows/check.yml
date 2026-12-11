@@ -1,0 +1,52 @@
+name: 工程检查
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: 获取当前提交源码
+        shell: pwsh
+        env:
+          ARCHIVE_TOKEN: ${{ github.token }}
+          ARCHIVE_REPOSITORY: ${{ github.repository }}
+          ARCHIVE_REF: ${{ github.sha }}
+        run: |
+          $sourceArchive = Join-Path $env:RUNNER_TEMP 'craftbody-source.tar.gz'
+          $sourceUrl = "https://api.github.com/repos/$env:ARCHIVE_REPOSITORY/tarball/$env:ARCHIVE_REF"
+          Invoke-WebRequest -Uri $sourceUrl -Headers @{ Authorization = "Bearer $env:ARCHIVE_TOKEN"; 'X-GitHub-Api-Version' = '2022-11-28' } -OutFile $sourceArchive
+          tar -xzf $sourceArchive --strip-components=1 -C $env:GITHUB_WORKSPACE
+          if ($LASTEXITCODE -ne 0) { throw '源码归档展开失败' }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm --version
+      - run: npm ci --ignore-scripts
+      - name: 检查公开源码与类型
+        run: npm run typecheck
+      - run: npm run validate
+      - name: 验证不依赖官方物品表的源码、协议和业务契约
+        run: >-
+          node --test --test-concurrency=1
+          tests/action-context.test.js tests/action-queue.test.js tests/block-collision-query.test.js
+          tests/block-rules.test.js tests/bot-session.test.js tests/chunk-world.test.js tests/component-*.test.js
+          tests/control-arbiter.test.js tests/configuration*.test.js tests/contracts.test.js
+          tests/delivery-content.test.js tests/documentation-links.test.js tests/effect-ledger.test.js
+          tests/frame-transport.test.js tests/migration-matrix.test.js tests/module-boundaries.test.js
+          tests/packet-*.test.js tests/player-physics-owner.test.js tests/registry-*.test.js
+          tests/secret-reference.test.js tests/slot-wire-semantics.test.js tests/source-*.test.js
+          tests/viewer-*.test.js tests/web-authorization.test.js tests/web-build.test.js tests/wire-*.test.js
+      - name: 验证无本地物品表的生产安装和生成提示
+        run: npm run --silent check:install
+      - run: npm --prefix research/protocol ci --ignore-scripts --no-audit --no-fund
+      - run: node research/protocol/license-notices/archive-licenses.mjs --verify
+      - run: node --test --test-concurrency=1 research/protocol/fixtures/packet-metadata-semantics.test.mjs research/protocol/fixtures/packet-slot-semantics.test.mjs research/protocol/fixtures/packet-particle-semantics.test.mjs research/protocol/fixtures/minecraft-connection-driver.test.mjs

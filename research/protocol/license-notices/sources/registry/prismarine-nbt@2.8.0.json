@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "registryUrl": "https://registry.npmjs.org/prismarine-nbt/2.8.0",
+  "package": {
+    "name": "prismarine-nbt",
+    "version": "2.8.0",
+    "license": "MIT",
+    "publicEntry": "nbt",
+    "typeEntry": "./typings/index.d.ts"
+  },
+  "distribution": {
+    "lockPath": "node_modules/prismarine-nbt",
+    "tarball": "https://registry.npmjs.org/prismarine-nbt/-/prismarine-nbt-2.8.0.tgz",
+    "fileCount": 33,
+    "unpackedSize": 1088749
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prismarinejs/prismarine-nbt.git"
+  },
+  "dependencies": {
+    "protodef": "^1.18.0"
+  },
+  "peerDependencies": {}
+}

@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "gameVersion": "1.21.1",
+  "protocolVersion": 767,
+  "dataVersion": 3955,
+  "scope": "Item.getDescriptionId基础物品名称的官方en_us/zh_cn翻译；不渲染实时堆栈的动态名称",
+  "items": 1333,
+  "versionMetadata": {
+    "bytes": 38408,
+    "sha1": "cedfc3b6dcbca34e2b478d498bf1d56a8fa2f404",
+    "sha256": "ed3202642cdaf1a18b50ccf0bded72fc7568d8e03ab416fbcc3cbb32c87704e2"
+  },
+  "assetIndex": {
+    "bytes": 449557,
+    "sha1": "00551f206ccb65cb965fd0aebc14d22cda282db7",
+    "sha256": "800ccf7d04048aabde3e6a98feb5eb63a97fcfe7ac33ae3d4872bbf1530e2709",
+    "url": "https://piston-meta.mojang.com/v1/packages/00551f206ccb65cb965fd0aebc14d22cda282db7/17.json"
+  },
+  "client": {
+    "bytes": 26836906,
+    "sha1": "30c73b1c5da787909b2f73340419fdf13b9def88",
+    "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99"
+  },
+  "english": {
+    "bytes": 434381,
+    "sha1": "7b78a6b37e77dcd1a4f0b06fd484ef95be27d3ad",
+    "sha256": "0e124270d9beb3fa80ef98a0d8eefaecee6b87db6416ab55ba286f2525ae0201",
+    "jarEntry": "assets/minecraft/lang/en_us.json"
+  },
+  "chinese": {
+    "bytes": 555676,
+    "sha1": "3c1a6e6c941c547d2ec8b6990c8201d6585e3d59",
+    "sha256": "f3d1ae6e1a16655739f8e2ae28ba77c31b2f7138d725abf7979d044b3235ad2f",
+    "url": "https://resources.download.minecraft.net/3c/3c1a6e6c941c547d2ec8b6990c8201d6585e3d59",
+    "assetKey": "minecraft/lang/zh_cn.json"
+  },
+  "additionalLanguageInputs": [
+    {
+      "assetIndex": {
+        "bytes": 449557,
+        "sha1": "6ae5eb70fe411facbb5c6c66003475c07a251a76",
+        "sha256": "cae6cd673ef05f3ad8012d9429cfa871f643f39d8fa350b7af9e55f625279ba3",
+        "url": "https://piston-meta.mojang.com/v1/packages/6ae5eb70fe411facbb5c6c66003475c07a251a76/17.json"
+      },
+      "chinese": {
+        "bytes": 554936,
+        "sha1": "6e909a6e69fbc5a1d5e94977f14d79dcff1d1e1e",
+        "sha256": "c0a798d26747e8b81cce2a7bc6ff3e945acd50bb70520132d15bd3ca58de70b6",
+        "assetKey": "minecraft/lang/zh_cn.json"
+      }
+    },
+    {
+      "versionMetadata": {
+        "bytes": 38472,
+        "sha1": "c3450e3aea95635510c29b470bb2b720023876e5",
+        "sha256": "c777c905e70200bf7320364d9478b6c069c5599c348cbb22498b9d79e7f2faab",
+        "url": "https://piston-meta.mojang.com/v1/packages/c3450e3aea95635510c29b470bb2b720023876e5/1.21.1.json"
+      },
+      "assetIndex": {
+        "bytes": 449757,
+        "sha1": "8d51ecfd7ea11496c9b5a878e25f9d8ea111a518",
+        "sha256": "e46f30200ee59d5b637ddd5d022cc01ac2c637652d5d08f5cbf251b42c287ed2",
+        "url": "https://piston-meta.mojang.com/v1/packages/8d51ecfd7ea11496c9b5a878e25f9d8ea111a518/17.json"
+      },
+      "chinese": {
+        "bytes": 572722,
+        "sha1": "de1ae476a280886cd270351333c1f05e4ee9c5a5",
+        "sha256": "04e511de254d02f345a8dfeb8e0fcbafe8511c7c415f178243fd63d4b4963c65",
+        "assetKey": "minecraft/lang/zh_cn.json",
+        "url": "https://resources.download.minecraft.net/de/de1ae476a280886cd270351333c1f05e4ee9c5a5"
+      }
+    }
+  ],
+  "prototypes": {
+    "path": "var/item-rules/1.21.1/items-1.21.1.json",
+    "bytes": 492413,
+    "sha256": "ada21fd4d7621c1ce16ba6d304ab48cc851af74f8477f42a75250e590e3796e2"
+  },
+  "output": {
+    "path": "var/item-rules/1.21.1/item-names-1.21.1.json",
+    "bytes": 194602,
+    "sha256": "81e50338fd96e5e8f01174ba4d72c9398c5c0ed98eb647c40609b31bf93d1a14"
+  },
+  "generator": "tools/generate-item-names.mjs",
+  "rights": {
+    "copyrightHolder": "Mojang / Microsoft",
+    "jarRedistributed": false,
+    "projectLicenseGrant": false,
+    "distributionReview": "pending",
+    "distribution": "local-generation-only"
+  }
+}

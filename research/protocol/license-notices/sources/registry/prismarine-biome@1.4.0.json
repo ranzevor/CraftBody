@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "registryUrl": "https://registry.npmjs.org/prismarine-biome/1.4.0",
+  "package": {
+    "name": "prismarine-biome",
+    "version": "1.4.0",
+    "license": "MIT",
+    "publicEntry": "index.js",
+    "typeEntry": "index.d.ts"
+  },
+  "distribution": {
+    "lockPath": "node_modules/prismarine-biome",
+    "tarball": "https://registry.npmjs.org/prismarine-biome/-/prismarine-biome-1.4.0.tgz",
+    "fileCount": 9,
+    "unpackedSize": 6409
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PrismarineJS/prismarine-biome.git"
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "prismarine-registry": "^1.1.0"
+  }
+}

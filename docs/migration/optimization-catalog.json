@@ -1,0 +1,426 @@
+{
+  "catalogVersion": 2,
+  "gameVersion": "1.21.1",
+  "sourceDocument": "docs/migration/optimizations.md",
+  "groups": [
+    {
+      "id": "planning",
+      "name": "规划与路径图"
+    },
+    {
+      "id": "search-execution-handoff",
+      "name": "搜索与执行交接"
+    },
+    {
+      "id": "physics-construction",
+      "name": "物理与施工"
+    },
+    {
+      "id": "perception-composition",
+      "name": "感知与业务组合"
+    },
+    {
+      "id": "viewer-synchronization",
+      "name": "Viewer 与同步"
+    }
+  ],
+  "policyRefs": [
+    {
+      "id": "explicit-movement-progress-policy",
+      "name": "移动进度",
+      "sourceDocument": "docs/migration/optimizations.md",
+      "documentLine": 19,
+      "requirement": "预期净位移的运动阶段显式指定正安全整数窗口和有限正位移阈值；三维净位移达到阈值即有进展"
+    },
+    {
+      "id": "verified-work-within-parent-deadline",
+      "name": "作业暂停",
+      "sourceDocument": "docs/migration/optimizations.md",
+      "documentLine": 20,
+      "requirement": "只暂停已核实的实际挖掘或有界放置区间；失效、取消及到期立即结束，父操作期限不延长"
+    },
+    {
+      "id": "capability-and-travel-cost-navigation",
+      "name": "路线选择",
+      "sourceDocument": "docs/migration/optimizations.md",
+      "documentLine": 21,
+      "requirement": "先检查角色能力、氧气、通路与目标条件，再比较可行路线的旅行时间、消耗和风险"
+    },
+    {
+      "id": "bounded-control-and-effect-confirmation",
+      "name": "控制与效果",
+      "sourceDocument": "docs/migration/optimizations.md",
+      "documentLine": 22,
+      "requirement": "实际输入受输入预算、租约及父期限共同约束；发送受理、服务器变化和目标完成分别确认，未知效果先查询"
+    },
+    {
+      "id": "current-scope-and-convergent-lifecycle",
+      "name": "执行生命周期",
+      "sourceDocument": "docs/migration/optimizations.md",
+      "documentLine": 23,
+      "requirement": "当前会话、维度、来源、权限和取消共同约束执行；重规划或续发不能恢复失效证据，取消后收敛或隔离再释放资源"
+    }
+  ],
+  "strategies": [
+    {
+      "id": "natural-route-before-construction",
+      "name": "自然通路优先，受阻后开放施工",
+      "group": "planning",
+      "documentLine": 31,
+      "targetResponsibility": "navigation/planningPolicy 为移动及各类动作接近管理自然路径、允许施工阶段与统一截止时间",
+      "behaviorAcceptance": "自然可达时不无故挖放；受阻时在任务规则及预算内开放合法施工，单个空算力片不能当成拓扑无路"
+    },
+    {
+      "id": "exhaustive-navigation-and-long-route-segmentation",
+      "name": "纯导航穷尽证据与长程分段",
+      "group": "planning",
+      "documentLine": 32,
+      "targetResponsibility": "用实际位置、完整搜索结果和进展证据触发阶段切换；分段共享总目标、期限和安全窗口",
+      "behaviorAcceptance": "区分时间片结束与真的无路；不能以反复小步或分段重置规避位移判据"
+    },
+    {
+      "id": "elevation-and-terrain-hardness-cost-modulation",
+      "name": "目标高程和地形硬度代价调制",
+      "group": "planning",
+      "documentLine": 33,
+      "targetResponsibility": "navigation/costModel 接收目标、站位、硬度和规则快照",
+      "behaviorAcceptance": "比较上升、下降、平移及软硬地层；流体路线按能力、耗氧与旅行成本比较"
+    },
+    {
+      "id": "future-work-stance-dig-duration",
+      "name": "未来作业站位的真实挖掘耗时",
+      "group": "planning",
+      "documentLine": 34,
+      "targetResponsibility": "每条施工边按规划支撑、头部浸水、最佳工具与效果计算耗时，使用分支地形",
+      "behaviorAcceptance": "当前腾空但未来有垫脚、当前浸水但未来干地的费用正确；已清除方块不重复计费"
+    },
+    {
+      "id": "search-cost-snapshot",
+      "name": "同次搜索成本冻结",
+      "group": "planning",
+      "documentLine": 35,
+      "targetResponsibility": "每个搜索代次持有不可变代价版本、世界版本及截止时间",
+      "behaviorAcceptance": "续算不改变已有累计费用含义；改策略创建新搜索，不延长动作期限"
+    },
+    {
+      "id": "environmental-complexity-and-spatial-safety",
+      "name": "环境复杂度及空间安全评估",
+      "group": "planning",
+      "documentLine": 36,
+      "targetResponsibility": "navigation/environmentPolicy 分开评估实体、通道净空、前方落差和施工难度",
+      "behaviorAcceptance": "窄通道、低顶棚、悬崖不因单项宽度较好而开放危险快跑；全轨迹安全校验仍为前置条件"
+    },
+    {
+      "id": "bounded-session-effect-feedback",
+      "name": "本次会话效果反馈",
+      "group": "planning",
+      "documentLine": 37,
+      "targetResponsibility": "对可调代价提供有界反馈，保留明确初始值、重置和变更记录",
+      "behaviorAcceptance": "高卡住率和低成功率触发预期调整；同次搜索成本含义保持一致，反馈不改变权限、父期限或来源有效性"
+    },
+    {
+      "id": "goal-directed-monotonic-construction",
+      "name": "目标导向单调施工",
+      "group": "planning",
+      "documentLine": 38,
+      "targetResponsibility": "navigation/operators 定义移动、挖放、垂直支撑的前置条件与效果",
+      "behaviorAcceptance": "允许必要绕行和转角，拒绝无目标进展依据的回挖、反向垫高及越过目标层"
+    },
+    {
+      "id": "natural-terrain-excavation-and-facility-protection",
+      "name": "天然地形开凿和设施保护",
+      "group": "planning",
+      "documentLine": 39,
+      "targetResponsibility": "navigation/terrainPolicy 持有保守分类和显式挖掘权限",
+      "behaviorAcceptance": "自动寻路不拆受保护设施；不能把名称分类当成可证明的玩家建造来源识别"
+    },
+    {
+      "id": "safe-staircase-and-turning-descent",
+      "name": "安全阶梯与转角下潜",
+      "group": "planning",
+      "documentLine": 40,
+      "targetResponsibility": "自研邻居生成在分支世界中证明脚、身体、头部净空和落点支撑",
+      "behaviorAcceptance": "实心岩层、空腔和井道形成合法阶梯或转角；不盲目直筒下挖，不下降超过目标层"
+    },
+    {
+      "id": "clear-before-jump-placement-ascent",
+      "name": "上升先清障再起跳放置",
+      "group": "planning",
+      "documentLine": 41,
+      "targetResponsibility": "上升算子安排清障、装备、站位、跳跃、放置和落地",
+      "behaviorAcceptance": "低顶棚不碰顶空跳；材料不足不发出施工跳跃；下降任务不反向建塔"
+    },
+    {
+      "id": "full-trajectory-hazard-and-support-validation",
+      "name": "全轨迹危险裁剪与支撑证明",
+      "group": "planning",
+      "documentLine": 42,
+      "targetResponsibility": "navigation/edgeValidation 与 physics 共用碰撞形状和扫掠判定",
+      "behaviorAcceptance": "安全端点间擦入岩浆的路径仍拒绝；未知关键空间不可通行；施工后不能失去必要支撑"
+    },
+    {
+      "id": "planned-descent-free-fall-and-shallow-water-landing",
+      "name": "规划下降、无缓冲下落与浅水落点分层",
+      "group": "planning",
+      "documentLine": 43,
+      "targetResponsibility": "分开计算规划高差、真实自由下落距离和落点缓冲，结合版本伤害、生命与允许风险判断",
+      "behaviorAcceptance": "同一高度在不同支撑、缓冲和生命条件下按实际结果决定可行性；下落水、未知水底和虚假缓冲不能授权危险落点"
+    },
+    {
+      "id": "fluid-travel-cost-and-counterflow-assessment",
+      "name": "流体旅行成本与逆流评估",
+      "group": "planning",
+      "documentLine": 44,
+      "targetResponsibility": "在自研图中计入入水、湿边、流向、耗氧及旅行时间",
+      "behaviorAcceptance": "陆路、开凿、垫脚和水路按可行性与成本统一比较；气泡柱、下落水及逆流不能漏收或重复计费"
+    },
+    {
+      "id": "actual-water-surface-start-and-three-dimensional-swimming",
+      "name": "真实水面起点与三维水中算子",
+      "group": "planning",
+      "documentLine": 45,
+      "targetResponsibility": "为 navigate 的游泳意图和水中接近依据真实水体接触建立起点，同一图生成上浮、下潜及出水边，区分水中终点与全程水路",
+      "behaviorAcceptance": "露头、深水、贴台阶出水和未知水底正确；不虚构更低地面或空气支撑节点，氧气与出口条件参与可行性判断"
+    },
+    {
+      "id": "incomplete-water-route-cost-comparison-gate",
+      "name": "未完成水路费用比较门控",
+      "group": "search-execution-handoff",
+      "documentLine": 53,
+      "targetResponsibility": "搜索结果明确是否完成费用比较及可执行前缀",
+      "behaviorAcceptance": "不在陆路、施工方案未比较时先下水；唯一共同且安全的干地前缀可以推进"
+    },
+    {
+      "id": "equal-progress-partial-route-cost-comparison",
+      "name": "同等进展分段费用比较",
+      "group": "search-execution-handoff",
+      "documentLine": 54,
+      "targetResponsibility": "自研 A* 分片接口同时报告目标进展、累计费用和未决前沿",
+      "behaviorAcceptance": "不把短侧洞入口的少量费用与长通路直接比较；改变邻居枚举顺序不选择明显更贵分支"
+    },
+    {
+      "id": "unresolved-frontier-common-prefix",
+      "name": "未决方案共同前缀",
+      "group": "search-execution-handoff",
+      "documentLine": 55,
+      "targetResponsibility": "navigation/search 原生提供前沿共同必经路径及安全证明",
+      "behaviorAcceptance": "单通道可及时前进，分支未决不先赌其中一条；部分路径不冒充全局最优"
+    },
+    {
+      "id": "immutable-search-node-and-execution-plan-separation",
+      "name": "搜索节点与执行计划隔离",
+      "group": "search-execution-handoff",
+      "documentLine": 56,
+      "targetResponsibility": "搜索节点不可变，执行计划有独立指令和游标",
+      "behaviorAcceptance": "消费挖放列表、连续锚点对齐和执行推进不修改开放集节点"
+    },
+    {
+      "id": "candidate-branch-construction-world",
+      "name": "候选分支施工世界",
+      "group": "search-execution-handoff",
+      "documentLine": 57,
+      "targetResponsibility": "分支覆盖层保存挖放效果并共享只读前缀",
+      "behaviorAcceptance": "先挖后垫、先垫后挖结果正确，不污染兄弟分支或真实世界"
+    },
+    {
+      "id": "consumed-node-search-continuation",
+      "name": "实际节点消费接续",
+      "group": "search-execution-handoff",
+      "documentLine": 58,
+      "targetResponsibility": "执行器显式发出节点完成事件，规划器从真实消费位置续算",
+      "behaviorAcceptance": "未落地不跳过下降节点；暂时无结果不清空有效计划；旧起点结果不能替换当前计划"
+    },
+    {
+      "id": "execution-generation-at-final-send-boundary",
+      "name": "执行代次及最终发送边界",
+      "group": "search-execution-handoff",
+      "documentLine": 59,
+      "targetResponsibility": "commandSender 校验会话、动作、施工和执行代次",
+      "behaviorAcceptance": "异步装备或等待结束后已取消，不再发送点击、挖放、攻击和控制；不声称撤回已发请求"
+    },
+    {
+      "id": "claimed-construction-command-authorization",
+      "name": "已领取施工指令授权",
+      "group": "search-execution-handoff",
+      "documentLine": 60,
+      "targetResponsibility": "指令绑定当前节点、坐标、世界条件和取消信号，由执行器一次领取",
+      "behaviorAcceptance": "搜索里出现过坐标不能授权挖掘；每次异步等待后复核条件，旧节点和重复领取被拒绝"
+    },
+    {
+      "id": "movement-progress-with-verified-work-pause",
+      "name": "移动进度检查与真实作业暂停",
+      "group": "physics-construction",
+      "documentLine": 66,
+      "targetResponsibility": "safety/movementWatchdog 对预期净位移阶段使用显式策略和真实位置来源",
+      "behaviorAcceptance": "覆盖慢速、阈值相等、停滞、真实挖放及超时；伪标志和重规划不能恢复已失败阶段，作业暂停不延长父期限"
+    },
+    {
+      "id": "predicted-hazard-contact-and-descent-inertia-braking",
+      "name": "预测危险接触与下降惯性制动",
+      "group": "physics-construction",
+      "documentLine": 67,
+      "targetResponsibility": "PhysicsService 使用同一世界与物理模型比较候选输入，控制器输出真实输入",
+      "behaviorAcceptance": "贴岩浆下降、斜向落点和惯性过冲正确制动，预测不修改真实位置"
+    },
+    {
+      "id": "precise-stance-and-safe-turn-preparation",
+      "name": "精确站位与危险转向准备",
+      "group": "physics-construction",
+      "documentLine": 68,
+      "targetResponsibility": "分开离散图节点、连续站位和物理停止点",
+      "behaviorAcceptance": "门缝、整数目标、小数实体目标及贴边转向通过；不写坐标或清零速度伪装到达"
+    },
+    {
+      "id": "confirmed-door-state-and-maximum-clearance-passage",
+      "name": "门状态交互与最大净空通道",
+      "group": "physics-construction",
+      "documentLine": 69,
+      "targetResponsibility": "从门扇碰撞形状选择净空中心，交互前和瞄准后核验触及、视线与状态，确认变化后通行",
+      "behaviorAcceptance": "双向、转角、单开与双开门可通过；发送开门请求不等于通道已可用"
+    },
+    {
+      "id": "server-correction-and-arrival-barrier",
+      "name": "服务器校正与到达屏障",
+      "group": "physics-construction",
+      "documentLine": 70,
+      "targetResponsibility": "session/serverCorrection 和 navigation/arrivalBarrier 使用确认序号、姿态及稳定窗口",
+      "behaviorAcceptance": "到达后迟到校正使旧判断失效；施工未结束、位置不稳或维度已变不能报告完成"
+    },
+    {
+      "id": "bounded-jump-placement-transaction",
+      "name": "有界跳跃放置事务",
+      "group": "physics-construction",
+      "documentLine": 71,
+      "targetResponsibility": "施工状态机验证材料、面、装备、腾空、位置先发、方块确认及落地",
+      "behaviorAcceptance": "装备延迟、空跳、错面、校正、材料耗尽和超时不会踏空前进；只有真实事务产生豁免"
+    },
+    {
+      "id": "multiple-owner-safety-holds-and-emergency-exclusivity",
+      "name": "多所有者安全保持及紧急独占",
+      "group": "physics-construction",
+      "documentLine": 72,
+      "targetResponsibility": "controlArbiter 是唯一输入汇聚点，按租约合并保持与独占",
+      "behaviorAcceptance": "普通清键不解除另一所有者潜行；紧急结束不恢复过期前进；旧代和残留跳跃被拒绝"
+    },
+    {
+      "id": "counterflow-feedback-and-work-anchoring",
+      "name": "逆流反馈与作业锚定",
+      "group": "physics-construction",
+      "documentLine": 73,
+      "targetResponsibility": "提取有界反馈、逆流评估和锚定目标，通过协议支持的输入与物理适配实现",
+      "behaviorAcceptance": "以服务端校正、实际位移和作业站位验收，不沿用直接追加实体速度来证明效果"
+    },
+    {
+      "id": "oxygen-topology-budget-and-rescue-preemption",
+      "name": "氧气拓扑预算与自救抢占",
+      "group": "physics-construction",
+      "documentLine": 74,
+      "targetResponsibility": "safety 提出目标和优先级，共用调度、移动与事务收敛",
+      "behaviorAcceptance": "密闭水洞按可达空气位置及路径耗氧处理；着火自救中断旧动作，清理失败不虚假恢复"
+    },
+    {
+      "id": "connected-surface-perception-and-shape-raycast",
+      "name": "连通空间表面感知与形状射线",
+      "group": "perception-composition",
+      "documentLine": 82,
+      "targetResponsibility": "perception 保留开放连通表面策略并声明范围和预算；交互服务独立使用真实碰撞形状射线，不拿连通性代替交互视线",
+      "behaviorAcceptance": "封闭空腔不透视，开放转角、门、透明及异形方块正确；预算截断明确报告；同一开放空间但被遮挡的攻击/使用目标仍拒绝"
+    },
+    {
+      "id": "multi-threat-flee-landing-and-dynamic-replanning",
+      "name": "多威胁逃离落点与动态重规划",
+      "group": "perception-composition",
+      "documentLine": 83,
+      "targetResponsibility": "安全落点同时评估多威胁距离、支撑和已加载地形，威胁变化更新目标",
+      "behaviorAcceptance": "不只背向最近敌人；新增敌人、目标消失和落点不安全时正确重规划，按各运动阶段检查实际进度"
+    },
+    {
+      "id": "tactical-threat-ranking-and-equipment-selection",
+      "name": "战术威胁排序与装备选择",
+      "group": "perception-composition",
+      "documentLine": 84,
+      "targetResponsibility": "combatPolicy 选择威胁、武器、盾牌和退避，控制由统一资源与交互服务执行",
+      "behaviorAcceptance": "高危近距威胁优先，装备确认后攻击；自卫保留窗口所有权、父期限和实际效果确认"
+    },
+    {
+      "id": "clustered-gathering-and-final-batch-pickup",
+      "name": "批量目标聚类与末尾统一拾取",
+      "group": "perception-composition",
+      "documentLine": 85,
+      "targetResponsibility": "gathering 选择可见近目标、限制批次，结束统一确认掉落物",
+      "behaviorAcceptance": "减少重复往返但不隔墙挖掘；危险、生命不足、目标耗尽或取消时返回实际进度"
+    },
+    {
+      "id": "continuous-food-supply-and-exploration",
+      "name": "连续食物补给与探索",
+      "group": "perception-composition",
+      "documentLine": 86,
+      "targetResponsibility": "survival 组合已有食物、可见来源、采集、烹饪和探索，保留威胁检查与期限",
+      "behaviorAcceptance": "按真实份数和状态决定补给；危险或耗尽及时结束，不能从未知状态推断安全"
+    },
+    {
+      "id": "temporary-crafting-table-retention-and-departure-recovery",
+      "name": "临时工作台保留与离开回收",
+      "group": "perception-composition",
+      "documentLine": 87,
+      "targetResponsibility": "在允许部署与回收的任务策略内，自行安排合成结束、窗口关闭、设施保留、离开及回收，不要求调用者逐步操作",
+      "behaviorAcceptance": "不提前挖掉仍被使用的工作台；离开回收与中断、已有设施保护一致；禁用部署/回收时不额外改世界"
+    },
+    {
+      "id": "confirmed-inventory-net-change-and-cancellation-settlement",
+      "name": "实际库存净变化确认与取消收敛",
+      "group": "perception-composition",
+      "documentLine": 88,
+      "targetResponsibility": "库存服务用确认更新、组件感知比较和窗口租约处理实际效果",
+      "behaviorAcceptance": "实体消失但背包不增不能算拾取成功；迟到槽位、回滚、中断、断线和超时报告准确"
+    },
+    {
+      "id": "per-entity-update-coalescing-and-rate-limiting",
+      "name": "高频实体更新按实体分组",
+      "group": "viewer-synchronization",
+      "documentLine": 94,
+      "targetResponsibility": "Viewer 维护实体状态、合并可合并更新并限制发送速率",
+      "behaviorAcceptance": "不同实体不互相挤掉；相对位移先归约为真实状态再合并，不能丢包导致轨迹错误；删除和关键状态不丢失"
+    },
+    {
+      "id": "component-aware-inventory-signature-deduplication",
+      "name": "库存签名去重及耐久组件",
+      "group": "viewer-synchronization",
+      "documentLine": 95,
+      "targetResponsibility": "组件感知槽位快照与增量；去重签名包含所有影响渲染的内容",
+      "behaviorAcceptance": "同物品同数量但名称、附魔或组件改变时仍更新；耐久、光标和未知组件不丢失"
+    },
+    {
+      "id": "chunk-grid-cache-and-batched-snapshot",
+      "name": "区块网格缓存和分批快照",
+      "group": "viewer-synchronization",
+      "documentLine": 96,
+      "targetResponsibility": "世界快照按维度、会话和方形区块范围组织，有界分批发送",
+      "behaviorAcceptance": "不误删方形网格四角；晚接入后增量正确，光照与区块一同淘汰，切维度无旧数据"
+    },
+    {
+      "id": "parallel-meshing-worker-pool",
+      "name": "网格化 worker 并行",
+      "group": "viewer-synchronization",
+      "documentLine": 97,
+      "targetResponsibility": "自有 worker 池显式分配任务、版本和完成事件，保留有界并行、JavaScript 兼容路径和可转移缓冲；WASM 经独立兼容及性能验收后启用",
+      "behaviorAcceptance": "首屏与增量网格并行但不重复计数，旧代结果拒绝，错误和取消可回收；不再替换全局 Worker"
+    },
+    {
+      "id": "state-and-transient-event-separation",
+      "name": "状态与瞬时事件分离",
+      "group": "viewer-synchronization",
+      "documentLine": 98,
+      "targetResponsibility": "状态归约与声音、粒子、动画、受伤和世界事件分别传输，保留顺序及有效期",
+      "behaviorAcceptance": "状态合并不丢必要事件，晚接入不重播过期声音和动画，多观看者事件一致"
+    },
+    {
+      "id": "first-person-coordinate-conversion",
+      "name": "第一视角坐标转换",
+      "group": "viewer-synchronization",
+      "documentLine": 99,
+      "targetResponsibility": "项目定义协议角度与相机方向转换的纯数学契约",
+      "behaviorAcceptance": "东西南北、斜向、仰俯一致，不导入 Mineflayer conversions；服务器校正后相机跟随真实姿态"
+    }
+  ]
+}

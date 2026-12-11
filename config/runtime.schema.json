@@ -1,0 +1,978 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:craftbody:runtime-config:1",
+  "title": "CraftBody 运行配置契约",
+  "$ref": "#/$defs/RawConfig",
+  "$defs": {
+    "Name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "Host": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 253,
+      "pattern": "^[A-Za-z0-9.:-]+$"
+    },
+    "SecretRef": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 4096,
+      "pattern": "^(?:env:[A-Za-z_][A-Za-z0-9_]*|file:.+)$"
+    },
+    "RawConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "minecraft": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "host": {
+              "$ref": "#/$defs/Host"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            "gameVersion": {
+              "const": "1.21.1"
+            },
+            "auth": {
+              "const": "offline"
+            }
+          }
+        },
+        "bots": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/Name"
+              },
+              "username": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_]{3,16}$"
+              },
+              "autoConnect": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "username"
+            ]
+          }
+        },
+        "mcp": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "allowedBotNames": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 64,
+              "items": {
+                "$ref": "#/$defs/Name"
+              }
+            },
+            "defaultBotName": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Name"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "workers": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxBots": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            },
+            "startupTimeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 120000
+            },
+            "shutdownTimeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 120000
+            }
+          }
+        },
+        "scheduler": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxQueued": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4096
+            },
+            "maxActive": {
+              "const": 1
+            },
+            "defaultTimeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 3600000
+            },
+            "cleanupTimeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 120000
+            }
+          }
+        },
+        "control": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxInputDurationMs": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600000
+            }
+          }
+        },
+        "web": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "host": {
+              "$ref": "#/$defs/Host"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "allowedOrigins": {
+              "type": "array",
+              "maxItems": 256,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              }
+            },
+            "auth": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "mode": {
+                  "enum": [
+                    "localToken",
+                    "bearer"
+                  ]
+                },
+                "localPrincipal": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Name"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sessionTtlMs": {
+                  "type": "integer",
+                  "minimum": 60000,
+                  "maximum": 86400000
+                },
+                "idleTimeoutMs": {
+                  "type": "integer",
+                  "minimum": 60000,
+                  "maximum": 86400000
+                }
+              }
+            },
+            "proxy": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "trustedAddresses": {
+                  "type": "array",
+                  "maxItems": 256,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "publicOrigin": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2048
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "maxBodyBytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 16777216
+            },
+            "maxBatchSize": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 128
+            },
+            "wsMaxConnections": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256
+            },
+            "wsMaxMessageBytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 16777216
+            },
+            "wsMaxBufferedBytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 16777216
+            }
+          }
+        },
+        "authorization": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "principals": {
+              "type": "array",
+              "maxItems": 256,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "$ref": "#/$defs/Name"
+                  },
+                  "auth": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "mode": {
+                        "enum": [
+                          "localToken",
+                          "bearer"
+                        ]
+                      },
+                      "secretRef": {
+                        "$ref": "#/$defs/SecretRef"
+                      }
+                    },
+                    "required": [
+                      "mode"
+                    ]
+                  },
+                  "roles": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "viewer",
+                        "player",
+                        "manager",
+                        "developer"
+                      ]
+                    }
+                  },
+                  "botNames": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "maxItems": 64,
+                    "items": {
+                      "$ref": "#/$defs/Name"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "auth",
+                  "roles",
+                  "botNames"
+                ]
+              }
+            }
+          }
+        },
+        "viewer": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "resourceRoot": {
+              "type": ["string", "null"],
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "maxClientsPerBot": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            },
+            "maxBufferedBytes": {
+              "type": "integer",
+              "minimum": 65536,
+              "maximum": 67108864
+            }
+          }
+        },
+        "events": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxRetained": {
+              "type": "integer",
+              "minimum": 128,
+              "maximum": 1048576
+            },
+            "retentionMs": {
+              "type": "integer",
+              "minimum": 60000,
+              "maximum": 86400000
+            }
+          }
+        },
+        "storage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "dataRoot": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "retentionDays": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3650
+            },
+            "maxBytes": {
+              "type": "integer",
+              "minimum": 1048576,
+              "maximum": 1099511627776
+            },
+            "pageSize": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "maxQueryDays": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3650
+            },
+            "maxScanEntries": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            "maxPendingWrites": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65536
+            }
+          }
+        },
+        "logging": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "level": {
+              "enum": [
+                "debug",
+                "info",
+                "warn",
+                "error"
+              ]
+            }
+          }
+        },
+        "test": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "enum": [
+                "disabled",
+                "dedicated"
+              ]
+            },
+            "manifestPath": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "schemaVersion"
+      ]
+    },
+    "EffectiveConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "minecraft": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "host": {
+              "$ref": "#/$defs/Host"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            "gameVersion": {
+              "const": "1.21.1"
+            },
+            "auth": {
+              "const": "offline"
+            }
+          },
+          "required": [
+            "host",
+            "port",
+            "gameVersion",
+            "auth"
+          ]
+        },
+        "bots": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/Name"
+              },
+              "username": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_]{3,16}$"
+              },
+              "autoConnect": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "username",
+              "autoConnect"
+            ]
+          }
+        },
+        "mcp": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "allowedBotNames": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 64,
+              "items": {
+                "$ref": "#/$defs/Name"
+              }
+            },
+            "defaultBotName": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Name"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "allowedBotNames",
+            "defaultBotName"
+          ]
+        },
+        "workers": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxBots": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            },
+            "startupTimeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 120000
+            },
+            "shutdownTimeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 120000
+            }
+          },
+          "required": [
+            "maxBots",
+            "startupTimeoutMs",
+            "shutdownTimeoutMs"
+          ]
+        },
+        "scheduler": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxQueued": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4096
+            },
+            "maxActive": {
+              "const": 1
+            },
+            "defaultTimeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 3600000
+            },
+            "cleanupTimeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 120000
+            }
+          },
+          "required": [
+            "maxQueued",
+            "maxActive",
+            "defaultTimeoutMs",
+            "cleanupTimeoutMs"
+          ]
+        },
+        "control": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxInputDurationMs": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600000
+            }
+          },
+          "required": [
+            "maxInputDurationMs"
+          ]
+        },
+        "web": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "host": {
+              "$ref": "#/$defs/Host"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "allowedOrigins": {
+              "type": "array",
+              "maxItems": 256,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              }
+            },
+            "auth": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "mode": {
+                  "enum": [
+                    "localToken",
+                    "bearer"
+                  ]
+                },
+                "localPrincipal": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Name"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sessionTtlMs": {
+                  "type": "integer",
+                  "minimum": 60000,
+                  "maximum": 86400000
+                },
+                "idleTimeoutMs": {
+                  "type": "integer",
+                  "minimum": 60000,
+                  "maximum": 86400000
+                }
+              },
+              "required": [
+                "mode",
+                "localPrincipal",
+                "sessionTtlMs",
+                "idleTimeoutMs"
+              ]
+            },
+            "proxy": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "trustedAddresses": {
+                  "type": "array",
+                  "maxItems": 256,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "publicOrigin": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2048
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "trustedAddresses",
+                "publicOrigin"
+              ]
+            },
+            "maxBodyBytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 16777216
+            },
+            "maxBatchSize": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 128
+            },
+            "wsMaxConnections": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256
+            },
+            "wsMaxMessageBytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 16777216
+            },
+            "wsMaxBufferedBytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 16777216
+            }
+          },
+          "required": [
+            "enabled",
+            "host",
+            "port",
+            "allowedOrigins",
+            "auth",
+            "proxy",
+            "maxBodyBytes",
+            "maxBatchSize",
+            "wsMaxConnections",
+            "wsMaxMessageBytes",
+            "wsMaxBufferedBytes"
+          ]
+        },
+        "authorization": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "principals": {
+              "type": "array",
+              "maxItems": 256,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "$ref": "#/$defs/Name"
+                  },
+                  "auth": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "mode": {
+                        "enum": [
+                          "localToken",
+                          "bearer"
+                        ]
+                      },
+                      "secretRef": {
+                        "$ref": "#/$defs/SecretRef"
+                      }
+                    },
+                    "required": [
+                      "mode"
+                    ]
+                  },
+                  "roles": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "viewer",
+                        "player",
+                        "manager",
+                        "developer"
+                      ]
+                    }
+                  },
+                  "botNames": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "maxItems": 64,
+                    "items": {
+                      "$ref": "#/$defs/Name"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "auth",
+                  "roles",
+                  "botNames"
+                ]
+              }
+            }
+          },
+          "required": [
+            "principals"
+          ]
+        },
+        "viewer": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "resourceRoot": {
+              "type": ["string", "null"],
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "maxClientsPerBot": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            },
+            "maxBufferedBytes": {
+              "type": "integer",
+              "minimum": 65536,
+              "maximum": 67108864
+            }
+          },
+          "required": [
+            "enabled",
+            "resourceRoot",
+            "maxClientsPerBot",
+            "maxBufferedBytes"
+          ]
+        },
+        "events": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxRetained": {
+              "type": "integer",
+              "minimum": 128,
+              "maximum": 1048576
+            },
+            "retentionMs": {
+              "type": "integer",
+              "minimum": 60000,
+              "maximum": 86400000
+            }
+          },
+          "required": [
+            "maxRetained",
+            "retentionMs"
+          ]
+        },
+        "storage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "dataRoot": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "retentionDays": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3650
+            },
+            "maxBytes": {
+              "type": "integer",
+              "minimum": 1048576,
+              "maximum": 1099511627776
+            },
+            "pageSize": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "maxQueryDays": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3650
+            },
+            "maxScanEntries": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            "maxPendingWrites": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65536
+            }
+          },
+          "required": [
+            "dataRoot",
+            "retentionDays",
+            "maxBytes",
+            "pageSize",
+            "maxQueryDays",
+            "maxScanEntries",
+            "maxPendingWrites"
+          ]
+        },
+        "logging": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "level": {
+              "enum": [
+                "debug",
+                "info",
+                "warn",
+                "error"
+              ]
+            }
+          },
+          "required": [
+            "level"
+          ]
+        },
+        "test": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "enum": [
+                "disabled",
+                "dedicated"
+              ]
+            },
+            "manifestPath": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "mode",
+            "manifestPath"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "minecraft",
+        "bots",
+        "mcp",
+        "workers",
+        "scheduler",
+        "control",
+        "web",
+        "authorization",
+        "viewer",
+        "events",
+        "storage",
+        "logging",
+        "test"
+      ]
+    }
+  }
+}

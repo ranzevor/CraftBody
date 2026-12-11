@@ -1,0 +1,12 @@
+{"name": "repair-minus1", "kind": "persistent", "item": {"id": "stone", "components": {"repair_cost": -1}}}
+{"name": "repair-minus2147483648", "kind": "persistent", "item": {"id": "stone", "components": {"repair_cost": -2147483648}}}
+{"name": "repair-0", "kind": "persistent", "item": {"id": "stone", "components": {"repair_cost": 0}}}
+{"name": "repair-1", "kind": "persistent", "item": {"id": "stone", "components": {"repair_cost": 1}}}
+{"name": "repair-2147483647", "kind": "persistent", "item": {"id": "stone", "components": {"repair_cost": 2147483647}}}
+{"name": "repair-2147483648", "kind": "persistent", "item": {"id": "stone", "components": {"repair_cost": 2147483648}}}
+{"name": "repair-4294967296", "kind": "persistent", "item": {"id": "stone", "components": {"repair_cost": 4294967296}}}
+{"name": "repair-minus0p5", "kind": "persistent", "item": {"id": "stone", "components": {"repair_cost": -0.5}}}
+{"name": "single-charged-full-count", "kind": "persistent", "variant": "single", "item": {"id": "stone", "count": "ignored", "components": {"charged_projectiles": [{"id": "ender_pearl", "count": 7}]}}}
+{"name": "single-charged-invalid-count", "kind": "persistent", "variant": "single", "item": {"id": "stone", "components": {"charged_projectiles": [{"id": "ender_pearl", "count": "bad"}]}}}
+{"name": "custom-name-literal", "kind": "network", "item": {"id": "stone", "count": 2, "components": {"custom_name": "\"hello\""}}}
+{"name": "custom-name-styled", "kind": "network", "item": {"id": "stone", "count": 2, "components": {"custom_name": "{\"text\":\"CraftBody\",\"color\":\"red\",\"extra\":[{\"text\":\" 方块\"}]}"}}}

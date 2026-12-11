@@ -1,0 +1,26 @@
+{
+  "package": "tr46",
+  "version": "0.0.3",
+  "sourceVersion": "8.0.0",
+  "source": {
+    "path": "sources/unicode/IdnaMappingTable-8.0.0.txt",
+    "bytes": 793222,
+    "source": {
+      "kind": "fixed-unicode-data",
+      "version": "8.0.0",
+      "url": "https://www.unicode.org/Public/idna/8.0.0/IdnaMappingTable.txt"
+    }
+  },
+  "conversionSource": "sources/upstream/tr46@0.0.3/files/scripts/generateMappingTable.js",
+  "sourceCopyright": "Copyright (c) 1991-2015 Unicode, Inc.",
+  "publishedPath": "node_modules/tr46/lib/mappingTable.json",
+  "publishedBytes": 260049,
+  "reconstructedBytes": 260049,
+  "rowCount": 8179,
+  "byteComparison": "identical",
+  "licenseApplicability": {
+    "path": "sources/unicode/terms-of-use.html",
+    "licensePath": "sources/unicode/Unicode-License-v3.txt",
+    "license": "Unicode-3.0"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "minecraft": "1.21.1",
+  "probeSha256": "a69bdee55d5cc3a6efb8af4f63e147f92784d7d8d0f1f0e031c5df21d536702d",
+  "resultsSha256": "4580ea40a17301238895bf3e801499345cf94cbbc6ce030b7db98bf7ff9ddc5a",
+  "cases": [
+    {
+      "name": "max-stack-fraction",
+      "ops": "json",
+      "input": "{\"max_stack_size\":99.9}",
+      "success": true,
+      "values": [
+        99
+      ]
+    },
+    {
+      "name": "max-stack-range",
+      "ops": "json",
+      "input": "{\"max_stack_size\":100}",
+      "success": false,
+      "values": []
+    },
+    {
+      "name": "max-stack-boolean",
+      "ops": "json",
+      "input": "{\"max_stack_size\":true}",
+      "success": false,
+      "values": []
+    },
+    {
+      "name": "max-stack-byte",
+      "ops": "nbt",
+      "input": "{max_stack_size:1b}",
+      "success": true,
+      "values": [
+        1
+      ]
+    }
+  ]
+}

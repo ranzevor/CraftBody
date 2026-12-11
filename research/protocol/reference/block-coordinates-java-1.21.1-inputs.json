@@ -1,0 +1,682 @@
+[
+  {
+    "name": "empty",
+    "raw": "",
+    "cursor": 0
+  },
+  {
+    "name": "oneSpace",
+    "raw": " ",
+    "cursor": 0
+  },
+  {
+    "name": "twoSpaces",
+    "raw": "  ",
+    "cursor": 0
+  },
+  {
+    "name": "tab",
+    "raw": "\t",
+    "cursor": 0
+  },
+  {
+    "name": "newline",
+    "raw": "\n",
+    "cursor": 0
+  },
+  {
+    "name": "crlf",
+    "raw": "\r\n",
+    "cursor": 0
+  },
+  {
+    "name": "zero",
+    "raw": "0 0 0",
+    "cursor": 0
+  },
+  {
+    "name": "integers",
+    "raw": "1 2 3",
+    "cursor": 0
+  },
+  {
+    "name": "negativeIntegers",
+    "raw": "-1 -2 -3",
+    "cursor": 0
+  },
+  {
+    "name": "leadingZeros",
+    "raw": "01 002 0003",
+    "cursor": 0
+  },
+  {
+    "name": "oneCoordinate",
+    "raw": "1",
+    "cursor": 0
+  },
+  {
+    "name": "twoCoordinates",
+    "raw": "1 2",
+    "cursor": 0
+  },
+  {
+    "name": "trailingEmptyZ",
+    "raw": "1 2 ",
+    "cursor": 0
+  },
+  {
+    "name": "trailingSpaceZ",
+    "raw": "1 2  ",
+    "cursor": 0
+  },
+  {
+    "name": "doubleSpaceY",
+    "raw": "1  2",
+    "cursor": 0
+  },
+  {
+    "name": "doubleSpaceYTail",
+    "raw": "1  2 3",
+    "cursor": 0
+  },
+  {
+    "name": "tripleSpaceY",
+    "raw": "1   2",
+    "cursor": 0
+  },
+  {
+    "name": "spaceX",
+    "raw": " 1 2",
+    "cursor": 0
+  },
+  {
+    "name": "twoSpaceXY",
+    "raw": "  1",
+    "cursor": 0
+  },
+  {
+    "name": "leadingSpaceLocal",
+    "raw": " ^ ^ ^",
+    "cursor": 0
+  },
+  {
+    "name": "tabXY",
+    "raw": "1\t2 3",
+    "cursor": 0
+  },
+  {
+    "name": "tabY",
+    "raw": "1 \t2 3",
+    "cursor": 0
+  },
+  {
+    "name": "tabYZ",
+    "raw": "1 2\t3",
+    "cursor": 0
+  },
+  {
+    "name": "newlineXY",
+    "raw": "1\n2 3",
+    "cursor": 0
+  },
+  {
+    "name": "newlineY",
+    "raw": "1 \n2 3",
+    "cursor": 0
+  },
+  {
+    "name": "newlineYZ",
+    "raw": "1 2\n3",
+    "cursor": 0
+  },
+  {
+    "name": "crlfXY",
+    "raw": "1\r\n2 3",
+    "cursor": 0
+  },
+  {
+    "name": "nonbreakingXY",
+    "raw": "1 2 3",
+    "cursor": 0
+  },
+  {
+    "name": "nonbreakingX",
+    "raw": " 1 2 3",
+    "cursor": 0
+  },
+  {
+    "name": "nulXY",
+    "raw": "1\u00002 3",
+    "cursor": 0
+  },
+  {
+    "name": "tailWord",
+    "raw": "1 2 3tail",
+    "cursor": 0
+  },
+  {
+    "name": "tailSpace",
+    "raw": "1 2 3 tail",
+    "cursor": 0
+  },
+  {
+    "name": "tailTab",
+    "raw": "1 2 3\tail",
+    "cursor": 0
+  },
+  {
+    "name": "tailNewline",
+    "raw": "1 2 3\nx",
+    "cursor": 0
+  },
+  {
+    "name": "tailNul",
+    "raw": "1 2 3\u0000",
+    "cursor": 0
+  },
+  {
+    "name": "tailDecimal",
+    "raw": "1 2 3.4",
+    "cursor": 0
+  },
+  {
+    "name": "tailExponent",
+    "raw": "1 2 3e4",
+    "cursor": 0
+  },
+  {
+    "name": "tailPlus",
+    "raw": "1 2 3+4",
+    "cursor": 0
+  },
+  {
+    "name": "relativeZero",
+    "raw": "~ ~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "relativeValues",
+    "raw": "~1 ~-2 ~.5",
+    "cursor": 0
+  },
+  {
+    "name": "mixedRelative",
+    "raw": "~1.5 2 ~-0.0",
+    "cursor": 0
+  },
+  {
+    "name": "relativeExample",
+    "raw": "~0.5 ~1 ~-5",
+    "cursor": 0
+  },
+  {
+    "name": "relativeY",
+    "raw": "1 ~2.5 3",
+    "cursor": 0
+  },
+  {
+    "name": "relativeOnly",
+    "raw": "~",
+    "cursor": 0
+  },
+  {
+    "name": "relativeSpace",
+    "raw": "~ ",
+    "cursor": 0
+  },
+  {
+    "name": "relativeTwo",
+    "raw": "~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "relativeTwoTrailing",
+    "raw": "~ ~ ",
+    "cursor": 0
+  },
+  {
+    "name": "relativeBadToken",
+    "raw": "~x ~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "relativeDoubled",
+    "raw": "~~ ~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "relativeTab",
+    "raw": "~\t ~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "relativeTailTab",
+    "raw": "~ ~ ~\t",
+    "cursor": 0
+  },
+  {
+    "name": "relativeTailWord",
+    "raw": "~ ~ ~3tail",
+    "cursor": 0
+  },
+  {
+    "name": "relativeTailExponent",
+    "raw": "~ ~ ~1e3",
+    "cursor": 0
+  },
+  {
+    "name": "relativeExponentX",
+    "raw": "~1e3 ~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "relativePlus",
+    "raw": "~+1 ~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "relativeNegativeZero",
+    "raw": "~-0.0 ~-0 ~-.0",
+    "cursor": 0
+  },
+  {
+    "name": "relativeBareDot",
+    "raw": "~. ~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "relativeBareMinus",
+    "raw": "~- ~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "relativeDoubleDot",
+    "raw": "~1..0 ~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "relativeDoubleMinus",
+    "raw": "~--1 ~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "localZero",
+    "raw": "^ ^ ^",
+    "cursor": 0
+  },
+  {
+    "name": "localValues",
+    "raw": "^1 ^2 ^3",
+    "cursor": 0
+  },
+  {
+    "name": "localFraction",
+    "raw": "^-1.5 ^.25 ^-0.0",
+    "cursor": 0
+  },
+  {
+    "name": "localOnly",
+    "raw": "^",
+    "cursor": 0
+  },
+  {
+    "name": "localSpace",
+    "raw": "^ ",
+    "cursor": 0
+  },
+  {
+    "name": "localTwo",
+    "raw": "^ ^",
+    "cursor": 0
+  },
+  {
+    "name": "localTwoTrailing",
+    "raw": "^ ^ ",
+    "cursor": 0
+  },
+  {
+    "name": "localTailWord",
+    "raw": "^0 ^0 ^0suffix",
+    "cursor": 0
+  },
+  {
+    "name": "localTailSpace",
+    "raw": "^ ^ ^ ",
+    "cursor": 0
+  },
+  {
+    "name": "localBadToken",
+    "raw": "^x ^ ^",
+    "cursor": 0
+  },
+  {
+    "name": "localPlus",
+    "raw": "^+1 ^ ^",
+    "cursor": 0
+  },
+  {
+    "name": "localBareDot",
+    "raw": "^. ^ ^",
+    "cursor": 0
+  },
+  {
+    "name": "localBareMinus",
+    "raw": "^- ^ ^",
+    "cursor": 0
+  },
+  {
+    "name": "localExponentX",
+    "raw": "^1e3 ^ ^",
+    "cursor": 0
+  },
+  {
+    "name": "localTailExponent",
+    "raw": "^ ^ ^1e3",
+    "cursor": 0
+  },
+  {
+    "name": "localNegativeZero",
+    "raw": "^-0.0 ^-0 ^-.0",
+    "cursor": 0
+  },
+  {
+    "name": "localDoubleSpace",
+    "raw": "^  ^",
+    "cursor": 0
+  },
+  {
+    "name": "localTailDoubleSpace",
+    "raw": "^ ^  ",
+    "cursor": 0
+  },
+  {
+    "name": "localTabXY",
+    "raw": "^1\t^2 ^3",
+    "cursor": 0
+  },
+  {
+    "name": "localTabY",
+    "raw": "^ \t^ ^",
+    "cursor": 0
+  },
+  {
+    "name": "localNewlineXY",
+    "raw": "^1\n^2 ^3",
+    "cursor": 0
+  },
+  {
+    "name": "localTailTab",
+    "raw": "^ ^ ^\t",
+    "cursor": 0
+  },
+  {
+    "name": "localTailNewline",
+    "raw": "^ ^ ^\n",
+    "cursor": 0
+  },
+  {
+    "name": "localBadRelative",
+    "raw": "^ ^~ ^",
+    "cursor": 0
+  },
+  {
+    "name": "localMixedWorld",
+    "raw": "^ 1 ^",
+    "cursor": 0
+  },
+  {
+    "name": "localMixedRelative",
+    "raw": "^ ~ ^",
+    "cursor": 0
+  },
+  {
+    "name": "worldMixedLocal",
+    "raw": "1 ^ 3",
+    "cursor": 0
+  },
+  {
+    "name": "relativeMixedLocalY",
+    "raw": "~ ^ ~",
+    "cursor": 0
+  },
+  {
+    "name": "relativeMixedLocalZ",
+    "raw": "~ ~ ^",
+    "cursor": 0
+  },
+  {
+    "name": "absoluteNegativeZero",
+    "raw": "-0 -0 -0",
+    "cursor": 0
+  },
+  {
+    "name": "absoluteDecimalX",
+    "raw": "1.0 2 3",
+    "cursor": 0
+  },
+  {
+    "name": "absoluteDecimalY",
+    "raw": "1 2.0 3",
+    "cursor": 0
+  },
+  {
+    "name": "absoluteDecimalZ",
+    "raw": "1 2 3.0",
+    "cursor": 0
+  },
+  {
+    "name": "absolutePlus",
+    "raw": "+1 2 3",
+    "cursor": 0
+  },
+  {
+    "name": "absoluteMinus",
+    "raw": "- 2 3",
+    "cursor": 0
+  },
+  {
+    "name": "absoluteDoubleMinus",
+    "raw": "--1 2 3",
+    "cursor": 0
+  },
+  {
+    "name": "absoluteNaN",
+    "raw": "NaN 2 3",
+    "cursor": 0
+  },
+  {
+    "name": "absoluteInfinity",
+    "raw": "Infinity 2 3",
+    "cursor": 0
+  },
+  {
+    "name": "relativeNaN",
+    "raw": "~NaN ~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "relativeInfinity",
+    "raw": "~Infinity ~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "localNaN",
+    "raw": "^NaN ^ ^",
+    "cursor": 0
+  },
+  {
+    "name": "localInfinity",
+    "raw": "^Infinity ^ ^",
+    "cursor": 0
+  },
+  {
+    "name": "unicodeDigit",
+    "raw": "１ 2 3",
+    "cursor": 0
+  },
+  {
+    "name": "unicodeMinus",
+    "raw": "−1 2 3",
+    "cursor": 0
+  },
+  {
+    "name": "intMin.x",
+    "raw": "-2147483648 0 0",
+    "cursor": 0
+  },
+  {
+    "name": "intMin.y",
+    "raw": "0 -2147483648 0",
+    "cursor": 0
+  },
+  {
+    "name": "intMin.z",
+    "raw": "0 0 -2147483648",
+    "cursor": 0
+  },
+  {
+    "name": "intMax.x",
+    "raw": "2147483647 0 0",
+    "cursor": 0
+  },
+  {
+    "name": "intMax.y",
+    "raw": "0 2147483647 0",
+    "cursor": 0
+  },
+  {
+    "name": "intMax.z",
+    "raw": "0 0 2147483647",
+    "cursor": 0
+  },
+  {
+    "name": "intUnderflow.x",
+    "raw": "-2147483649 0 0",
+    "cursor": 0
+  },
+  {
+    "name": "intUnderflow.y",
+    "raw": "0 -2147483649 0",
+    "cursor": 0
+  },
+  {
+    "name": "intUnderflow.z",
+    "raw": "0 0 -2147483649",
+    "cursor": 0
+  },
+  {
+    "name": "intOverflow.x",
+    "raw": "2147483648 0 0",
+    "cursor": 0
+  },
+  {
+    "name": "intOverflow.y",
+    "raw": "0 2147483648 0",
+    "cursor": 0
+  },
+  {
+    "name": "intOverflow.z",
+    "raw": "0 0 2147483648",
+    "cursor": 0
+  },
+  {
+    "name": "relative.maxDouble",
+    "raw": "~179769313486231570000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 ~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "local.maxDouble",
+    "raw": "^179769313486231570000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 ^ ^",
+    "cursor": 0
+  },
+  {
+    "name": "relative.positiveOverflow",
+    "raw": "~999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 ~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "local.positiveOverflow",
+    "raw": "^999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 ^ ^",
+    "cursor": 0
+  },
+  {
+    "name": "relative.negativeOverflow",
+    "raw": "~-999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 ~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "local.negativeOverflow",
+    "raw": "^-999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 ^ ^",
+    "cursor": 0
+  },
+  {
+    "name": "relative.subnormal",
+    "raw": "~0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005 ~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "local.subnormal",
+    "raw": "^0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005 ^ ^",
+    "cursor": 0
+  },
+  {
+    "name": "relative.underflow",
+    "raw": "~0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001 ~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "local.underflow",
+    "raw": "^0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001 ^ ^",
+    "cursor": 0
+  },
+  {
+    "name": "relative.negativeUnderflow",
+    "raw": "~-0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001 ~ ~",
+    "cursor": 0
+  },
+  {
+    "name": "local.negativeUnderflow",
+    "raw": "^-0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001 ^ ^",
+    "cursor": 0
+  },
+  {
+    "name": "offsetWorld",
+    "raw": "xx1 2 3tail",
+    "cursor": 2
+  },
+  {
+    "name": "offsetLocal",
+    "raw": "xx^1 ^2 ^3tail",
+    "cursor": 2
+  },
+  {
+    "name": "offsetIncomplete",
+    "raw": "xx1 2",
+    "cursor": 2
+  },
+  {
+    "name": "offsetMixedWorld",
+    "raw": "xx1 ^ 3",
+    "cursor": 2
+  },
+  {
+    "name": "offsetMixedLocal",
+    "raw": "xx^ 1 ^",
+    "cursor": 2
+  },
+  {
+    "name": "surrogatePrefix",
+    "raw": "🚀1 2 3tail",
+    "cursor": 2
+  },
+  {
+    "name": "atEnd",
+    "raw": "1 2 3",
+    "cursor": 5
+  },
+  {
+    "name": "longContextIncomplete",
+    "raw": "012345678901234567891 2",
+    "cursor": 20
+  }
+]

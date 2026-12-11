@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "registryUrl": "https://registry.npmjs.org/mojangson/2.1.0",
+  "package": {
+    "name": "mojangson",
+    "version": "2.1.0",
+    "license": "MIT",
+    "publicEntry": "index.js",
+    "typeEntry": null
+  },
+  "distribution": {
+    "lockPath": "node_modules/mojangson",
+    "tarball": "https://registry.npmjs.org/mojangson/-/mojangson-2.1.0.tgz",
+    "fileCount": 23,
+    "unpackedSize": 62636
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PrismarineJS/node-mojangson.git"
+  },
+  "dependencies": {
+    "nearley": "^2.19.5"
+  },
+  "peerDependencies": {}
+}

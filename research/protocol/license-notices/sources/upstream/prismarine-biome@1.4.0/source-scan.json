@@ -1,0 +1,20 @@
+[
+  {
+    "path": "example.js",
+    "bytes": 83,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "index.d.ts",
+    "bytes": 481,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "index.js",
+    "bytes": 407,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  }
+]

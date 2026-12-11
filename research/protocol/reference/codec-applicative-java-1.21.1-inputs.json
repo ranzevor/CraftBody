@@ -1,0 +1,268 @@
+[
+  {
+    "name": "error.partial.null",
+    "kind": "errorPartialNull"
+  },
+  {
+    "name": "map.success",
+    "kind": "map",
+    "source": "success",
+    "mapper": "multiply"
+  },
+  {
+    "name": "map.partial",
+    "kind": "map",
+    "source": "partial",
+    "mapper": "multiply"
+  },
+  {
+    "name": "map.noPartial",
+    "kind": "map",
+    "source": "noPartial",
+    "mapper": "multiply"
+  },
+  {
+    "name": "map.partial.hard",
+    "kind": "map",
+    "source": "partial",
+    "mapper": "hard"
+  },
+  {
+    "name": "map.noPartial.hard",
+    "kind": "map",
+    "source": "noPartial",
+    "mapper": "hard"
+  },
+  {
+    "name": "map.partial.null",
+    "kind": "map",
+    "source": "partial",
+    "mapper": "null"
+  },
+  {
+    "name": "map.success.null",
+    "kind": "map",
+    "source": "success",
+    "mapper": "null"
+  },
+  {
+    "name": "flatMap.partial.success",
+    "kind": "flatMap",
+    "next": "success"
+  },
+  {
+    "name": "flatMap.partial.error.partial",
+    "kind": "flatMap",
+    "next": "partial"
+  },
+  {
+    "name": "flatMap.partial.error.noPartial",
+    "kind": "flatMap",
+    "next": "noPartial"
+  },
+  {
+    "name": "flatMap.partial.null",
+    "kind": "flatMap",
+    "next": "null"
+  },
+  {
+    "name": "record.success",
+    "kind": "record",
+    "fields": [
+      0,
+      0,
+      0
+    ],
+    "constructor": 0
+  },
+  {
+    "name": "record.noPartial",
+    "kind": "record",
+    "fields": [
+      2,
+      0,
+      0
+    ],
+    "constructor": 0
+  },
+  {
+    "name": "record.partial",
+    "kind": "record",
+    "fields": [
+      1,
+      0,
+      0
+    ],
+    "constructor": 0
+  },
+  {
+    "name": "record.allPartial",
+    "kind": "record",
+    "fields": [
+      1,
+      1,
+      1
+    ],
+    "constructor": 0
+  },
+  {
+    "name": "record.partial.constructorHard",
+    "kind": "record",
+    "fields": [
+      1,
+      0,
+      0
+    ],
+    "constructor": 1
+  },
+  {
+    "name": "record.noPartial.constructorHard",
+    "kind": "record",
+    "fields": [
+      2,
+      0,
+      0
+    ],
+    "constructor": 1
+  },
+  {
+    "name": "record.noPartial.laterHard",
+    "kind": "record",
+    "fields": [
+      2,
+      0,
+      3
+    ],
+    "constructor": 0
+  },
+  {
+    "name": "record.partial.middleHard",
+    "kind": "record",
+    "fields": [
+      1,
+      3,
+      0
+    ],
+    "constructor": 0
+  },
+  {
+    "name": "record.firstHard",
+    "kind": "record",
+    "fields": [
+      3,
+      0,
+      0
+    ],
+    "constructor": 0
+  },
+  {
+    "name": "record.partial.constructorNull",
+    "kind": "record",
+    "fields": [
+      1,
+      0,
+      0
+    ],
+    "constructor": 2
+  },
+  {
+    "name": "record.success.constructorNull",
+    "kind": "record",
+    "fields": [
+      0,
+      0,
+      0
+    ],
+    "constructor": 2
+  },
+  {
+    "name": "ap3.successNull",
+    "kind": "ap3",
+    "fields": [
+      4,
+      0,
+      0
+    ]
+  },
+  {
+    "name": "ap3.errorNoPartial.successNull",
+    "kind": "ap3",
+    "fields": [
+      2,
+      4,
+      0
+    ]
+  },
+  {
+    "name": "ap3.errorPartial.successNull",
+    "kind": "ap3",
+    "fields": [
+      1,
+      4,
+      0
+    ]
+  },
+  {
+    "name": "ap3.success.errorNoPartial.successNull",
+    "kind": "ap3",
+    "fields": [
+      0,
+      2,
+      4
+    ]
+  },
+  {
+    "name": "component.contentError.extraHard",
+    "kind": "component",
+    "input": {
+      "type": "text",
+      "text": 1,
+      "extra": [
+        {
+          "nbt": "[",
+          "storage": "minecraft:x"
+        }
+      ]
+    }
+  },
+  {
+    "name": "component.extraError.styleHard",
+    "kind": "component",
+    "input": {
+      "text": "ok",
+      "extra": [],
+      "hoverEvent": {
+        "action": "show_text",
+        "contents": {
+          "nbt": "[",
+          "storage": "minecraft:x"
+        }
+      }
+    }
+  },
+  {
+    "name": "component.styleError.laterHoverHard",
+    "kind": "component",
+    "input": {
+      "text": "ok",
+      "bold": "bad",
+      "hoverEvent": {
+        "action": "show_text",
+        "contents": {
+          "nbt": "[",
+          "storage": "minecraft:x"
+        }
+      }
+    }
+  },
+  {
+    "name": "component.threeDataErrors",
+    "kind": "component",
+    "input": {
+      "type": "text",
+      "text": 1,
+      "extra": [],
+      "bold": "bad"
+    }
+  }
+]

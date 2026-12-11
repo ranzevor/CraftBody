@@ -1,0 +1,17 @@
+{"name":"empty","operation":"returned","class":"uh","text":"[]","viewSuccess":true,"view":[]}
+{"name":"bytes","operation":"returned","class":"ty","text":"[B;1B,2B]","viewSuccess":true,"view":[{"class":"tz","text":"1b"},{"class":"tz","text":"2b"}]}
+{"name":"ints","operation":"returned","class":"uf","text":"[I;1,2]","viewSuccess":true,"view":[{"class":"ug","text":"1"},{"class":"ug","text":"2"}]}
+{"name":"longs","operation":"returned","class":"ui","text":"[L;1L,2L]","viewSuccess":true,"view":[{"class":"uj","text":"1L"},{"class":"uj","text":"2L"}]}
+{"name":"shorts","operation":"returned","class":"uh","text":"[1s,2s]","viewSuccess":true,"view":[{"class":"ut","text":"1s"},{"class":"ut","text":"2s"}]}
+{"name":"floats","operation":"returned","class":"uh","text":"[1.0f,2.0f]","viewSuccess":true,"view":[{"class":"ue","text":"1.0f"},{"class":"ue","text":"2.0f"}]}
+{"name":"strings","operation":"returned","class":"uh","text":"[\"a\",\"b\"]","viewSuccess":true,"view":[{"class":"uw","text":"\"a\""},{"class":"uw","text":"\"b\""}]}
+{"name":"compounds.marker","operation":"returned","class":"uh","text":"[{},{\"\":{\"\":1}}]","viewSuccess":true,"view":[{"class":"ub","text":"{}"},{"class":"ub","text":"{\"\":1}"}]}
+{"name":"mixed.byteInt","operation":"returned","class":"uh","text":"[{\"\":1b},{\"\":2}]","viewSuccess":true,"view":[{"class":"tz","text":"1b"},{"class":"ug","text":"2"}]}
+{"name":"mixed.stringCompound","operation":"returned","class":"uh","text":"[{\"\":\"a\"},{x:1}]","viewSuccess":true,"view":[{"class":"uw","text":"\"a\""},{"class":"ub","text":"{x:1}"}]}
+{"name":"mixed.markerCompound","operation":"returned","class":"uh","text":"[{\"\":{\"\":1}},{\"\":2}]","viewSuccess":true,"view":[{"class":"ub","text":"{\"\":1}"},{"class":"ug","text":"2"}]}
+{"name":"byteArrays","operation":"returned","class":"uh","text":"[[B;1B],[B;2B]]","viewSuccess":true,"view":[{"class":"ty","text":"[B;1B]"},{"class":"ty","text":"[B;2B]"}]}
+{"name":"lists","operation":"returned","class":"uh","text":"[[1],[2]]","viewSuccess":true,"view":[{"class":"uh","text":"[1]"},{"class":"uh","text":"[2]"}]}
+{"name":"end.first","phase":"operation","exception":"java.lang.UnsupportedOperationException","message":"Trying to add tag of type 0 to list of 0"}
+{"name":"end.afterInt","operation":"returned","class":"uh","text":"[{\"\":1},{\"\":END}]","viewSuccess":true,"view":[{"class":"ug","text":"1"},{"class":"ud","text":"END"}]}
+{"name":"null.first","phase":"operation","exception":"java.lang.NullPointerException","message":"Cannot invoke \"uy.b()\" because \"$$0\" is null"}
+{"name":"null.afterInt","operation":"returned","class":"uh","phase":"string","exception":"java.lang.NullPointerException","message":"Cannot invoke \"uy.a(vc)\" because \"$$0\" is null"}

@@ -1,0 +1,43 @@
+{
+  "minecraft": "1.21.1",
+  "probeSha256": "a69bdee55d5cc3a6efb8af4f63e147f92784d7d8d0f1f0e031c5df21d536702d",
+  "resultsSha256": "9c3d86af38eb1206f9ef101030654889e58573f9663bdcfcf69a1001171a2e43",
+  "cases": [
+    {
+      "name": "custom-structured",
+      "ops": "json",
+      "input": "{\"custom_name\": \"{\\\"text\\\": \\\"name\\\", \\\"extra\\\": [\\\"tail\\\"]}\"}",
+      "success": true,
+      "count": 1,
+      "siblings": [
+        "tail"
+      ]
+    },
+    {
+      "name": "custom-object",
+      "ops": "json",
+      "input": "{\"custom_name\": {\"text\": \"name\"}}",
+      "success": false,
+      "count": 0,
+      "siblings": []
+    },
+    {
+      "name": "custom-nbt-json-bool",
+      "ops": "nbt",
+      "input": "{custom_name:\"{\\\"text\\\":\\\"name\\\",\\\"bold\\\":1}\"}",
+      "success": false,
+      "count": 1,
+      "siblings": []
+    },
+    {
+      "name": "custom-extra-partial",
+      "ops": "json",
+      "input": "{\"custom_name\": \"{\\\"text\\\": \\\"name\\\", \\\"extra\\\": [\\\"tail\\\", null]}\"}",
+      "success": false,
+      "count": 1,
+      "siblings": [
+        "tail"
+      ]
+    }
+  ]
+}

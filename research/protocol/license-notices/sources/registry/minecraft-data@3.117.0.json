@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "registryUrl": "https://registry.npmjs.org/minecraft-data/3.117.0",
+  "package": {
+    "name": "minecraft-data",
+    "version": "3.117.0",
+    "license": "MIT",
+    "publicEntry": "index.js",
+    "typeEntry": "./index.d.ts"
+  },
+  "distribution": {
+    "lockPath": "node_modules/minecraft-data",
+    "tarball": "https://registry.npmjs.org/minecraft-data/-/minecraft-data-3.117.0.tgz",
+    "fileCount": 1228,
+    "unpackedSize": 450138850
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/PrismarineJS/node-minecraft-data.git"
+  },
+  "dependencies": {},
+  "peerDependencies": {}
+}

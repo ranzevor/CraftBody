@@ -1,0 +1,81 @@
+{
+  "gameVersion": "1.21.1",
+  "supplier": [
+    {
+      "key": "generic.armor",
+      "base": 0
+    },
+    {
+      "key": "generic.armor_toughness",
+      "base": 0
+    },
+    {
+      "key": "generic.attack_knockback",
+      "base": 0
+    },
+    {
+      "key": "generic.burning_time",
+      "base": 1
+    },
+    {
+      "key": "generic.explosion_knockback_resistance",
+      "base": 0
+    },
+    {
+      "key": "generic.fall_damage_multiplier",
+      "base": 1
+    },
+    {
+      "key": "generic.follow_range",
+      "base": 16
+    },
+    {
+      "key": "generic.gravity",
+      "base": 0.08
+    },
+    {
+      "key": "generic.jump_strength",
+      "base": 0.41999998688697815
+    },
+    {
+      "key": "generic.knockback_resistance",
+      "base": 0
+    },
+    {
+      "key": "generic.max_absorption",
+      "base": 0
+    },
+    {
+      "key": "generic.max_health",
+      "base": 30
+    },
+    {
+      "key": "generic.movement_efficiency",
+      "base": 0
+    },
+    {
+      "key": "generic.movement_speed",
+      "base": 0.7
+    },
+    {
+      "key": "generic.oxygen_bonus",
+      "base": 0
+    },
+    {
+      "key": "generic.safe_fall_distance",
+      "base": 3
+    },
+    {
+      "key": "generic.scale",
+      "base": 1
+    },
+    {
+      "key": "generic.step_height",
+      "base": 0.6
+    },
+    {
+      "key": "generic.water_movement_efficiency",
+      "base": 0
+    }
+  ]
+}

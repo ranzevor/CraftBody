@@ -1,0 +1,174 @@
+{"id":"scalar-byte","mode":"compound","tag":{"type":10,"value":{"v":{"type":1,"value":127}}},"ok":true}
+{"id":"scalar-byteMin","mode":"compound","tag":{"type":10,"value":{"v":{"type":1,"value":-128}}},"ok":true}
+{"id":"scalar-byteOverflow","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"128b"}}},"ok":true}
+{"id":"scalar-byteUnderflow","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"-129b"}}},"ok":true}
+{"id":"scalar-byteLeadingZero","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"01b"}}},"ok":true}
+{"id":"scalar-byteCase","mode":"compound","tag":{"type":10,"value":{"v":{"type":1,"value":1}}},"ok":true}
+{"id":"scalar-short","mode":"compound","tag":{"type":10,"value":{"v":{"type":2,"value":32767}}},"ok":true}
+{"id":"scalar-shortOverflow","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"32768s"}}},"ok":true}
+{"id":"scalar-int","mode":"compound","tag":{"type":10,"value":{"v":{"type":3,"value":2147483647}}},"ok":true}
+{"id":"scalar-intOverflow","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"2147483648"}}},"ok":true}
+{"id":"scalar-intUnderflow","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"-2147483649"}}},"ok":true}
+{"id":"scalar-long","mode":"compound","tag":{"type":10,"value":{"v":{"type":4,"value":"9223372036854775807"}}},"ok":true}
+{"id":"scalar-longOverflow","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"9223372036854775808L"}}},"ok":true}
+{"id":"scalar-longMin","mode":"compound","tag":{"type":10,"value":{"v":{"type":4,"value":"-9223372036854775808"}}},"ok":true}
+{"id":"scalar-plusZero","mode":"compound","tag":{"type":10,"value":{"v":{"type":3,"value":0}}},"ok":true}
+{"id":"scalar-minusZero","mode":"compound","tag":{"type":10,"value":{"v":{"type":3,"value":0}}},"ok":true}
+{"id":"scalar-leadingZero","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"01"}}},"ok":true}
+{"id":"scalar-zeroes","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"00"}}},"ok":true}
+{"id":"scalar-hex","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"0x10"}}},"ok":true}
+{"id":"scalar-unicodeDigits","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected value at position 3: {v:<--[HERE]","cursor":3,"rawMessage":"Expected value","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"scalar-float","mode":"compound","tag":{"type":10,"value":{"v":{"type":5,"value":1.5,"bits":"3fc00000"}}},"ok":true}
+{"id":"scalar-floatLeadingZero","mode":"compound","tag":{"type":10,"value":{"v":{"type":5,"value":1,"bits":"3f800000"}}},"ok":true}
+{"id":"scalar-floatExp","mode":"compound","tag":{"type":10,"value":{"v":{"type":5,"value":1000,"bits":"447a0000"}}},"ok":true}
+{"id":"scalar-floatOverflow","mode":"compound","tag":{"type":10,"value":{"v":{"type":5,"value":"Infinity","bits":"7f800000"}}},"ok":true}
+{"id":"scalar-floatUnderflow","mode":"compound","tag":{"type":10,"value":{"v":{"type":5,"value":0,"bits":"00000000"}}},"ok":true}
+{"id":"scalar-floatMinusZero","mode":"compound","tag":{"type":10,"value":{"v":{"type":5,"value":0,"bits":"00000000"}}},"ok":true}
+{"id":"scalar-double","mode":"compound","tag":{"type":10,"value":{"v":{"type":6,"value":1.5,"bits":"3ff8000000000000"}}},"ok":true}
+{"id":"scalar-doubleExp","mode":"compound","tag":{"type":10,"value":{"v":{"type":6,"value":1000,"bits":"408f400000000000"}}},"ok":true}
+{"id":"scalar-doubleOverflow","mode":"compound","tag":{"type":10,"value":{"v":{"type":6,"value":"-Infinity","bits":"fff0000000000000"}}},"ok":true}
+{"id":"scalar-doubleMinusZero","mode":"compound","tag":{"type":10,"value":{"v":{"type":6,"value":0,"bits":"0000000000000000"}}},"ok":true}
+{"id":"scalar-dotLeft","mode":"compound","tag":{"type":10,"value":{"v":{"type":6,"value":0.5,"bits":"3fe0000000000000"}}},"ok":true}
+{"id":"scalar-dotRight","mode":"compound","tag":{"type":10,"value":{"v":{"type":6,"value":1,"bits":"3ff0000000000000"}}},"ok":true}
+{"id":"scalar-dotExponent","mode":"compound","tag":{"type":10,"value":{"v":{"type":6,"value":10,"bits":"4024000000000000"}}},"ok":true}
+{"id":"scalar-bareExponent","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"1e3"}}},"ok":true}
+{"id":"scalar-nan","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"NaN"}}},"ok":true}
+{"id":"scalar-infinity","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"Infinity"}}},"ok":true}
+{"id":"scalar-nanFloat","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"NaNf"}}},"ok":true}
+{"id":"scalar-true","mode":"compound","tag":{"type":10,"value":{"v":{"type":1,"value":1}}},"ok":true}
+{"id":"scalar-trueMixed","mode":"compound","tag":{"type":10,"value":{"v":{"type":1,"value":1}}},"ok":true}
+{"id":"scalar-false","mode":"compound","tag":{"type":10,"value":{"v":{"type":1,"value":0}}},"ok":true}
+{"id":"scalar-quotedNumber","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"12"}}},"ok":true}
+{"id":"scalar-quotedBoolean","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"true"}}},"ok":true}
+{"id":"scalar-word","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"some-word.name+1"}}},"ok":true}
+{"id":"struct-empty","mode":"compound","tag":{"type":10,"value":{}},"ok":true}
+{"id":"struct-trailingComma","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"struct-doubleComma","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected key at position 5: {a:1,<--[HERE]","cursor":5,"rawMessage":"Expected key","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"struct-duplicate","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":2}}},"ok":true}
+{"id":"struct-duplicateDifferent","mode":"compound","tag":{"type":10,"value":{"a":{"type":8,"value":"x"}}},"ok":true}
+{"id":"struct-emptyKey","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected key at position 1: {<--[HERE]","cursor":1,"rawMessage":"Expected key","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"struct-emptyQuotedKey","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected key at position 1: {<--[HERE]","cursor":1,"rawMessage":"Expected key","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"struct-unquotedUnicode","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected key at position 1: {<--[HERE]","cursor":1,"rawMessage":"Expected key","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"struct-quotedUnicode","mode":"compound","tag":{"type":10,"value":{"中文":{"type":3,"value":1}}},"ok":true}
+{"id":"struct-colonValue","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected '}' at position 12: ...:minecraft<--[HERE]","cursor":12,"rawMessage":"Expected '}'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"struct-slashValue","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected '}' at position 12: ...:minecraft<--[HERE]","cursor":12,"rawMessage":"Expected '}'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"struct-quotedResource","mode":"compound","tag":{"type":10,"value":{"a":{"type":8,"value":"minecraft:stone"}}},"ok":true}
+{"id":"struct-missingKey","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected key at position 1: {<--[HERE]","cursor":1,"rawMessage":"Expected key","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"struct-missingValue","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected value at position 3: {a:<--[HERE]","cursor":3,"rawMessage":"Expected value","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"struct-missingColon","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected ':' at position 3: {a <--[HERE]","cursor":3,"rawMessage":"Expected ':'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"struct-missingComma","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected '}' at position 5: {a:1 <--[HERE]","cursor":5,"rawMessage":"Expected '}'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"struct-unterminated","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected '}' at position 4: {a:1<--[HERE]","cursor":4,"rawMessage":"Expected '}'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"struct-whitespace","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1},"b":{"type":1,"value":1}}},"ok":true}
+{"id":"struct-javaWhitespace","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"struct-nonbreakingSpace","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected '{' at position 0: <--[HERE]","cursor":0,"rawMessage":"Expected '{'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"struct-trailingText","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Unexpected trailing data at position 3: {} <--[HERE]","cursor":3,"rawMessage":"Unexpected trailing data","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"struct-twoStructs","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Unexpected trailing data at position 2: {}<--[HERE]","cursor":2,"rawMessage":"Unexpected trailing data","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"struct-scalarRoot","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected '{' at position 0: <--[HERE]","cursor":0,"rawMessage":"Expected '{'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"struct-listRoot","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected '{' at position 0: <--[HERE]","cursor":0,"rawMessage":"Expected '{'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"struct-emptySource","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected '{' at position 0: <--[HERE]","cursor":0,"rawMessage":"Expected '{'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"list-empty","mode":"compound","tag":{"type":10,"value":{"v":{"type":9,"elementType":0,"value":[]}}},"ok":true}
+{"id":"list-ints","mode":"compound","tag":{"type":10,"value":{"v":{"type":9,"elementType":3,"value":[{"type":3,"value":1},{"type":3,"value":2},{"type":3,"value":3}]}}},"ok":true}
+{"id":"list-trailing","mode":"compound","tag":{"type":10,"value":{"v":{"type":9,"elementType":3,"value":[{"type":3,"value":1},{"type":3,"value":2}]}}},"ok":true}
+{"id":"list-mixedNumeric","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Can't insert TAG_Byte into list of TAG_Int at position 6: {v:[1,<--[HERE]","cursor":6,"rawMessage":"Can't insert TAG_Byte into list of TAG_Int","errorType":"com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType"}
+{"id":"list-mixedString","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Can't insert TAG_String into list of TAG_Int at position 6: {v:[1,<--[HERE]","cursor":6,"rawMessage":"Can't insert TAG_String into list of TAG_Int","errorType":"com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType"}
+{"id":"list-nestedDifferent","mode":"compound","tag":{"type":10,"value":{"v":{"type":9,"elementType":9,"value":[{"type":9,"elementType":3,"value":[{"type":3,"value":1}]},{"type":9,"elementType":8,"value":[{"type":8,"value":"x"}]}]}}},"ok":true}
+{"id":"list-compound","mode":"compound","tag":{"type":10,"value":{"v":{"type":9,"elementType":10,"value":[{"type":10,"value":{"a":{"type":3,"value":1}}},{"type":10,"value":{"b":{"type":3,"value":2}}}]}}},"ok":true}
+{"id":"list-doubleComma","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected value at position 6: {v:[1,<--[HERE]","cursor":6,"rawMessage":"Expected value","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"list-missingComma","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected ']' at position 6: {v:[1 <--[HERE]","cursor":6,"rawMessage":"Expected ']'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"list-byte","mode":"compound","tag":{"type":10,"value":{"v":{"type":7,"value":[1,-2]}}},"ok":true}
+{"id":"list-byteBool","mode":"compound","tag":{"type":10,"value":{"v":{"type":7,"value":[1,0]}}},"ok":true}
+{"id":"list-byteWrongInt","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Can't insert TAG_Int into TAG_Byte_Array at position 6: {v:[B;<--[HERE]","cursor":6,"rawMessage":"Can't insert TAG_Int into TAG_Byte_Array","errorType":"com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType"}
+{"id":"list-byteOverflow","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Can't insert TAG_String into TAG_Byte_Array at position 6: {v:[B;<--[HERE]","cursor":6,"rawMessage":"Can't insert TAG_String into TAG_Byte_Array","errorType":"com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType"}
+{"id":"list-byteEmpty","mode":"compound","tag":{"type":10,"value":{"v":{"type":7,"value":[]}}},"ok":true}
+{"id":"list-int","mode":"compound","tag":{"type":10,"value":{"v":{"type":11,"value":[1,2]}}},"ok":true}
+{"id":"list-intWrongByte","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Can't insert TAG_Byte into TAG_Int_Array at position 6: {v:[I;<--[HERE]","cursor":6,"rawMessage":"Can't insert TAG_Byte into TAG_Int_Array","errorType":"com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType"}
+{"id":"list-long","mode":"compound","tag":{"type":10,"value":{"v":{"type":12,"value":["1","-2"]}}},"ok":true}
+{"id":"list-longWrongInt","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Can't insert TAG_Int into TAG_Long_Array at position 6: {v:[L;<--[HERE]","cursor":6,"rawMessage":"Can't insert TAG_Int into TAG_Long_Array","errorType":"com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType"}
+{"id":"list-lowerMarker","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Invalid array type 'b' at position 4: {v:[<--[HERE]","cursor":4,"rawMessage":"Invalid array type 'b'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"list-invalidMarker","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Invalid array type 'X' at position 4: {v:[<--[HERE]","cursor":4,"rawMessage":"Invalid array type 'X'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"list-spacedMarker","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected ']' at position 6: {v:[ B<--[HERE]","cursor":6,"rawMessage":"Expected ']'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"list-quotedMarker","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected ']' at position 7: {v:[\"B\"<--[HERE]","cursor":7,"rawMessage":"Expected ']'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"list-arrayTrailing","mode":"compound","tag":{"type":10,"value":{"v":{"type":11,"value":[1]}}},"ok":true}
+{"id":"list-arrayDoubleComma","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected value at position 8: {v:[I;1,<--[HERE]","cursor":8,"rawMessage":"Expected value","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"list-arrayEmptyAfterComma","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected value at position 6: {v:[I;<--[HERE]","cursor":6,"rawMessage":"Expected value","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"list-missingClose","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected ']' at position 8: {v:[B;1b<--[HERE]","cursor":8,"rawMessage":"Expected ']'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"list-semicolonOnly","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected value at position 4: {v:[<--[HERE]","cursor":4,"rawMessage":"Expected value","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"list-typedNested","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Can't insert TAG_Int_Array into list of TAG_Byte_Array at position 11: ...v:[[B;1b],<--[HERE]","cursor":11,"rawMessage":"Can't insert TAG_Int_Array into list of TAG_Byte_Array","errorType":"com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType"}
+{"id":"quote-double","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"abc"}}},"ok":true}
+{"id":"reader-double","mode":"readerString","value":"abc","ok":true,"cursor":5,"remaining":""}
+{"id":"quote-single","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"abc"}}},"ok":true}
+{"id":"reader-single","mode":"readerString","value":"abc","ok":true,"cursor":5,"remaining":""}
+{"id":"quote-escapeQuote","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"a\"b"}}},"ok":true}
+{"id":"reader-escapeQuote","mode":"readerString","value":"a\"b","ok":true,"cursor":6,"remaining":""}
+{"id":"quote-escapeBackslash","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"a\\b"}}},"ok":true}
+{"id":"reader-escapeBackslash","mode":"readerString","value":"a\\b","ok":true,"cursor":6,"remaining":""}
+{"id":"quote-otherQuote","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"a'b"}}},"ok":true}
+{"id":"reader-otherQuote","mode":"readerString","value":"a'b","ok":true,"cursor":5,"remaining":""}
+{"id":"quote-escapedOtherQuote","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Invalid escape sequence ''' in quoted string at position 6: {v:\"a\\<--[HERE]","cursor":6,"rawMessage":"Invalid escape sequence ''' in quoted string","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"reader-escapedOtherQuote","mode":"readerString","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Invalid escape sequence ''' in quoted string at position 3: \"a\\<--[HERE]","cursor":3,"rawMessage":"Invalid escape sequence ''' in quoted string","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"quote-escapeN","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Invalid escape sequence 'n' in quoted string at position 6: {v:\"a\\<--[HERE]","cursor":6,"rawMessage":"Invalid escape sequence 'n' in quoted string","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"reader-escapeN","mode":"readerString","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Invalid escape sequence 'n' in quoted string at position 3: \"a\\<--[HERE]","cursor":3,"rawMessage":"Invalid escape sequence 'n' in quoted string","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"quote-escapeUnicode","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Invalid escape sequence 'u' in quoted string at position 6: {v:\"a\\<--[HERE]","cursor":6,"rawMessage":"Invalid escape sequence 'u' in quoted string","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"reader-escapeUnicode","mode":"readerString","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Invalid escape sequence 'u' in quoted string at position 3: \"a\\<--[HERE]","cursor":3,"rawMessage":"Invalid escape sequence 'u' in quoted string","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"quote-actualNewline","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"a\nb"}}},"ok":true}
+{"id":"reader-actualNewline","mode":"readerString","value":"a\nb","ok":true,"cursor":5,"remaining":""}
+{"id":"quote-unterminated","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Unclosed quoted string at position 8: {v:\"abc}<--[HERE]","cursor":8,"rawMessage":"Unclosed quoted string","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"reader-unterminated","mode":"readerString","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Unclosed quoted string at position 4: \"abc<--[HERE]","cursor":4,"rawMessage":"Unclosed quoted string","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"quote-backslashEnd","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Invalid escape sequence '}' in quoted string at position 8: {v:\"abc\\<--[HERE]","cursor":8,"rawMessage":"Invalid escape sequence '}' in quoted string","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"reader-backslashEnd","mode":"readerString","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Unclosed quoted string at position 5: \"abc\\<--[HERE]","cursor":5,"rawMessage":"Unclosed quoted string","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"quote-punctuation","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"foo_bar-1.2+3"}}},"ok":true}
+{"id":"reader-punctuation","mode":"readerString","value":"foo_bar-1.2+3","ok":true,"cursor":13,"remaining":""}
+{"id":"quote-empty","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":""}}},"ok":true}
+{"id":"reader-empty","mode":"readerString","value":"","ok":true,"cursor":2,"remaining":""}
+{"id":"quote-unicode","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected value at position 3: {v:<--[HERE]","cursor":3,"rawMessage":"Expected value","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"reader-unicode","mode":"readerString","value":"","ok":true,"cursor":0,"remaining":"中文"}
+{"id":"quote-colon","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected '}' at position 12: ...:minecraft<--[HERE]","cursor":12,"rawMessage":"Expected '}'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"reader-colon","mode":"readerString","value":"minecraft","ok":true,"cursor":9,"remaining":":stone"}
+{"id":"value-number","mode":"value","tag":{"type":3,"value":12},"ok":true,"cursor":2,"remaining":" trailing"}
+{"id":"value-list","mode":"value","tag":{"type":9,"elementType":3,"value":[{"type":3,"value":1},{"type":3,"value":2}]},"ok":true,"cursor":5,"remaining":"x"}
+{"id":"value-struct","mode":"value","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true,"cursor":5,"remaining":"x"}
+{"id":"value-array","mode":"value","tag":{"type":11,"value":[1]},"ok":true,"cursor":5,"remaining":"x"}
+{"id":"value-empty","mode":"value","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected value at position 0: <--[HERE]","cursor":0,"rawMessage":"Expected value","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"depth-512","mode":"compound","tag":10,"ok":true}
+{"id":"depth-513","mode":"compound","tag":10,"ok":true}
+{"id":"depth-1024","mode":"compound","tag":10,"ok":true}
+{"id":"whitespace-0009","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-000a","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-000b","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-000c","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-000d","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-001c","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-001d","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-001e","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-001f","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-0020","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-0085","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected '{' at position 0: <--[HERE]","cursor":0,"rawMessage":"Expected '{'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"whitespace-00a0","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected '{' at position 0: <--[HERE]","cursor":0,"rawMessage":"Expected '{'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"whitespace-1680","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-180e","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected '{' at position 0: <--[HERE]","cursor":0,"rawMessage":"Expected '{'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"whitespace-2000","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-2001","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-2002","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-2003","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-2004","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-2005","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-2006","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-2007","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected '{' at position 0: <--[HERE]","cursor":0,"rawMessage":"Expected '{'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"whitespace-2008","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-2009","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-200a","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-2028","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-2029","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-202f","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected '{' at position 0: <--[HERE]","cursor":0,"rawMessage":"Expected '{'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"whitespace-205f","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-3000","mode":"compound","tag":{"type":10,"value":{"a":{"type":3,"value":1}}},"ok":true}
+{"id":"whitespace-feff","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Expected '{' at position 0: <--[HERE]","cursor":0,"rawMessage":"Expected '{'","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"quote-astral","mode":"compound","tag":{"type":10,"value":{"v":{"type":8,"value":"😀"}}},"ok":true}
+{"id":"quote-escapeSlash","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Invalid escape sequence '/' in quoted string at position 6: {v:\"a\\<--[HERE]","cursor":6,"rawMessage":"Invalid escape sequence '/' in quoted string","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"quote-escapeTab","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Invalid escape sequence 't' in quoted string at position 6: {v:\"a\\<--[HERE]","cursor":6,"rawMessage":"Invalid escape sequence 't' in quoted string","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}
+{"id":"float-midpoint","mode":"compound","tag":{"type":10,"value":{"v":{"type":5,"value":1,"bits":"3f800000"}}},"ok":true}
+{"id":"float-above-midpoint","mode":"compound","tag":{"type":10,"value":{"v":{"type":5,"value":1.0000001192092896,"bits":"3f800001"}}},"ok":true}
+{"id":"float-below-midpoint","mode":"compound","tag":{"type":10,"value":{"v":{"type":5,"value":1,"bits":"3f800000"}}},"ok":true}
+{"id":"float-negative-above-midpoint","mode":"compound","tag":{"type":10,"value":{"v":{"type":5,"value":-1.0000001192092896,"bits":"bf800001"}}},"ok":true}
+{"id":"trailingAfterSupplementary","mode":"compound","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Unexpected trailing data at position 8: {v:\"😀\"}<--[HERE]","cursor":8,"rawMessage":"Unexpected trailing data","errorType":"com.mojang.brigadier.exceptions.SimpleCommandExceptionType"}
+{"id":"escapeAfterSupplementary","mode":"readerString","ok":false,"errorClass":"com.mojang.brigadier.exceptions.CommandSyntaxException","message":"Invalid escape sequence 'n' in quoted string at position 4: \"😀\\<--[HERE]","cursor":4,"rawMessage":"Invalid escape sequence 'n' in quoted string","errorType":"com.mojang.brigadier.exceptions.DynamicCommandExceptionType"}

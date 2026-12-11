@@ -1,0 +1,1096 @@
+[
+  {
+    "name": "list.empty",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": []
+  },
+  {
+    "name": "list.single",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "success",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "name": "list.multiple",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "success",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      },
+      {
+        "index": 2,
+        "mode": "success",
+        "value": 30
+      }
+    ]
+  },
+  {
+    "name": "error.first.noPartial",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "error",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      },
+      {
+        "index": 2,
+        "mode": "success",
+        "value": 30
+      }
+    ]
+  },
+  {
+    "name": "error.middle.noPartial",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "success",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "error",
+        "value": 20
+      },
+      {
+        "index": 2,
+        "mode": "success",
+        "value": 30
+      }
+    ]
+  },
+  {
+    "name": "error.all.noPartial",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "error",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "error",
+        "value": 20
+      },
+      {
+        "index": 2,
+        "mode": "error",
+        "value": 30
+      }
+    ]
+  },
+  {
+    "name": "error.partial",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "success",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "partial",
+        "value": 20
+      },
+      {
+        "index": 2,
+        "mode": "success",
+        "value": 30
+      }
+    ]
+  },
+  {
+    "name": "error.all.partial",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "partial",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "partial",
+        "value": 20
+      },
+      {
+        "index": 2,
+        "mode": "partial",
+        "value": 30
+      }
+    ]
+  },
+  {
+    "name": "error.mixed",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "error",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "partial",
+        "value": 20
+      },
+      {
+        "index": 2,
+        "mode": "error",
+        "value": 30
+      },
+      {
+        "index": 3,
+        "mode": "success",
+        "value": 40
+      }
+    ]
+  },
+  {
+    "name": "error.order",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "partial",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "error",
+        "value": 20
+      },
+      {
+        "index": 2,
+        "mode": "partial",
+        "value": 30
+      }
+    ]
+  },
+  {
+    "name": "hard.first",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "hard",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "hard.middle",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "success",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "hard",
+        "value": 20
+      },
+      {
+        "index": 2,
+        "mode": "success",
+        "value": 30
+      }
+    ]
+  },
+  {
+    "name": "error.noPartial.thenHard",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "error",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "hard",
+        "value": 20
+      },
+      {
+        "index": 2,
+        "mode": "success",
+        "value": 30
+      }
+    ]
+  },
+  {
+    "name": "error.partial.thenHard",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "partial",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "hard",
+        "value": 20
+      },
+      {
+        "index": 2,
+        "mode": "success",
+        "value": 30
+      }
+    ]
+  },
+  {
+    "name": "min.empty",
+    "min": 1,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": []
+  },
+  {
+    "name": "min.allErrors",
+    "min": 1,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "error",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "error",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "min.decodedBelow",
+    "min": 2,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "success",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "error",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "min.partialCounts",
+    "min": 2,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "partial",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "partial",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "min.errorEnough",
+    "min": 1,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "error",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "min.skipsCreateListHard",
+    "min": 1,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "createListHard",
+    "map": "none",
+    "input": []
+  },
+  {
+    "name": "max.exact",
+    "min": 0,
+    "max": 2,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "success",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "max.exceeds",
+    "min": 0,
+    "max": 2,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "success",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      },
+      {
+        "index": 2,
+        "mode": "success",
+        "value": 30
+      },
+      {
+        "index": 3,
+        "mode": "success",
+        "value": 40
+      }
+    ]
+  },
+  {
+    "name": "max.skipsHard",
+    "min": 0,
+    "max": 2,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "success",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      },
+      {
+        "index": 2,
+        "mode": "hard",
+        "value": 30
+      }
+    ]
+  },
+  {
+    "name": "max.errorFillsLater",
+    "min": 0,
+    "max": 1,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "error",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      },
+      {
+        "index": 2,
+        "mode": "hard",
+        "value": 30
+      }
+    ]
+  },
+  {
+    "name": "max.errorThenHard",
+    "min": 0,
+    "max": 1,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "error",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "hard",
+        "value": 20
+      },
+      {
+        "index": 2,
+        "mode": "success",
+        "value": 30
+      }
+    ]
+  },
+  {
+    "name": "max.partialSkipsHard",
+    "min": 0,
+    "max": 1,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "partial",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "hard",
+        "value": 20
+      },
+      {
+        "index": 2,
+        "mode": "success",
+        "value": 30
+      }
+    ]
+  },
+  {
+    "name": "max.zero.empty",
+    "min": 0,
+    "max": 0,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": []
+  },
+  {
+    "name": "max.zero.nonempty",
+    "min": 0,
+    "max": 0,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "hard",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "name": "bounds.maxReplacesErrors",
+    "min": 2,
+    "max": 2,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "error",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      },
+      {
+        "index": 2,
+        "mode": "success",
+        "value": 30
+      }
+    ]
+  },
+  {
+    "name": "bounds.minDominatesMax",
+    "min": 1,
+    "max": 2,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "error",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "error",
+        "value": 20
+      },
+      {
+        "index": 2,
+        "mode": "error",
+        "value": 30
+      }
+    ]
+  },
+  {
+    "name": "source.notList",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": 5
+  },
+  {
+    "name": "source.errorNoPartial",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "error",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "success",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "source.errorPartial",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "partial",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "success",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "source.errorPartial.elementError",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "partial",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "error",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "source.errorPartial.minFailure",
+    "min": 2,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "partial",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "success",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "name": "source.errorPartial.maxFailure",
+    "min": 0,
+    "max": 1,
+    "nonEmpty": false,
+    "source": "partial",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "success",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "source.hardGetList",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "hard",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "success",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "name": "source.hardIteration",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "iterationHard",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "success",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "source.hardCreateList",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "createListHard",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "error",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "map.success",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "group",
+    "input": [
+      {
+        "index": 0,
+        "mode": "success",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "map.partialMissingElement",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "group",
+    "input": [
+      {
+        "index": 0,
+        "mode": "error",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "map.partialAllErrors",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "group",
+    "input": [
+      {
+        "index": 0,
+        "mode": "error",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "error",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "map.partialHard",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "hard",
+    "input": [
+      {
+        "index": 0,
+        "mode": "error",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "map.noPartialMin",
+    "min": 2,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "hard",
+    "input": [
+      {
+        "index": 0,
+        "mode": "success",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "name": "map.maxPartialHard",
+    "min": 0,
+    "max": 1,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "hard",
+    "input": [
+      {
+        "index": 0,
+        "mode": "success",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "nonEmpty.empty",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": true,
+    "source": "success",
+    "map": "none",
+    "input": []
+  },
+  {
+    "name": "nonEmpty.allErrors",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": true,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "error",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "name": "nonEmpty.errorSuccess",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": true,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "error",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "nonEmpty.partial",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": true,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "partial",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "name": "nonEmpty.sourcePartialEmpty",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": true,
+    "source": "partial",
+    "map": "none",
+    "input": []
+  },
+  {
+    "name": "nonEmpty.emptyPartialSkipsMap",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": true,
+    "source": "success",
+    "map": "hard",
+    "input": [
+      {
+        "index": 0,
+        "mode": "error",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "name": "null.arrayElement",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      null,
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "null.successValue",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "successNull",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "null.partialValue",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "partialNull",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "null.successPair",
+    "min": 0,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "successNullPair",
+        "value": 10
+      },
+      {
+        "index": 1,
+        "mode": "success",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "name": "null.minBeforeCopy",
+    "min": 2,
+    "max": 2147483647,
+    "nonEmpty": false,
+    "source": "success",
+    "map": "none",
+    "input": [
+      {
+        "index": 0,
+        "mode": "successNull",
+        "value": 10
+      }
+    ]
+  }
+]

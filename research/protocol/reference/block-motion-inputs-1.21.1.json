@@ -1,0 +1,3745 @@
+[
+  {
+    "id": "water-0",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 80
+      }
+    ]
+  },
+  {
+    "id": "water-1",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 81
+      }
+    ]
+  },
+  {
+    "id": "water-2",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 82
+      }
+    ]
+  },
+  {
+    "id": "water-3",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 83
+      }
+    ]
+  },
+  {
+    "id": "water-4",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 84
+      }
+    ]
+  },
+  {
+    "id": "water-5",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 85
+      }
+    ]
+  },
+  {
+    "id": "water-6",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 86
+      }
+    ]
+  },
+  {
+    "id": "water-7",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 87
+      }
+    ]
+  },
+  {
+    "id": "water-8",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 88
+      }
+    ]
+  },
+  {
+    "id": "water-9",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 89
+      }
+    ]
+  },
+  {
+    "id": "water-10",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 90
+      }
+    ]
+  },
+  {
+    "id": "water-11",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 91
+      }
+    ]
+  },
+  {
+    "id": "water-12",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 92
+      }
+    ]
+  },
+  {
+    "id": "water-13",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 93
+      }
+    ]
+  },
+  {
+    "id": "water-14",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 94
+      }
+    ]
+  },
+  {
+    "id": "water-15",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 95
+      }
+    ]
+  },
+  {
+    "id": "lava-0",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 96
+      }
+    ]
+  },
+  {
+    "id": "lava-1",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 97
+      }
+    ]
+  },
+  {
+    "id": "lava-2",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 98
+      }
+    ]
+  },
+  {
+    "id": "lava-3",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 99
+      }
+    ]
+  },
+  {
+    "id": "lava-4",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 100
+      }
+    ]
+  },
+  {
+    "id": "lava-5",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 101
+      }
+    ]
+  },
+  {
+    "id": "lava-6",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 102
+      }
+    ]
+  },
+  {
+    "id": "lava-7",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 103
+      }
+    ]
+  },
+  {
+    "id": "lava-8",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 104
+      }
+    ]
+  },
+  {
+    "id": "lava-9",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 105
+      }
+    ]
+  },
+  {
+    "id": "lava-10",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 106
+      }
+    ]
+  },
+  {
+    "id": "lava-11",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 107
+      }
+    ]
+  },
+  {
+    "id": "lava-12",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 108
+      }
+    ]
+  },
+  {
+    "id": "lava-13",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 109
+      }
+    ]
+  },
+  {
+    "id": "lava-14",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 110
+      }
+    ]
+  },
+  {
+    "id": "lava-15",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 111
+      }
+    ]
+  },
+  {
+    "id": "water-above-same",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 84
+      },
+      {
+        "position": [
+          0,
+          65,
+          0
+        ],
+        "stateId": 87
+      }
+    ]
+  },
+  {
+    "id": "water-above-foreign",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 84
+      },
+      {
+        "position": [
+          0,
+          65,
+          0
+        ],
+        "stateId": 96
+      }
+    ]
+  },
+  {
+    "id": "water-east-gradient",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 80
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 86
+      }
+    ]
+  },
+  {
+    "id": "water-four-gradients",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 80
+      },
+      {
+        "position": [
+          0,
+          64,
+          -1
+        ],
+        "stateId": 81
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 82
+      },
+      {
+        "position": [
+          0,
+          64,
+          1
+        ],
+        "stateId": 83
+      },
+      {
+        "position": [
+          -1,
+          64,
+          0
+        ],
+        "stateId": 85
+      }
+    ]
+  },
+  {
+    "id": "water-drop",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 84
+      },
+      {
+        "position": [
+          1,
+          63,
+          0
+        ],
+        "stateId": 80
+      }
+    ]
+  },
+  {
+    "id": "water-blocked-drop",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 84
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 1
+      },
+      {
+        "position": [
+          1,
+          63,
+          0
+        ],
+        "stateId": 80
+      }
+    ]
+  },
+  {
+    "id": "water-foreign-neighbor",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 80
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 101
+      },
+      {
+        "position": [
+          1,
+          63,
+          0
+        ],
+        "stateId": 80
+      }
+    ]
+  },
+  {
+    "id": "water-falling-stone",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 88
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 1
+      }
+    ]
+  },
+  {
+    "id": "water-falling-ice",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 88
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 5780
+      }
+    ]
+  },
+  {
+    "id": "water-falling-frosted_ice",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 88
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 12539
+      }
+    ]
+  },
+  {
+    "id": "water-falling-packed_ice",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 88
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 10746
+      }
+    ]
+  },
+  {
+    "id": "water-falling-blue_ice",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 88
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 12941
+      }
+    ]
+  },
+  {
+    "id": "water-falling-oak_leaves",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 88
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 237
+      }
+    ]
+  },
+  {
+    "id": "water-falling-smooth_stone_slab",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 88
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 11228
+      }
+    ]
+  },
+  {
+    "id": "water-falling-iron_bars",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 88
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 6741
+      }
+    ]
+  },
+  {
+    "id": "water-falling-moving_piston",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 88
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 2063
+      }
+    ]
+  },
+  {
+    "id": "water-falling-above-wall",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 88
+      },
+      {
+        "position": [
+          1,
+          65,
+          0
+        ],
+        "stateId": 1
+      }
+    ]
+  },
+  {
+    "id": "water-falling-gradient-wall",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 88
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 87
+      },
+      {
+        "position": [
+          0,
+          64,
+          -1
+        ],
+        "stateId": 1
+      }
+    ]
+  },
+  {
+    "id": "lava-above-same",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 100
+      },
+      {
+        "position": [
+          0,
+          65,
+          0
+        ],
+        "stateId": 103
+      }
+    ]
+  },
+  {
+    "id": "lava-above-foreign",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 100
+      },
+      {
+        "position": [
+          0,
+          65,
+          0
+        ],
+        "stateId": 80
+      }
+    ]
+  },
+  {
+    "id": "lava-east-gradient",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 96
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 102
+      }
+    ]
+  },
+  {
+    "id": "lava-four-gradients",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 96
+      },
+      {
+        "position": [
+          0,
+          64,
+          -1
+        ],
+        "stateId": 97
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 98
+      },
+      {
+        "position": [
+          0,
+          64,
+          1
+        ],
+        "stateId": 99
+      },
+      {
+        "position": [
+          -1,
+          64,
+          0
+        ],
+        "stateId": 101
+      }
+    ]
+  },
+  {
+    "id": "lava-drop",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 100
+      },
+      {
+        "position": [
+          1,
+          63,
+          0
+        ],
+        "stateId": 96
+      }
+    ]
+  },
+  {
+    "id": "lava-blocked-drop",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 100
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 1
+      },
+      {
+        "position": [
+          1,
+          63,
+          0
+        ],
+        "stateId": 96
+      }
+    ]
+  },
+  {
+    "id": "lava-foreign-neighbor",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 96
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 85
+      },
+      {
+        "position": [
+          1,
+          63,
+          0
+        ],
+        "stateId": 96
+      }
+    ]
+  },
+  {
+    "id": "lava-falling-stone",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 104
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 1
+      }
+    ]
+  },
+  {
+    "id": "lava-falling-ice",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 104
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 5780
+      }
+    ]
+  },
+  {
+    "id": "lava-falling-frosted_ice",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 104
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 12539
+      }
+    ]
+  },
+  {
+    "id": "lava-falling-packed_ice",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 104
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 10746
+      }
+    ]
+  },
+  {
+    "id": "lava-falling-blue_ice",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 104
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 12941
+      }
+    ]
+  },
+  {
+    "id": "lava-falling-oak_leaves",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 104
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 237
+      }
+    ]
+  },
+  {
+    "id": "lava-falling-smooth_stone_slab",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 104
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 11228
+      }
+    ]
+  },
+  {
+    "id": "lava-falling-iron_bars",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 104
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 6741
+      }
+    ]
+  },
+  {
+    "id": "lava-falling-moving_piston",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 104
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 2063
+      }
+    ]
+  },
+  {
+    "id": "lava-falling-above-wall",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 104
+      },
+      {
+        "position": [
+          1,
+          65,
+          0
+        ],
+        "stateId": 1
+      }
+    ]
+  },
+  {
+    "id": "lava-falling-gradient-wall",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 104
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 103
+      },
+      {
+        "position": [
+          0,
+          64,
+          -1
+        ],
+        "stateId": 1
+      }
+    ]
+  },
+  {
+    "id": "native-air",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 0
+      }
+    ]
+  },
+  {
+    "id": "native-seagrass",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 2008
+      }
+    ]
+  },
+  {
+    "id": "native-tall_seagrass",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 2010
+      }
+    ]
+  },
+  {
+    "id": "native-kelp",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 12760
+      }
+    ]
+  },
+  {
+    "id": "native-bubble_column",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 12960
+      }
+    ]
+  },
+  {
+    "id": "native-copper_grate",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 24677
+      }
+    ]
+  },
+  {
+    "id": "native-oak_fence",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 5848
+      }
+    ]
+  },
+  {
+    "id": "native-stone_slab",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 11225
+      }
+    ]
+  },
+  {
+    "id": "water-east-gradient-deep-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 80
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 86
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-east-gradient-surface-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 80
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 86
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64.8,
+        -0.3,
+        0.3,
+        66.6,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.00001,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-east-gradient-moving-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 80
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 86
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64.8,
+        -0.3,
+        0.3,
+        66.6,
+        0.3
+      ],
+      "velocity": [
+        0.003,
+        0,
+        0.003
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.00001,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-east-gradient-non-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 80
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 86
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": false,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-east-gradient-unpushable",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 80
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 86
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        1,
+        0
+      ],
+      "pushAllowed": false,
+      "player": true,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-four-gradients-deep-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 80
+      },
+      {
+        "position": [
+          0,
+          64,
+          -1
+        ],
+        "stateId": 81
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 82
+      },
+      {
+        "position": [
+          0,
+          64,
+          1
+        ],
+        "stateId": 83
+      },
+      {
+        "position": [
+          -1,
+          64,
+          0
+        ],
+        "stateId": 85
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-four-gradients-surface-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 80
+      },
+      {
+        "position": [
+          0,
+          64,
+          -1
+        ],
+        "stateId": 81
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 82
+      },
+      {
+        "position": [
+          0,
+          64,
+          1
+        ],
+        "stateId": 83
+      },
+      {
+        "position": [
+          -1,
+          64,
+          0
+        ],
+        "stateId": 85
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64.8,
+        -0.3,
+        0.3,
+        66.6,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.00001,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-four-gradients-moving-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 80
+      },
+      {
+        "position": [
+          0,
+          64,
+          -1
+        ],
+        "stateId": 81
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 82
+      },
+      {
+        "position": [
+          0,
+          64,
+          1
+        ],
+        "stateId": 83
+      },
+      {
+        "position": [
+          -1,
+          64,
+          0
+        ],
+        "stateId": 85
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64.8,
+        -0.3,
+        0.3,
+        66.6,
+        0.3
+      ],
+      "velocity": [
+        0.003,
+        0,
+        0.003
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.00001,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-four-gradients-non-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 80
+      },
+      {
+        "position": [
+          0,
+          64,
+          -1
+        ],
+        "stateId": 81
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 82
+      },
+      {
+        "position": [
+          0,
+          64,
+          1
+        ],
+        "stateId": 83
+      },
+      {
+        "position": [
+          -1,
+          64,
+          0
+        ],
+        "stateId": 85
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": false,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-four-gradients-unpushable",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 80
+      },
+      {
+        "position": [
+          0,
+          64,
+          -1
+        ],
+        "stateId": 81
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 82
+      },
+      {
+        "position": [
+          0,
+          64,
+          1
+        ],
+        "stateId": 83
+      },
+      {
+        "position": [
+          -1,
+          64,
+          0
+        ],
+        "stateId": 85
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        1,
+        0
+      ],
+      "pushAllowed": false,
+      "player": true,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-drop-deep-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 84
+      },
+      {
+        "position": [
+          1,
+          63,
+          0
+        ],
+        "stateId": 80
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-drop-surface-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 84
+      },
+      {
+        "position": [
+          1,
+          63,
+          0
+        ],
+        "stateId": 80
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64.8,
+        -0.3,
+        0.3,
+        66.6,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.00001,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-drop-moving-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 84
+      },
+      {
+        "position": [
+          1,
+          63,
+          0
+        ],
+        "stateId": 80
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64.8,
+        -0.3,
+        0.3,
+        66.6,
+        0.3
+      ],
+      "velocity": [
+        0.003,
+        0,
+        0.003
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.00001,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-drop-non-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 84
+      },
+      {
+        "position": [
+          1,
+          63,
+          0
+        ],
+        "stateId": 80
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": false,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-drop-unpushable",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 84
+      },
+      {
+        "position": [
+          1,
+          63,
+          0
+        ],
+        "stateId": 80
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        1,
+        0
+      ],
+      "pushAllowed": false,
+      "player": true,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-blocked-drop-deep-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 84
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 1
+      },
+      {
+        "position": [
+          1,
+          63,
+          0
+        ],
+        "stateId": 80
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-blocked-drop-surface-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 84
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 1
+      },
+      {
+        "position": [
+          1,
+          63,
+          0
+        ],
+        "stateId": 80
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64.8,
+        -0.3,
+        0.3,
+        66.6,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.00001,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-blocked-drop-moving-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 84
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 1
+      },
+      {
+        "position": [
+          1,
+          63,
+          0
+        ],
+        "stateId": 80
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64.8,
+        -0.3,
+        0.3,
+        66.6,
+        0.3
+      ],
+      "velocity": [
+        0.003,
+        0,
+        0.003
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.00001,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-blocked-drop-non-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 84
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 1
+      },
+      {
+        "position": [
+          1,
+          63,
+          0
+        ],
+        "stateId": 80
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": false,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-blocked-drop-unpushable",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 84
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 1
+      },
+      {
+        "position": [
+          1,
+          63,
+          0
+        ],
+        "stateId": 80
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        1,
+        0
+      ],
+      "pushAllowed": false,
+      "player": true,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-falling-gradient-wall-deep-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 88
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 87
+      },
+      {
+        "position": [
+          0,
+          64,
+          -1
+        ],
+        "stateId": 1
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-falling-gradient-wall-surface-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 88
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 87
+      },
+      {
+        "position": [
+          0,
+          64,
+          -1
+        ],
+        "stateId": 1
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64.8,
+        -0.3,
+        0.3,
+        66.6,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.00001,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-falling-gradient-wall-moving-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 88
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 87
+      },
+      {
+        "position": [
+          0,
+          64,
+          -1
+        ],
+        "stateId": 1
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64.8,
+        -0.3,
+        0.3,
+        66.6,
+        0.3
+      ],
+      "velocity": [
+        0.003,
+        0,
+        0.003
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.00001,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-falling-gradient-wall-non-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 88
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 87
+      },
+      {
+        "position": [
+          0,
+          64,
+          -1
+        ],
+        "stateId": 1
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": false,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "water-falling-gradient-wall-unpushable",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 88
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 87
+      },
+      {
+        "position": [
+          0,
+          64,
+          -1
+        ],
+        "stateId": 1
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        1,
+        0
+      ],
+      "pushAllowed": false,
+      "player": true,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "lava-east-gradient-deep-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 96
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 102
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        3,
+        4
+      ]
+    }
+  },
+  {
+    "id": "lava-east-gradient-surface-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 96
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 102
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64.8,
+        -0.3,
+        0.3,
+        66.6,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.00001,
+      "fluidTypeIds": [
+        3,
+        4
+      ]
+    }
+  },
+  {
+    "id": "lava-east-gradient-moving-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 96
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 102
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64.8,
+        -0.3,
+        0.3,
+        66.6,
+        0.3
+      ],
+      "velocity": [
+        0.003,
+        0,
+        0.003
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.00001,
+      "fluidTypeIds": [
+        3,
+        4
+      ]
+    }
+  },
+  {
+    "id": "lava-east-gradient-non-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 96
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 102
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": false,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        3,
+        4
+      ]
+    }
+  },
+  {
+    "id": "lava-east-gradient-unpushable",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 96
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 102
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        1,
+        0
+      ],
+      "pushAllowed": false,
+      "player": true,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        3,
+        4
+      ]
+    }
+  },
+  {
+    "id": "lava-falling-stone-deep-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 104
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 1
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        3,
+        4
+      ]
+    }
+  },
+  {
+    "id": "lava-falling-stone-surface-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 104
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 1
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64.8,
+        -0.3,
+        0.3,
+        66.6,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.00001,
+      "fluidTypeIds": [
+        3,
+        4
+      ]
+    }
+  },
+  {
+    "id": "lava-falling-stone-moving-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 104
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 1
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64.8,
+        -0.3,
+        0.3,
+        66.6,
+        0.3
+      ],
+      "velocity": [
+        0.003,
+        0,
+        0.003
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.00001,
+      "fluidTypeIds": [
+        3,
+        4
+      ]
+    }
+  },
+  {
+    "id": "lava-falling-stone-non-player",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 104
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 1
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": false,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        3,
+        4
+      ]
+    }
+  },
+  {
+    "id": "lava-falling-stone-unpushable",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 104
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 1
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        64,
+        -0.3,
+        0.3,
+        65.8,
+        0.3
+      ],
+      "velocity": [
+        0,
+        1,
+        0
+      ],
+      "pushAllowed": false,
+      "player": true,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        3,
+        4
+      ]
+    }
+  },
+  {
+    "id": "water-wide-cumulative-depth",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 80
+      },
+      {
+        "position": [
+          0,
+          64,
+          -1
+        ],
+        "stateId": 81
+      },
+      {
+        "position": [
+          1,
+          64,
+          0
+        ],
+        "stateId": 82
+      },
+      {
+        "position": [
+          0,
+          64,
+          1
+        ],
+        "stateId": 83
+      },
+      {
+        "position": [
+          -1,
+          64,
+          0
+        ],
+        "stateId": 85
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -1.5,
+        64.5,
+        -1.5,
+        1.5,
+        66.3,
+        1.5
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "empty-selected-contact",
+    "position": [
+      0,
+      64,
+      0
+    ],
+    "cells": [
+      {
+        "position": [
+          0,
+          64,
+          0
+        ],
+        "stateId": 0
+      }
+    ],
+    "contact": {
+      "bounds": [
+        -0.3,
+        63.5,
+        -0.3,
+        0.3,
+        65.3,
+        0.3
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "pushAllowed": true,
+      "player": true,
+      "flowFactor": 0.014,
+      "fluidTypeIds": [
+        0
+      ]
+    }
+  }
+]

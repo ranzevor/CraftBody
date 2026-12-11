@@ -1,0 +1,2172 @@
+{
+  "contractVersion": 1,
+  "samples": [
+    {
+      "schema": "ToolSpec",
+      "value": {
+        "name": "get_game_context",
+        "contractVersion": 1,
+        "summary": "能力、角色与游戏状态",
+        "intents": [
+          {
+            "intent": "roles",
+            "execution": "directRead",
+            "inputSchema": {
+              "$ref": "urn:craftbody:contracts:1#/$defs/RolesInput"
+            },
+            "outputSchema": {
+              "oneOf": [
+                {
+                  "$ref": "urn:craftbody:contracts:1#/$defs/RolesResult"
+                },
+                {
+                  "$ref": "urn:craftbody:contracts:1#/$defs/Rejected"
+                }
+              ]
+            },
+            "preconditions": {
+              "request": [],
+              "interaction": []
+            },
+            "preparation": [],
+            "precisionConstraints": [],
+            "effects": [],
+            "resources": [],
+            "completion": "列出当前调用身份获授权的角色及连接状态。",
+            "availability": "unverified",
+            "defaults": {
+              "timeoutMs": null,
+              "durationMs": null
+            },
+            "limits": {
+              "maxTargets": 64,
+              "maxAttempts": 1,
+              "maxConsumableItemCount": 0,
+              "maxPlacements": 0,
+              "maxScanResults": 64
+            },
+            "cancellation": {
+              "stopNewWork": true,
+              "settleSentEffects": true,
+              "cleanupTimeoutMs": 10000,
+              "onUnsettled": "isolate_session"
+            },
+            "replacement": {
+              "policy": "reject_conflict"
+            },
+            "idempotency": {
+              "requestKey": "unsupported",
+              "retentionMs": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "ToolSpec",
+      "value": {
+        "name": "control_operations",
+        "contractVersion": 1,
+        "summary": "动作取消与停止",
+        "intents": [
+          {
+            "intent": "interrupt",
+            "execution": "directControl",
+            "inputSchema": {
+              "$ref": "urn:craftbody:contracts:1#/$defs/InterruptInput"
+            },
+            "outputSchema": {
+              "oneOf": [
+                {
+                  "$ref": "urn:craftbody:contracts:1#/$defs/Accepted"
+                },
+                {
+                  "$ref": "urn:craftbody:contracts:1#/$defs/InterruptResult"
+                },
+                {
+                  "$ref": "urn:craftbody:contracts:1#/$defs/Rejected"
+                }
+              ]
+            },
+            "preconditions": {
+              "request": [
+                "角色与操作属于当前调用身份"
+              ],
+              "interaction": []
+            },
+            "preparation": [],
+            "precisionConstraints": [],
+            "effects": [
+              "请求目标动作停止并收敛实际控制所有者"
+            ],
+            "resources": [
+              "session"
+            ],
+            "completion": "接受回执表示停止请求已登记；停止结果要求目标控制所有者已终结并完成清理。",
+            "availability": "unverified",
+            "defaults": {
+              "timeoutMs": null,
+              "durationMs": null
+            },
+            "limits": {
+              "maxTargets": 1,
+              "maxAttempts": 1,
+              "maxConsumableItemCount": 0,
+              "maxPlacements": 0,
+              "maxScanResults": 0
+            },
+            "cancellation": {
+              "stopNewWork": true,
+              "settleSentEffects": true,
+              "cleanupTimeoutMs": 10000,
+              "onUnsettled": "isolate_session"
+            },
+            "replacement": {
+              "policy": "stop_owner_then_acquire"
+            },
+            "idempotency": {
+              "requestKey": "optional",
+              "retentionMs": 900000
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "ToolSpec",
+      "value": {
+        "name": "operate_block",
+        "contractVersion": 1,
+        "summary": "精确方块与机关操作",
+        "intents": [
+          {
+            "intent": "dig",
+            "execution": "queuedAction",
+            "inputSchema": {
+              "$ref": "urn:craftbody:contracts:1#/$defs/DigInput"
+            },
+            "outputSchema": {
+              "oneOf": [
+                {
+                  "$ref": "urn:craftbody:contracts:1#/$defs/Accepted"
+                },
+                {
+                  "$ref": "urn:craftbody:contracts:1#/$defs/DigResult"
+                },
+                {
+                  "$ref": "urn:craftbody:contracts:1#/$defs/Rejected"
+                }
+              ]
+            },
+            "preconditions": {
+              "request": [
+                "角色已授权且连接就绪",
+                "目标位于允许操作范围"
+              ],
+              "interaction": [
+                "交互时复核指定方块与合法站位"
+              ]
+            },
+            "preparation": [
+              "合法接近、站位、转向及选择已有允许工具"
+            ],
+            "precisionConstraints": [
+              "目标坐标与预期方块类型"
+            ],
+            "effects": [
+              "移除指定方块及实际工具耐久消耗"
+            ],
+            "resources": [
+              "motion",
+              "orientation",
+              "heldItem",
+              "interaction"
+            ],
+            "completion": "确认指定位置的指定方块被移除；掉落拾取不属于本意图完成条件。",
+            "availability": "unverified",
+            "defaults": {
+              "timeoutMs": 120000,
+              "durationMs": null
+            },
+            "limits": {
+              "maxTargets": 1,
+              "maxAttempts": 1,
+              "maxConsumableItemCount": 0,
+              "maxPlacements": 0,
+              "maxScanResults": 0
+            },
+            "cancellation": {
+              "stopNewWork": true,
+              "settleSentEffects": true,
+              "cleanupTimeoutMs": 10000,
+              "onUnsettled": "isolate_session"
+            },
+            "replacement": {
+              "policy": "reject_conflict"
+            },
+            "idempotency": {
+              "requestKey": "optional",
+              "retentionMs": 900000
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "ManagementOperationSpec",
+      "value": {
+        "name": "session.inspect_runtime",
+        "contractVersion": 1,
+        "audience": "manager",
+        "requiredPermission": "session:read_runtime",
+        "inputSchema": {
+          "$ref": "urn:craftbody:contracts:1#/$defs/RuntimeInput"
+        },
+        "outputSchema": {
+          "$ref": "urn:craftbody:contracts:1#/$defs/RuntimeResult"
+        }
+      }
+    },
+    {
+      "schema": "RolesInput",
+      "value": {
+        "intent": "roles"
+      }
+    },
+    {
+      "schema": "RolesResult",
+      "value": {
+        "kind": "result",
+        "outcome": "achieved",
+        "data": {
+          "roles": [
+            {
+              "roleRef": "r_role_example",
+              "name": "探险角色",
+              "connection": "ready"
+            }
+          ]
+        },
+        "message": "已取得角色列表。"
+      }
+    },
+    {
+      "schema": "InterruptInput",
+      "value": {
+        "intent": "interrupt",
+        "roleRef": "r_role_example",
+        "operationRef": "o_dig_example"
+      }
+    },
+    {
+      "schema": "Accepted",
+      "value": {
+        "kind": "accepted",
+        "operation": {
+          "ref": "o_stop_example",
+          "state": "running"
+        },
+        "data": {
+          "targetOperation": {
+            "ref": "o_dig_example",
+            "state": "interrupting"
+          }
+        },
+        "message": "已请求停止挖掘。"
+      }
+    },
+    {
+      "schema": "InterruptResult",
+      "value": {
+        "kind": "result",
+        "outcome": "achieved",
+        "data": {
+          "targetOperation": {
+            "ref": "o_dig_example",
+            "state": "interrupted"
+          },
+          "stopped": true
+        },
+        "message": "挖掘已停止。",
+        "operation": {
+          "ref": "o_stop_example",
+          "state": "completed"
+        }
+      }
+    },
+    {
+      "schema": "DigInput",
+      "value": {
+        "intent": "dig",
+        "roleRef": "r_role_example",
+        "target": {
+          "x": 12,
+          "y": 64,
+          "z": 8,
+          "dimension": "minecraft:overworld"
+        },
+        "expectedBlockName": "minecraft:stone",
+        "timeoutMs": 60000,
+        "requestKey": "q_dig_example"
+      }
+    },
+    {
+      "schema": "Accepted",
+      "value": {
+        "kind": "accepted",
+        "operation": {
+          "ref": "o_dig_example",
+          "state": "queued"
+        },
+        "message": "已接受挖掘请求。"
+      }
+    },
+    {
+      "schema": "DigResult",
+      "value": {
+        "kind": "result",
+        "operation": {
+          "ref": "o_dig_example",
+          "state": "completed"
+        },
+        "outcome": "achieved",
+        "data": {
+          "target": {
+            "x": 12,
+            "y": 64,
+            "z": 8,
+            "dimension": "minecraft:overworld"
+          },
+          "removed": "confirmed"
+        },
+        "message": "已移除指定方块。"
+      }
+    },
+    {
+      "schema": "DigResult",
+      "value": {
+        "kind": "result",
+        "operation": {
+          "ref": "o_dig_example",
+          "state": "failed"
+        },
+        "outcome": "unknown",
+        "data": {
+          "target": {
+            "x": 12,
+            "y": 64,
+            "z": 8,
+            "dimension": "minecraft:overworld"
+          },
+          "removed": "unknown"
+        },
+        "message": "挖掘结果未确认；重新连接后查看指定方块。",
+        "error": {
+          "code": "CONNECTION_LOST",
+          "message": "连接已断开，方块变化未确认。",
+          "retry": "inspect_first"
+        }
+      }
+    },
+    {
+      "schema": "Rejected",
+      "value": {
+        "kind": "rejected",
+        "error": {
+          "code": "INVALID_ARGUMENT",
+          "message": "目标坐标必须完整提供 x、y、z。",
+          "retry": "never"
+        },
+        "message": "挖掘请求未接受。"
+      }
+    },
+    {
+      "schema": "DigEvent",
+      "value": {
+        "type": "operation_finished",
+        "roleRef": "r_role_example",
+        "tool": "operate_block",
+        "intent": "dig",
+        "result": {
+          "kind": "result",
+          "operation": {
+            "ref": "o_dig_example",
+            "state": "completed"
+          },
+          "outcome": "achieved",
+          "data": {
+            "target": {
+              "x": 12,
+              "y": 64,
+              "z": 8,
+              "dimension": "minecraft:overworld"
+            },
+            "removed": "confirmed"
+          },
+          "message": "已移除指定方块。"
+        }
+      }
+    },
+    {
+      "schema": "RuntimeResult",
+      "value": {
+        "kind": "management_result",
+        "status": "ok",
+        "data": {
+          "botId": "explorer",
+          "workerState": "running",
+          "pid": 12345
+        }
+      }
+    },
+    {
+      "schema": "WorkerMessage",
+      "value": {
+        "type": "player.call",
+        "requestRef": "q_dig_example",
+        "scope": {
+          "botId": "explorer",
+          "sessionGeneration": 2
+        },
+        "tool": "operate_block",
+        "args": {
+          "intent": "dig",
+          "roleRef": "r_role_example",
+          "target": {
+            "x": 12,
+            "y": 64,
+            "z": 8,
+            "dimension": "minecraft:overworld"
+          }
+        }
+      }
+    },
+    {
+      "schema": "WorkerMessage",
+      "value": {
+        "type": "management.call",
+        "requestRef": "q_runtime_example",
+        "scope": {
+          "botId": "explorer",
+          "sessionGeneration": 2
+        },
+        "operation": "session.inspect_runtime",
+        "authorization": {
+          "principalRef": "p_manager_example",
+          "permissions": [
+            "session:read_runtime"
+          ]
+        },
+        "args": {
+          "botId": "explorer"
+        }
+      }
+    }
+  ],
+  "invalidSamples": [
+    {
+      "schema": "Accepted",
+      "value": {
+        "kind": "accepted",
+        "operation": {
+          "ref": "o_dig_example",
+          "state": "queued"
+        },
+        "message": "已接受挖掘请求。",
+        "outcome": "achieved"
+      }
+    },
+    {
+      "schema": "RolesResult",
+      "value": {
+        "kind": "result",
+        "outcome": "achieved",
+        "data": {
+          "roles": [],
+          "pid": 12345
+        },
+        "message": "角色列表为空。"
+      }
+    },
+    {
+      "schema": "DigInput",
+      "value": {
+        "intent": "dig",
+        "roleRef": "r_role_example",
+        "target": {
+          "x": 1,
+          "y": 64
+        }
+      }
+    },
+    {
+      "schema": "WorkerMessage",
+      "value": {
+        "type": "player.call",
+        "requestRef": "q_runtime_example",
+        "scope": {
+          "botId": "explorer",
+          "sessionGeneration": 2
+        },
+        "tool": "session.inspect_runtime",
+        "args": {
+          "botId": "explorer"
+        }
+      }
+    },
+    {
+      "schema": "InterruptInput",
+      "value": {
+        "intent": "interrupt",
+        "roleRef": "r_role_example",
+        "operationRef": "o_dig_example",
+        "verbose": true
+      }
+    },
+    {
+      "schema": "ToolSpec",
+      "value": {
+        "name": "get_status",
+        "contractVersion": 1,
+        "summary": "能力、角色与游戏状态",
+        "intents": [
+          {
+            "intent": "roles",
+            "execution": "directRead",
+            "inputSchema": {
+              "$ref": "urn:craftbody:contracts:1#/$defs/RolesInput"
+            },
+            "outputSchema": {
+              "oneOf": [
+                {
+                  "$ref": "urn:craftbody:contracts:1#/$defs/RolesResult"
+                },
+                {
+                  "$ref": "urn:craftbody:contracts:1#/$defs/Rejected"
+                }
+              ]
+            },
+            "preconditions": {
+              "request": [],
+              "interaction": []
+            },
+            "preparation": [],
+            "precisionConstraints": [],
+            "effects": [],
+            "resources": [],
+            "completion": "列出当前调用身份获授权的角色及连接状态。",
+            "availability": "unverified",
+            "defaults": {
+              "timeoutMs": null,
+              "durationMs": null
+            },
+            "limits": {
+              "maxTargets": 64,
+              "maxAttempts": 1,
+              "maxConsumableItemCount": 0,
+              "maxPlacements": 0,
+              "maxScanResults": 64
+            },
+            "cancellation": {
+              "stopNewWork": true,
+              "settleSentEffects": true,
+              "cleanupTimeoutMs": 10000,
+              "onUnsettled": "isolate_session"
+            },
+            "replacement": {
+              "policy": "reject_conflict"
+            },
+            "idempotency": {
+              "requestKey": "unsupported",
+              "retentionMs": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "InterruptResult",
+      "value": {
+        "kind": "result",
+        "outcome": "achieved",
+        "data": {
+          "targetOperation": {
+            "ref": "o_dig_example",
+            "state": "running"
+          },
+          "stopped": true
+        },
+        "message": "挖掘已停止。"
+      }
+    },
+    {
+      "schema": "DigInput",
+      "value": {
+        "intent": "dig",
+        "roleRef": "r_role_example",
+        "target": {
+          "x": 33554432,
+          "y": 64,
+          "z": 8,
+          "dimension": "minecraft:overworld"
+        }
+      }
+    },
+    {
+      "schema": "ToolSpec",
+      "value": {
+        "name": "get_game_context",
+        "contractVersion": 1,
+        "summary": "能力、角色与游戏状态",
+        "intents": [
+          {
+            "intent": "roles",
+            "execution": "directRead",
+            "inputSchema": {
+              "$ref": "urn:craftbody:contracts:1#/$defs/RolesInput"
+            },
+            "outputSchema": {
+              "oneOf": [
+                {
+                  "$ref": "urn:craftbody:contracts:1#/$defs/RolesResult"
+                },
+                {
+                  "$ref": "urn:craftbody:contracts:1#/$defs/Rejected"
+                }
+              ]
+            },
+            "preconditions": {
+              "request": [],
+              "interaction": []
+            },
+            "preparation": [],
+            "precisionConstraints": [],
+            "effects": [],
+            "resources": [],
+            "completion": "列出当前调用身份获授权的角色及连接状态。",
+            "availability": "unverified",
+            "defaults": {
+              "timeoutMs": null,
+              "durationMs": null
+            },
+            "limits": {
+              "maxTargets": 64,
+              "maxAttempts": 1,
+              "maxConsumableItemCount": 0,
+              "maxPlacements": 0,
+              "maxScanResults": 64
+            },
+            "cancellation": {
+              "stopNewWork": true,
+              "settleSentEffects": true,
+              "cleanupTimeoutMs": 10000,
+              "onUnsettled": "isolate_session"
+            },
+            "replacement": {
+              "policy": "reject_conflict"
+            },
+            "idempotency": {
+              "requestKey": "unsupported",
+              "retentionMs": 0
+            }
+          },
+          {
+            "intent": "roles",
+            "execution": "directRead",
+            "inputSchema": {
+              "$ref": "urn:craftbody:contracts:1#/$defs/RolesInput"
+            },
+            "outputSchema": {
+              "oneOf": [
+                {
+                  "$ref": "urn:craftbody:contracts:1#/$defs/RolesResult"
+                },
+                {
+                  "$ref": "urn:craftbody:contracts:1#/$defs/Rejected"
+                }
+              ]
+            },
+            "preconditions": {
+              "request": [],
+              "interaction": []
+            },
+            "preparation": [],
+            "precisionConstraints": [],
+            "effects": [],
+            "resources": [],
+            "completion": "列出当前调用身份获授权的角色及连接状态。",
+            "availability": "unverified",
+            "defaults": {
+              "timeoutMs": null,
+              "durationMs": null
+            },
+            "limits": {
+              "maxTargets": 64,
+              "maxAttempts": 1,
+              "maxConsumableItemCount": 0,
+              "maxPlacements": 0,
+              "maxScanResults": 64
+            },
+            "cancellation": {
+              "stopNewWork": true,
+              "settleSentEffects": true,
+              "cleanupTimeoutMs": 10000,
+              "onUnsettled": "isolate_session"
+            },
+            "replacement": {
+              "policy": "reject_conflict"
+            },
+            "idempotency": {
+              "requestKey": "unsupported",
+              "retentionMs": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "ToolSpec",
+      "value": {
+        "name": "get_game_context",
+        "contractVersion": 1,
+        "summary": "能力、角色与游戏状态",
+        "intents": [
+          {
+            "intent": "debug",
+            "execution": "directRead",
+            "inputSchema": {
+              "$ref": "urn:craftbody:contracts:1#/$defs/RolesInput"
+            },
+            "outputSchema": {
+              "oneOf": [
+                {
+                  "$ref": "urn:craftbody:contracts:1#/$defs/RolesResult"
+                },
+                {
+                  "$ref": "urn:craftbody:contracts:1#/$defs/Rejected"
+                }
+              ]
+            },
+            "preconditions": {
+              "request": [],
+              "interaction": []
+            },
+            "preparation": [],
+            "precisionConstraints": [],
+            "effects": [],
+            "resources": [],
+            "completion": "列出当前调用身份获授权的角色及连接状态。",
+            "availability": "unverified",
+            "defaults": {
+              "timeoutMs": null,
+              "durationMs": null
+            },
+            "limits": {
+              "maxTargets": 64,
+              "maxAttempts": 1,
+              "maxConsumableItemCount": 0,
+              "maxPlacements": 0,
+              "maxScanResults": 64
+            },
+            "cancellation": {
+              "stopNewWork": true,
+              "settleSentEffects": true,
+              "cleanupTimeoutMs": 10000,
+              "onUnsettled": "isolate_session"
+            },
+            "replacement": {
+              "policy": "reject_conflict"
+            },
+            "idempotency": {
+              "requestKey": "unsupported",
+              "retentionMs": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "ToolSpec",
+      "value": {
+        "name": "get_game_context",
+        "contractVersion": 1,
+        "summary": "能力、角色与游戏状态",
+        "intents": [
+          {
+            "intent": "roles",
+            "execution": "queuedAction",
+            "inputSchema": {
+              "$ref": "urn:craftbody:contracts:1#/$defs/RolesInput"
+            },
+            "outputSchema": {
+              "oneOf": [
+                {
+                  "$ref": "urn:craftbody:contracts:1#/$defs/RolesResult"
+                },
+                {
+                  "$ref": "urn:craftbody:contracts:1#/$defs/Rejected"
+                }
+              ]
+            },
+            "preconditions": {
+              "request": [],
+              "interaction": []
+            },
+            "preparation": [],
+            "precisionConstraints": [],
+            "effects": [],
+            "resources": [],
+            "completion": "列出当前调用身份获授权的角色及连接状态。",
+            "availability": "unverified",
+            "defaults": {
+              "timeoutMs": null,
+              "durationMs": null
+            },
+            "limits": {
+              "maxTargets": 64,
+              "maxAttempts": 1,
+              "maxConsumableItemCount": 0,
+              "maxPlacements": 0,
+              "maxScanResults": 64
+            },
+            "cancellation": {
+              "stopNewWork": true,
+              "settleSentEffects": true,
+              "cleanupTimeoutMs": 10000,
+              "onUnsettled": "isolate_session"
+            },
+            "replacement": {
+              "policy": "reject_conflict"
+            },
+            "idempotency": {
+              "requestKey": "unsupported",
+              "retentionMs": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schema": "Catalog",
+      "value": {
+        "contractVersion": 1,
+        "gameVersion": "1.21.1",
+        "toolLimit": 24,
+        "legacyAliasRegistration": false,
+        "tools": [
+          {
+            "name": "get_game_context",
+            "summary": "能力、角色与游戏状态",
+            "intents": [
+              {
+                "intent": "capabilities",
+                "execution": "directRead"
+              },
+              {
+                "intent": "roles",
+                "execution": "directRead"
+              },
+              {
+                "intent": "connection",
+                "execution": "directRead"
+              },
+              {
+                "intent": "player",
+                "execution": "directRead"
+              },
+              {
+                "intent": "world",
+                "execution": "directRead"
+              },
+              {
+                "intent": "survival",
+                "execution": "directRead"
+              },
+              {
+                "intent": "death",
+                "execution": "directRead"
+              },
+              {
+                "intent": "notifications",
+                "execution": "directRead"
+              }
+            ]
+          },
+          {
+            "name": "get_game_context",
+            "summary": "能力、角色与游戏状态",
+            "intents": [
+              {
+                "intent": "capabilities",
+                "execution": "directRead"
+              },
+              {
+                "intent": "roles",
+                "execution": "directRead"
+              },
+              {
+                "intent": "connection",
+                "execution": "directRead"
+              },
+              {
+                "intent": "player",
+                "execution": "directRead"
+              },
+              {
+                "intent": "world",
+                "execution": "directRead"
+              },
+              {
+                "intent": "survival",
+                "execution": "directRead"
+              },
+              {
+                "intent": "death",
+                "execution": "directRead"
+              },
+              {
+                "intent": "notifications",
+                "execution": "directRead"
+              }
+            ]
+          },
+          {
+            "name": "inspect_inventory",
+            "summary": "背包、装备与当前窗口",
+            "intents": [
+              {
+                "intent": "inventory",
+                "execution": "directRead"
+              },
+              {
+                "intent": "equipment",
+                "execution": "directRead"
+              },
+              {
+                "intent": "item",
+                "execution": "directRead"
+              },
+              {
+                "intent": "window",
+                "execution": "directRead"
+              },
+              {
+                "intent": "classify",
+                "execution": "directRead"
+              }
+            ]
+          },
+          {
+            "name": "query_rules",
+            "summary": "固定版本游戏规则",
+            "intents": [
+              {
+                "intent": "items",
+                "execution": "directRead"
+              },
+              {
+                "intent": "item",
+                "execution": "directRead"
+              },
+              {
+                "intent": "recipes",
+                "execution": "directRead"
+              },
+              {
+                "intent": "workstation",
+                "execution": "directRead"
+              },
+              {
+                "intent": "materials",
+                "execution": "directRead"
+              }
+            ]
+          },
+          {
+            "name": "read_content",
+            "summary": "游戏文本与文档",
+            "intents": [
+              {
+                "intent": "chat",
+                "execution": "directRead"
+              },
+              {
+                "intent": "visible_text",
+                "execution": "directRead"
+              },
+              {
+                "intent": "document",
+                "execution": "directRead"
+              }
+            ]
+          },
+          {
+            "name": "inspect_operations",
+            "summary": "自身动作查询",
+            "intents": [
+              {
+                "intent": "list",
+                "execution": "directRead"
+              },
+              {
+                "intent": "status",
+                "execution": "directRead"
+              }
+            ]
+          },
+          {
+            "name": "control_session",
+            "summary": "连接、离开与重生",
+            "intents": [
+              {
+                "intent": "connect",
+                "execution": "directControl"
+              },
+              {
+                "intent": "disconnect",
+                "execution": "directControl"
+              },
+              {
+                "intent": "respawn",
+                "execution": "directControl"
+              }
+            ]
+          },
+          {
+            "name": "control_operations",
+            "summary": "动作取消与停止",
+            "intents": [
+              {
+                "intent": "cancel",
+                "execution": "directControl"
+              },
+              {
+                "intent": "interrupt",
+                "execution": "directControl"
+              },
+              {
+                "intent": "clear_pending",
+                "execution": "directControl"
+              },
+              {
+                "intent": "stop_motion",
+                "execution": "directControl"
+              },
+              {
+                "intent": "stop_behavior",
+                "execution": "directControl"
+              },
+              {
+                "intent": "release_item",
+                "execution": "directControl"
+              }
+            ]
+          },
+          {
+            "name": "set_notification_rules",
+            "summary": "玩家通知规则",
+            "intents": [
+              {
+                "intent": "update",
+                "execution": "directControl"
+              },
+              {
+                "intent": "replace",
+                "execution": "directControl"
+              }
+            ]
+          },
+          {
+            "name": "send_chat",
+            "summary": "发送游戏消息",
+            "intents": [
+              {
+                "intent": "send",
+                "execution": "directControl"
+              }
+            ]
+          },
+          {
+            "name": "control_motion",
+            "summary": "主动朝向、跳跃与有界输入",
+            "intents": [
+              {
+                "intent": "orient",
+                "execution": "directControl"
+              },
+              {
+                "intent": "jump",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "input",
+                "execution": "directControl"
+              }
+            ]
+          },
+          {
+            "name": "navigate",
+            "summary": "目标移动与持续导航",
+            "intents": [
+              {
+                "intent": "reach",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "follow",
+                "execution": "persistentAction"
+              },
+              {
+                "intent": "flee",
+                "execution": "persistentAction"
+              },
+              {
+                "intent": "patrol",
+                "execution": "persistentAction"
+              },
+              {
+                "intent": "portal",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "pearl",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "operate_block",
+            "summary": "精确方块与机关操作",
+            "intents": [
+              {
+                "intent": "dig",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "place",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "interact",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "redstone",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "plant",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "harvest",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "treat",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "sleep",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "wake",
+                "execution": "directControl"
+              },
+              {
+                "intent": "spawn_point",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "interact_entity",
+            "summary": "实体护理与交互",
+            "intents": [
+              {
+                "intent": "interact",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "care",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "breed",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "tame",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "equipment",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "display",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "mount",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "dismount",
+                "execution": "directControl"
+              }
+            ]
+          },
+          {
+            "name": "use_item",
+            "summary": "使用已有物品",
+            "intents": [
+              {
+                "intent": "use",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "sustain",
+                "execution": "persistentAction"
+              },
+              {
+                "intent": "eat",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "defend",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "cast",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "reel",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "manage_inventory",
+            "summary": "物品存取与精确排列",
+            "intents": [
+              {
+                "intent": "equip",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "unequip",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "hotbar",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "drop",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "transfer",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "split",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "swap",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "arrange",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "organize",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "restock",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "access_object",
+            "summary": "实际访问与读取",
+            "intents": [
+              {
+                "intent": "container",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "offers",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "workstation",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "content",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "open",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "close",
+                "execution": "directControl"
+              }
+            ]
+          },
+          {
+            "name": "operate_workstation",
+            "summary": "合成、加工与设施配置",
+            "intents": [
+              {
+                "intent": "craft",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "smelt",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "collect",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "process",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "configure",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "trade",
+            "summary": "执行限定交易",
+            "intents": [
+              {
+                "intent": "execute",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "combat",
+            "summary": "攻击与武器生命周期",
+            "intents": [
+              {
+                "intent": "attack",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "fight",
+                "execution": "persistentAction"
+              },
+              {
+                "intent": "load",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "charge",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "release",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "projectile",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "collect_resources",
+            "summary": "资源、经验与食物获取",
+            "intents": [
+              {
+                "intent": "items",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "experience",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "gather",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "food",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "fish",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "build",
+            "summary": "结构与照明建设",
+            "intents": [
+              {
+                "intent": "blueprint",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "shelter",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "fence",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "illuminate",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "write_content",
+            "summary": "编辑游戏文档",
+            "intents": [
+              {
+                "intent": "edit",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "sign",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "wait_for",
+            "summary": "有界游戏等待",
+            "intents": [
+              {
+                "intent": "duration",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "condition",
+                "execution": "queuedAction"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "schema": "Catalog",
+      "value": {
+        "contractVersion": 1,
+        "gameVersion": "1.21.1",
+        "toolLimit": 24,
+        "legacyAliasRegistration": false,
+        "tools": [
+          {
+            "name": "get_game_context",
+            "summary": "能力、角色与游戏状态",
+            "intents": [
+              {
+                "intent": "capabilities",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "roles",
+                "execution": "directRead"
+              },
+              {
+                "intent": "connection",
+                "execution": "directRead"
+              },
+              {
+                "intent": "player",
+                "execution": "directRead"
+              },
+              {
+                "intent": "world",
+                "execution": "directRead"
+              },
+              {
+                "intent": "survival",
+                "execution": "directRead"
+              },
+              {
+                "intent": "death",
+                "execution": "directRead"
+              },
+              {
+                "intent": "notifications",
+                "execution": "directRead"
+              }
+            ]
+          },
+          {
+            "name": "observe_world",
+            "summary": "世界观察与预览",
+            "intents": [
+              {
+                "intent": "resolve",
+                "execution": "directRead"
+              },
+              {
+                "intent": "block",
+                "execution": "directRead"
+              },
+              {
+                "intent": "entity",
+                "execution": "directRead"
+              },
+              {
+                "intent": "blocks",
+                "execution": "directRead"
+              },
+              {
+                "intent": "entities",
+                "execution": "directRead"
+              },
+              {
+                "intent": "region",
+                "execution": "directRead"
+              },
+              {
+                "intent": "danger",
+                "execution": "directRead"
+              },
+              {
+                "intent": "interaction",
+                "execution": "directRead"
+              },
+              {
+                "intent": "redstone",
+                "execution": "directRead"
+              },
+              {
+                "intent": "workstation",
+                "execution": "directRead"
+              },
+              {
+                "intent": "route_preview",
+                "execution": "directRead"
+              },
+              {
+                "intent": "build_preview",
+                "execution": "directRead"
+              },
+              {
+                "intent": "lighting_preview",
+                "execution": "directRead"
+              }
+            ]
+          },
+          {
+            "name": "inspect_inventory",
+            "summary": "背包、装备与当前窗口",
+            "intents": [
+              {
+                "intent": "inventory",
+                "execution": "directRead"
+              },
+              {
+                "intent": "equipment",
+                "execution": "directRead"
+              },
+              {
+                "intent": "item",
+                "execution": "directRead"
+              },
+              {
+                "intent": "window",
+                "execution": "directRead"
+              },
+              {
+                "intent": "classify",
+                "execution": "directRead"
+              }
+            ]
+          },
+          {
+            "name": "query_rules",
+            "summary": "固定版本游戏规则",
+            "intents": [
+              {
+                "intent": "items",
+                "execution": "directRead"
+              },
+              {
+                "intent": "item",
+                "execution": "directRead"
+              },
+              {
+                "intent": "recipes",
+                "execution": "directRead"
+              },
+              {
+                "intent": "workstation",
+                "execution": "directRead"
+              },
+              {
+                "intent": "materials",
+                "execution": "directRead"
+              }
+            ]
+          },
+          {
+            "name": "read_content",
+            "summary": "游戏文本与文档",
+            "intents": [
+              {
+                "intent": "chat",
+                "execution": "directRead"
+              },
+              {
+                "intent": "visible_text",
+                "execution": "directRead"
+              },
+              {
+                "intent": "document",
+                "execution": "directRead"
+              }
+            ]
+          },
+          {
+            "name": "inspect_operations",
+            "summary": "自身动作查询",
+            "intents": [
+              {
+                "intent": "list",
+                "execution": "directRead"
+              },
+              {
+                "intent": "status",
+                "execution": "directRead"
+              }
+            ]
+          },
+          {
+            "name": "control_session",
+            "summary": "连接、离开与重生",
+            "intents": [
+              {
+                "intent": "connect",
+                "execution": "directControl"
+              },
+              {
+                "intent": "disconnect",
+                "execution": "directControl"
+              },
+              {
+                "intent": "respawn",
+                "execution": "directControl"
+              }
+            ]
+          },
+          {
+            "name": "control_operations",
+            "summary": "动作取消与停止",
+            "intents": [
+              {
+                "intent": "cancel",
+                "execution": "directControl"
+              },
+              {
+                "intent": "interrupt",
+                "execution": "directControl"
+              },
+              {
+                "intent": "clear_pending",
+                "execution": "directControl"
+              },
+              {
+                "intent": "stop_motion",
+                "execution": "directControl"
+              },
+              {
+                "intent": "stop_behavior",
+                "execution": "directControl"
+              },
+              {
+                "intent": "release_item",
+                "execution": "directControl"
+              }
+            ]
+          },
+          {
+            "name": "set_notification_rules",
+            "summary": "玩家通知规则",
+            "intents": [
+              {
+                "intent": "update",
+                "execution": "directControl"
+              },
+              {
+                "intent": "replace",
+                "execution": "directControl"
+              }
+            ]
+          },
+          {
+            "name": "send_chat",
+            "summary": "发送游戏消息",
+            "intents": [
+              {
+                "intent": "send",
+                "execution": "directControl"
+              }
+            ]
+          },
+          {
+            "name": "control_motion",
+            "summary": "主动朝向、跳跃与有界输入",
+            "intents": [
+              {
+                "intent": "orient",
+                "execution": "directControl"
+              },
+              {
+                "intent": "jump",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "input",
+                "execution": "directControl"
+              }
+            ]
+          },
+          {
+            "name": "navigate",
+            "summary": "目标移动与持续导航",
+            "intents": [
+              {
+                "intent": "reach",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "follow",
+                "execution": "persistentAction"
+              },
+              {
+                "intent": "flee",
+                "execution": "persistentAction"
+              },
+              {
+                "intent": "patrol",
+                "execution": "persistentAction"
+              },
+              {
+                "intent": "portal",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "pearl",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "operate_block",
+            "summary": "精确方块与机关操作",
+            "intents": [
+              {
+                "intent": "dig",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "place",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "interact",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "redstone",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "plant",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "harvest",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "treat",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "sleep",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "wake",
+                "execution": "directControl"
+              },
+              {
+                "intent": "spawn_point",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "interact_entity",
+            "summary": "实体护理与交互",
+            "intents": [
+              {
+                "intent": "interact",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "care",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "breed",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "tame",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "equipment",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "display",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "mount",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "dismount",
+                "execution": "directControl"
+              }
+            ]
+          },
+          {
+            "name": "use_item",
+            "summary": "使用已有物品",
+            "intents": [
+              {
+                "intent": "use",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "sustain",
+                "execution": "persistentAction"
+              },
+              {
+                "intent": "eat",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "defend",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "cast",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "reel",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "manage_inventory",
+            "summary": "物品存取与精确排列",
+            "intents": [
+              {
+                "intent": "equip",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "unequip",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "hotbar",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "drop",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "transfer",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "split",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "swap",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "arrange",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "organize",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "restock",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "access_object",
+            "summary": "实际访问与读取",
+            "intents": [
+              {
+                "intent": "container",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "offers",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "workstation",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "content",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "open",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "close",
+                "execution": "directControl"
+              }
+            ]
+          },
+          {
+            "name": "operate_workstation",
+            "summary": "合成、加工与设施配置",
+            "intents": [
+              {
+                "intent": "craft",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "smelt",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "collect",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "process",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "configure",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "trade",
+            "summary": "执行限定交易",
+            "intents": [
+              {
+                "intent": "execute",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "combat",
+            "summary": "攻击与武器生命周期",
+            "intents": [
+              {
+                "intent": "attack",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "fight",
+                "execution": "persistentAction"
+              },
+              {
+                "intent": "load",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "charge",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "release",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "projectile",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "collect_resources",
+            "summary": "资源、经验与食物获取",
+            "intents": [
+              {
+                "intent": "items",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "experience",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "gather",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "food",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "fish",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "build",
+            "summary": "结构与照明建设",
+            "intents": [
+              {
+                "intent": "blueprint",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "shelter",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "fence",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "illuminate",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "write_content",
+            "summary": "编辑游戏文档",
+            "intents": [
+              {
+                "intent": "edit",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "sign",
+                "execution": "queuedAction"
+              }
+            ]
+          },
+          {
+            "name": "wait_for",
+            "summary": "有界游戏等待",
+            "intents": [
+              {
+                "intent": "duration",
+                "execution": "queuedAction"
+              },
+              {
+                "intent": "condition",
+                "execution": "queuedAction"
+              }
+            ]
+          }
+        ]
+      }
+    },
+      {
+        "schema": "Schema",
+        "value": true
+      },
+      {
+        "schema": "DigResult",
+        "value": {
+          "kind": "result",
+          "operation": {
+            "ref": "o_dig_example",
+            "state": "cancelled"
+          },
+          "outcome": "partial",
+          "data": {
+            "target": {
+              "x": 12,
+              "y": 64,
+              "z": 8,
+              "dimension": "minecraft:overworld"
+            },
+            "removed": "unknown"
+          },
+          "error": {
+            "code": "INTERRUPTED",
+            "message": "动作尚未执行即取消。",
+            "retry": "safe"
+          },
+          "message": "挖掘已取消。"
+        }
+      },
+      {
+        "schema": "DigResult",
+        "value": {
+          "kind": "result",
+          "operation": {
+            "ref": "o_dig_example",
+            "state": "cancelled"
+          },
+          "outcome": "unknown",
+          "data": {
+            "target": {
+              "x": 12,
+              "y": 64,
+              "z": 8,
+              "dimension": "minecraft:overworld"
+            },
+            "removed": "unknown"
+          },
+          "error": {
+            "code": "INTERRUPTED",
+            "message": "动作尚未执行即取消。",
+            "retry": "safe"
+          },
+          "message": "挖掘已取消。"
+        }
+      }
+  ]
+}

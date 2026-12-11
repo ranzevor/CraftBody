@@ -1,0 +1,875 @@
+[
+  {
+    "id": "scalar-byte",
+    "mode": "compound",
+    "input": "{v:127b}"
+  },
+  {
+    "id": "scalar-byteMin",
+    "mode": "compound",
+    "input": "{v:-128b}"
+  },
+  {
+    "id": "scalar-byteOverflow",
+    "mode": "compound",
+    "input": "{v:128b}"
+  },
+  {
+    "id": "scalar-byteUnderflow",
+    "mode": "compound",
+    "input": "{v:-129b}"
+  },
+  {
+    "id": "scalar-byteLeadingZero",
+    "mode": "compound",
+    "input": "{v:01b}"
+  },
+  {
+    "id": "scalar-byteCase",
+    "mode": "compound",
+    "input": "{v:1B}"
+  },
+  {
+    "id": "scalar-short",
+    "mode": "compound",
+    "input": "{v:32767s}"
+  },
+  {
+    "id": "scalar-shortOverflow",
+    "mode": "compound",
+    "input": "{v:32768s}"
+  },
+  {
+    "id": "scalar-int",
+    "mode": "compound",
+    "input": "{v:2147483647}"
+  },
+  {
+    "id": "scalar-intOverflow",
+    "mode": "compound",
+    "input": "{v:2147483648}"
+  },
+  {
+    "id": "scalar-intUnderflow",
+    "mode": "compound",
+    "input": "{v:-2147483649}"
+  },
+  {
+    "id": "scalar-long",
+    "mode": "compound",
+    "input": "{v:9223372036854775807L}"
+  },
+  {
+    "id": "scalar-longOverflow",
+    "mode": "compound",
+    "input": "{v:9223372036854775808L}"
+  },
+  {
+    "id": "scalar-longMin",
+    "mode": "compound",
+    "input": "{v:-9223372036854775808l}"
+  },
+  {
+    "id": "scalar-plusZero",
+    "mode": "compound",
+    "input": "{v:+0}"
+  },
+  {
+    "id": "scalar-minusZero",
+    "mode": "compound",
+    "input": "{v:-0}"
+  },
+  {
+    "id": "scalar-leadingZero",
+    "mode": "compound",
+    "input": "{v:01}"
+  },
+  {
+    "id": "scalar-zeroes",
+    "mode": "compound",
+    "input": "{v:00}"
+  },
+  {
+    "id": "scalar-hex",
+    "mode": "compound",
+    "input": "{v:0x10}"
+  },
+  {
+    "id": "scalar-unicodeDigits",
+    "mode": "compound",
+    "input": "{v:１２}"
+  },
+  {
+    "id": "scalar-float",
+    "mode": "compound",
+    "input": "{v:1.5f}"
+  },
+  {
+    "id": "scalar-floatLeadingZero",
+    "mode": "compound",
+    "input": "{v:01f}"
+  },
+  {
+    "id": "scalar-floatExp",
+    "mode": "compound",
+    "input": "{v:1e3F}"
+  },
+  {
+    "id": "scalar-floatOverflow",
+    "mode": "compound",
+    "input": "{v:1e999f}"
+  },
+  {
+    "id": "scalar-floatUnderflow",
+    "mode": "compound",
+    "input": "{v:-1e-999f}"
+  },
+  {
+    "id": "scalar-floatMinusZero",
+    "mode": "compound",
+    "input": "{v:-0f}"
+  },
+  {
+    "id": "scalar-double",
+    "mode": "compound",
+    "input": "{v:1.5d}"
+  },
+  {
+    "id": "scalar-doubleExp",
+    "mode": "compound",
+    "input": "{v:1e3d}"
+  },
+  {
+    "id": "scalar-doubleOverflow",
+    "mode": "compound",
+    "input": "{v:-1e999d}"
+  },
+  {
+    "id": "scalar-doubleMinusZero",
+    "mode": "compound",
+    "input": "{v:-0d}"
+  },
+  {
+    "id": "scalar-dotLeft",
+    "mode": "compound",
+    "input": "{v:.5}"
+  },
+  {
+    "id": "scalar-dotRight",
+    "mode": "compound",
+    "input": "{v:1.}"
+  },
+  {
+    "id": "scalar-dotExponent",
+    "mode": "compound",
+    "input": "{v:.1E+2}"
+  },
+  {
+    "id": "scalar-bareExponent",
+    "mode": "compound",
+    "input": "{v:1e3}"
+  },
+  {
+    "id": "scalar-nan",
+    "mode": "compound",
+    "input": "{v:NaN}"
+  },
+  {
+    "id": "scalar-infinity",
+    "mode": "compound",
+    "input": "{v:Infinity}"
+  },
+  {
+    "id": "scalar-nanFloat",
+    "mode": "compound",
+    "input": "{v:NaNf}"
+  },
+  {
+    "id": "scalar-true",
+    "mode": "compound",
+    "input": "{v:true}"
+  },
+  {
+    "id": "scalar-trueMixed",
+    "mode": "compound",
+    "input": "{v:TrUe}"
+  },
+  {
+    "id": "scalar-false",
+    "mode": "compound",
+    "input": "{v:FALSE}"
+  },
+  {
+    "id": "scalar-quotedNumber",
+    "mode": "compound",
+    "input": "{v:\"12\"}"
+  },
+  {
+    "id": "scalar-quotedBoolean",
+    "mode": "compound",
+    "input": "{v:'true'}"
+  },
+  {
+    "id": "scalar-word",
+    "mode": "compound",
+    "input": "{v:some-word.name+1}"
+  },
+  {
+    "id": "struct-empty",
+    "mode": "compound",
+    "input": "{}"
+  },
+  {
+    "id": "struct-trailingComma",
+    "mode": "compound",
+    "input": "{a:1,}"
+  },
+  {
+    "id": "struct-doubleComma",
+    "mode": "compound",
+    "input": "{a:1,,}"
+  },
+  {
+    "id": "struct-duplicate",
+    "mode": "compound",
+    "input": "{a:1,a:2}"
+  },
+  {
+    "id": "struct-duplicateDifferent",
+    "mode": "compound",
+    "input": "{a:1,a:\"x\"}"
+  },
+  {
+    "id": "struct-emptyKey",
+    "mode": "compound",
+    "input": "{\"\":1}"
+  },
+  {
+    "id": "struct-emptyQuotedKey",
+    "mode": "compound",
+    "input": "{'':1}"
+  },
+  {
+    "id": "struct-unquotedUnicode",
+    "mode": "compound",
+    "input": "{中文:1}"
+  },
+  {
+    "id": "struct-quotedUnicode",
+    "mode": "compound",
+    "input": "{\"中文\":1}"
+  },
+  {
+    "id": "struct-colonValue",
+    "mode": "compound",
+    "input": "{a:minecraft:stone}"
+  },
+  {
+    "id": "struct-slashValue",
+    "mode": "compound",
+    "input": "{a:minecraft/stone}"
+  },
+  {
+    "id": "struct-quotedResource",
+    "mode": "compound",
+    "input": "{a:\"minecraft:stone\"}"
+  },
+  {
+    "id": "struct-missingKey",
+    "mode": "compound",
+    "input": "{:1}"
+  },
+  {
+    "id": "struct-missingValue",
+    "mode": "compound",
+    "input": "{a:}"
+  },
+  {
+    "id": "struct-missingColon",
+    "mode": "compound",
+    "input": "{a 1}"
+  },
+  {
+    "id": "struct-missingComma",
+    "mode": "compound",
+    "input": "{a:1 b:2}"
+  },
+  {
+    "id": "struct-unterminated",
+    "mode": "compound",
+    "input": "{a:1"
+  },
+  {
+    "id": "struct-whitespace",
+    "mode": "compound",
+    "input": " \t\r\n{ a : 1 , b : true }\t\n"
+  },
+  {
+    "id": "struct-javaWhitespace",
+    "mode": "compound",
+    "input": " {a:1} "
+  },
+  {
+    "id": "struct-nonbreakingSpace",
+    "mode": "compound",
+    "input": " {a:1}"
+  },
+  {
+    "id": "struct-trailingText",
+    "mode": "compound",
+    "input": "{} extra"
+  },
+  {
+    "id": "struct-twoStructs",
+    "mode": "compound",
+    "input": "{}{}"
+  },
+  {
+    "id": "struct-scalarRoot",
+    "mode": "compound",
+    "input": "1"
+  },
+  {
+    "id": "struct-listRoot",
+    "mode": "compound",
+    "input": "[1,2]"
+  },
+  {
+    "id": "struct-emptySource",
+    "mode": "compound",
+    "input": ""
+  },
+  {
+    "id": "list-empty",
+    "mode": "compound",
+    "input": "{v:[]}"
+  },
+  {
+    "id": "list-ints",
+    "mode": "compound",
+    "input": "{v:[1,2,3]}"
+  },
+  {
+    "id": "list-trailing",
+    "mode": "compound",
+    "input": "{v:[1,2,]}"
+  },
+  {
+    "id": "list-mixedNumeric",
+    "mode": "compound",
+    "input": "{v:[1,2b]}"
+  },
+  {
+    "id": "list-mixedString",
+    "mode": "compound",
+    "input": "{v:[1,\"2\"]}"
+  },
+  {
+    "id": "list-nestedDifferent",
+    "mode": "compound",
+    "input": "{v:[[1],[\"x\"]]}"
+  },
+  {
+    "id": "list-compound",
+    "mode": "compound",
+    "input": "{v:[{a:1},{b:2}]}"
+  },
+  {
+    "id": "list-doubleComma",
+    "mode": "compound",
+    "input": "{v:[1,,2]}"
+  },
+  {
+    "id": "list-missingComma",
+    "mode": "compound",
+    "input": "{v:[1 2]}"
+  },
+  {
+    "id": "list-byte",
+    "mode": "compound",
+    "input": "{v:[B;1b,-2b]}"
+  },
+  {
+    "id": "list-byteBool",
+    "mode": "compound",
+    "input": "{v:[B;true,false]}"
+  },
+  {
+    "id": "list-byteWrongInt",
+    "mode": "compound",
+    "input": "{v:[B;1]}"
+  },
+  {
+    "id": "list-byteOverflow",
+    "mode": "compound",
+    "input": "{v:[B;128b]}"
+  },
+  {
+    "id": "list-byteEmpty",
+    "mode": "compound",
+    "input": "{v:[B;]}"
+  },
+  {
+    "id": "list-int",
+    "mode": "compound",
+    "input": "{v:[I;1,2]}"
+  },
+  {
+    "id": "list-intWrongByte",
+    "mode": "compound",
+    "input": "{v:[I;1b]}"
+  },
+  {
+    "id": "list-long",
+    "mode": "compound",
+    "input": "{v:[L;1L,-2l]}"
+  },
+  {
+    "id": "list-longWrongInt",
+    "mode": "compound",
+    "input": "{v:[L;1]}"
+  },
+  {
+    "id": "list-lowerMarker",
+    "mode": "compound",
+    "input": "{v:[b;1b]}"
+  },
+  {
+    "id": "list-invalidMarker",
+    "mode": "compound",
+    "input": "{v:[X;1]}"
+  },
+  {
+    "id": "list-spacedMarker",
+    "mode": "compound",
+    "input": "{v:[ B;1b]}"
+  },
+  {
+    "id": "list-quotedMarker",
+    "mode": "compound",
+    "input": "{v:[\"B\";1b]}"
+  },
+  {
+    "id": "list-arrayTrailing",
+    "mode": "compound",
+    "input": "{v:[I;1,]}"
+  },
+  {
+    "id": "list-arrayDoubleComma",
+    "mode": "compound",
+    "input": "{v:[I;1,,]}"
+  },
+  {
+    "id": "list-arrayEmptyAfterComma",
+    "mode": "compound",
+    "input": "{v:[I;,]}"
+  },
+  {
+    "id": "list-missingClose",
+    "mode": "compound",
+    "input": "{v:[B;1b}"
+  },
+  {
+    "id": "list-semicolonOnly",
+    "mode": "compound",
+    "input": "{v:[;]}"
+  },
+  {
+    "id": "list-typedNested",
+    "mode": "compound",
+    "input": "{v:[[B;1b],[I;1]]}"
+  },
+  {
+    "id": "quote-double",
+    "mode": "compound",
+    "input": "{v:\"abc\"}"
+  },
+  {
+    "id": "reader-double",
+    "mode": "readerString",
+    "input": "\"abc\""
+  },
+  {
+    "id": "quote-single",
+    "mode": "compound",
+    "input": "{v:'abc'}"
+  },
+  {
+    "id": "reader-single",
+    "mode": "readerString",
+    "input": "'abc'"
+  },
+  {
+    "id": "quote-escapeQuote",
+    "mode": "compound",
+    "input": "{v:\"a\\\"b\"}"
+  },
+  {
+    "id": "reader-escapeQuote",
+    "mode": "readerString",
+    "input": "\"a\\\"b\""
+  },
+  {
+    "id": "quote-escapeBackslash",
+    "mode": "compound",
+    "input": "{v:\"a\\\\b\"}"
+  },
+  {
+    "id": "reader-escapeBackslash",
+    "mode": "readerString",
+    "input": "\"a\\\\b\""
+  },
+  {
+    "id": "quote-otherQuote",
+    "mode": "compound",
+    "input": "{v:\"a'b\"}"
+  },
+  {
+    "id": "reader-otherQuote",
+    "mode": "readerString",
+    "input": "\"a'b\""
+  },
+  {
+    "id": "quote-escapedOtherQuote",
+    "mode": "compound",
+    "input": "{v:\"a\\'b\"}"
+  },
+  {
+    "id": "reader-escapedOtherQuote",
+    "mode": "readerString",
+    "input": "\"a\\'b\""
+  },
+  {
+    "id": "quote-escapeN",
+    "mode": "compound",
+    "input": "{v:\"a\\nb\"}"
+  },
+  {
+    "id": "reader-escapeN",
+    "mode": "readerString",
+    "input": "\"a\\nb\""
+  },
+  {
+    "id": "quote-escapeUnicode",
+    "mode": "compound",
+    "input": "{v:\"a\\u0041b\"}"
+  },
+  {
+    "id": "reader-escapeUnicode",
+    "mode": "readerString",
+    "input": "\"a\\u0041b\""
+  },
+  {
+    "id": "quote-actualNewline",
+    "mode": "compound",
+    "input": "{v:\"a\nb\"}"
+  },
+  {
+    "id": "reader-actualNewline",
+    "mode": "readerString",
+    "input": "\"a\nb\""
+  },
+  {
+    "id": "quote-unterminated",
+    "mode": "compound",
+    "input": "{v:\"abc}"
+  },
+  {
+    "id": "reader-unterminated",
+    "mode": "readerString",
+    "input": "\"abc"
+  },
+  {
+    "id": "quote-backslashEnd",
+    "mode": "compound",
+    "input": "{v:\"abc\\}"
+  },
+  {
+    "id": "reader-backslashEnd",
+    "mode": "readerString",
+    "input": "\"abc\\"
+  },
+  {
+    "id": "quote-punctuation",
+    "mode": "compound",
+    "input": "{v:foo_bar-1.2+3}"
+  },
+  {
+    "id": "reader-punctuation",
+    "mode": "readerString",
+    "input": "foo_bar-1.2+3"
+  },
+  {
+    "id": "quote-empty",
+    "mode": "compound",
+    "input": "{v:\"\"}"
+  },
+  {
+    "id": "reader-empty",
+    "mode": "readerString",
+    "input": "\"\""
+  },
+  {
+    "id": "quote-unicode",
+    "mode": "compound",
+    "input": "{v:中文}"
+  },
+  {
+    "id": "reader-unicode",
+    "mode": "readerString",
+    "input": "中文"
+  },
+  {
+    "id": "quote-colon",
+    "mode": "compound",
+    "input": "{v:minecraft:stone}"
+  },
+  {
+    "id": "reader-colon",
+    "mode": "readerString",
+    "input": "minecraft:stone"
+  },
+  {
+    "id": "value-number",
+    "mode": "value",
+    "input": "12 trailing"
+  },
+  {
+    "id": "value-list",
+    "mode": "value",
+    "input": "[1,2]x"
+  },
+  {
+    "id": "value-struct",
+    "mode": "value",
+    "input": "{a:1}x"
+  },
+  {
+    "id": "value-array",
+    "mode": "value",
+    "input": "[I;1]x"
+  },
+  {
+    "id": "value-empty",
+    "mode": "value",
+    "input": ""
+  },
+  {
+    "id": "depth-512",
+    "mode": "compound",
+    "input": "{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:0}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}",
+    "summary": true
+  },
+  {
+    "id": "depth-513",
+    "mode": "compound",
+    "input": "{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:0}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}",
+    "summary": true
+  },
+  {
+    "id": "depth-1024",
+    "mode": "compound",
+    "input": "{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:0}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}",
+    "summary": true
+  },
+  {
+    "id": "whitespace-0009",
+    "mode": "compound",
+    "input": "\t{\ta\t:\t1\t}\t"
+  },
+  {
+    "id": "whitespace-000a",
+    "mode": "compound",
+    "input": "\n{\na\n:\n1\n}\n"
+  },
+  {
+    "id": "whitespace-000b",
+    "mode": "compound",
+    "input": "\u000b{\u000ba\u000b:\u000b1\u000b}\u000b"
+  },
+  {
+    "id": "whitespace-000c",
+    "mode": "compound",
+    "input": "\f{\fa\f:\f1\f}\f"
+  },
+  {
+    "id": "whitespace-000d",
+    "mode": "compound",
+    "input": "\r{\ra\r:\r1\r}\r"
+  },
+  {
+    "id": "whitespace-001c",
+    "mode": "compound",
+    "input": "\u001c{\u001ca\u001c:\u001c1\u001c}\u001c"
+  },
+  {
+    "id": "whitespace-001d",
+    "mode": "compound",
+    "input": "\u001d{\u001da\u001d:\u001d1\u001d}\u001d"
+  },
+  {
+    "id": "whitespace-001e",
+    "mode": "compound",
+    "input": "\u001e{\u001ea\u001e:\u001e1\u001e}\u001e"
+  },
+  {
+    "id": "whitespace-001f",
+    "mode": "compound",
+    "input": "\u001f{\u001fa\u001f:\u001f1\u001f}\u001f"
+  },
+  {
+    "id": "whitespace-0020",
+    "mode": "compound",
+    "input": " { a : 1 } "
+  },
+  {
+    "id": "whitespace-0085",
+    "mode": "compound",
+    "input": "{a:1}"
+  },
+  {
+    "id": "whitespace-00a0",
+    "mode": "compound",
+    "input": " { a : 1 } "
+  },
+  {
+    "id": "whitespace-1680",
+    "mode": "compound",
+    "input": " { a : 1 } "
+  },
+  {
+    "id": "whitespace-180e",
+    "mode": "compound",
+    "input": "᠎{᠎a᠎:᠎1᠎}᠎"
+  },
+  {
+    "id": "whitespace-2000",
+    "mode": "compound",
+    "input": " { a : 1 } "
+  },
+  {
+    "id": "whitespace-2001",
+    "mode": "compound",
+    "input": " { a : 1 } "
+  },
+  {
+    "id": "whitespace-2002",
+    "mode": "compound",
+    "input": " { a : 1 } "
+  },
+  {
+    "id": "whitespace-2003",
+    "mode": "compound",
+    "input": " { a : 1 } "
+  },
+  {
+    "id": "whitespace-2004",
+    "mode": "compound",
+    "input": " { a : 1 } "
+  },
+  {
+    "id": "whitespace-2005",
+    "mode": "compound",
+    "input": " { a : 1 } "
+  },
+  {
+    "id": "whitespace-2006",
+    "mode": "compound",
+    "input": " { a : 1 } "
+  },
+  {
+    "id": "whitespace-2007",
+    "mode": "compound",
+    "input": " { a : 1 } "
+  },
+  {
+    "id": "whitespace-2008",
+    "mode": "compound",
+    "input": " { a : 1 } "
+  },
+  {
+    "id": "whitespace-2009",
+    "mode": "compound",
+    "input": " { a : 1 } "
+  },
+  {
+    "id": "whitespace-200a",
+    "mode": "compound",
+    "input": " { a : 1 } "
+  },
+  {
+    "id": "whitespace-2028",
+    "mode": "compound",
+    "input": " { a : 1 } "
+  },
+  {
+    "id": "whitespace-2029",
+    "mode": "compound",
+    "input": " { a : 1 } "
+  },
+  {
+    "id": "whitespace-202f",
+    "mode": "compound",
+    "input": " { a : 1 } "
+  },
+  {
+    "id": "whitespace-205f",
+    "mode": "compound",
+    "input": " { a : 1 } "
+  },
+  {
+    "id": "whitespace-3000",
+    "mode": "compound",
+    "input": "　{　a　:　1　}　"
+  },
+  {
+    "id": "whitespace-feff",
+    "mode": "compound",
+    "input": "﻿{﻿a﻿:﻿1﻿}﻿"
+  },
+  {
+    "id": "quote-astral",
+    "mode": "compound",
+    "input": "{v:\"😀\"}"
+  },
+  {
+    "id": "quote-escapeSlash",
+    "mode": "compound",
+    "input": "{v:\"a\\/b\"}"
+  },
+  {
+    "id": "quote-escapeTab",
+    "mode": "compound",
+    "input": "{v:\"a\\tb\"}"
+  },
+  {
+    "id": "float-midpoint",
+    "mode": "compound",
+    "input": "{v:1.000000059604644775390625f}"
+  },
+  {
+    "id": "float-above-midpoint",
+    "mode": "compound",
+    "input": "{v:1.0000000596046447753906250000000000000000000000000000000000000000000000000000001f}"
+  },
+  {
+    "id": "float-below-midpoint",
+    "mode": "compound",
+    "input": "{v:1.0000000596046447753906249999999999999999999999999999999999999999999999999999999f}"
+  },
+  {
+    "id": "float-negative-above-midpoint",
+    "mode": "compound",
+    "input": "{v:-1.0000000596046447753906250000000000000000000000000000000000000000000000000000001f}"
+  },
+  {
+    "id": "trailingAfterSupplementary",
+    "mode": "compound",
+    "input": "{v:\"😀\"}x"
+  },
+  {
+    "id": "escapeAfterSupplementary",
+    "mode": "readerString",
+    "input": "\"😀\\n\""
+  }
+]

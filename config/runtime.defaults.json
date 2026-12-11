@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "minecraft": {
+    "host": "127.0.0.1",
+    "port": 25565,
+    "gameVersion": "1.21.1",
+    "auth": "offline"
+  },
+  "bots": [],
+  "mcp": {
+    "allowedBotNames": [],
+    "defaultBotName": null
+  },
+  "workers": {
+    "maxBots": 4,
+    "startupTimeoutMs": 15000,
+    "shutdownTimeoutMs": 10000
+  },
+  "scheduler": {
+    "maxQueued": 64,
+    "maxActive": 1,
+    "defaultTimeoutMs": 120000,
+    "cleanupTimeoutMs": 10000
+  },
+  "control": {
+    "maxInputDurationMs": 250
+  },
+  "web": {
+    "enabled": false,
+    "host": "127.0.0.1",
+    "port": 3000,
+    "allowedOrigins": [],
+    "auth": {
+      "mode": "localToken",
+      "localPrincipal": null,
+      "sessionTtlMs": 28800000,
+      "idleTimeoutMs": 1800000
+    },
+    "proxy": {
+      "trustedAddresses": [],
+      "publicOrigin": null
+    },
+    "maxBodyBytes": 262144,
+    "maxBatchSize": 16,
+    "wsMaxConnections": 16,
+    "wsMaxMessageBytes": 262144,
+    "wsMaxBufferedBytes": 8388608
+  },
+  "authorization": {
+    "principals": []
+  },
+  "viewer": {
+    "enabled": false,
+    "resourceRoot": null,
+    "maxClientsPerBot": 8,
+    "maxBufferedBytes": 8388608
+  },
+  "events": {
+    "maxRetained": 4096,
+    "retentionMs": 900000
+  },
+  "storage": {
+    "dataRoot": "var",
+    "retentionDays": 30,
+    "maxBytes": 1073741824,
+    "pageSize": 100,
+    "maxQueryDays": 7,
+    "maxScanEntries": 10000,
+    "maxPendingWrites": 1024
+  },
+  "logging": {
+    "level": "info"
+  },
+  "test": {
+    "mode": "disabled",
+    "manifestPath": null
+  }
+}

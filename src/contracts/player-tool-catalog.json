@@ -1,0 +1,640 @@
+{
+  "contractVersion": 1,
+  "gameVersion": "1.21.1",
+  "toolLimit": 24,
+  "legacyAliasRegistration": false,
+  "tools": [
+    {
+      "name": "get_game_context",
+      "summary": "能力、角色与游戏状态",
+      "intents": [
+        {
+          "intent": "capabilities",
+          "execution": "directRead"
+        },
+        {
+          "intent": "roles",
+          "execution": "directRead"
+        },
+        {
+          "intent": "connection",
+          "execution": "directRead"
+        },
+        {
+          "intent": "player",
+          "execution": "directRead"
+        },
+        {
+          "intent": "world",
+          "execution": "directRead"
+        },
+        {
+          "intent": "survival",
+          "execution": "directRead"
+        },
+        {
+          "intent": "death",
+          "execution": "directRead"
+        },
+        {
+          "intent": "notifications",
+          "execution": "directRead"
+        }
+      ]
+    },
+    {
+      "name": "observe_world",
+      "summary": "世界观察与预览",
+      "intents": [
+        {
+          "intent": "resolve",
+          "execution": "directRead"
+        },
+        {
+          "intent": "block",
+          "execution": "directRead"
+        },
+        {
+          "intent": "entity",
+          "execution": "directRead"
+        },
+        {
+          "intent": "blocks",
+          "execution": "directRead"
+        },
+        {
+          "intent": "entities",
+          "execution": "directRead"
+        },
+        {
+          "intent": "region",
+          "execution": "directRead"
+        },
+        {
+          "intent": "danger",
+          "execution": "directRead"
+        },
+        {
+          "intent": "interaction",
+          "execution": "directRead"
+        },
+        {
+          "intent": "redstone",
+          "execution": "directRead"
+        },
+        {
+          "intent": "workstation",
+          "execution": "directRead"
+        },
+        {
+          "intent": "route_preview",
+          "execution": "directRead"
+        },
+        {
+          "intent": "build_preview",
+          "execution": "directRead"
+        },
+        {
+          "intent": "lighting_preview",
+          "execution": "directRead"
+        }
+      ]
+    },
+    {
+      "name": "inspect_inventory",
+      "summary": "背包、装备与当前窗口",
+      "intents": [
+        {
+          "intent": "inventory",
+          "execution": "directRead"
+        },
+        {
+          "intent": "equipment",
+          "execution": "directRead"
+        },
+        {
+          "intent": "item",
+          "execution": "directRead"
+        },
+        {
+          "intent": "window",
+          "execution": "directRead"
+        },
+        {
+          "intent": "classify",
+          "execution": "directRead"
+        }
+      ]
+    },
+    {
+      "name": "query_rules",
+      "summary": "固定版本游戏规则",
+      "intents": [
+        {
+          "intent": "items",
+          "execution": "directRead"
+        },
+        {
+          "intent": "item",
+          "execution": "directRead"
+        },
+        {
+          "intent": "recipes",
+          "execution": "directRead"
+        },
+        {
+          "intent": "workstation",
+          "execution": "directRead"
+        },
+        {
+          "intent": "materials",
+          "execution": "directRead"
+        }
+      ]
+    },
+    {
+      "name": "read_content",
+      "summary": "游戏文本与文档",
+      "intents": [
+        {
+          "intent": "chat",
+          "execution": "directRead"
+        },
+        {
+          "intent": "visible_text",
+          "execution": "directRead"
+        },
+        {
+          "intent": "document",
+          "execution": "directRead"
+        }
+      ]
+    },
+    {
+      "name": "inspect_operations",
+      "summary": "自身动作查询",
+      "intents": [
+        {
+          "intent": "list",
+          "execution": "directRead"
+        },
+        {
+          "intent": "status",
+          "execution": "directRead"
+        }
+      ]
+    },
+    {
+      "name": "control_session",
+      "summary": "连接、离开与重生",
+      "intents": [
+        {
+          "intent": "connect",
+          "execution": "directControl"
+        },
+        {
+          "intent": "disconnect",
+          "execution": "directControl"
+        },
+        {
+          "intent": "respawn",
+          "execution": "directControl"
+        }
+      ]
+    },
+    {
+      "name": "control_operations",
+      "summary": "动作取消与停止",
+      "intents": [
+        {
+          "intent": "cancel",
+          "execution": "directControl"
+        },
+        {
+          "intent": "interrupt",
+          "execution": "directControl"
+        },
+        {
+          "intent": "clear_pending",
+          "execution": "directControl"
+        },
+        {
+          "intent": "stop_motion",
+          "execution": "directControl"
+        },
+        {
+          "intent": "stop_behavior",
+          "execution": "directControl"
+        },
+        {
+          "intent": "release_item",
+          "execution": "directControl"
+        }
+      ]
+    },
+    {
+      "name": "set_notification_rules",
+      "summary": "玩家通知规则",
+      "intents": [
+        {
+          "intent": "update",
+          "execution": "directControl"
+        },
+        {
+          "intent": "replace",
+          "execution": "directControl"
+        }
+      ]
+    },
+    {
+      "name": "send_chat",
+      "summary": "发送游戏消息",
+      "intents": [
+        {
+          "intent": "send",
+          "execution": "directControl"
+        }
+      ]
+    },
+    {
+      "name": "control_motion",
+      "summary": "主动朝向、跳跃与有界输入",
+      "intents": [
+        {
+          "intent": "orient",
+          "execution": "directControl"
+        },
+        {
+          "intent": "jump",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "input",
+          "execution": "directControl"
+        }
+      ]
+    },
+    {
+      "name": "navigate",
+      "summary": "目标移动与持续导航",
+      "intents": [
+        {
+          "intent": "reach",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "follow",
+          "execution": "persistentAction"
+        },
+        {
+          "intent": "flee",
+          "execution": "persistentAction"
+        },
+        {
+          "intent": "patrol",
+          "execution": "persistentAction"
+        },
+        {
+          "intent": "portal",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "pearl",
+          "execution": "queuedAction"
+        }
+      ]
+    },
+    {
+      "name": "operate_block",
+      "summary": "精确方块与机关操作",
+      "intents": [
+        {
+          "intent": "dig",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "place",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "interact",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "redstone",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "plant",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "harvest",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "treat",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "sleep",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "wake",
+          "execution": "directControl"
+        },
+        {
+          "intent": "spawn_point",
+          "execution": "queuedAction"
+        }
+      ]
+    },
+    {
+      "name": "interact_entity",
+      "summary": "实体护理与交互",
+      "intents": [
+        {
+          "intent": "interact",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "care",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "breed",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "tame",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "equipment",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "display",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "mount",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "dismount",
+          "execution": "directControl"
+        }
+      ]
+    },
+    {
+      "name": "use_item",
+      "summary": "使用已有物品",
+      "intents": [
+        {
+          "intent": "use",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "sustain",
+          "execution": "persistentAction"
+        },
+        {
+          "intent": "eat",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "defend",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "cast",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "reel",
+          "execution": "queuedAction"
+        }
+      ]
+    },
+    {
+      "name": "manage_inventory",
+      "summary": "物品存取与精确排列",
+      "intents": [
+        {
+          "intent": "equip",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "unequip",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "hotbar",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "drop",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "transfer",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "split",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "swap",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "arrange",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "organize",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "restock",
+          "execution": "queuedAction"
+        }
+      ]
+    },
+    {
+      "name": "access_object",
+      "summary": "实际访问与读取",
+      "intents": [
+        {
+          "intent": "container",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "offers",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "workstation",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "content",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "open",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "close",
+          "execution": "directControl"
+        }
+      ]
+    },
+    {
+      "name": "operate_workstation",
+      "summary": "合成、加工与设施配置",
+      "intents": [
+        {
+          "intent": "craft",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "smelt",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "collect",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "process",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "configure",
+          "execution": "queuedAction"
+        }
+      ]
+    },
+    {
+      "name": "trade",
+      "summary": "执行限定交易",
+      "intents": [
+        {
+          "intent": "execute",
+          "execution": "queuedAction"
+        }
+      ]
+    },
+    {
+      "name": "combat",
+      "summary": "攻击与武器生命周期",
+      "intents": [
+        {
+          "intent": "attack",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "fight",
+          "execution": "persistentAction"
+        },
+        {
+          "intent": "load",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "charge",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "release",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "projectile",
+          "execution": "queuedAction"
+        }
+      ]
+    },
+    {
+      "name": "collect_resources",
+      "summary": "资源、经验与食物获取",
+      "intents": [
+        {
+          "intent": "items",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "experience",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "gather",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "food",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "fish",
+          "execution": "queuedAction"
+        }
+      ]
+    },
+    {
+      "name": "build",
+      "summary": "结构与照明建设",
+      "intents": [
+        {
+          "intent": "blueprint",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "shelter",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "fence",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "illuminate",
+          "execution": "queuedAction"
+        }
+      ]
+    },
+    {
+      "name": "write_content",
+      "summary": "编辑游戏文档",
+      "intents": [
+        {
+          "intent": "edit",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "sign",
+          "execution": "queuedAction"
+        }
+      ]
+    },
+    {
+      "name": "wait_for",
+      "summary": "有界游戏等待",
+      "intents": [
+        {
+          "intent": "duration",
+          "execution": "queuedAction"
+        },
+        {
+          "intent": "condition",
+          "execution": "queuedAction"
+        }
+      ]
+    }
+  ]
+}

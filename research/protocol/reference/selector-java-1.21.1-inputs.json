@@ -1,0 +1,2078 @@
+[
+  {
+    "name": "selector-p-bare",
+    "raw": "@p",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-p-empty-options",
+    "raw": "@p[]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-p-tail",
+    "raw": "@p tail",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-p-limit",
+    "raw": "@p[limit=2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-p-type",
+    "raw": "@p[type=pig]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-a-bare",
+    "raw": "@a",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-a-empty-options",
+    "raw": "@a[]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-a-tail",
+    "raw": "@a tail",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-a-limit",
+    "raw": "@a[limit=2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-a-type",
+    "raw": "@a[type=pig]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-r-bare",
+    "raw": "@r",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-r-empty-options",
+    "raw": "@r[]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-r-tail",
+    "raw": "@r tail",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-r-limit",
+    "raw": "@r[limit=2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-r-type",
+    "raw": "@r[type=pig]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-s-bare",
+    "raw": "@s",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-s-empty-options",
+    "raw": "@s[]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-s-tail",
+    "raw": "@s tail",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-s-limit",
+    "raw": "@s[limit=2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-s-type",
+    "raw": "@s[type=pig]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-e-bare",
+    "raw": "@e",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-e-empty-options",
+    "raw": "@e[]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-e-tail",
+    "raw": "@e tail",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-e-limit",
+    "raw": "@e[limit=2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-e-type",
+    "raw": "@e[type=pig]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-n-bare",
+    "raw": "@n",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-n-empty-options",
+    "raw": "@n[]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-n-tail",
+    "raw": "@n tail",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-n-limit",
+    "raw": "@n[limit=2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selector-n-type",
+    "raw": "@n[type=pig]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "base-30",
+    "raw": "@",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "base-31",
+    "raw": "@q",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "base-32",
+    "raw": "@N",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "base-33",
+    "raw": "@e[",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "base-34",
+    "raw": "@e[ ",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "base-35",
+    "raw": "@e]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "base-36",
+    "raw": "@e[?]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "base-37",
+    "raw": "@e [name=x]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "base-38",
+    "raw": " @e",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "base-39",
+    "raw": "@e[]suffix",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "base-40",
+    "raw": "@e[limit=1,]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "base-41",
+    "raw": "@e[limit=1",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "base-42",
+    "raw": "@e[limit=1;sort=nearest]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "selectors-disallowed-43",
+    "raw": "@e",
+    "cursor": 0,
+    "allowSelectors": false
+  },
+  {
+    "name": "selectors-disallowed-44",
+    "raw": "@n",
+    "cursor": 0,
+    "allowSelectors": false
+  },
+  {
+    "name": "selectors-disallowed-45",
+    "raw": "Alex",
+    "cursor": 0,
+    "allowSelectors": false
+  },
+  {
+    "name": "selectors-disallowed-46",
+    "raw": "\"@e\"",
+    "cursor": 0,
+    "allowSelectors": false
+  },
+  {
+    "name": "selectors-disallowed-47",
+    "raw": "1-1-1-1-1",
+    "cursor": 0,
+    "allowSelectors": false
+  },
+  {
+    "name": "name-uuid-48",
+    "raw": "",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "name-uuid-49",
+    "raw": " ",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "name-uuid-50",
+    "raw": "Alex",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "name-uuid-51",
+    "raw": "Alex[limit=2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "name-uuid-52",
+    "raw": "a+b/c.d",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "name-uuid-53",
+    "raw": "abcdefghijklmnop",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "name-uuid-54",
+    "raw": "abcdefghijklmnopq",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "name-uuid-55",
+    "raw": "\"x y\"",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "name-uuid-56",
+    "raw": "\"@e\"",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "name-uuid-57",
+    "raw": "\"\"",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "name-uuid-58",
+    "raw": "\"unterminated",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "name-uuid-59",
+    "raw": "\"a\\nb\"",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "name-uuid-60",
+    "raw": "12345678-1234-1234-1234-123456789abc",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "name-uuid-61",
+    "raw": "12345678-1234-1234-1234-123456789ABC",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "name-uuid-62",
+    "raw": "1-1-1-1-1",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "name-uuid-63",
+    "raw": "+1-2-3-4-5",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "name-uuid-64",
+    "raw": "0-0-0-0-0",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "name-uuid-65",
+    "raw": "12345678-1234-1234-1234-123456789abc-tail",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "name-uuid-66",
+    "raw": "not-a-valid-uuid-more-than16",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "utf16-name-67",
+    "raw": "\"🚀🚀🚀🚀🚀🚀🚀🚀\"",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "utf16-name-68",
+    "raw": "\"🚀🚀🚀🚀🚀🚀🚀🚀🚀\"",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "utf16-name-69",
+    "raw": "\"\ud800\"",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "utf16-name-70",
+    "raw": "\"\udc00\"",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "utf16-name-71",
+    "raw": "\"名字含空格 x\"",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "utf16-name-72",
+    "raw": "\"１-１-１-１-１\"",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "utf16-name-73",
+    "raw": "\"١-١-١-١-١\"",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "utf16-name-74",
+    "raw": "\"\u0000\"",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "utf16-name-75",
+    "raw": "名字",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-name-single",
+    "raw": "@e[name=Alex]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-name-duplicate",
+    "raw": "@e[name=Alex,name=Alex]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-name-invalid",
+    "raw": "@e[name=\"unterminated]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-name-missing-close",
+    "raw": "@e[name=Alex",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-distance-single",
+    "raw": "@e[distance=1..5]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-distance-duplicate",
+    "raw": "@e[distance=1..5,distance=1..5]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-distance-invalid",
+    "raw": "@e[distance=-1]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-distance-missing-close",
+    "raw": "@e[distance=1..5",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-level-single",
+    "raw": "@e[level=1..2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-level-duplicate",
+    "raw": "@e[level=1..2,level=1..2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-level-invalid",
+    "raw": "@e[level=-1]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-level-missing-close",
+    "raw": "@e[level=1..2",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-x-single",
+    "raw": "@e[x=1]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-x-duplicate",
+    "raw": "@e[x=1,x=1]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-x-invalid",
+    "raw": "@e[x=bad]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-x-missing-close",
+    "raw": "@e[x=1",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-y-single",
+    "raw": "@e[y=2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-y-duplicate",
+    "raw": "@e[y=2,y=2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-y-invalid",
+    "raw": "@e[y=bad]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-y-missing-close",
+    "raw": "@e[y=2",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-z-single",
+    "raw": "@e[z=3]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-z-duplicate",
+    "raw": "@e[z=3,z=3]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-z-invalid",
+    "raw": "@e[z=bad]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-z-missing-close",
+    "raw": "@e[z=3",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-dx-single",
+    "raw": "@e[dx=4]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-dx-duplicate",
+    "raw": "@e[dx=4,dx=4]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-dx-invalid",
+    "raw": "@e[dx=bad]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-dx-missing-close",
+    "raw": "@e[dx=4",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-dy-single",
+    "raw": "@e[dy=-2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-dy-duplicate",
+    "raw": "@e[dy=-2,dy=-2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-dy-invalid",
+    "raw": "@e[dy=bad]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-dy-missing-close",
+    "raw": "@e[dy=-2",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-dz-single",
+    "raw": "@e[dz=0]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-dz-duplicate",
+    "raw": "@e[dz=0,dz=0]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-dz-invalid",
+    "raw": "@e[dz=bad]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-dz-missing-close",
+    "raw": "@e[dz=0",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-x_rotation-single",
+    "raw": "@e[x_rotation=-270..450]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-x_rotation-duplicate",
+    "raw": "@e[x_rotation=-270..450,x_rotation=-270..450]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-x_rotation-invalid",
+    "raw": "@e[x_rotation=bad]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-x_rotation-missing-close",
+    "raw": "@e[x_rotation=-270..450",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-y_rotation-single",
+    "raw": "@e[y_rotation=90]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-y_rotation-duplicate",
+    "raw": "@e[y_rotation=90,y_rotation=90]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-y_rotation-invalid",
+    "raw": "@e[y_rotation=bad]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-y_rotation-missing-close",
+    "raw": "@e[y_rotation=90",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-limit-single",
+    "raw": "@e[limit=2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-limit-duplicate",
+    "raw": "@e[limit=2,limit=2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-limit-invalid",
+    "raw": "@e[limit=0]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-limit-missing-close",
+    "raw": "@e[limit=2",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-sort-single",
+    "raw": "@e[sort=nearest]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-sort-duplicate",
+    "raw": "@e[sort=nearest,sort=nearest]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-sort-invalid",
+    "raw": "@e[sort=wrong]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-sort-missing-close",
+    "raw": "@e[sort=nearest",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-gamemode-single",
+    "raw": "@e[gamemode=survival]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-gamemode-duplicate",
+    "raw": "@e[gamemode=survival,gamemode=survival]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-gamemode-invalid",
+    "raw": "@e[gamemode=wrong]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-gamemode-missing-close",
+    "raw": "@e[gamemode=survival",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-team-single",
+    "raw": "@e[team=red]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-team-duplicate",
+    "raw": "@e[team=red,team=red]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-team-invalid",
+    "raw": "@e[team=\"red\"]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-team-missing-close",
+    "raw": "@e[team=red",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-type-single",
+    "raw": "@e[type=pig]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-type-duplicate",
+    "raw": "@e[type=pig,type=pig]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-type-invalid",
+    "raw": "@e[type=unknown_entity_type]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-type-missing-close",
+    "raw": "@e[type=pig",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-tag-single",
+    "raw": "@e[tag=red]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-tag-duplicate",
+    "raw": "@e[tag=red,tag=red]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-tag-invalid",
+    "raw": "@e[tag=\"red\"]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-tag-missing-close",
+    "raw": "@e[tag=red",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-nbt-single",
+    "raw": "@e[nbt={x:1}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-nbt-duplicate",
+    "raw": "@e[nbt={x:1},nbt={x:1}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-nbt-invalid",
+    "raw": "@e[nbt={x:}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-nbt-missing-close",
+    "raw": "@e[nbt={x:1}",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-scores-single",
+    "raw": "@e[scores={obj=1..3}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-scores-duplicate",
+    "raw": "@e[scores={obj=1..3},scores={obj=1..3}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-scores-invalid",
+    "raw": "@e[scores={obj=bad}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-scores-missing-close",
+    "raw": "@e[scores={obj=1..3}",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-advancements-single",
+    "raw": "@e[advancements={test=true}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-advancements-duplicate",
+    "raw": "@e[advancements={test=true},advancements={test=true}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-advancements-invalid",
+    "raw": "@e[advancements={test=bad}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-advancements-missing-close",
+    "raw": "@e[advancements={test=true}",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-predicate-single",
+    "raw": "@e[predicate=test]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-predicate-duplicate",
+    "raw": "@e[predicate=test,predicate=test]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-predicate-invalid",
+    "raw": "@e[predicate=?]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "option-predicate-missing-close",
+    "raw": "@e[predicate=test",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-name-positive-positive",
+    "raw": "@e[name=Alex,name=Alex]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-name-positive-negative",
+    "raw": "@e[name=Alex,name=!Alex]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-name-negative-positive",
+    "raw": "@e[name=!Alex,name=Alex]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-name-negative-negative",
+    "raw": "@e[name=!Alex,name=!Alex]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-gamemode-positive-positive",
+    "raw": "@e[gamemode=survival,gamemode=survival]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-gamemode-positive-negative",
+    "raw": "@e[gamemode=survival,gamemode=!survival]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-gamemode-negative-positive",
+    "raw": "@e[gamemode=!survival,gamemode=survival]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-gamemode-negative-negative",
+    "raw": "@e[gamemode=!survival,gamemode=!survival]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-team-positive-positive",
+    "raw": "@e[team=red,team=red]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-team-positive-negative",
+    "raw": "@e[team=red,team=!red]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-team-negative-positive",
+    "raw": "@e[team=!red,team=red]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-team-negative-negative",
+    "raw": "@e[team=!red,team=!red]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-type-positive-positive",
+    "raw": "@e[type=pig,type=pig]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-type-positive-negative",
+    "raw": "@e[type=pig,type=!pig]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-type-negative-positive",
+    "raw": "@e[type=!pig,type=pig]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-type-negative-negative",
+    "raw": "@e[type=!pig,type=!pig]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-tag-positive-positive",
+    "raw": "@e[tag=red,tag=red]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-tag-positive-negative",
+    "raw": "@e[tag=red,tag=!red]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-tag-negative-positive",
+    "raw": "@e[tag=!red,tag=red]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-tag-negative-negative",
+    "raw": "@e[tag=!red,tag=!red]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-nbt-positive-positive",
+    "raw": "@e[nbt={x:1},nbt={x:1}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-nbt-positive-negative",
+    "raw": "@e[nbt={x:1},nbt=!{x:1}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-nbt-negative-positive",
+    "raw": "@e[nbt=!{x:1},nbt={x:1}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-nbt-negative-negative",
+    "raw": "@e[nbt=!{x:1},nbt=!{x:1}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-predicate-positive-positive",
+    "raw": "@e[predicate=test,predicate=test]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-predicate-positive-negative",
+    "raw": "@e[predicate=test,predicate=!test]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-predicate-negative-positive",
+    "raw": "@e[predicate=!test,predicate=test]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "inverse-predicate-negative-negative",
+    "raw": "@e[predicate=!test,predicate=!test]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-0",
+    "raw": "@e[name=]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-1",
+    "raw": "@e[name=\"\"]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-2",
+    "raw": "@e[name=\"x y\"]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-3",
+    "raw": "@e[name=!x,name=\"\"]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-4",
+    "raw": "@e[name=!x,name=\"y z\"]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-5",
+    "raw": "@e[team=]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-6",
+    "raw": "@e[team=!]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-7",
+    "raw": "@e[tag=]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-8",
+    "raw": "@e[tag=!]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-9",
+    "raw": "@e[tag=!!x]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-10",
+    "raw": "@e[team=!x,team=y,team=!z]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-11",
+    "raw": "@e[gamemode=creative]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-12",
+    "raw": "@e[gamemode=adventure]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-13",
+    "raw": "@e[gamemode=spectator]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-14",
+    "raw": "@e[gamemode=!creative,gamemode=survival]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-15",
+    "raw": "@e[gamemode=\"survival\"]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-16",
+    "raw": "@e[type=#custom]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-17",
+    "raw": "@e[type=#custom,type=#other]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-18",
+    "raw": "@e[type=#custom,type=pig]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-19",
+    "raw": "@e[type=pig,type=#custom]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-20",
+    "raw": "@e[type=!pig,type=#custom]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-21",
+    "raw": "@e[type=!unknown_entity_type]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-22",
+    "raw": "@e[type=!#custom]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-23",
+    "raw": "@e[type=!#custom,type=pig]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-24",
+    "raw": "@e[scores={}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-25",
+    "raw": "@e[scores={},scores={}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-26",
+    "raw": "@e[scores={a=1,a=2}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-27",
+    "raw": "@e[scores={a=1 b=2}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-28",
+    "raw": "@e[scores={a=1,}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-29",
+    "raw": "@e[scores={=1}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-30",
+    "raw": "@e[scores={a=-3..-1}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-31",
+    "raw": "@e[scores={a=..}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-32",
+    "raw": "@e[advancements={}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-33",
+    "raw": "@e[advancements={},advancements={}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-34",
+    "raw": "@e[advancements={test=false}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-35",
+    "raw": "@e[advancements={test={criterion=true}}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-36",
+    "raw": "@e[advancements={test={}}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-37",
+    "raw": "@e[advancements={test=true,minecraft:test=false}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-38",
+    "raw": "@e[advancements={test={a=true a=false}}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-39",
+    "raw": "@e[advancements={a=true b=false}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-40",
+    "raw": "@e[advancements={a=true,}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-41",
+    "raw": "@e[predicate=!custom:test,predicate=custom:test]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-42",
+    "raw": "@e[predicate=#custom:test]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-43",
+    "raw": "@e[predicate=! ?]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-44",
+    "raw": "@e[distance=..5]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-45",
+    "raw": "@e[distance=5..]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-46",
+    "raw": "@e[distance=..]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-47",
+    "raw": "@e[distance=5..2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-48",
+    "raw": "@e[distance=-0]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-49",
+    "raw": "@e[distance=1e3]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-50",
+    "raw": "@e[distance=+1]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-51",
+    "raw": "@e[distance=1..-2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-52",
+    "raw": "@e[level=..3]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-53",
+    "raw": "@e[level=3..]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-54",
+    "raw": "@e[level=3..1]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-55",
+    "raw": "@e[level=2147483648]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-56",
+    "raw": "@e[x_rotation=]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-57",
+    "raw": "@e[x_rotation=..]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-58",
+    "raw": "@e[x_rotation=90..-90]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-59",
+    "raw": "@e[x_rotation=..90]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-60",
+    "raw": "@e[x_rotation=90..]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-61",
+    "raw": "@e[x_rotation=-0]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-62",
+    "raw": "@e[y_rotation=360]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-63",
+    "raw": "@e[dx=0]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-64",
+    "raw": "@e[dx=-2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-65",
+    "raw": "@e[dx=-0,dy=2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-66",
+    "raw": "@e[distance=..5,dx=2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-67",
+    "raw": "@e[distance=1..]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-68",
+    "raw": "@e[x=0,z=-0]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-69",
+    "raw": "@e[sort=furthest]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-70",
+    "raw": "@e[sort=random]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-71",
+    "raw": "@e[sort=arbitrary]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-72",
+    "raw": "@e[sort=\"nearest\"]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-73",
+    "raw": "@e[limit=2147483647]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-74",
+    "raw": "@e[limit=2147483648]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-75",
+    "raw": "@e[limit=-1]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-76",
+    "raw": "@e[unknown]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-77",
+    "raw": "@e[unknown=1]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-78",
+    "raw": "@e[x=1,x]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-79",
+    "raw": "@e[x=1 x=2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-80",
+    "raw": "@e[name=x name=y]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-81",
+    "raw": "@e[\tx\t=\t1\r\n,\n tag\t=\t! a \t]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-82",
+    "raw": "@e[name = ! \"x y\",tag= ! red]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-83",
+    "raw": "@e[nbt={a:[B;1b],b:[I;1],c:[L;1L],d:\"x\"}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-84",
+    "raw": "@e[nbt={\"__proto__\":1,a:1,a:2},nbt=!{a:2}]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "special-85",
+    "raw": "@e[name=!a,team=!a,tag=!a,type=!pig,nbt=!{a:1},predicate=!a,scores={a=1},advancements={a={b=true}},x_rotation=1,y_rotation=2,level=3]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-274",
+    "raw": "@e[",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-275",
+    "raw": "@e[s",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-276",
+    "raw": "@e[sc",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-277",
+    "raw": "@e[sco",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-278",
+    "raw": "@e[scor",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-279",
+    "raw": "@e[score",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-280",
+    "raw": "@e[scores",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-281",
+    "raw": "@e[scores=",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-282",
+    "raw": "@e[scores={",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-283",
+    "raw": "@e[scores={a",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-284",
+    "raw": "@e[scores={a=",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-285",
+    "raw": "@e[scores={a=1",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-286",
+    "raw": "@e[scores={a=1,",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-287",
+    "raw": "@e[scores={a=1,b",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-288",
+    "raw": "@e[scores={a=1,b=",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-289",
+    "raw": "@e[scores={a=1,b=2",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-290",
+    "raw": "@e[scores={a=1,b=2}",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-291",
+    "raw": "@e[",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-292",
+    "raw": "@e[a",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-293",
+    "raw": "@e[ad",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-294",
+    "raw": "@e[adv",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-295",
+    "raw": "@e[adva",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-296",
+    "raw": "@e[advan",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-297",
+    "raw": "@e[advanc",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-298",
+    "raw": "@e[advance",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-299",
+    "raw": "@e[advancem",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-300",
+    "raw": "@e[advanceme",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-301",
+    "raw": "@e[advancemen",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-302",
+    "raw": "@e[advancement",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-303",
+    "raw": "@e[advancements",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-304",
+    "raw": "@e[advancements=",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-305",
+    "raw": "@e[advancements={",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-306",
+    "raw": "@e[advancements={a",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-307",
+    "raw": "@e[advancements={a=",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-308",
+    "raw": "@e[advancements={a={",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-309",
+    "raw": "@e[advancements={a={b",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-310",
+    "raw": "@e[advancements={a={b=",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-311",
+    "raw": "@e[advancements={a={b=t",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-312",
+    "raw": "@e[advancements={a={b=tr",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-313",
+    "raw": "@e[advancements={a={b=tru",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-314",
+    "raw": "@e[advancements={a={b=true",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-315",
+    "raw": "@e[advancements={a={b=true}",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-316",
+    "raw": "@e[advancements={a={b=true}}",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-317",
+    "raw": "@e[",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-318",
+    "raw": "@e[n",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-319",
+    "raw": "@e[nb",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-320",
+    "raw": "@e[nbt",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-321",
+    "raw": "@e[nbt=",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-322",
+    "raw": "@e[nbt={",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-323",
+    "raw": "@e[nbt={x",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-324",
+    "raw": "@e[nbt={x:",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-325",
+    "raw": "@e[nbt={x:[",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-326",
+    "raw": "@e[nbt={x:[1",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-327",
+    "raw": "@e[nbt={x:[1,",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-328",
+    "raw": "@e[nbt={x:[1,2",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-329",
+    "raw": "@e[nbt={x:[1,2]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-330",
+    "raw": "@e[nbt={x:[1,2]}",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "offset-331",
+    "raw": "prefix/🚀@n",
+    "cursor": 9,
+    "allowSelectors": true
+  },
+  {
+    "name": "offset-332",
+    "raw": "prefix/🚀@q",
+    "cursor": 9,
+    "allowSelectors": true
+  },
+  {
+    "name": "offset-333",
+    "raw": "prefix/🚀@e[unknown=1]",
+    "cursor": 9,
+    "allowSelectors": true
+  },
+  {
+    "name": "offset-334",
+    "raw": "prefix/🚀@e[x=bad]",
+    "cursor": 9,
+    "allowSelectors": true
+  },
+  {
+    "name": "offset-335",
+    "raw": "prefix/🚀@e[type=!unknown_entity_type]",
+    "cursor": 9,
+    "allowSelectors": true
+  },
+  {
+    "name": "offset-336",
+    "raw": "prefix/🚀@e[name=!x,name=y]",
+    "cursor": 9,
+    "allowSelectors": true
+  },
+  {
+    "name": "offset-337",
+    "raw": "prefix/🚀@e[tag=a,]",
+    "cursor": 9,
+    "allowSelectors": true
+  },
+  {
+    "name": "offset-338",
+    "raw": "prefix/🚀\"x y\"",
+    "cursor": 9,
+    "allowSelectors": true
+  },
+  {
+    "name": "offset-339",
+    "raw": "prefix/🚀🚀\"x\"",
+    "cursor": 9,
+    "allowSelectors": true
+  },
+  {
+    "name": "offset-340",
+    "raw": "prefix/🚀@e[nbt={\"\ud800\":\"\udc00\"}]",
+    "cursor": 9,
+    "allowSelectors": true
+  },
+  {
+    "name": "mid-surrogate-name",
+    "raw": "🚀\"x\"",
+    "cursor": 1,
+    "allowSelectors": true
+  },
+  {
+    "name": "eof-start",
+    "raw": "ignored",
+    "cursor": 7,
+    "allowSelectors": true
+  },
+  {
+    "name": "huge-double-x",
+    "raw": "@e[x=9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "huge-float-rotation",
+    "raw": "@e[x_rotation=9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999]",
+    "cursor": 0,
+    "allowSelectors": true
+  },
+  {
+    "name": "nbt-depth-513",
+    "raw": "@e[nbt={a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{a:{z:1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}]",
+    "cursor": 0,
+    "allowSelectors": true
+  }
+]

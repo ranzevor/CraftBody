@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:craftbody:bootstrap-config:1",
+  "title": "CraftBody 初始配置样例",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "minecraft", "bots", "web", "logging"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "minecraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "port", "gameVersion", "auth"],
+      "properties": {
+        "host": { "type": "string", "minLength": 1, "maxLength": 253, "pattern": "^[A-Za-z0-9.:-]+$" },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "gameVersion": { "const": "1.21.1" },
+        "auth": { "const": "offline" }
+      }
+    },
+    "bots": { "type": "array", "maxItems": 0 },
+    "web": {
+      "type": "object", "additionalProperties": false,
+      "required": ["enabled"], "properties": { "enabled": { "const": false } }
+    },
+    "logging": {
+      "type": "object", "additionalProperties": false,
+      "required": ["level"],
+      "properties": { "level": { "enum": ["debug", "info", "warn", "error"] } }
+    }
+  }
+}

@@ -1,0 +1,1687 @@
+[
+  {
+    "name": "original.root.empty",
+    "mode": "json",
+    "input": "\"\""
+  },
+  {
+    "name": "original.root.literal",
+    "mode": "json",
+    "input": "\"hello\""
+  },
+  {
+    "name": "original.root.unicode",
+    "mode": "json",
+    "input": "\"石头 §a😀\""
+  },
+  {
+    "name": "original.root.nul",
+    "mode": "json",
+    "input": "\"a\\u0000b\""
+  },
+  {
+    "name": "original.root.line",
+    "mode": "json",
+    "input": "\"a\\nb\""
+  },
+  {
+    "name": "original.root.high",
+    "mode": "json",
+    "input": "\"\\ud800\""
+  },
+  {
+    "name": "original.root.low",
+    "mode": "json",
+    "input": "\"\\udfff\""
+  },
+  {
+    "name": "original.root.bool.true",
+    "mode": "json",
+    "input": "true"
+  },
+  {
+    "name": "original.root.bool.false",
+    "mode": "json",
+    "input": "false"
+  },
+  {
+    "name": "original.root.zero",
+    "mode": "json",
+    "input": "0"
+  },
+  {
+    "name": "original.root.number",
+    "mode": "json",
+    "input": "12"
+  },
+  {
+    "name": "original.root.null",
+    "mode": "json",
+    "input": "null"
+  },
+  {
+    "name": "original.root.map.empty",
+    "mode": "json",
+    "input": "{}"
+  },
+  {
+    "name": "original.root.list.empty",
+    "mode": "json",
+    "input": "[]"
+  },
+  {
+    "name": "original.root.list.one",
+    "mode": "json",
+    "input": "[\"a\"]"
+  },
+  {
+    "name": "original.root.list.two",
+    "mode": "json",
+    "input": "[\"a\",\"b\"]"
+  },
+  {
+    "name": "original.root.list.nested",
+    "mode": "json",
+    "input": "[[\"a\",\"b\"],\"c\"]"
+  },
+  {
+    "name": "original.root.list.null",
+    "mode": "json",
+    "input": "[\"a\",null]"
+  },
+  {
+    "name": "original.root.list.number",
+    "mode": "json",
+    "input": "[\"a\",1]"
+  },
+  {
+    "name": "original.root.map.unknown",
+    "mode": "json",
+    "input": "{\"foo\":\"a\"}"
+  },
+  {
+    "name": "original.family.literal",
+    "mode": "json",
+    "input": "{\"text\":\"body\"}"
+  },
+  {
+    "name": "original.family.translation",
+    "mode": "json",
+    "input": "{\"translate\":\"block.minecraft.stone\"}"
+  },
+  {
+    "name": "original.family.keybind",
+    "mode": "json",
+    "input": "{\"keybind\":\"key.jump\"}"
+  },
+  {
+    "name": "original.family.selector",
+    "mode": "json",
+    "input": "{\"selector\":\"@a\"}"
+  },
+  {
+    "name": "original.family.score",
+    "mode": "json",
+    "input": "{\"score\":{\"name\":\"@s\",\"objective\":\"foo\"}}"
+  },
+  {
+    "name": "original.family.nbtBlock",
+    "mode": "json",
+    "input": "{\"nbt\":\"Items\",\"block\":\"~ ~ ~\"}"
+  },
+  {
+    "name": "original.family.nbtEntity",
+    "mode": "json",
+    "input": "{\"nbt\":\"Health\",\"entity\":\"@s\"}"
+  },
+  {
+    "name": "original.family.nbtStorage",
+    "mode": "json",
+    "input": "{\"nbt\":\"path\",\"storage\":\"craftbody:test\"}"
+  },
+  {
+    "name": "original.family.selectorSeparator",
+    "mode": "json",
+    "input": "{\"selector\":\"@e\",\"separator\":{\"text\":\" | \"}}"
+  },
+  {
+    "name": "original.family.nbtInterpret",
+    "mode": "json",
+    "input": "{\"nbt\":\"foo\",\"entity\":\"@s\",\"interpret\":true,\"separator\":{\"text\":\";\"}}"
+  },
+  {
+    "name": "original.family.boundary.literalNumber",
+    "mode": "json",
+    "input": "{\"text\":1}"
+  },
+  {
+    "name": "original.family.boundary.literalNull",
+    "mode": "json",
+    "input": "{\"text\":null}"
+  },
+  {
+    "name": "original.family.boundary.literalFalse",
+    "mode": "json",
+    "input": "{\"text\":false}"
+  },
+  {
+    "name": "original.family.boundary.translatedNumber",
+    "mode": "json",
+    "input": "{\"translate\":1}"
+  },
+  {
+    "name": "original.family.boundary.scoreMissing",
+    "mode": "json",
+    "input": "{\"score\":{\"name\":\"x\"}}"
+  },
+  {
+    "name": "original.family.boundary.scoreBadName",
+    "mode": "json",
+    "input": "{\"score\":{\"name\":1,\"objective\":\"x\"}}"
+  },
+  {
+    "name": "original.family.boundary.nbtMissingSource",
+    "mode": "json",
+    "input": "{\"nbt\":\"x\"}"
+  },
+  {
+    "name": "original.family.boundary.nbtWrongSource",
+    "mode": "json",
+    "input": "{\"nbt\":\"x\",\"storage\":\"NOT valid\"}"
+  },
+  {
+    "name": "original.family.boundary.explicitText",
+    "mode": "json",
+    "input": "{\"type\":\"text\",\"text\":\"x\",\"translate\":\"block.minecraft.stone\"}"
+  },
+  {
+    "name": "original.family.boundary.explicitUnknown",
+    "mode": "json",
+    "input": "{\"type\":\"wat\",\"text\":\"x\"}"
+  },
+  {
+    "name": "original.family.boundary.fuzzyTextAndTranslate",
+    "mode": "json",
+    "input": "{\"text\":\"a\",\"translate\":\"block.minecraft.stone\"}"
+  },
+  {
+    "name": "original.family.boundary.fuzzyKeyAndSelector",
+    "mode": "json",
+    "input": "{\"keybind\":\"key.jump\",\"selector\":\"@s\"}"
+  },
+  {
+    "name": "original.family.boundary.fuzzyNbtAndScore",
+    "mode": "json",
+    "input": "{\"nbt\":\"x\",\"entity\":\"@s\",\"score\":{\"name\":\"a\",\"objective\":\"b\"}}"
+  },
+  {
+    "name": "original.siblings.missing",
+    "mode": "json",
+    "input": "{\"text\":\"head\"}"
+  },
+  {
+    "name": "original.siblings.empty",
+    "mode": "json",
+    "input": "{\"text\":\"head\",\"extra\":[]}"
+  },
+  {
+    "name": "original.siblings.one",
+    "mode": "json",
+    "input": "{\"text\":\"head\",\"extra\":[\"a\"]}"
+  },
+  {
+    "name": "original.siblings.nested",
+    "mode": "json",
+    "input": "{\"text\":\"head\",\"extra\":[[\"a\",\"b\"]]}"
+  },
+  {
+    "name": "original.siblings.null",
+    "mode": "json",
+    "input": "{\"text\":\"head\",\"extra\":null}"
+  },
+  {
+    "name": "original.siblings.containsNull",
+    "mode": "json",
+    "input": "{\"text\":\"head\",\"extra\":[null]}"
+  },
+  {
+    "name": "original.siblings.number",
+    "mode": "json",
+    "input": "{\"text\":\"head\",\"extra\":1}"
+  },
+  {
+    "name": "original.siblings.string",
+    "mode": "json",
+    "input": "{\"text\":\"head\",\"extra\":\"a\"}"
+  },
+  {
+    "name": "original.siblings.mixed",
+    "mode": "json",
+    "input": "{\"text\":\"head\",\"extra\":[\"a\",{\"translate\":\"block.minecraft.stone\"},{\"keybind\":\"key.jump\"}]}"
+  },
+  {
+    "name": "original.siblings.sixFamilies",
+    "mode": "json",
+    "input": "{\"text\":\"H\",\"extra\":[{\"translate\":\"block.minecraft.stone\"},{\"selector\":\"@a\"},{\"score\":{\"name\":\"a\",\"objective\":\"b\"}},{\"nbt\":\"x\",\"entity\":\"@s\"},{\"keybind\":\"key.jump\"}]}"
+  },
+  {
+    "name": "original.siblings.styledFirst",
+    "mode": "json",
+    "input": "[{\"text\":\"a\",\"bold\":true},\"b\",{\"text\":\"c\",\"color\":\"red\"}]"
+  },
+  {
+    "name": "original.siblings.emptyHead",
+    "mode": "json",
+    "input": "{\"text\":\"\",\"extra\":[\"x\"]}"
+  },
+  {
+    "name": "original.style.none",
+    "mode": "json",
+    "input": "{\"text\":\"body\"}"
+  },
+  {
+    "name": "original.fold.none",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":[{\"text\":\"x\"}]}"
+  },
+  {
+    "name": "original.style.boldTrue",
+    "mode": "json",
+    "input": "{\"text\":\"body\",\"bold\":true}"
+  },
+  {
+    "name": "original.style.boldFalse",
+    "mode": "json",
+    "input": "{\"text\":\"body\",\"bold\":false}"
+  },
+  {
+    "name": "original.fold.boldFalse",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":[{\"text\":\"x\",\"bold\":false}]}"
+  },
+  {
+    "name": "original.style.italicFalse",
+    "mode": "json",
+    "input": "{\"text\":\"body\",\"italic\":false}"
+  },
+  {
+    "name": "original.style.color",
+    "mode": "json",
+    "input": "{\"text\":\"body\",\"color\":\"red\"}"
+  },
+  {
+    "name": "original.style.colorHex",
+    "mode": "json",
+    "input": "{\"text\":\"body\",\"color\":\"#123456\"}"
+  },
+  {
+    "name": "original.style.font",
+    "mode": "json",
+    "input": "{\"text\":\"body\",\"font\":\"minecraft:default\"}"
+  },
+  {
+    "name": "original.style.insertion",
+    "mode": "json",
+    "input": "{\"text\":\"body\",\"insertion\":\"i\"}"
+  },
+  {
+    "name": "original.style.click",
+    "mode": "json",
+    "input": "{\"text\":\"body\",\"clickEvent\":{\"action\":\"run_command\",\"value\":\"/say x\"}}"
+  },
+  {
+    "name": "original.style.unknown",
+    "mode": "json",
+    "input": "{\"text\":\"body\",\"unknownStyle\":\"x\"}"
+  },
+  {
+    "name": "original.fold.unknown",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":[{\"text\":\"x\",\"unknownStyle\":\"x\"}]}"
+  },
+  {
+    "name": "original.style.nullBold",
+    "mode": "json",
+    "input": "{\"text\":\"body\",\"bold\":null}"
+  },
+  {
+    "name": "original.style.badBold",
+    "mode": "json",
+    "input": "{\"text\":\"body\",\"bold\":\"yes\"}"
+  },
+  {
+    "name": "original.style.badColor",
+    "mode": "json",
+    "input": "{\"text\":\"body\",\"color\":\"not_color\"}"
+  },
+  {
+    "name": "original.style.clickDoesNotExpand",
+    "mode": "json",
+    "input": "{\"text\":\"body\",\"clickEvent\":{\"action\":\"run_command\",\"value\":\"%s\"}}"
+  },
+  {
+    "name": "original.argument.json.empty",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[\"\"]}"
+  },
+  {
+    "name": "original.argument.json.string",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[\"x\"]}"
+  },
+  {
+    "name": "original.argument.json.unicode",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[\"石😀\"]}"
+  },
+  {
+    "name": "original.argument.json.true",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[true]}"
+  },
+  {
+    "name": "original.argument.json.false",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[false]}"
+  },
+  {
+    "name": "original.argument.json.int",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[1]}"
+  },
+  {
+    "name": "original.argument.json.negative",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[-2]}"
+  },
+  {
+    "name": "original.argument.json.float",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[1.5]}"
+  },
+  {
+    "name": "original.argument.json.large",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[9007199254740991]}"
+  },
+  {
+    "name": "original.argument.json.null",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[null]}"
+  },
+  {
+    "name": "original.argument.json.plainComponent",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[{\"text\":\"x\"}]}"
+  },
+  {
+    "name": "original.argument.json.emptyComponent",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[{\"text\":\"\"}]}"
+  },
+  {
+    "name": "original.argument.json.styledComponent",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[{\"text\":\"x\",\"bold\":false}]}"
+  },
+  {
+    "name": "original.argument.json.siblingComponent",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[{\"text\":\"x\",\"extra\":[\"y\"]}]}"
+  },
+  {
+    "name": "original.argument.json.translationComponent",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[{\"translate\":\"block.minecraft.stone\"}]}"
+  },
+  {
+    "name": "original.argument.json.keyComponent",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[{\"keybind\":\"key.jump\"}]}"
+  },
+  {
+    "name": "original.argument.json.scoreComponent",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[{\"score\":{\"name\":\"a\",\"objective\":\"b\"}}]}"
+  },
+  {
+    "name": "original.argument.json.selectorComponent",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[{\"selector\":\"@s\"}]}"
+  },
+  {
+    "name": "original.argument.json.nbtComponent",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[{\"nbt\":\"x\",\"entity\":\"@s\"}]}"
+  },
+  {
+    "name": "original.argument.json.componentList",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[[\"a\",\"b\"]]}"
+  },
+  {
+    "name": "original.argument.json.oneList",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[[\"a\"]]}"
+  },
+  {
+    "name": "original.argument.json.emptyList",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[[]]}"
+  },
+  {
+    "name": "original.argument.json.numberList",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[[1,2]]}"
+  },
+  {
+    "name": "original.argument.json.mapUnknown",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[{\"a\":1}]}"
+  },
+  {
+    "name": "original.argument.json.mapHiddenNull",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[{\"text\":\"x\",\"ignored\":null}]}"
+  },
+  {
+    "name": "original.argument.json.listNull",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[[null]]}"
+  },
+  {
+    "name": "original.argument.json.listTailNull",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[[\"x\",null]]}"
+  },
+  {
+    "name": "original.argument.json.nestedNull",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"[%s]\",\"with\":[{\"text\":\"x\",\"ignored\":{\"a\":null}}]}"
+  },
+  {
+    "name": "original.argument.json.raw.byteBoundary",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":[128]}"
+  },
+  {
+    "name": "original.argument.json.raw.longMax",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":[9223372036854775807]}"
+  },
+  {
+    "name": "original.argument.json.raw.longOverflow",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":[9223372036854775808]}"
+  },
+  {
+    "name": "original.argument.json.raw.negativeZero",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":[-0.0]}"
+  },
+  {
+    "name": "original.argument.json.raw.underflow",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":[1e-1000]}"
+  },
+  {
+    "name": "original.argument.json.raw.overflow",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":[1e1000]}"
+  },
+  {
+    "name": "original.argument.json.raw.exponentTooLarge",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":[1e9999999999]}"
+  },
+  {
+    "name": "original.argument.json.raw.primitiveNaN",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":[NaN]}"
+  },
+  {
+    "name": "original.argument.json.raw.mapBadExponent",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":[{\"text\":\"x\",\"ignored\":1e9999999999}]}"
+  },
+  {
+    "name": "original.argument.json.raw.listBadExponent",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":[[1e9999999999]]}"
+  },
+  {
+    "name": "original.with.missing",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\"}"
+  },
+  {
+    "name": "original.with.empty",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":[]}"
+  },
+  {
+    "name": "original.with.null",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":null}"
+  },
+  {
+    "name": "original.with.scalar",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":\"x\"}"
+  },
+  {
+    "name": "original.with.map",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":{}}"
+  },
+  {
+    "name": "original.with.two",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.fallback.none",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\"}"
+  },
+  {
+    "name": "original.fallback.empty",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"\"}"
+  },
+  {
+    "name": "original.fallback.text",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"fallback\"}"
+  },
+  {
+    "name": "original.fallback.null",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":null}"
+  },
+  {
+    "name": "original.fallback.number",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":1}"
+  },
+  {
+    "name": "original.fallback.bool",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":true}"
+  },
+  {
+    "name": "original.fallback.list",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":[]}"
+  },
+  {
+    "name": "original.fallback.map",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":{}}"
+  },
+  {
+    "name": "original.language.knownBeatsFallback",
+    "mode": "json",
+    "input": "{\"translate\":\"block.minecraft.stone\",\"fallback\":\"wrong\"}"
+  },
+  {
+    "name": "original.language.unknownKey",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\"}"
+  },
+  {
+    "name": "original.language.unknownPercentKey",
+    "mode": "json",
+    "input": "{\"translate\":\"%s\"}"
+  },
+  {
+    "name": "original.template.00",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"plain\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.01",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.02",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s%s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.03",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%2$s/%s/%1$s/%s/%%\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.04",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%1$s/%1$s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.05",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%2$s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.06",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%3$s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.07",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%%\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.08",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%%s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.09",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%%%s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.10",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%%%%\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.11",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.12",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"end%\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.13",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%q\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.14",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%d\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.15",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%f\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.16",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%S\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.17",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%1$d\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.18",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%1$s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.19",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%01$s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.20",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%0$s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.21",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%00$s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.22",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%0002$s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.23",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%2147483647$s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.24",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%2147483648$s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.25",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%999999999999999999999$s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.26",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%-1$s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.27",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%+1$s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.28",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%1$\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.29",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%1$%\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.30",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%1$$s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.31",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%2s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.32",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%.2s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.33",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%03d\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.34",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"a%s b%q c\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.35",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%n\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.36",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"% s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.37",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"a\\n%s\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.38",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"石%s😀\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.template.childFailure.short",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s\",\"with\":[{\"keybind\":\"key.test\"}]}"
+  },
+  {
+    "name": "original.template.childFailure.invalid",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s %q\",\"with\":[{\"keybind\":\"key.test\"}]}"
+  },
+  {
+    "name": "original.template.childFailure.unused",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"literal\",\"with\":[{\"keybind\":\"key.test\"}]}"
+  },
+  {
+    "name": "original.template.childFailure.repeat",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%1$s %1$s\",\"with\":[{\"keybind\":\"key.test\"}]}"
+  },
+  {
+    "name": "original.template.childFailure.tooMany",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%s %s\",\"with\":[{\"keybind\":\"key.test\"}]}"
+  },
+  {
+    "name": "original.template.childFailure.zero",
+    "mode": "json",
+    "input": "{\"translate\":\"craftbody.missing\",\"fallback\":\"%0$s\",\"with\":[{\"keybind\":\"key.test\"}]}"
+  },
+  {
+    "name": "original.language.normalized.d",
+    "mode": "json",
+    "input": "{\"translate\":\"k\",\"fallback\":\"F\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.language.normalized.f",
+    "mode": "json",
+    "input": "{\"translate\":\"k\",\"fallback\":\"F\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.language.normalized.width",
+    "mode": "json",
+    "input": "{\"translate\":\"k\",\"fallback\":\"F\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.language.normalized.precision",
+    "mode": "json",
+    "input": "{\"translate\":\"k\",\"fallback\":\"F\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.language.normalized.doublePercent",
+    "mode": "json",
+    "input": "{\"translate\":\"k\",\"fallback\":\"F\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.language.normalized.mixed",
+    "mode": "json",
+    "input": "{\"translate\":\"k\",\"fallback\":\"F\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.language.normalized.invalid",
+    "mode": "json",
+    "input": "{\"translate\":\"k\",\"fallback\":\"F\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.language.normalized.empty",
+    "mode": "json",
+    "input": "{\"translate\":\"k\",\"fallback\":\"F\",\"with\":[\"a\",\"b\"]}"
+  },
+  {
+    "name": "original.language.loader.number",
+    "mode": "json",
+    "input": "{\"translate\":\"k\"}"
+  },
+  {
+    "name": "original.language.loader.boolean",
+    "mode": "json",
+    "input": "{\"translate\":\"k\"}"
+  },
+  {
+    "name": "original.language.identityCache",
+    "mode": "json",
+    "input": "{\"translate\":\"k\",\"with\":[\"x\"]}"
+  },
+  {
+    "name": "original.language.invalidTemplateCache",
+    "mode": "json",
+    "input": "{\"translate\":\"k\",\"with\":[\"x\"]}"
+  },
+  {
+    "name": "original.keybind.custom",
+    "mode": "json",
+    "input": "{\"keybind\":\"key.test\"}"
+  },
+  {
+    "name": "original.keybind.cache",
+    "mode": "json",
+    "input": "{\"keybind\":\"key.test\"}"
+  },
+  {
+    "name": "original.keybind.factoryFailure",
+    "mode": "json",
+    "input": "{\"keybind\":\"key.test\"}"
+  },
+  {
+    "name": "original.keybind.supplierFailure",
+    "mode": "json",
+    "input": "{\"keybind\":\"key.test\"}"
+  },
+  {
+    "name": "original.nbt.rootString",
+    "mode": "nbt",
+    "input": "\"x\""
+  },
+  {
+    "name": "original.nbt.rootList",
+    "mode": "nbt",
+    "input": "[\"a\",\"b\"]"
+  },
+  {
+    "name": "original.nbt.rootNumber",
+    "mode": "nbt",
+    "input": "1"
+  },
+  {
+    "name": "original.nbt.unquotedEndLiteral",
+    "mode": "nbt",
+    "input": "END"
+  },
+  {
+    "name": "original.nbt.literal",
+    "mode": "nbt",
+    "input": "{text:\"x\"}"
+  },
+  {
+    "name": "original.nbt.known",
+    "mode": "nbt",
+    "input": "{translate:\"block.minecraft.stone\"}"
+  },
+  {
+    "name": "original.nbt.byteZero",
+    "mode": "nbt",
+    "input": "{translate:\"k\",fallback:\"%s\",with:[0b]}"
+  },
+  {
+    "name": "original.nbt.byteOne",
+    "mode": "nbt",
+    "input": "{translate:\"k\",fallback:\"%s\",with:[1b]}"
+  },
+  {
+    "name": "original.nbt.byteMinus",
+    "mode": "nbt",
+    "input": "{translate:\"k\",fallback:\"%s\",with:[-1b]}"
+  },
+  {
+    "name": "original.nbt.short",
+    "mode": "nbt",
+    "input": "{translate:\"k\",fallback:\"%s\",with:[32767s]}"
+  },
+  {
+    "name": "original.nbt.int",
+    "mode": "nbt",
+    "input": "{translate:\"k\",fallback:\"%s\",with:[2147483647]}"
+  },
+  {
+    "name": "original.nbt.long",
+    "mode": "nbt",
+    "input": "{translate:\"k\",fallback:\"%s\",with:[9223372036854775807L]}"
+  },
+  {
+    "name": "original.nbt.float",
+    "mode": "nbt",
+    "input": "{translate:\"k\",fallback:\"%s\",with:[1.25f]}"
+  },
+  {
+    "name": "original.nbt.floatNegativeZero",
+    "mode": "nbt",
+    "input": "{translate:\"k\",fallback:\"%s\",with:[-0.0f]}"
+  },
+  {
+    "name": "original.nbt.doubleNegativeZero",
+    "mode": "nbt",
+    "input": "{translate:\"k\",fallback:\"%s\",with:[-0.0d]}"
+  },
+  {
+    "name": "original.nbt.trueByte",
+    "mode": "nbt",
+    "input": "{translate:\"k\",fallback:\"%s\",with:[true]}"
+  },
+  {
+    "name": "original.nbt.byteArray",
+    "mode": "nbt",
+    "input": "{translate:\"k\",fallback:\"%s\",with:[[B;1b,2b]]}"
+  },
+  {
+    "name": "original.nbt.intArray",
+    "mode": "nbt",
+    "input": "{translate:\"k\",fallback:\"%s\",with:[[I;1,2]]}"
+  },
+  {
+    "name": "original.nbt.longArray",
+    "mode": "nbt",
+    "input": "{translate:\"k\",fallback:\"%s\",with:[[L;1L,2L]]}"
+  },
+  {
+    "name": "original.nbt.componentList",
+    "mode": "nbt",
+    "input": "{translate:\"k\",fallback:\"%s\",with:[[\"a\",\"b\"]]}"
+  },
+  {
+    "name": "original.nbt.emptyArgList",
+    "mode": "nbt",
+    "input": "{translate:\"k\",fallback:\"%s\",with:[[]]}"
+  },
+  {
+    "name": "original.nbt.plainArg",
+    "mode": "nbt",
+    "input": "{translate:\"k\",fallback:\"%s\",with:[{text:\"x\"}]}"
+  },
+  {
+    "name": "original.nbt.styledArg",
+    "mode": "nbt",
+    "input": "{translate:\"k\",fallback:\"%s\",with:[{text:\"x\",bold:0b}]}"
+  },
+  {
+    "name": "original.nbt.nullLiteral",
+    "mode": "nbt",
+    "input": "{text:null}"
+  },
+  {
+    "name": "original.nbt.emptyExtra",
+    "mode": "nbt",
+    "input": "{text:\"x\",extra:[]}"
+  },
+  {
+    "name": "original.wire.float.negativeZero",
+    "mode": "wire",
+    "input": "0a0800097472616e736c61746500016b08000866616c6c6261636b000225730900047769746805000000018000000000"
+  },
+  {
+    "name": "original.wire.double.negativeZero",
+    "mode": "wire",
+    "input": "0a0800097472616e736c61746500016b08000866616c6c6261636b00022573090004776974680600000001800000000000000000"
+  },
+  {
+    "name": "original.wire.float.nan",
+    "mode": "wire",
+    "input": "0a0800097472616e736c61746500016b08000866616c6c6261636b000225730900047769746805000000017fc0123400"
+  },
+  {
+    "name": "original.wire.double.nan",
+    "mode": "wire",
+    "input": "0a0800097472616e736c61746500016b08000866616c6c6261636b000225730900047769746806000000017ff800000000123400"
+  },
+  {
+    "name": "original.wire.float.infinity",
+    "mode": "wire",
+    "input": "0a0800097472616e736c61746500016b08000866616c6c6261636b000225730900047769746805000000017f80000000"
+  },
+  {
+    "name": "original.wire.double.infinity",
+    "mode": "wire",
+    "input": "0a0800097472616e736c61746500016b08000866616c6c6261636b000225730900047769746806000000017ff000000000000000"
+  },
+  {
+    "name": "original.wire.byte.one",
+    "mode": "wire",
+    "input": "0a0800097472616e736c61746500016b08000866616c6c6261636b000225730900047769746801000000010100"
+  },
+  {
+    "name": "original.wire.wrapper.literal",
+    "mode": "wire",
+    "input": "0a0800097472616e736c61746500016b08000866616c6c6261636b00022573090004776974680a000000010800000001780000"
+  },
+  {
+    "name": "original.wire.wrapper.nestedList",
+    "mode": "wire",
+    "input": "0a0800097472616e736c61746500016b08000866616c6c6261636b00022573090004776974680a0000000109000008000000020001610001620000"
+  },
+  {
+    "name": "original.wire.wrapper.extraKey",
+    "mode": "wire",
+    "input": "0a0800097472616e736c61746500016b08000866616c6c6261636b00022573090004776974680a00000001080000000178080004746578740004626f64790000"
+  },
+  {
+    "name": "original.wire.wrapper.byteArray",
+    "mode": "wire",
+    "input": "0a0800097472616e736c61746500016b08000866616c6c6261636b00022573090004776974680a000000010700000000000201020000"
+  },
+  {
+    "name": "original.wire.wrapper.intArray",
+    "mode": "wire",
+    "input": "0a0800097472616e736c61746500016b08000866616c6c6261636b00022573090004776974680a000000010b00000000000200000001000000020000"
+  },
+  {
+    "name": "original.wire.wrapper.longArray",
+    "mode": "wire",
+    "input": "0a0800097472616e736c61746500016b08000866616c6c6261636b00022573090004776974680a000000010c000000000002000000000000000100000000000000020000"
+  },
+  {
+    "name": "original.wire.root.end",
+    "mode": "wire",
+    "input": "00"
+  },
+  {
+    "name": "original.wire.root.literal",
+    "mode": "wire",
+    "input": "08000178"
+  },
+  {
+    "name": "original.wire.root.wrappedLiteralList",
+    "mode": "wire",
+    "input": "090a000000020800000001610008000000016200"
+  },
+  {
+    "name": "original.siblings.firstHasExtra",
+    "mode": "json",
+    "input": "[{\"text\":\"a\",\"bold\":true,\"extra\":[\"b\"]},\"c\"]"
+  },
+  {
+    "name": "original.style.nullAndUnknown",
+    "mode": "json",
+    "input": "{\"text\":\"a\",\"bold\":null,\"unused\":null}"
+  },
+  {
+    "name": "original.family.selectorInvalid",
+    "mode": "json",
+    "input": "{\"selector\":\"@invalid\",\"extra\":[\"!\"]}"
+  },
+  {
+    "name": "original.family.scoreInvalid",
+    "mode": "json",
+    "input": "{\"score\":{\"name\":\"@invalid\",\"objective\":\"x\"},\"extra\":[\"!\"]}"
+  },
+  {
+    "name": "original.family.nbtInvalidPath",
+    "mode": "json",
+    "input": "{\"nbt\":\"[\",\"storage\":\"minecraft:x\",\"extra\":[\"!\"]}"
+  },
+  {
+    "name": "original.family.selectorSeparatorUnused",
+    "mode": "json",
+    "input": "{\"selector\":\"@a\",\"separator\":{\"keybind\":\"key.test\"},\"extra\":[\"!\"]}"
+  },
+  {
+    "name": "original.family.nbtSeparatorUnused",
+    "mode": "json",
+    "input": "{\"nbt\":\"x\",\"entity\":\"@s\",\"separator\":{\"keybind\":\"key.test\"},\"extra\":[\"!\"]}"
+  },
+  {
+    "name": "original.family.selectorSeparatorEmpty",
+    "mode": "json",
+    "input": "{\"selector\":\"@a\",\"separator\":[]}"
+  },
+  {
+    "name": "original.family.nbtSeparatorEmpty",
+    "mode": "json",
+    "input": "{\"nbt\":\"x\",\"storage\":\"minecraft:x\",\"separator\":[]}"
+  },
+  {
+    "name": "original.fold.emptySibling",
+    "mode": "json",
+    "input": "{\"translate\":\"k\",\"fallback\":\"%s\",\"with\":[{\"text\":\"a\",\"extra\":[\"\"]}]}"
+  },
+  {
+    "name": "boundary.root.listOnlyBad",
+    "mode": "json",
+    "input": "[true]"
+  },
+  {
+    "name": "boundary.root.listFirstGood",
+    "mode": "json",
+    "input": "[\"a\",true]"
+  },
+  {
+    "name": "boundary.root.listFirstBad",
+    "mode": "json",
+    "input": "[true,\"b\"]"
+  },
+  {
+    "name": "boundary.root.listAllBad",
+    "mode": "json",
+    "input": "[true,false]"
+  },
+  {
+    "name": "boundary.root.listPartialFirst",
+    "mode": "json",
+    "input": "[{\"text\":\"first\",\"color\":\"RED\",\"extra\":[\"prior\"]},\"second\"]"
+  },
+  {
+    "name": "boundary.root.listPartialLast",
+    "mode": "json",
+    "input": "[\"first\",{\"text\":\"second\",\"color\":\"RED\",\"extra\":[\"prior\"]}]"
+  },
+  {
+    "name": "boundary.map.extraEmpty",
+    "mode": "json",
+    "input": "{\"text\":\"a\",\"extra\":[]}"
+  },
+  {
+    "name": "boundary.map.extraBad",
+    "mode": "json",
+    "input": "{\"text\":\"a\",\"extra\":[true]}"
+  },
+  {
+    "name": "boundary.map.extraPartial",
+    "mode": "json",
+    "input": "{\"text\":\"a\",\"extra\":[\"first\",true,\"last\"]}"
+  },
+  {
+    "name": "boundary.map.onlyStylePartial",
+    "mode": "json",
+    "input": "{\"text\":\"a\",\"color\":\"RED\",\"bold\":false,\"extra\":[\"sibling\"]}"
+  },
+  {
+    "name": "boundary.map.contentAndStyleErrors",
+    "mode": "json",
+    "input": "{\"type\":\"text\",\"text\":1,\"extra\":[true],\"color\":\"RED\",\"font\":\"Upper:Bad\"}"
+  },
+  {
+    "name": "boundary.map.noMatching",
+    "mode": "json",
+    "input": "{\"text\":1,\"translate\":1,\"keybind\":1,\"score\":{\"name\":1,\"objective\":1},\"selector\":1,\"nbt\":1}"
+  },
+  {
+    "name": "boundary.map.fuzzyPartialTranslate",
+    "mode": "json",
+    "input": "{\"translate\":\"k\",\"with\":[{}],\"keybind\":\"next\"}"
+  },
+  {
+    "name": "boundary.map.typedPartialTranslate",
+    "mode": "json",
+    "input": "{\"type\":\"translatable\",\"translate\":\"k\",\"with\":[{}],\"keybind\":\"next\"}"
+  },
+  {
+    "name": "boundary.map.fuzzyPartialSelector",
+    "mode": "json",
+    "input": "{\"selector\":\"@e\",\"separator\":[],\"nbt\":\"a\",\"entity\":\"@s\"}"
+  },
+  {
+    "name": "boundary.map.typedPartialSelector",
+    "mode": "json",
+    "input": "{\"type\":\"selector\",\"selector\":\"@e\",\"separator\":[],\"nbt\":\"a\",\"entity\":\"@s\"}"
+  },
+  {
+    "name": "boundary.map.fuzzyHardBeforeKeybind",
+    "mode": "json",
+    "input": "{\"translate\":\"k\",\"with\":[{\"text\":\"x\",\"hidden\":null}],\"keybind\":\"next\"}"
+  },
+  {
+    "name": "boundary.translate.partialArgs",
+    "mode": "json",
+    "input": "{\"type\":\"translatable\",\"translate\":\"k\",\"fallback\":\"F\",\"with\":[{\"text\":\"x\",\"color\":\"RED\"},false,2,\"z\"]}"
+  },
+  {
+    "name": "boundary.translate.nullArg",
+    "mode": "json",
+    "input": "{\"type\":\"translatable\",\"translate\":\"k\",\"with\":[null]}"
+  },
+  {
+    "name": "boundary.translate.rootListArg",
+    "mode": "json",
+    "input": "{\"type\":\"translatable\",\"translate\":\"k\",\"with\":[[\"first\",\"second\"]]}"
+  },
+  {
+    "name": "boundary.translate.literalArg",
+    "mode": "json",
+    "input": "{\"translate\":\"k\",\"with\":[{\"text\":\"x\"},{\"text\":\"\",\"bold\":false},{\"text\":\"\",\"insertion\":\"\"},{\"text\":\"\",\"font\":\"default\"}]}"
+  },
+  {
+    "name": "boundary.translate.fallbackBad",
+    "mode": "json",
+    "input": "{\"translate\":\"k\",\"fallback\":{\"text\":\"wrong\"},\"with\":[]}"
+  },
+  {
+    "name": "boundary.nbt.lenientSeparator",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"interpret\":1,\"separator\":[],\"entity\":\"@s\"}"
+  },
+  {
+    "name": "boundary.nbt.separatorPartialDiscarded",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"interpret\":true,\"separator\":{\"text\":\"sep\",\"color\":\"RED\"},\"entity\":\"@s\"}"
+  },
+  {
+    "name": "boundary.selector.separatorPartialKept",
+    "mode": "json",
+    "input": "{\"type\":\"selector\",\"selector\":\"@s\",\"separator\":{\"text\":\"sep\",\"color\":\"RED\"}}"
+  },
+  {
+    "name": "boundary.nbt.typedSourceFailure",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"source\":\"block\",\"block\":1,\"entity\":\"@s\"}"
+  },
+  {
+    "name": "boundary.nbt.fuzzySourceFallback",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"block\":\"^ ^ ^\",\"entity\":1}"
+  },
+  {
+    "name": "boundary.nbt.unknownSource",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"source\":\"invalid\",\"entity\":\"@s\"}"
+  },
+  {
+    "name": "boundary.nbt.fuzzySourceNoMatch",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"entity\":1,\"block\":1,\"storage\":\"INVALID\"}"
+  },
+  {
+    "name": "boundary.nbt.sourceUnknownFields",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"source\":\"storage\",\"storage\":\":a\",\"entity\":\"@e\"}"
+  },
+  {
+    "name": "boundary.nbt.sourcePriority",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"entity\":\"@q\",\"block\":\"^ ^ ^\",\"storage\":\"a\"}"
+  },
+  {
+    "name": "boundary.nbt.constructorHard",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"[\",\"entity\":\"@s\"}"
+  },
+  {
+    "name": "boundary.nbt.constructorSkipped",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"[\",\"entity\":1}"
+  },
+  {
+    "name": "boundary.text.hoverNull",
+    "mode": "json",
+    "input": "{\"text\":\"x\",\"hoverEvent\":null}"
+  },
+  {
+    "name": "boundary.text.styleFalse",
+    "mode": "json",
+    "input": "{\"text\":\"\",\"bold\":false,\"italic\":false,\"underlined\":false,\"strikethrough\":false,\"obfuscated\":false}"
+  },
+  {
+    "name": "boundary.list.preserveFirstStyle",
+    "mode": "json",
+    "input": "[{\"text\":\"first\",\"bold\":false,\"extra\":[\"old\"]},{\"text\":\"next\",\"bold\":true}]"
+  },
+  {
+    "name": "boundary.list.oneElementCopy",
+    "mode": "json",
+    "input": "[{\"text\":\"first\",\"extra\":[\"old\"]}]"
+  },
+  {
+    "name": "boundary.score.syntaxInvalid",
+    "mode": "json",
+    "input": "{\"type\":\"score\",\"score\":{\"name\":\"@q\",\"objective\":\"o\"}}"
+  },
+  {
+    "name": "boundary.score.prefixValid",
+    "mode": "json",
+    "input": "{\"type\":\"score\",\"score\":{\"name\":\"@e tail\",\"objective\":\"o\"}}"
+  },
+  {
+    "name": "boundary.score.bothMissing",
+    "mode": "json",
+    "input": "{\"type\":\"score\",\"score\":{}}"
+  },
+  {
+    "name": "boundary.typed.text.missing",
+    "mode": "json",
+    "input": "{\"type\":\"text\"}"
+  },
+  {
+    "name": "boundary.typed.text.null",
+    "mode": "json",
+    "input": "{\"type\":\"text\",\"text\":null}"
+  },
+  {
+    "name": "boundary.typed.translatable.missing",
+    "mode": "json",
+    "input": "{\"type\":\"translatable\"}"
+  },
+  {
+    "name": "boundary.typed.translatable.null",
+    "mode": "json",
+    "input": "{\"type\":\"translatable\",\"translate\":null}"
+  },
+  {
+    "name": "boundary.typed.keybind.missing",
+    "mode": "json",
+    "input": "{\"type\":\"keybind\"}"
+  },
+  {
+    "name": "boundary.typed.keybind.null",
+    "mode": "json",
+    "input": "{\"type\":\"keybind\",\"keybind\":null}"
+  },
+  {
+    "name": "boundary.typed.score.missing",
+    "mode": "json",
+    "input": "{\"type\":\"score\"}"
+  },
+  {
+    "name": "boundary.typed.score.null",
+    "mode": "json",
+    "input": "{\"type\":\"score\",\"score\":null}"
+  },
+  {
+    "name": "boundary.typed.selector.missing",
+    "mode": "json",
+    "input": "{\"type\":\"selector\"}"
+  },
+  {
+    "name": "boundary.typed.selector.null",
+    "mode": "json",
+    "input": "{\"type\":\"selector\",\"selector\":null}"
+  },
+  {
+    "name": "boundary.typed.nbt.missing",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\"}"
+  },
+  {
+    "name": "boundary.typed.nbt.null",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":null}"
+  },
+  {
+    "name": "boundary.type.\"\"",
+    "mode": "json",
+    "input": "{\"type\":\"\",\"text\":\"literal\",\"translate\":\"k\",\"keybind\":\"jump\"}"
+  },
+  {
+    "name": "boundary.type.null",
+    "mode": "json",
+    "input": "{\"type\":null,\"text\":\"literal\",\"translate\":\"k\",\"keybind\":\"jump\"}"
+  },
+  {
+    "name": "boundary.type.1",
+    "mode": "json",
+    "input": "{\"type\":1,\"text\":\"literal\",\"translate\":\"k\",\"keybind\":\"jump\"}"
+  },
+  {
+    "name": "boundary.type.true",
+    "mode": "json",
+    "input": "{\"type\":true,\"text\":\"literal\",\"translate\":\"k\",\"keybind\":\"jump\"}"
+  },
+  {
+    "name": "boundary.type.\"TEXT\"",
+    "mode": "json",
+    "input": "{\"type\":\"TEXT\",\"text\":\"literal\",\"translate\":\"k\",\"keybind\":\"jump\"}"
+  },
+  {
+    "name": "boundary.type.\"unknown\"",
+    "mode": "json",
+    "input": "{\"type\":\"unknown\",\"text\":\"literal\",\"translate\":\"k\",\"keybind\":\"jump\"}"
+  },
+  {
+    "name": "boundary.storage.\"\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"storage\":\"\"}"
+  },
+  {
+    "name": "boundary.storage.\":\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"storage\":\":\"}"
+  },
+  {
+    "name": "boundary.storage.\"a/\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"storage\":\"a/\"}"
+  },
+  {
+    "name": "boundary.storage.\"namespace:\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"storage\":\"namespace:\"}"
+  },
+  {
+    "name": "boundary.storage.\"/\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"storage\":\"/\"}"
+  },
+  {
+    "name": "boundary.storage.\"namespace:path\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"storage\":\"namespace:path\"}"
+  },
+  {
+    "name": "boundary.storage.\"UPPER\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"storage\":\"UPPER\"}"
+  },
+  {
+    "name": "boundary.storage.\"n/a:path\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"storage\":\"n/a:path\"}"
+  },
+  {
+    "name": "boundary.storage.\"a:b:c\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"storage\":\"a:b:c\"}"
+  },
+  {
+    "name": "boundary.selector.\"@e\"",
+    "mode": "json",
+    "input": "{\"type\":\"selector\",\"selector\":\"@e\"}"
+  },
+  {
+    "name": "boundary.entitySource.\"@e\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"entity\":\"@e\"}"
+  },
+  {
+    "name": "boundary.selector.\"@q\"",
+    "mode": "json",
+    "input": "{\"type\":\"selector\",\"selector\":\"@q\"}"
+  },
+  {
+    "name": "boundary.entitySource.\"@q\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"entity\":\"@q\"}"
+  },
+  {
+    "name": "boundary.selector.\"\"",
+    "mode": "json",
+    "input": "{\"type\":\"selector\",\"selector\":\"\"}"
+  },
+  {
+    "name": "boundary.entitySource.\"\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"entity\":\"\"}"
+  },
+  {
+    "name": "boundary.selector.\"name\"",
+    "mode": "json",
+    "input": "{\"type\":\"selector\",\"selector\":\"name\"}"
+  },
+  {
+    "name": "boundary.entitySource.\"name\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"entity\":\"name\"}"
+  },
+  {
+    "name": "boundary.selector.\"@e tail\"",
+    "mode": "json",
+    "input": "{\"type\":\"selector\",\"selector\":\"@e tail\"}"
+  },
+  {
+    "name": "boundary.entitySource.\"@e tail\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"entity\":\"@e tail\"}"
+  },
+  {
+    "name": "boundary.selector.\"@e[sort=nearest]\"",
+    "mode": "json",
+    "input": "{\"type\":\"selector\",\"selector\":\"@e[sort=nearest]\"}"
+  },
+  {
+    "name": "boundary.entitySource.\"@e[sort=nearest]\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"entity\":\"@e[sort=nearest]\"}"
+  },
+  {
+    "name": "boundary.selector.\"@e[name=x,name=y]\"",
+    "mode": "json",
+    "input": "{\"type\":\"selector\",\"selector\":\"@e[name=x,name=y]\"}"
+  },
+  {
+    "name": "boundary.entitySource.\"@e[name=x,name=y]\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"entity\":\"@e[name=x,name=y]\"}"
+  },
+  {
+    "name": "boundary.blockSource.\"~ ~ ~\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"block\":\"~ ~ ~\"}"
+  },
+  {
+    "name": "boundary.blockSource.\"^ ^ ^\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"block\":\"^ ^ ^\"}"
+  },
+  {
+    "name": "boundary.blockSource.\"1 2 3\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"block\":\"1 2 3\"}"
+  },
+  {
+    "name": "boundary.blockSource.\"1 2 3 trailing\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"block\":\"1 2 3 trailing\"}"
+  },
+  {
+    "name": "boundary.blockSource.\"1.5 2 3\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"block\":\"1.5 2 3\"}"
+  },
+  {
+    "name": "boundary.blockSource.\"^ ~ ^\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"block\":\"^ ~ ^\"}"
+  },
+  {
+    "name": "boundary.blockSource.\"~ ~\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"block\":\"~ ~\"}"
+  },
+  {
+    "name": "boundary.blockSource.\"\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"block\":\"\"}"
+  },
+  {
+    "name": "boundary.nbtPath.\"a\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"entity\":\"@s\"}"
+  },
+  {
+    "name": "boundary.nbtPath.\"a.b\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a.b\",\"entity\":\"@s\"}"
+  },
+  {
+    "name": "boundary.nbtPath.\"a[]\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a[]\",\"entity\":\"@s\"}"
+  },
+  {
+    "name": "boundary.nbtPath.\"a[-1]\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a[-1]\",\"entity\":\"@s\"}"
+  },
+  {
+    "name": "boundary.nbtPath.\"\\\"a.b\\\"\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"\\\"a.b\\\"\",\"entity\":\"@s\"}"
+  },
+  {
+    "name": "boundary.nbtPath.\"a trailing\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a trailing\",\"entity\":\"@s\"}"
+  },
+  {
+    "name": "boundary.nbtPath.\".\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\".\",\"entity\":\"@s\"}"
+  },
+  {
+    "name": "boundary.nbtPath.\"a.\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a.\",\"entity\":\"@s\"}"
+  },
+  {
+    "name": "boundary.nbtPath.\"[\"",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"[\",\"entity\":\"@s\"}"
+  }
+]

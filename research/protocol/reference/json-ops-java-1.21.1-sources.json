@@ -1,0 +1,60 @@
+{
+  "minecraftVersion": "1.21.1",
+  "mode": "actual JsonParser.parseString; LazilyParsedNumber; BigDecimal; JsonOps.convertTo(JavaOps)",
+  "libraries": [
+    {
+      "role": "gson",
+      "name": "gson-2.10.1.jar",
+      "source": "https://libraries.minecraft.net/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar",
+      "bytes": 283367,
+      "sha256": "4241c14a7727c34feea6507ec801318a3d4a90f070e4525681079fb94ee4c593"
+    },
+    {
+      "role": "dfu",
+      "name": "datafixerupper-8.0.16.jar",
+      "source": "https://libraries.minecraft.net/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar",
+      "bytes": 724313,
+      "sha256": "ffc138bc2596c291781b0d5e211ccac51f0f2345f27fc2742f335cedf7e2870d"
+    },
+    {
+      "role": "guava",
+      "name": "guava-32.1.2-jre.jar",
+      "source": "https://libraries.minecraft.net/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar",
+      "bytes": 3041591,
+      "sha256": "bc65dea7cfd9e4dacf8419d8af0e741655857d27885bb35d943d7187fc3a8fce"
+    }
+  ],
+  "javaRuntime": {
+    "version": "21.0.12.1+1-LTS",
+    "javaClasses": [
+      {
+        "resource": "java/math/BigDecimal.class",
+        "major": 65,
+        "bytes": 47209,
+        "sha256": "3cb7d89047f01a4b8392d85d5ba100560275fa619cf1b9fdb3d192379267d638"
+      },
+      {
+        "resource": "java/math/BigDecimal$LongOverflow.class",
+        "major": 65,
+        "bytes": 953,
+        "sha256": "13fe5a533f28e3ed19af589eb677010bb059b2a5e9eaef64805161ee21d516f2"
+      },
+      {
+        "resource": "java/math/BigInteger.class",
+        "major": 65,
+        "bytes": 43152,
+        "sha256": "65ab8fb6828df4dac367ece17962137762b91ee56017b200fcf874ee8305ed98"
+      }
+    ]
+  },
+  "scope": {
+    "caseCount": 53,
+    "numericCases": 31,
+    "recursiveCases": 22,
+    "syntaxAccepted": 53,
+    "converted": 31,
+    "convertedExceptions": 22,
+    "serverStarted": false,
+    "componentCodecExecuted": false
+  }
+}

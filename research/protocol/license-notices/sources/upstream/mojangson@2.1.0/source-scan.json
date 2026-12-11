@@ -1,0 +1,80 @@
+[
+  {
+    "path": "example.js",
+    "bytes": 80,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "index.js",
+    "bytes": 4968,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "test/additional.test.js",
+    "bytes": 498,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "test/array-simplify.test.js",
+    "bytes": 2555,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "test/nbt.test.js",
+    "bytes": 630,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "test/normalize.test.js",
+    "bytes": 355,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "test/simplify_test_data.js",
+    "bytes": 2245,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "test/simplify.test.js",
+    "bytes": 373,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "test/stringify_test_data.js",
+    "bytes": 1949,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "test/stringify.test.js",
+    "bytes": 372,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "test/test.js",
+    "bytes": 7500,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "test/test001.txt",
+    "bytes": 1029,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "test/test002.txt",
+    "bytes": 2831,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  }
+]

@@ -1,0 +1,864 @@
+[
+  {
+    "name": "parent-empty-0",
+    "child": "{}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-0",
+    "child": "{}",
+    "parent": "{}"
+  },
+  {
+    "name": "same-object-0",
+    "child": "{}",
+    "parent": "{}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-0",
+    "child": "{}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-1",
+    "child": "{\"bold\":true}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-1",
+    "child": "{}",
+    "parent": "{\"bold\":true}"
+  },
+  {
+    "name": "same-object-1",
+    "child": "{\"bold\":true}",
+    "parent": "{\"bold\":true}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-1",
+    "child": "{\"bold\":true}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-2",
+    "child": "{\"bold\":false}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-2",
+    "child": "{}",
+    "parent": "{\"bold\":false}"
+  },
+  {
+    "name": "same-object-2",
+    "child": "{\"bold\":false}",
+    "parent": "{\"bold\":false}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-2",
+    "child": "{\"bold\":false}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-3",
+    "child": "{\"italic\":true}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-3",
+    "child": "{}",
+    "parent": "{\"italic\":true}"
+  },
+  {
+    "name": "same-object-3",
+    "child": "{\"italic\":true}",
+    "parent": "{\"italic\":true}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-3",
+    "child": "{\"italic\":true}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-4",
+    "child": "{\"italic\":false}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-4",
+    "child": "{}",
+    "parent": "{\"italic\":false}"
+  },
+  {
+    "name": "same-object-4",
+    "child": "{\"italic\":false}",
+    "parent": "{\"italic\":false}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-4",
+    "child": "{\"italic\":false}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-5",
+    "child": "{\"underlined\":true}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-5",
+    "child": "{}",
+    "parent": "{\"underlined\":true}"
+  },
+  {
+    "name": "same-object-5",
+    "child": "{\"underlined\":true}",
+    "parent": "{\"underlined\":true}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-5",
+    "child": "{\"underlined\":true}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-6",
+    "child": "{\"underlined\":false}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-6",
+    "child": "{}",
+    "parent": "{\"underlined\":false}"
+  },
+  {
+    "name": "same-object-6",
+    "child": "{\"underlined\":false}",
+    "parent": "{\"underlined\":false}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-6",
+    "child": "{\"underlined\":false}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-7",
+    "child": "{\"strikethrough\":true}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-7",
+    "child": "{}",
+    "parent": "{\"strikethrough\":true}"
+  },
+  {
+    "name": "same-object-7",
+    "child": "{\"strikethrough\":true}",
+    "parent": "{\"strikethrough\":true}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-7",
+    "child": "{\"strikethrough\":true}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-8",
+    "child": "{\"strikethrough\":false}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-8",
+    "child": "{}",
+    "parent": "{\"strikethrough\":false}"
+  },
+  {
+    "name": "same-object-8",
+    "child": "{\"strikethrough\":false}",
+    "parent": "{\"strikethrough\":false}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-8",
+    "child": "{\"strikethrough\":false}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-9",
+    "child": "{\"obfuscated\":true}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-9",
+    "child": "{}",
+    "parent": "{\"obfuscated\":true}"
+  },
+  {
+    "name": "same-object-9",
+    "child": "{\"obfuscated\":true}",
+    "parent": "{\"obfuscated\":true}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-9",
+    "child": "{\"obfuscated\":true}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-10",
+    "child": "{\"obfuscated\":false}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-10",
+    "child": "{}",
+    "parent": "{\"obfuscated\":false}"
+  },
+  {
+    "name": "same-object-10",
+    "child": "{\"obfuscated\":false}",
+    "parent": "{\"obfuscated\":false}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-10",
+    "child": "{\"obfuscated\":false}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-11",
+    "child": "{\"insertion\":\"\"}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-11",
+    "child": "{}",
+    "parent": "{\"insertion\":\"\"}"
+  },
+  {
+    "name": "same-object-11",
+    "child": "{\"insertion\":\"\"}",
+    "parent": "{\"insertion\":\"\"}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-11",
+    "child": "{\"insertion\":\"\"}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-12",
+    "child": "{\"insertion\":\"parent\"}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-12",
+    "child": "{}",
+    "parent": "{\"insertion\":\"parent\"}"
+  },
+  {
+    "name": "same-object-12",
+    "child": "{\"insertion\":\"parent\"}",
+    "parent": "{\"insertion\":\"parent\"}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-12",
+    "child": "{\"insertion\":\"parent\"}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-13",
+    "child": "{\"font\":\"minecraft:default\"}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-13",
+    "child": "{}",
+    "parent": "{\"font\":\"minecraft:default\"}"
+  },
+  {
+    "name": "same-object-13",
+    "child": "{\"font\":\"minecraft:default\"}",
+    "parent": "{\"font\":\"minecraft:default\"}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-13",
+    "child": "{\"font\":\"minecraft:default\"}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-14",
+    "child": "{\"font\":\"custom:font\"}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-14",
+    "child": "{}",
+    "parent": "{\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "same-object-14",
+    "child": "{\"font\":\"custom:font\"}",
+    "parent": "{\"font\":\"custom:font\"}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-14",
+    "child": "{\"font\":\"custom:font\"}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-15",
+    "child": "{\"font\":\"\"}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-15",
+    "child": "{}",
+    "parent": "{\"font\":\"\"}"
+  },
+  {
+    "name": "same-object-15",
+    "child": "{\"font\":\"\"}",
+    "parent": "{\"font\":\"\"}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-15",
+    "child": "{\"font\":\"\"}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-16",
+    "child": "{\"color\":\"red\"}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-16",
+    "child": "{}",
+    "parent": "{\"color\":\"red\"}"
+  },
+  {
+    "name": "same-object-16",
+    "child": "{\"color\":\"red\"}",
+    "parent": "{\"color\":\"red\"}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-16",
+    "child": "{\"color\":\"red\"}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-17",
+    "child": "{\"color\":\"#FF5555\"}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-17",
+    "child": "{}",
+    "parent": "{\"color\":\"#FF5555\"}"
+  },
+  {
+    "name": "same-object-17",
+    "child": "{\"color\":\"#FF5555\"}",
+    "parent": "{\"color\":\"#FF5555\"}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-17",
+    "child": "{\"color\":\"#FF5555\"}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-18",
+    "child": "{\"clickEvent\":{\"action\":\"open_url\",\"value\":\"\"}}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-18",
+    "child": "{}",
+    "parent": "{\"clickEvent\":{\"action\":\"open_url\",\"value\":\"\"}}"
+  },
+  {
+    "name": "same-object-18",
+    "child": "{\"clickEvent\":{\"action\":\"open_url\",\"value\":\"\"}}",
+    "parent": "{\"clickEvent\":{\"action\":\"open_url\",\"value\":\"\"}}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-18",
+    "child": "{\"clickEvent\":{\"action\":\"open_url\",\"value\":\"\"}}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-19",
+    "child": "{\"clickEvent\":{\"action\":\"run_command\",\"value\":\"\"}}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-19",
+    "child": "{}",
+    "parent": "{\"clickEvent\":{\"action\":\"run_command\",\"value\":\"\"}}"
+  },
+  {
+    "name": "same-object-19",
+    "child": "{\"clickEvent\":{\"action\":\"run_command\",\"value\":\"\"}}",
+    "parent": "{\"clickEvent\":{\"action\":\"run_command\",\"value\":\"\"}}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-19",
+    "child": "{\"clickEvent\":{\"action\":\"run_command\",\"value\":\"\"}}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-20",
+    "child": "{\"clickEvent\":{\"action\":\"suggest_command\",\"value\":\"\"}}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-20",
+    "child": "{}",
+    "parent": "{\"clickEvent\":{\"action\":\"suggest_command\",\"value\":\"\"}}"
+  },
+  {
+    "name": "same-object-20",
+    "child": "{\"clickEvent\":{\"action\":\"suggest_command\",\"value\":\"\"}}",
+    "parent": "{\"clickEvent\":{\"action\":\"suggest_command\",\"value\":\"\"}}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-20",
+    "child": "{\"clickEvent\":{\"action\":\"suggest_command\",\"value\":\"\"}}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-21",
+    "child": "{\"clickEvent\":{\"action\":\"change_page\",\"value\":\"\"}}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-21",
+    "child": "{}",
+    "parent": "{\"clickEvent\":{\"action\":\"change_page\",\"value\":\"\"}}"
+  },
+  {
+    "name": "same-object-21",
+    "child": "{\"clickEvent\":{\"action\":\"change_page\",\"value\":\"\"}}",
+    "parent": "{\"clickEvent\":{\"action\":\"change_page\",\"value\":\"\"}}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-21",
+    "child": "{\"clickEvent\":{\"action\":\"change_page\",\"value\":\"\"}}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-22",
+    "child": "{\"clickEvent\":{\"action\":\"copy_to_clipboard\",\"value\":\"\"}}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-22",
+    "child": "{}",
+    "parent": "{\"clickEvent\":{\"action\":\"copy_to_clipboard\",\"value\":\"\"}}"
+  },
+  {
+    "name": "same-object-22",
+    "child": "{\"clickEvent\":{\"action\":\"copy_to_clipboard\",\"value\":\"\"}}",
+    "parent": "{\"clickEvent\":{\"action\":\"copy_to_clipboard\",\"value\":\"\"}}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-22",
+    "child": "{\"clickEvent\":{\"action\":\"copy_to_clipboard\",\"value\":\"\"}}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-23",
+    "child": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-23",
+    "child": "{}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "same-object-23",
+    "child": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-23",
+    "child": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-24",
+    "child": "{\"color\":\"bad\",\"bold\":false,\"font\":\"custom:font\"}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-24",
+    "child": "{}",
+    "parent": "{\"color\":\"bad\",\"bold\":false,\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "same-object-24",
+    "child": "{\"color\":\"bad\",\"bold\":false,\"font\":\"custom:font\"}",
+    "parent": "{\"color\":\"bad\",\"bold\":false,\"font\":\"custom:font\"}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-24",
+    "child": "{\"color\":\"bad\",\"bold\":false,\"font\":\"custom:font\"}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-25",
+    "child": "{\"bold\":1}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-25",
+    "child": "{}",
+    "parent": "{\"bold\":1}"
+  },
+  {
+    "name": "same-object-25",
+    "child": "{\"bold\":1}",
+    "parent": "{\"bold\":1}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-25",
+    "child": "{\"bold\":1}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "parent-empty-26",
+    "child": "{\"font\":\"Upper:Bad\",\"insertion\":\"\"}",
+    "parent": "{}"
+  },
+  {
+    "name": "child-empty-26",
+    "child": "{}",
+    "parent": "{\"font\":\"Upper:Bad\",\"insertion\":\"\"}"
+  },
+  {
+    "name": "same-object-26",
+    "child": "{\"font\":\"Upper:Bad\",\"insertion\":\"\"}",
+    "parent": "{\"font\":\"Upper:Bad\",\"insertion\":\"\"}",
+    "sameParent": true
+  },
+  {
+    "name": "parent-all-26",
+    "child": "{\"font\":\"Upper:Bad\",\"insertion\":\"\"}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "pair-0-0",
+    "child": "{}",
+    "parent": "{}"
+  },
+  {
+    "name": "pair-0-13",
+    "child": "{}",
+    "parent": "{\"font\":\"minecraft:default\"}"
+  },
+  {
+    "name": "pair-0-26",
+    "child": "{}",
+    "parent": "{\"font\":\"Upper:Bad\",\"insertion\":\"\"}"
+  },
+  {
+    "name": "pair-1-7",
+    "child": "{\"bold\":true}",
+    "parent": "{\"strikethrough\":true}"
+  },
+  {
+    "name": "pair-1-20",
+    "child": "{\"bold\":true}",
+    "parent": "{\"clickEvent\":{\"action\":\"suggest_command\",\"value\":\"\"}}"
+  },
+  {
+    "name": "pair-2-1",
+    "child": "{\"bold\":false}",
+    "parent": "{\"bold\":true}"
+  },
+  {
+    "name": "pair-2-14",
+    "child": "{\"bold\":false}",
+    "parent": "{\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "pair-3-8",
+    "child": "{\"italic\":true}",
+    "parent": "{\"strikethrough\":false}"
+  },
+  {
+    "name": "pair-3-21",
+    "child": "{\"italic\":true}",
+    "parent": "{\"clickEvent\":{\"action\":\"change_page\",\"value\":\"\"}}"
+  },
+  {
+    "name": "pair-4-2",
+    "child": "{\"italic\":false}",
+    "parent": "{\"bold\":false}"
+  },
+  {
+    "name": "pair-4-15",
+    "child": "{\"italic\":false}",
+    "parent": "{\"font\":\"\"}"
+  },
+  {
+    "name": "pair-5-9",
+    "child": "{\"underlined\":true}",
+    "parent": "{\"obfuscated\":true}"
+  },
+  {
+    "name": "pair-5-22",
+    "child": "{\"underlined\":true}",
+    "parent": "{\"clickEvent\":{\"action\":\"copy_to_clipboard\",\"value\":\"\"}}"
+  },
+  {
+    "name": "pair-6-3",
+    "child": "{\"underlined\":false}",
+    "parent": "{\"italic\":true}"
+  },
+  {
+    "name": "pair-6-16",
+    "child": "{\"underlined\":false}",
+    "parent": "{\"color\":\"red\"}"
+  },
+  {
+    "name": "pair-7-10",
+    "child": "{\"strikethrough\":true}",
+    "parent": "{\"obfuscated\":false}"
+  },
+  {
+    "name": "pair-7-23",
+    "child": "{\"strikethrough\":true}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "pair-8-4",
+    "child": "{\"strikethrough\":false}",
+    "parent": "{\"italic\":false}"
+  },
+  {
+    "name": "pair-8-17",
+    "child": "{\"strikethrough\":false}",
+    "parent": "{\"color\":\"#FF5555\"}"
+  },
+  {
+    "name": "pair-9-11",
+    "child": "{\"obfuscated\":true}",
+    "parent": "{\"insertion\":\"\"}"
+  },
+  {
+    "name": "pair-9-24",
+    "child": "{\"obfuscated\":true}",
+    "parent": "{\"color\":\"bad\",\"bold\":false,\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "pair-10-5",
+    "child": "{\"obfuscated\":false}",
+    "parent": "{\"underlined\":true}"
+  },
+  {
+    "name": "pair-10-18",
+    "child": "{\"obfuscated\":false}",
+    "parent": "{\"clickEvent\":{\"action\":\"open_url\",\"value\":\"\"}}"
+  },
+  {
+    "name": "pair-11-12",
+    "child": "{\"insertion\":\"\"}",
+    "parent": "{\"insertion\":\"parent\"}"
+  },
+  {
+    "name": "pair-11-25",
+    "child": "{\"insertion\":\"\"}",
+    "parent": "{\"bold\":1}"
+  },
+  {
+    "name": "pair-12-6",
+    "child": "{\"insertion\":\"parent\"}",
+    "parent": "{\"underlined\":false}"
+  },
+  {
+    "name": "pair-12-19",
+    "child": "{\"insertion\":\"parent\"}",
+    "parent": "{\"clickEvent\":{\"action\":\"run_command\",\"value\":\"\"}}"
+  },
+  {
+    "name": "pair-13-0",
+    "child": "{\"font\":\"minecraft:default\"}",
+    "parent": "{}"
+  },
+  {
+    "name": "pair-13-13",
+    "child": "{\"font\":\"minecraft:default\"}",
+    "parent": "{\"font\":\"minecraft:default\"}"
+  },
+  {
+    "name": "pair-13-26",
+    "child": "{\"font\":\"minecraft:default\"}",
+    "parent": "{\"font\":\"Upper:Bad\",\"insertion\":\"\"}"
+  },
+  {
+    "name": "pair-14-7",
+    "child": "{\"font\":\"custom:font\"}",
+    "parent": "{\"strikethrough\":true}"
+  },
+  {
+    "name": "pair-14-20",
+    "child": "{\"font\":\"custom:font\"}",
+    "parent": "{\"clickEvent\":{\"action\":\"suggest_command\",\"value\":\"\"}}"
+  },
+  {
+    "name": "pair-15-1",
+    "child": "{\"font\":\"\"}",
+    "parent": "{\"bold\":true}"
+  },
+  {
+    "name": "pair-15-14",
+    "child": "{\"font\":\"\"}",
+    "parent": "{\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "pair-16-8",
+    "child": "{\"color\":\"red\"}",
+    "parent": "{\"strikethrough\":false}"
+  },
+  {
+    "name": "pair-16-21",
+    "child": "{\"color\":\"red\"}",
+    "parent": "{\"clickEvent\":{\"action\":\"change_page\",\"value\":\"\"}}"
+  },
+  {
+    "name": "pair-17-2",
+    "child": "{\"color\":\"#FF5555\"}",
+    "parent": "{\"bold\":false}"
+  },
+  {
+    "name": "pair-17-15",
+    "child": "{\"color\":\"#FF5555\"}",
+    "parent": "{\"font\":\"\"}"
+  },
+  {
+    "name": "pair-18-9",
+    "child": "{\"clickEvent\":{\"action\":\"open_url\",\"value\":\"\"}}",
+    "parent": "{\"obfuscated\":true}"
+  },
+  {
+    "name": "pair-18-22",
+    "child": "{\"clickEvent\":{\"action\":\"open_url\",\"value\":\"\"}}",
+    "parent": "{\"clickEvent\":{\"action\":\"copy_to_clipboard\",\"value\":\"\"}}"
+  },
+  {
+    "name": "pair-19-3",
+    "child": "{\"clickEvent\":{\"action\":\"run_command\",\"value\":\"\"}}",
+    "parent": "{\"italic\":true}"
+  },
+  {
+    "name": "pair-19-16",
+    "child": "{\"clickEvent\":{\"action\":\"run_command\",\"value\":\"\"}}",
+    "parent": "{\"color\":\"red\"}"
+  },
+  {
+    "name": "pair-20-10",
+    "child": "{\"clickEvent\":{\"action\":\"suggest_command\",\"value\":\"\"}}",
+    "parent": "{\"obfuscated\":false}"
+  },
+  {
+    "name": "pair-20-23",
+    "child": "{\"clickEvent\":{\"action\":\"suggest_command\",\"value\":\"\"}}",
+    "parent": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "pair-21-4",
+    "child": "{\"clickEvent\":{\"action\":\"change_page\",\"value\":\"\"}}",
+    "parent": "{\"italic\":false}"
+  },
+  {
+    "name": "pair-21-17",
+    "child": "{\"clickEvent\":{\"action\":\"change_page\",\"value\":\"\"}}",
+    "parent": "{\"color\":\"#FF5555\"}"
+  },
+  {
+    "name": "pair-22-11",
+    "child": "{\"clickEvent\":{\"action\":\"copy_to_clipboard\",\"value\":\"\"}}",
+    "parent": "{\"insertion\":\"\"}"
+  },
+  {
+    "name": "pair-22-24",
+    "child": "{\"clickEvent\":{\"action\":\"copy_to_clipboard\",\"value\":\"\"}}",
+    "parent": "{\"color\":\"bad\",\"bold\":false,\"font\":\"custom:font\"}"
+  },
+  {
+    "name": "pair-23-5",
+    "child": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}",
+    "parent": "{\"underlined\":true}"
+  },
+  {
+    "name": "pair-23-18",
+    "child": "{\"color\":\"red\",\"bold\":true,\"italic\":true,\"underlined\":true,\"strikethrough\":true,\"obfuscated\":true,\"clickEvent\":{\"action\":\"open_url\",\"value\":\"p\"},\"insertion\":\"p\",\"font\":\"custom:font\"}",
+    "parent": "{\"clickEvent\":{\"action\":\"open_url\",\"value\":\"\"}}"
+  },
+  {
+    "name": "pair-24-12",
+    "child": "{\"color\":\"bad\",\"bold\":false,\"font\":\"custom:font\"}",
+    "parent": "{\"insertion\":\"parent\"}"
+  },
+  {
+    "name": "pair-24-25",
+    "child": "{\"color\":\"bad\",\"bold\":false,\"font\":\"custom:font\"}",
+    "parent": "{\"bold\":1}"
+  },
+  {
+    "name": "pair-25-6",
+    "child": "{\"bold\":1}",
+    "parent": "{\"underlined\":false}"
+  },
+  {
+    "name": "pair-25-19",
+    "child": "{\"bold\":1}",
+    "parent": "{\"clickEvent\":{\"action\":\"run_command\",\"value\":\"\"}}"
+  },
+  {
+    "name": "pair-26-0",
+    "child": "{\"font\":\"Upper:Bad\",\"insertion\":\"\"}",
+    "parent": "{}"
+  },
+  {
+    "name": "pair-26-13",
+    "child": "{\"font\":\"Upper:Bad\",\"insertion\":\"\"}",
+    "parent": "{\"font\":\"minecraft:default\"}"
+  },
+  {
+    "name": "pair-26-26",
+    "child": "{\"font\":\"Upper:Bad\",\"insertion\":\"\"}",
+    "parent": "{\"font\":\"Upper:Bad\",\"insertion\":\"\"}"
+  },
+  {
+    "name": "partial-child-keeps-font",
+    "child": "{\"color\":\"bad\",\"font\":\"custom:font\"}",
+    "parent": "{\"color\":\"red\"}"
+  },
+  {
+    "name": "partial-parent-keeps-font",
+    "child": "{\"italic\":true}",
+    "parent": "{\"bold\":1,\"font\":\"custom:font\"}"
+  }
+]

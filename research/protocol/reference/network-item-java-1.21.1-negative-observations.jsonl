@@ -1,0 +1,78 @@
+{"name": "custom-name-literal-truncated-0", "kind": "decode", "success": false, "thrown": "java.lang.IndexOutOfBoundsException"}
+{"name": "custom-name-literal-truncated-1", "kind": "decode", "success": false, "thrown": "java.lang.IndexOutOfBoundsException", "message": "readerIndex(1) + length(1) exceeds writerIndex(1): UnpooledHeapByteBuf(ridx: 1, widx: 1, cap: 1/1)"}
+{"name": "custom-name-literal-truncated-2", "kind": "decode", "success": false, "thrown": "java.lang.IndexOutOfBoundsException", "message": "readerIndex(2) + length(1) exceeds writerIndex(2): UnpooledHeapByteBuf(ridx: 2, widx: 2, cap: 2/2)"}
+{"name": "custom-name-literal-truncated-3", "kind": "decode", "success": false, "thrown": "java.lang.IndexOutOfBoundsException", "message": "readerIndex(3) + length(1) exceeds writerIndex(3): UnpooledHeapByteBuf(ridx: 3, widx: 3, cap: 3/3)"}
+{"name": "custom-name-literal-truncated-4", "kind": "decode", "success": false, "thrown": "java.lang.IndexOutOfBoundsException", "message": "readerIndex(4) + length(1) exceeds writerIndex(4): UnpooledHeapByteBuf(ridx: 4, widx: 4, cap: 4/4)"}
+{"name": "custom-name-literal-truncated-5", "kind": "decode", "success": false, "thrown": "io.netty.handler.codec.EncoderException", "message": "java.io.EOFException"}
+{"name": "custom-name-literal-truncated-6", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-literal-truncated-7", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-literal-truncated-8", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-literal-truncated-9", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-literal-truncated-10", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-literal-truncated-11", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-literal-truncated-12", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-0", "kind": "decode", "success": false, "thrown": "java.lang.IndexOutOfBoundsException"}
+{"name": "custom-name-styled-truncated-1", "kind": "decode", "success": false, "thrown": "java.lang.IndexOutOfBoundsException", "message": "readerIndex(1) + length(1) exceeds writerIndex(1): UnpooledHeapByteBuf(ridx: 1, widx: 1, cap: 1/1)"}
+{"name": "custom-name-styled-truncated-2", "kind": "decode", "success": false, "thrown": "java.lang.IndexOutOfBoundsException", "message": "readerIndex(2) + length(1) exceeds writerIndex(2): UnpooledHeapByteBuf(ridx: 2, widx: 2, cap: 2/2)"}
+{"name": "custom-name-styled-truncated-3", "kind": "decode", "success": false, "thrown": "java.lang.IndexOutOfBoundsException", "message": "readerIndex(3) + length(1) exceeds writerIndex(3): UnpooledHeapByteBuf(ridx: 3, widx: 3, cap: 3/3)"}
+{"name": "custom-name-styled-truncated-4", "kind": "decode", "success": false, "thrown": "java.lang.IndexOutOfBoundsException", "message": "readerIndex(4) + length(1) exceeds writerIndex(4): UnpooledHeapByteBuf(ridx: 4, widx: 4, cap: 4/4)"}
+{"name": "custom-name-styled-truncated-5", "kind": "decode", "success": false, "thrown": "io.netty.handler.codec.EncoderException", "message": "java.io.EOFException"}
+{"name": "custom-name-styled-truncated-6", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-7", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-8", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-9", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-10", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-11", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-12", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-13", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-14", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-15", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-16", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-17", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-18", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-19", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-20", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-21", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-22", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-23", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-24", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-25", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-26", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-27", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-28", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-29", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-30", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-31", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-32", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-33", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-34", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-35", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-36", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-37", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-38", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-39", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-40", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-41", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-42", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-43", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-44", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-45", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-46", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-47", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-48", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-49", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-50", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-51", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-52", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-53", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-54", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-55", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-56", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-57", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-58", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "custom-name-styled-truncated-59", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "literal-unknown-component", "kind": "decode", "success": false, "thrown": "java.lang.IllegalArgumentException", "message": "No value with id 2147483647"}
+{"name": "literal-length-too-long", "kind": "decode", "success": false, "thrown": "us", "message": "Loading NBT data"}
+{"name": "nested-negative-length", "kind": "decode", "success": false, "thrown": "java.lang.IllegalArgumentException", "message": "initialArraySize cannot be negative but was: -1"}
+{"name": "nested-excess-length", "kind": "decode", "success": false, "thrown": "ul", "message": "Tried to read NBT tag that was too big; tried to allocate: 239 + 8589934588 bytes where max allowed: 2097152"}
+{"name": "literal-tail-is-left-by-slot-codec", "kind": "decode", "success": true, "consumed": 13, "remaining": 1, "encodedItem": {"id": "minecraft:stone", "count": 2, "components": {"minecraft:custom_name": "\"hello\""}}, "encodedHex": "020101000508000568656c6c6f"}

@@ -1,0 +1,3808 @@
+{
+  "librarySha256": "b5543ee08d062d551cf0a5c9bc0fb70588b0382079029ba48941fa9c9be8a5d4",
+  "sourceSha256": "0671d46cd6f3bb7c9a13f8e8fb1463f98737576aa894828cf28657f52a27b0ca",
+  "cases": [
+    {
+      "name": "large-op0-size3-original",
+      "key": "generic.luck",
+      "base": "0000000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4341c37937e08000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "c341c37937e08000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3ff0000000000000",
+          "operation": 0
+        }
+      ],
+      "expected": "0000000000000000"
+    },
+    {
+      "name": "large-op0-size3-copy",
+      "key": "generic.luck",
+      "base": "0000000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": true,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4341c37937e08000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "c341c37937e08000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3ff0000000000000",
+          "operation": 0
+        }
+      ],
+      "expected": "3ff0000000000000"
+    },
+    {
+      "name": "large-op0-size25-original",
+      "key": "generic.luck",
+      "base": "0000000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4341c37937e08000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "c341c37937e08000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3ff0000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x0",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x1",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x2",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x3",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x4",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x5",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x6",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x7",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x8",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x9",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x10",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x11",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x12",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x13",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x14",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x15",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x16",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x17",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x18",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x19",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x20",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x21",
+          "amount": "0000000000000000",
+          "operation": 0
+        }
+      ],
+      "expected": "3ff0000000000000"
+    },
+    {
+      "name": "large-op0-size25-copy",
+      "key": "generic.luck",
+      "base": "0000000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": true,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4341c37937e08000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "c341c37937e08000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3ff0000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x0",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x1",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x2",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x3",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x4",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x5",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x6",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x7",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x8",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x9",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x10",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x11",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x12",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x13",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x14",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x15",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x16",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x17",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x18",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x19",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x20",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x21",
+          "amount": "0000000000000000",
+          "operation": 0
+        }
+      ],
+      "expected": "0000000000000000"
+    },
+    {
+      "name": "large-op0-size49-original",
+      "key": "generic.luck",
+      "base": "0000000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4341c37937e08000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "c341c37937e08000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3ff0000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x0",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x1",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x2",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x3",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x4",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x5",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x6",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x7",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x8",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x9",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x10",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x11",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x12",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x13",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x14",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x15",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x16",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x17",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x18",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x19",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x20",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x21",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x22",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x23",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x24",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x25",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x26",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x27",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x28",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x29",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x30",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x31",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x32",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x33",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x34",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x35",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x36",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x37",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x38",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x39",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x40",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x41",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x42",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x43",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x44",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x45",
+          "amount": "0000000000000000",
+          "operation": 0
+        }
+      ],
+      "expected": "0000000000000000"
+    },
+    {
+      "name": "large-op0-size49-copy",
+      "key": "generic.luck",
+      "base": "0000000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": true,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4341c37937e08000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "c341c37937e08000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3ff0000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x0",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x1",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x2",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x3",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x4",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x5",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x6",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x7",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x8",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x9",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x10",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x11",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x12",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x13",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x14",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x15",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x16",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x17",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x18",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x19",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x20",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x21",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x22",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x23",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x24",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x25",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x26",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x27",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x28",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x29",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x30",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x31",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x32",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x33",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x34",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x35",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x36",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x37",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x38",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x39",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x40",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x41",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x42",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x43",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x44",
+          "amount": "0000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:x45",
+          "amount": "0000000000000000",
+          "operation": 0
+        }
+      ],
+      "expected": "0000000000000000"
+    },
+    {
+      "name": "large-op1-size3-original",
+      "key": "generic.luck",
+      "base": "3ff0000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4341c37937e08000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "c341c37937e08000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3ff0000000000000",
+          "operation": 1
+        }
+      ],
+      "expected": "4000000000000000"
+    },
+    {
+      "name": "large-op1-size3-copy",
+      "key": "generic.luck",
+      "base": "3ff0000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": true,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4341c37937e08000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "c341c37937e08000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3ff0000000000000",
+          "operation": 1
+        }
+      ],
+      "expected": "3ff0000000000000"
+    },
+    {
+      "name": "large-op1-size25-original",
+      "key": "generic.luck",
+      "base": "3ff0000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4341c37937e08000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "c341c37937e08000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3ff0000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x0",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x1",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x2",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x3",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x4",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x5",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x6",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x7",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x8",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x9",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x10",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x11",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x12",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x13",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x14",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x15",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x16",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x17",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x18",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x19",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x20",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x21",
+          "amount": "0000000000000000",
+          "operation": 1
+        }
+      ],
+      "expected": "3ff0000000000000"
+    },
+    {
+      "name": "large-op1-size25-copy",
+      "key": "generic.luck",
+      "base": "3ff0000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": true,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4341c37937e08000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "c341c37937e08000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3ff0000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x0",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x1",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x2",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x3",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x4",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x5",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x6",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x7",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x8",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x9",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x10",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x11",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x12",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x13",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x14",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x15",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x16",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x17",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x18",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x19",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x20",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x21",
+          "amount": "0000000000000000",
+          "operation": 1
+        }
+      ],
+      "expected": "0000000000000000"
+    },
+    {
+      "name": "large-op1-size49-original",
+      "key": "generic.luck",
+      "base": "3ff0000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4341c37937e08000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "c341c37937e08000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3ff0000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x0",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x1",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x2",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x3",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x4",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x5",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x6",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x7",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x8",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x9",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x10",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x11",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x12",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x13",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x14",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x15",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x16",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x17",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x18",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x19",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x20",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x21",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x22",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x23",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x24",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x25",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x26",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x27",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x28",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x29",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x30",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x31",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x32",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x33",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x34",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x35",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x36",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x37",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x38",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x39",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x40",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x41",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x42",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x43",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x44",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x45",
+          "amount": "0000000000000000",
+          "operation": 1
+        }
+      ],
+      "expected": "4000000000000000"
+    },
+    {
+      "name": "large-op1-size49-copy",
+      "key": "generic.luck",
+      "base": "3ff0000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": true,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4341c37937e08000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "c341c37937e08000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3ff0000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x0",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x1",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x2",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x3",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x4",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x5",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x6",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x7",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x8",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x9",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x10",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x11",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x12",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x13",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x14",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x15",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x16",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x17",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x18",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x19",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x20",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x21",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x22",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x23",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x24",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x25",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x26",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x27",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x28",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x29",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x30",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x31",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x32",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x33",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x34",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x35",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x36",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x37",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x38",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x39",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x40",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x41",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x42",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x43",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x44",
+          "amount": "0000000000000000",
+          "operation": 1
+        },
+        {
+          "uuid": "minecraft:x45",
+          "amount": "0000000000000000",
+          "operation": 1
+        }
+      ],
+      "expected": "0000000000000000"
+    },
+    {
+      "name": "large-op2-size3-original",
+      "key": "generic.luck",
+      "base": "3ff0000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4341c37937e08000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "c341c37937e08000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3ff0000000000000",
+          "operation": 2
+        }
+      ],
+      "expected": "c090000000000000"
+    },
+    {
+      "name": "large-op2-size3-copy",
+      "key": "generic.luck",
+      "base": "3ff0000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": true,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4341c37937e08000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "c341c37937e08000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3ff0000000000000",
+          "operation": 2
+        }
+      ],
+      "expected": "c090000000000000"
+    },
+    {
+      "name": "large-op2-size25-original",
+      "key": "generic.luck",
+      "base": "3ff0000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4341c37937e08000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "c341c37937e08000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3ff0000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x0",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x1",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x2",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x3",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x4",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x5",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x6",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x7",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x8",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x9",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x10",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x11",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x12",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x13",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x14",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x15",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x16",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x17",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x18",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x19",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x20",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x21",
+          "amount": "0000000000000000",
+          "operation": 2
+        }
+      ],
+      "expected": "c090000000000000"
+    },
+    {
+      "name": "large-op2-size25-copy",
+      "key": "generic.luck",
+      "base": "3ff0000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": true,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4341c37937e08000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "c341c37937e08000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3ff0000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x0",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x1",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x2",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x3",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x4",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x5",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x6",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x7",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x8",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x9",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x10",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x11",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x12",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x13",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x14",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x15",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x16",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x17",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x18",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x19",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x20",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x21",
+          "amount": "0000000000000000",
+          "operation": 2
+        }
+      ],
+      "expected": "c090000000000000"
+    },
+    {
+      "name": "large-op2-size49-original",
+      "key": "generic.luck",
+      "base": "3ff0000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4341c37937e08000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "c341c37937e08000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3ff0000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x0",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x1",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x2",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x3",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x4",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x5",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x6",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x7",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x8",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x9",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x10",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x11",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x12",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x13",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x14",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x15",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x16",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x17",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x18",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x19",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x20",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x21",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x22",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x23",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x24",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x25",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x26",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x27",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x28",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x29",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x30",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x31",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x32",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x33",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x34",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x35",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x36",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x37",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x38",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x39",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x40",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x41",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x42",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x43",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x44",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x45",
+          "amount": "0000000000000000",
+          "operation": 2
+        }
+      ],
+      "expected": "c090000000000000"
+    },
+    {
+      "name": "large-op2-size49-copy",
+      "key": "generic.luck",
+      "base": "3ff0000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": true,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4341c37937e08000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "c341c37937e08000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3ff0000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x0",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x1",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x2",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x3",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x4",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x5",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x6",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x7",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x8",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x9",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x10",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x11",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x12",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x13",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x14",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x15",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x16",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x17",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x18",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x19",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x20",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x21",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x22",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x23",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x24",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x25",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x26",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x27",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x28",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x29",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x30",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x31",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x32",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x33",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x34",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x35",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x36",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x37",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x38",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x39",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x40",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x41",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x42",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x43",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x44",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x45",
+          "amount": "0000000000000000",
+          "operation": 2
+        }
+      ],
+      "expected": "c090000000000000"
+    },
+    {
+      "name": "rounding-op2-size3-original",
+      "key": "generic.scale",
+      "base": "3ff0000000000000",
+      "minimum": "3fb0000000000000",
+      "maximum": "4030000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "bfd3333333333333",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "bfc999999999999a",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3fe0000000000000",
+          "operation": 2
+        }
+      ],
+      "expected": "3feae147ae147ae2"
+    },
+    {
+      "name": "rounding-op2-size3-copy",
+      "key": "generic.scale",
+      "base": "3ff0000000000000",
+      "minimum": "3fb0000000000000",
+      "maximum": "4030000000000000",
+      "copy": true,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "bfd3333333333333",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "bfc999999999999a",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3fe0000000000000",
+          "operation": 2
+        }
+      ],
+      "expected": "3feae147ae147ae0"
+    },
+    {
+      "name": "rounding-op2-size25-original",
+      "key": "generic.scale",
+      "base": "3ff0000000000000",
+      "minimum": "3fb0000000000000",
+      "maximum": "4030000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "bfd3333333333333",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "bfc999999999999a",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3fe0000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x0",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x1",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x2",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x3",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x4",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x5",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x6",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x7",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x8",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x9",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x10",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x11",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x12",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x13",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x14",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x15",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x16",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x17",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x18",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x19",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x20",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x21",
+          "amount": "0000000000000000",
+          "operation": 2
+        }
+      ],
+      "expected": "3feae147ae147ae0"
+    },
+    {
+      "name": "rounding-op2-size25-copy",
+      "key": "generic.scale",
+      "base": "3ff0000000000000",
+      "minimum": "3fb0000000000000",
+      "maximum": "4030000000000000",
+      "copy": true,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "bfd3333333333333",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "bfc999999999999a",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3fe0000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x0",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x1",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x2",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x3",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x4",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x5",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x6",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x7",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x8",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x9",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x10",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x11",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x12",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x13",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x14",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x15",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x16",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x17",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x18",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x19",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x20",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x21",
+          "amount": "0000000000000000",
+          "operation": 2
+        }
+      ],
+      "expected": "3feae147ae147ae2"
+    },
+    {
+      "name": "rounding-op2-size49-original",
+      "key": "generic.scale",
+      "base": "3ff0000000000000",
+      "minimum": "3fb0000000000000",
+      "maximum": "4030000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "bfd3333333333333",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "bfc999999999999a",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3fe0000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x0",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x1",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x2",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x3",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x4",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x5",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x6",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x7",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x8",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x9",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x10",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x11",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x12",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x13",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x14",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x15",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x16",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x17",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x18",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x19",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x20",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x21",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x22",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x23",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x24",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x25",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x26",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x27",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x28",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x29",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x30",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x31",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x32",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x33",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x34",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x35",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x36",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x37",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x38",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x39",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x40",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x41",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x42",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x43",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x44",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x45",
+          "amount": "0000000000000000",
+          "operation": 2
+        }
+      ],
+      "expected": "3feae147ae147ae0"
+    },
+    {
+      "name": "rounding-op2-size49-copy",
+      "key": "generic.scale",
+      "base": "3ff0000000000000",
+      "minimum": "3fb0000000000000",
+      "maximum": "4030000000000000",
+      "copy": true,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "bfd3333333333333",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "bfc999999999999a",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3fe0000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x0",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x1",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x2",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x3",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x4",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x5",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x6",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x7",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x8",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x9",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x10",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x11",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x12",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x13",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x14",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x15",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x16",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x17",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x18",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x19",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x20",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x21",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x22",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x23",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x24",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x25",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x26",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x27",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x28",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x29",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x30",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x31",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x32",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x33",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x34",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x35",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x36",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x37",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x38",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x39",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x40",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x41",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x42",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x43",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x44",
+          "amount": "0000000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:x45",
+          "amount": "0000000000000000",
+          "operation": 2
+        }
+      ],
+      "expected": "3feae147ae147ae0"
+    },
+    {
+      "name": "mixed-group-order-original",
+      "key": "generic.scale",
+      "base": "4010000000000000",
+      "minimum": "3fb0000000000000",
+      "maximum": "4030000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3fd0000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "3fe0000000000000",
+          "operation": 1
+        }
+      ],
+      "expected": "4026800000000000"
+    },
+    {
+      "name": "mixed-group-order-copy",
+      "key": "generic.scale",
+      "base": "4010000000000000",
+      "minimum": "3fb0000000000000",
+      "maximum": "4030000000000000",
+      "copy": true,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m80",
+          "amount": "3fd0000000000000",
+          "operation": 2
+        },
+        {
+          "uuid": "minecraft:m2",
+          "amount": "4000000000000000",
+          "operation": 0
+        },
+        {
+          "uuid": "minecraft:m38",
+          "amount": "3fe0000000000000",
+          "operation": 1
+        }
+      ],
+      "expected": "4026800000000000"
+    },
+    {
+      "name": "base-nan-luck",
+      "key": "generic.luck",
+      "base": "7ff8000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [],
+      "expected": "c090000000000000"
+    },
+    {
+      "name": "base-nan-max-health",
+      "key": "generic.max_health",
+      "base": "7ff8000000000000",
+      "minimum": "3ff0000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [],
+      "expected": "3ff0000000000000"
+    },
+    {
+      "name": "base-positive-infinity-luck",
+      "key": "generic.luck",
+      "base": "7ff0000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [],
+      "expected": "4090000000000000"
+    },
+    {
+      "name": "base-negative-infinity-luck",
+      "key": "generic.luck",
+      "base": "fff0000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [],
+      "expected": "c090000000000000"
+    },
+    {
+      "name": "base-positive-infinity-max-health",
+      "key": "generic.max_health",
+      "base": "7ff0000000000000",
+      "minimum": "3ff0000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [],
+      "expected": "4090000000000000"
+    },
+    {
+      "name": "base-negative-infinity-max-health",
+      "key": "generic.max_health",
+      "base": "fff0000000000000",
+      "minimum": "3ff0000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [],
+      "expected": "3ff0000000000000"
+    },
+    {
+      "name": "base-negative-zero-luck",
+      "key": "generic.luck",
+      "base": "8000000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [],
+      "expected": "8000000000000000"
+    },
+    {
+      "name": "base-negative-zero-armor",
+      "key": "generic.armor",
+      "base": "8000000000000000",
+      "minimum": "0000000000000000",
+      "maximum": "403e000000000000",
+      "copy": false,
+      "modifiers": [],
+      "expected": "8000000000000000"
+    },
+    {
+      "name": "base-negative-zero-scale",
+      "key": "generic.scale",
+      "base": "8000000000000000",
+      "minimum": "3fb0000000000000",
+      "maximum": "4030000000000000",
+      "copy": false,
+      "modifiers": [],
+      "expected": "3fb0000000000000"
+    },
+    {
+      "name": "base-negative-zero-max-health",
+      "key": "generic.max_health",
+      "base": "8000000000000000",
+      "minimum": "3ff0000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [],
+      "expected": "3ff0000000000000"
+    },
+    {
+      "name": "base-positive-zero-armor",
+      "key": "generic.armor",
+      "base": "0000000000000000",
+      "minimum": "0000000000000000",
+      "maximum": "403e000000000000",
+      "copy": false,
+      "modifiers": [],
+      "expected": "0000000000000000"
+    },
+    {
+      "name": "base-below-armor-minimum",
+      "key": "generic.armor",
+      "base": "c059000000000000",
+      "minimum": "0000000000000000",
+      "maximum": "403e000000000000",
+      "copy": false,
+      "modifiers": [],
+      "expected": "0000000000000000"
+    },
+    {
+      "name": "base-above-armor-maximum",
+      "key": "generic.armor",
+      "base": "4059000000000000",
+      "minimum": "0000000000000000",
+      "maximum": "403e000000000000",
+      "copy": false,
+      "modifiers": [],
+      "expected": "403e000000000000"
+    },
+    {
+      "name": "base-at-luck-minimum",
+      "key": "generic.luck",
+      "base": "c090000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [],
+      "expected": "c090000000000000"
+    },
+    {
+      "name": "base-at-luck-maximum",
+      "key": "generic.luck",
+      "base": "4090000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [],
+      "expected": "4090000000000000"
+    },
+    {
+      "name": "modifier-nan-op0",
+      "key": "generic.luck",
+      "base": "4000000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "7ff8000000000000",
+          "operation": 0
+        }
+      ],
+      "expected": "c090000000000000"
+    },
+    {
+      "name": "modifier-positive-infinity-op0",
+      "key": "generic.luck",
+      "base": "4000000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "7ff0000000000000",
+          "operation": 0
+        }
+      ],
+      "expected": "4090000000000000"
+    },
+    {
+      "name": "modifier-nan-op1",
+      "key": "generic.luck",
+      "base": "4000000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "7ff8000000000000",
+          "operation": 1
+        }
+      ],
+      "expected": "c090000000000000"
+    },
+    {
+      "name": "modifier-positive-infinity-op1",
+      "key": "generic.luck",
+      "base": "4000000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "7ff0000000000000",
+          "operation": 1
+        }
+      ],
+      "expected": "4090000000000000"
+    },
+    {
+      "name": "modifier-nan-op2",
+      "key": "generic.luck",
+      "base": "4000000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "7ff8000000000000",
+          "operation": 2
+        }
+      ],
+      "expected": "c090000000000000"
+    },
+    {
+      "name": "modifier-positive-infinity-op2",
+      "key": "generic.luck",
+      "base": "4000000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "7ff0000000000000",
+          "operation": 2
+        }
+      ],
+      "expected": "4090000000000000"
+    },
+    {
+      "name": "modifier-negative-infinity-op2",
+      "key": "generic.luck",
+      "base": "4000000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "fff0000000000000",
+          "operation": 2
+        }
+      ],
+      "expected": "c090000000000000"
+    },
+    {
+      "name": "infinity-times-zero-op1",
+      "key": "generic.luck",
+      "base": "7ff0000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "0000000000000000",
+          "operation": 1
+        }
+      ],
+      "expected": "c090000000000000"
+    },
+    {
+      "name": "zero-times-infinity-op1",
+      "key": "generic.luck",
+      "base": "0000000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "7ff0000000000000",
+          "operation": 1
+        }
+      ],
+      "expected": "c090000000000000"
+    },
+    {
+      "name": "zero-times-infinity-op2",
+      "key": "generic.luck",
+      "base": "0000000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "7ff0000000000000",
+          "operation": 2
+        }
+      ],
+      "expected": "c090000000000000"
+    },
+    {
+      "name": "infinity-minus-infinity-op0",
+      "key": "generic.luck",
+      "base": "7ff0000000000000",
+      "minimum": "c090000000000000",
+      "maximum": "4090000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "fff0000000000000",
+          "operation": 0
+        }
+      ],
+      "expected": "c090000000000000"
+    },
+    {
+      "name": "negative-zero-add-positive-zero",
+      "key": "generic.armor",
+      "base": "8000000000000000",
+      "minimum": "0000000000000000",
+      "maximum": "403e000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "0000000000000000",
+          "operation": 0
+        }
+      ],
+      "expected": "0000000000000000"
+    },
+    {
+      "name": "negative-zero-add-negative-zero",
+      "key": "generic.armor",
+      "base": "8000000000000000",
+      "minimum": "0000000000000000",
+      "maximum": "403e000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "8000000000000000",
+          "operation": 0
+        }
+      ],
+      "expected": "8000000000000000"
+    },
+    {
+      "name": "negative-zero-op1-negative-one",
+      "key": "generic.armor",
+      "base": "8000000000000000",
+      "minimum": "0000000000000000",
+      "maximum": "403e000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "bff0000000000000",
+          "operation": 1
+        }
+      ],
+      "expected": "0000000000000000"
+    },
+    {
+      "name": "negative-zero-op2-positive-factor",
+      "key": "generic.armor",
+      "base": "8000000000000000",
+      "minimum": "0000000000000000",
+      "maximum": "403e000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "3ff0000000000000",
+          "operation": 2
+        }
+      ],
+      "expected": "8000000000000000"
+    },
+    {
+      "name": "negative-zero-op2-negative-factor",
+      "key": "generic.armor",
+      "base": "8000000000000000",
+      "minimum": "0000000000000000",
+      "maximum": "403e000000000000",
+      "copy": false,
+      "modifiers": [
+        {
+          "uuid": "minecraft:m2",
+          "amount": "c000000000000000",
+          "operation": 2
+        }
+      ],
+      "expected": "0000000000000000"
+    }
+  ]
+}

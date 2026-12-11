@@ -1,0 +1,19 @@
+{
+  "project": "CraftBody",
+  "edition": "Java",
+  "minecraftVersion": "1.21.1",
+  "protocol": 767,
+  "dataVersion": 3955,
+  "node": "22.15.0",
+  "npm": "10.9.2",
+  "packageVersion": "0.1.0",
+  "status": "engineering-candidate",
+  "runtimeEntryAvailable": true,
+  "persistentItemPrototypes": [
+    "minecraft:stone",
+    "minecraft:ender_pearl",
+    "minecraft:minecart"
+  ],
+  "networkCustomNameInventory": "source-bound-three-prototypes",
+  "crossVersionSupport": false
+}

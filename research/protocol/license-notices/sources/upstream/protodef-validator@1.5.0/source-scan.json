@@ -1,0 +1,20 @@
+[
+  {
+    "path": "cli.js",
+    "bytes": 505,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "example.js",
+    "bytes": 175,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "index.js",
+    "bytes": 5278,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  }
+]

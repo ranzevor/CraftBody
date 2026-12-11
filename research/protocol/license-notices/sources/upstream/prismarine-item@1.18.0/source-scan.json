@@ -1,0 +1,38 @@
+[
+  {
+    "path": "example.js",
+    "bytes": 452,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "index.d.ts",
+    "bytes": 1465,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "index.js",
+    "bytes": 15696,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "lib/anvil.js",
+    "bytes": 7489,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "test/anvil.test.js",
+    "bytes": 27661,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": true
+  },
+  {
+    "path": "test/basic.test.js",
+    "bytes": 35692,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  }
+]

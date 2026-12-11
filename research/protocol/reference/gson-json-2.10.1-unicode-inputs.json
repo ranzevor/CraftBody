@@ -1,0 +1,146 @@
+[
+  {
+    "name": "root-true-2028",
+    "input": "true "
+  },
+  {
+    "name": "array-true-2028",
+    "input": "[true ]"
+  },
+  {
+    "name": "object-true-2028",
+    "input": "{v:true }"
+  },
+  {
+    "name": "root-false-2028",
+    "input": "false "
+  },
+  {
+    "name": "array-false-2028",
+    "input": "[false ]"
+  },
+  {
+    "name": "object-false-2028",
+    "input": "{v:false }"
+  },
+  {
+    "name": "root-null-2028",
+    "input": "null "
+  },
+  {
+    "name": "array-null-2028",
+    "input": "[null ]"
+  },
+  {
+    "name": "object-null-2028",
+    "input": "{v:null }"
+  },
+  {
+    "name": "root-1-2028",
+    "input": "1 "
+  },
+  {
+    "name": "array-1-2028",
+    "input": "[1 ]"
+  },
+  {
+    "name": "object-1-2028",
+    "input": "{v:1 }"
+  },
+  {
+    "name": "root-1.0-2028",
+    "input": "1.0 "
+  },
+  {
+    "name": "array-1.0-2028",
+    "input": "[1.0 ]"
+  },
+  {
+    "name": "object-1.0-2028",
+    "input": "{v:1.0 }"
+  },
+  {
+    "name": "root-1e2-2028",
+    "input": "1e2 "
+  },
+  {
+    "name": "array-1e2-2028",
+    "input": "[1e2 ]"
+  },
+  {
+    "name": "object-1e2-2028",
+    "input": "{v:1e2 }"
+  },
+  {
+    "name": "root-true-2029",
+    "input": "true "
+  },
+  {
+    "name": "array-true-2029",
+    "input": "[true ]"
+  },
+  {
+    "name": "object-true-2029",
+    "input": "{v:true }"
+  },
+  {
+    "name": "root-false-2029",
+    "input": "false "
+  },
+  {
+    "name": "array-false-2029",
+    "input": "[false ]"
+  },
+  {
+    "name": "object-false-2029",
+    "input": "{v:false }"
+  },
+  {
+    "name": "root-null-2029",
+    "input": "null "
+  },
+  {
+    "name": "array-null-2029",
+    "input": "[null ]"
+  },
+  {
+    "name": "object-null-2029",
+    "input": "{v:null }"
+  },
+  {
+    "name": "root-1-2029",
+    "input": "1 "
+  },
+  {
+    "name": "array-1-2029",
+    "input": "[1 ]"
+  },
+  {
+    "name": "object-1-2029",
+    "input": "{v:1 }"
+  },
+  {
+    "name": "root-1.0-2029",
+    "input": "1.0 "
+  },
+  {
+    "name": "array-1.0-2029",
+    "input": "[1.0 ]"
+  },
+  {
+    "name": "object-1.0-2029",
+    "input": "{v:1.0 }"
+  },
+  {
+    "name": "root-1e2-2029",
+    "input": "1e2 "
+  },
+  {
+    "name": "array-1e2-2029",
+    "input": "[1e2 ]"
+  },
+  {
+    "name": "object-1e2-2029",
+    "input": "{v:1e2 }"
+  }
+]

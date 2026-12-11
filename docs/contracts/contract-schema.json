@@ -1,0 +1,5741 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:craftbody:contracts:1",
+  "title": "Minecraft 1.21.1 最小契约样例",
+  "$defs": {
+    "OpaqueRef": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 256
+    },
+    "Position": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": -33554432,
+          "maximum": 33554431
+        },
+        "y": {
+          "type": "integer",
+          "minimum": -2048,
+          "maximum": 2047
+        },
+        "z": {
+          "type": "integer",
+          "minimum": -33554432,
+          "maximum": 33554431
+        },
+        "dimension": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z",
+        "dimension"
+      ],
+      "additionalProperties": false
+    },
+    "Operation": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/OpaqueRef"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running",
+            "interrupting",
+            "completed",
+            "failed",
+            "cancelled",
+            "interrupted"
+          ]
+        }
+      },
+      "required": [
+        "ref",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "PlayerError": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "INVALID_ARGUMENT",
+            "UNSUPPORTED_CAPABILITY",
+            "SESSION_NOT_READY",
+            "TARGET_CHANGED",
+            "WINDOW_CHANGED",
+            "TARGET_AMBIGUOUS",
+            "TARGET_NOT_VISIBLE",
+            "OUT_OF_REACH",
+            "INSUFFICIENT_RESOURCES",
+            "BUDGET_EXCEEDED",
+            "EFFECT_UNCONFIRMED",
+            "CONNECTION_LOST",
+            "SAFETY_STOP",
+            "INTERRUPTED",
+            "SESSION_ISOLATED",
+            "REQUEST_CONFLICT"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "retry": {
+          "type": "string",
+          "enum": [
+            "safe",
+            "inspect_first",
+            "never"
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retry"
+      ],
+      "additionalProperties": false
+    },
+    "Accepted": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "accepted"
+        },
+        "operation": {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "$ref": "#/$defs/OpaqueRef"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "queued",
+                "running",
+                "interrupting"
+              ]
+            }
+          },
+          "required": [
+            "ref",
+            "state"
+          ],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "targetOperation": {
+              "$ref": "#/$defs/Operation"
+            }
+          },
+          "required": [
+            "targetOperation"
+          ],
+          "additionalProperties": false
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "kind",
+        "operation",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "Rejected": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "rejected"
+        },
+        "error": {
+          "$ref": "#/$defs/PlayerError"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "kind",
+        "error",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "RolesInput": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "const": "roles"
+        }
+      },
+      "required": [
+        "intent"
+      ],
+      "additionalProperties": false
+    },
+    "RolesResult": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "result"
+        },
+        "outcome": {
+          "const": "achieved"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "roles": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "roleRef": {
+                    "$ref": "#/$defs/OpaqueRef"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "connection": {
+                    "type": "string",
+                    "enum": [
+                      "disconnected",
+                      "connecting",
+                      "ready",
+                      "disconnecting",
+                      "isolated"
+                    ]
+                  }
+                },
+                "required": [
+                  "roleRef",
+                  "name",
+                  "connection"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "roles"
+          ],
+          "additionalProperties": false
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "kind",
+        "outcome",
+        "data",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "InterruptInput": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "const": "interrupt"
+        },
+        "roleRef": {
+          "$ref": "#/$defs/OpaqueRef"
+        },
+        "operationRef": {
+          "$ref": "#/$defs/OpaqueRef"
+        },
+        "requestKey": {
+          "$ref": "#/$defs/OpaqueRef"
+        }
+      },
+      "required": [
+        "intent",
+        "roleRef",
+        "operationRef"
+      ],
+      "additionalProperties": false
+    },
+    "InterruptResult": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "result"
+        },
+        "outcome": {
+          "const": "achieved"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "targetOperation": {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "$ref": "#/$defs/OpaqueRef"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "completed",
+                    "failed",
+                    "cancelled",
+                    "interrupted"
+                  ]
+                }
+              },
+              "required": [
+                "ref",
+                "state"
+              ],
+              "additionalProperties": false
+            },
+            "stopped": {
+              "const": true
+            }
+          },
+          "required": [
+            "targetOperation",
+            "stopped"
+          ],
+          "additionalProperties": false
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "operation": {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "$ref": "#/$defs/OpaqueRef"
+            },
+            "state": {
+              "const": "completed"
+            }
+          },
+          "required": [
+            "ref",
+            "state"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "kind",
+        "outcome",
+        "data",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "DigInput": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "const": "dig"
+        },
+        "roleRef": {
+          "$ref": "#/$defs/OpaqueRef"
+        },
+        "target": {
+          "$ref": "#/$defs/Position"
+        },
+        "expectedBlockName": {
+          "type": "string",
+          "pattern": "^minecraft:[a-z0-9_]+$"
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600000
+        },
+        "requestKey": {
+          "$ref": "#/$defs/OpaqueRef"
+        }
+      },
+      "required": [
+        "intent",
+        "roleRef",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "DigResult": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "result"
+        },
+        "operation": {
+          "$ref": "#/$defs/Operation"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "achieved",
+            "partial",
+            "unmet",
+            "unknown"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "$ref": "#/$defs/Position"
+            },
+            "removed": {
+              "type": "string",
+              "enum": [
+                "confirmed",
+                "not_removed",
+                "unknown"
+              ]
+            }
+          },
+          "required": [
+            "target",
+            "removed"
+          ],
+          "additionalProperties": false
+        },
+        "error": {
+          "$ref": "#/$defs/PlayerError"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "kind",
+        "operation",
+        "outcome",
+        "data",
+        "message"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "achieved"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "operation": {
+                "type": "object",
+                "properties": {
+                  "ref": {
+                    "$ref": "#/$defs/OpaqueRef"
+                  },
+                  "state": {
+                    "const": "completed"
+                  }
+                },
+                "required": [
+                  "ref",
+                  "state"
+                ],
+                "additionalProperties": false
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "$ref": "#/$defs/Position"
+                  },
+                  "removed": {
+                    "const": "confirmed"
+                  }
+                },
+                "required": [
+                  "target",
+                  "removed"
+                ],
+                "additionalProperties": false
+              },
+              "error": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "enum": [
+                  "partial",
+                  "unmet",
+                  "unknown"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "operation": {
+                "type": "object",
+                "properties": {
+                  "ref": {
+                    "$ref": "#/$defs/OpaqueRef"
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "failed",
+                      "cancelled",
+                      "interrupted"
+                    ]
+                  }
+                },
+                "required": [
+                  "ref",
+                  "state"
+                ],
+                "additionalProperties": false
+              },
+              "error": {
+                "$ref": "#/$defs/PlayerError"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "const": "cancelled"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "outcome": {
+                "const": "unmet"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "removed": {
+                    "const": "not_removed"
+                  }
+                },
+                "required": [
+                  "removed"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Schema": {
+      "allOf": [
+        {
+          "$ref": "https://json-schema.org/draft/2020-12/schema"
+        },
+        {
+          "type": "object",
+          "anyOf": [
+            {
+              "properties": {
+                "$ref": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "$ref"
+              ]
+            },
+            {
+              "properties": {
+                "type": {
+                  "const": "object"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            {
+              "properties": {
+                "oneOf": {
+                  "type": "array",
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "oneOf"
+              ]
+            },
+            {
+              "properties": {
+                "allOf": {
+                  "type": "array",
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "allOf"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "IntentSpec": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "execution": {
+          "type": "string",
+          "enum": [
+            "directRead",
+            "directControl",
+            "queuedAction",
+            "persistentAction"
+          ]
+        },
+        "inputSchema": {
+          "$ref": "#/$defs/Schema"
+        },
+        "outputSchema": {
+          "$ref": "#/$defs/Schema"
+        },
+        "preconditions": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "interaction": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            }
+          },
+          "required": [
+            "request",
+            "interaction"
+          ],
+          "additionalProperties": false
+        },
+        "preparation": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "precisionConstraints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "resources": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "motion",
+              "orientation",
+              "inventory",
+              "window",
+              "heldItem",
+              "itemUse",
+              "interaction",
+              "session"
+            ]
+          }
+        },
+        "completion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "availability": {
+          "type": "string",
+          "enum": [
+            "unverified",
+            "supported",
+            "unsupported"
+          ]
+        },
+        "defaults": {
+          "type": "object",
+          "properties": {
+            "timeoutMs": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 3600000
+            },
+            "durationMs": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 3600000
+            }
+          },
+          "required": [
+            "timeoutMs",
+            "durationMs"
+          ],
+          "additionalProperties": false
+        },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "maxTargets": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxAttempts": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxConsumableItemCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxPlacements": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxScanResults": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "maxTargets",
+            "maxAttempts",
+            "maxConsumableItemCount",
+            "maxPlacements",
+            "maxScanResults"
+          ],
+          "additionalProperties": false
+        },
+        "cancellation": {
+          "type": "object",
+          "properties": {
+            "stopNewWork": {
+              "const": true
+            },
+            "settleSentEffects": {
+              "const": true
+            },
+            "cleanupTimeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 120000
+            },
+            "onUnsettled": {
+              "const": "isolate_session"
+            }
+          },
+          "required": [
+            "stopNewWork",
+            "settleSentEffects",
+            "cleanupTimeoutMs",
+            "onUnsettled"
+          ],
+          "additionalProperties": false
+        },
+        "replacement": {
+          "type": "object",
+          "properties": {
+            "policy": {
+              "enum": [
+                "reject_conflict",
+                "stop_owner_then_acquire"
+              ]
+            }
+          },
+          "required": [
+            "policy"
+          ],
+          "additionalProperties": false
+        },
+        "idempotency": {
+          "type": "object",
+          "properties": {
+            "requestKey": {
+              "enum": [
+                "unsupported",
+                "optional",
+                "required"
+              ]
+            },
+            "retentionMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 86400000
+            }
+          },
+          "required": [
+            "requestKey",
+            "retentionMs"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "intent",
+        "execution",
+        "inputSchema",
+        "outputSchema",
+        "preconditions",
+        "preparation",
+        "precisionConstraints",
+        "effects",
+        "resources",
+        "completion",
+        "availability",
+        "defaults",
+        "limits",
+        "cancellation",
+        "replacement",
+        "idempotency"
+      ],
+      "additionalProperties": false
+    },
+    "ToolSpec": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "get_game_context",
+            "observe_world",
+            "inspect_inventory",
+            "query_rules",
+            "read_content",
+            "inspect_operations",
+            "control_session",
+            "control_operations",
+            "set_notification_rules",
+            "send_chat",
+            "control_motion",
+            "navigate",
+            "operate_block",
+            "interact_entity",
+            "use_item",
+            "manage_inventory",
+            "access_object",
+            "operate_workstation",
+            "trade",
+            "combat",
+            "collect_resources",
+            "build",
+            "write_content",
+            "wait_for"
+          ]
+        },
+        "contractVersion": {
+          "const": 1
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "intents": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/IntentSpec"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "contractVersion",
+        "summary",
+        "intents"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "get_game_context"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_get_game_context"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "capabilities"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "roles"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "connection"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "player"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "world"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "survival"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "death"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "notifications"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "observe_world"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_observe_world"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "resolve"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "block"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "entity"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "blocks"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "entities"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "region"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "danger"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "interaction"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "redstone"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "workstation"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "route_preview"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "build_preview"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "lighting_preview"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "inspect_inventory"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_inspect_inventory"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "inventory"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "equipment"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "item"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "window"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "classify"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "query_rules"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_query_rules"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "items"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "item"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "recipes"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "workstation"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "materials"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "read_content"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_read_content"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "chat"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "visible_text"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "document"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "inspect_operations"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_inspect_operations"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "list"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "status"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "control_session"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_control_session"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "connect"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "disconnect"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "respawn"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "control_operations"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_control_operations"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "cancel"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "interrupt"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "clear_pending"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "stop_motion"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "stop_behavior"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "release_item"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "set_notification_rules"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_set_notification_rules"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "update"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "replace"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "send_chat"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_send_chat"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "send"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "control_motion"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_control_motion"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "orient"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "jump"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "input"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "navigate"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_navigate"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "reach"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "follow"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "flee"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "patrol"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "portal"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "pearl"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "operate_block"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_operate_block"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "dig"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "place"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "interact"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "redstone"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "plant"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "harvest"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "treat"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "sleep"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "wake"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "spawn_point"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "interact_entity"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_interact_entity"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "interact"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "care"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "breed"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "tame"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "equipment"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "display"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "mount"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "dismount"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "use_item"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_use_item"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "use"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "sustain"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "eat"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "defend"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "cast"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "reel"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "manage_inventory"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_manage_inventory"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "equip"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "unequip"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "hotbar"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "drop"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "transfer"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "split"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "swap"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "arrange"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "organize"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "restock"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "access_object"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_access_object"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "container"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "offers"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "workstation"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "content"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "open"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "close"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "operate_workstation"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_operate_workstation"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "craft"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "smelt"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "collect"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "process"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "configure"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "trade"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_trade"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "execute"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "combat"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_combat"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "attack"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "fight"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "load"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "charge"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "release"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "projectile"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "collect_resources"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_collect_resources"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "items"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "experience"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "gather"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "food"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "fish"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "build"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_build"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "blueprint"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "shelter"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "fence"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "illuminate"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "write_content"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_write_content"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "edit"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "sign"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "const": "wait_for"
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/IntentBinding_wait_for"
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "duration"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "intent": {
+                        "const": "condition"
+                      }
+                    },
+                    "required": [
+                      "intent"
+                    ]
+                  },
+                  "minContains": 0,
+                  "maxContains": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "intents"
+          ]
+        }
+      ]
+    },
+    "ManagementOperationSpec": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "session.inspect_runtime"
+        },
+        "contractVersion": {
+          "const": 1
+        },
+        "audience": {
+          "const": "manager"
+        },
+        "requiredPermission": {
+          "const": "session:read_runtime"
+        },
+        "inputSchema": {
+          "$ref": "#/$defs/Schema"
+        },
+        "outputSchema": {
+          "$ref": "#/$defs/Schema"
+        }
+      },
+      "required": [
+        "name",
+        "contractVersion",
+        "audience",
+        "requiredPermission",
+        "inputSchema",
+        "outputSchema"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimeInput": {
+      "type": "object",
+      "properties": {
+        "botId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "botId"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimeResult": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "management_result"
+        },
+        "status": {
+          "const": "ok"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "botId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "workerState": {
+              "type": "string",
+              "enum": [
+                "idle",
+                "starting",
+                "running",
+                "stopping",
+                "failed"
+              ]
+            },
+            "pid": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            }
+          },
+          "required": [
+            "botId",
+            "workerState",
+            "pid"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "kind",
+        "status",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "Scope": {
+      "type": "object",
+      "properties": {
+        "botId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "sessionGeneration": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "botId",
+        "sessionGeneration"
+      ],
+      "additionalProperties": false
+    },
+    "Authorization": {
+      "type": "object",
+      "properties": {
+        "principalRef": {
+          "$ref": "#/$defs/OpaqueRef"
+        },
+        "permissions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "const": "session:read_runtime"
+          }
+        }
+      },
+      "required": [
+        "principalRef",
+        "permissions"
+      ],
+      "additionalProperties": false
+    },
+    "PlayerCall": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "player.call"
+            },
+            "requestRef": {
+              "$ref": "#/$defs/OpaqueRef"
+            },
+            "scope": {
+              "$ref": "#/$defs/Scope"
+            },
+            "tool": {
+              "const": "get_game_context"
+            },
+            "args": {
+              "$ref": "#/$defs/RolesInput"
+            }
+          },
+          "required": [
+            "type",
+            "requestRef",
+            "scope",
+            "tool",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "player.call"
+            },
+            "requestRef": {
+              "$ref": "#/$defs/OpaqueRef"
+            },
+            "scope": {
+              "$ref": "#/$defs/Scope"
+            },
+            "tool": {
+              "const": "control_operations"
+            },
+            "args": {
+              "$ref": "#/$defs/InterruptInput"
+            }
+          },
+          "required": [
+            "type",
+            "requestRef",
+            "scope",
+            "tool",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "player.call"
+            },
+            "requestRef": {
+              "$ref": "#/$defs/OpaqueRef"
+            },
+            "scope": {
+              "$ref": "#/$defs/Scope"
+            },
+            "tool": {
+              "const": "operate_block"
+            },
+            "args": {
+              "$ref": "#/$defs/DigInput"
+            }
+          },
+          "required": [
+            "type",
+            "requestRef",
+            "scope",
+            "tool",
+            "args"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ManagementCall": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "management.call"
+        },
+        "requestRef": {
+          "$ref": "#/$defs/OpaqueRef"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "operation": {
+          "const": "session.inspect_runtime"
+        },
+        "authorization": {
+          "$ref": "#/$defs/Authorization"
+        },
+        "args": {
+          "$ref": "#/$defs/RuntimeInput"
+        }
+      },
+      "required": [
+        "type",
+        "requestRef",
+        "scope",
+        "operation",
+        "authorization",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    "WorkerMessage": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/PlayerCall"
+        },
+        {
+          "$ref": "#/$defs/ManagementCall"
+        }
+      ]
+    },
+    "DigEvent": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "operation_finished"
+        },
+        "roleRef": {
+          "$ref": "#/$defs/OpaqueRef"
+        },
+        "tool": {
+          "const": "operate_block"
+        },
+        "intent": {
+          "const": "dig"
+        },
+        "result": {
+          "$ref": "#/$defs/DigResult"
+        }
+      },
+      "required": [
+        "type",
+        "roleRef",
+        "tool",
+        "intent",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "CatalogIntent": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "execution": {
+          "type": "string",
+          "enum": [
+            "directRead",
+            "directControl",
+            "queuedAction",
+            "persistentAction"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "additionalProperties": false
+    },
+    "Catalog": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "const": 1
+        },
+        "gameVersion": {
+          "const": "1.21.1"
+        },
+        "toolLimit": {
+          "const": 24
+        },
+        "legacyAliasRegistration": {
+          "const": false
+        },
+        "tools": {
+          "type": "array",
+          "minItems": 24,
+          "maxItems": 24,
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "get_game_context",
+                  "observe_world",
+                  "inspect_inventory",
+                  "query_rules",
+                  "read_content",
+                  "inspect_operations",
+                  "control_session",
+                  "control_operations",
+                  "set_notification_rules",
+                  "send_chat",
+                  "control_motion",
+                  "navigate",
+                  "operate_block",
+                  "interact_entity",
+                  "use_item",
+                  "manage_inventory",
+                  "access_object",
+                  "operate_workstation",
+                  "trade",
+                  "combat",
+                  "collect_resources",
+                  "build",
+                  "write_content",
+                  "wait_for"
+                ]
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "intents": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 32,
+                "items": {
+                  "$ref": "#/$defs/CatalogIntent"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "summary",
+              "intents"
+            ],
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "get_game_context"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 8,
+                    "maxItems": 8,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_get_game_context"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "observe_world"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 13,
+                    "maxItems": 13,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_observe_world"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "inspect_inventory"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 5,
+                    "maxItems": 5,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_inspect_inventory"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "query_rules"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 5,
+                    "maxItems": 5,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_query_rules"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "read_content"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_read_content"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "inspect_operations"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_inspect_operations"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "control_session"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_control_session"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "control_operations"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 6,
+                    "maxItems": 6,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_control_operations"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "set_notification_rules"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_set_notification_rules"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "send_chat"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_send_chat"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "control_motion"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_control_motion"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "navigate"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 6,
+                    "maxItems": 6,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_navigate"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "operate_block"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 10,
+                    "maxItems": 10,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_operate_block"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "interact_entity"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 8,
+                    "maxItems": 8,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_interact_entity"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "use_item"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 6,
+                    "maxItems": 6,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_use_item"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "manage_inventory"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 10,
+                    "maxItems": 10,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_manage_inventory"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "access_object"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 6,
+                    "maxItems": 6,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_access_object"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "operate_workstation"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 5,
+                    "maxItems": 5,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_operate_workstation"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "trade"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_trade"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "combat"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 6,
+                    "maxItems": 6,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_combat"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "collect_resources"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 5,
+                    "maxItems": 5,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_collect_resources"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "build"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_build"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "write_content"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_write_content"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "wait_for"
+                  },
+                  "intents": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/IntentBinding_wait_for"
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "intents"
+                ]
+              }
+            ]
+          },
+          "allOf": [
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "get_game_context"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "observe_world"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "inspect_inventory"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "query_rules"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "read_content"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "inspect_operations"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "control_session"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "control_operations"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "set_notification_rules"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "send_chat"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "control_motion"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "navigate"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "operate_block"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "interact_entity"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "use_item"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "manage_inventory"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "access_object"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "operate_workstation"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "trade"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "combat"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "collect_resources"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "build"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "write_content"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "const": "wait_for"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            }
+          ]
+        }
+      },
+      "required": [
+        "contractVersion",
+        "gameVersion",
+        "toolLimit",
+        "legacyAliasRegistration",
+        "tools"
+      ],
+      "additionalProperties": false
+    },
+    "IntentBinding_get_game_context": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "capabilities",
+            "roles",
+            "connection",
+            "player",
+            "world",
+            "survival",
+            "death",
+            "notifications"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "directRead"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "capabilities",
+                "roles",
+                "connection",
+                "player",
+                "world",
+                "survival",
+                "death",
+                "notifications"
+              ]
+            },
+            "execution": {
+              "const": "directRead"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_observe_world": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "resolve",
+            "block",
+            "entity",
+            "blocks",
+            "entities",
+            "region",
+            "danger",
+            "interaction",
+            "redstone",
+            "workstation",
+            "route_preview",
+            "build_preview",
+            "lighting_preview"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "directRead"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "resolve",
+                "block",
+                "entity",
+                "blocks",
+                "entities",
+                "region",
+                "danger",
+                "interaction",
+                "redstone",
+                "workstation",
+                "route_preview",
+                "build_preview",
+                "lighting_preview"
+              ]
+            },
+            "execution": {
+              "const": "directRead"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_inspect_inventory": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "inventory",
+            "equipment",
+            "item",
+            "window",
+            "classify"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "directRead"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "inventory",
+                "equipment",
+                "item",
+                "window",
+                "classify"
+              ]
+            },
+            "execution": {
+              "const": "directRead"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_query_rules": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "items",
+            "item",
+            "recipes",
+            "workstation",
+            "materials"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "directRead"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "items",
+                "item",
+                "recipes",
+                "workstation",
+                "materials"
+              ]
+            },
+            "execution": {
+              "const": "directRead"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_read_content": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "chat",
+            "visible_text",
+            "document"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "directRead"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "chat",
+                "visible_text",
+                "document"
+              ]
+            },
+            "execution": {
+              "const": "directRead"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_inspect_operations": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "list",
+            "status"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "directRead"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "list",
+                "status"
+              ]
+            },
+            "execution": {
+              "const": "directRead"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_control_session": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "connect",
+            "disconnect",
+            "respawn"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "directControl"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "connect",
+                "disconnect",
+                "respawn"
+              ]
+            },
+            "execution": {
+              "const": "directControl"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_control_operations": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "cancel",
+            "interrupt",
+            "clear_pending",
+            "stop_motion",
+            "stop_behavior",
+            "release_item"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "directControl"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "cancel",
+                "interrupt",
+                "clear_pending",
+                "stop_motion",
+                "stop_behavior",
+                "release_item"
+              ]
+            },
+            "execution": {
+              "const": "directControl"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_set_notification_rules": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "update",
+            "replace"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "directControl"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "update",
+                "replace"
+              ]
+            },
+            "execution": {
+              "const": "directControl"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_send_chat": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "send"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "directControl"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "send"
+              ]
+            },
+            "execution": {
+              "const": "directControl"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_control_motion": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "orient",
+            "jump",
+            "input"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "directControl",
+            "queuedAction"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "orient",
+                "input"
+              ]
+            },
+            "execution": {
+              "const": "directControl"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "jump"
+              ]
+            },
+            "execution": {
+              "const": "queuedAction"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_navigate": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "reach",
+            "follow",
+            "flee",
+            "patrol",
+            "portal",
+            "pearl"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "queuedAction",
+            "persistentAction"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "reach",
+                "portal",
+                "pearl"
+              ]
+            },
+            "execution": {
+              "const": "queuedAction"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "follow",
+                "flee",
+                "patrol"
+              ]
+            },
+            "execution": {
+              "const": "persistentAction"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_operate_block": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "dig",
+            "place",
+            "interact",
+            "redstone",
+            "plant",
+            "harvest",
+            "treat",
+            "sleep",
+            "wake",
+            "spawn_point"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "queuedAction",
+            "directControl"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "dig",
+                "place",
+                "interact",
+                "redstone",
+                "plant",
+                "harvest",
+                "treat",
+                "sleep",
+                "spawn_point"
+              ]
+            },
+            "execution": {
+              "const": "queuedAction"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "wake"
+              ]
+            },
+            "execution": {
+              "const": "directControl"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_interact_entity": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "interact",
+            "care",
+            "breed",
+            "tame",
+            "equipment",
+            "display",
+            "mount",
+            "dismount"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "queuedAction",
+            "directControl"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "interact",
+                "care",
+                "breed",
+                "tame",
+                "equipment",
+                "display",
+                "mount"
+              ]
+            },
+            "execution": {
+              "const": "queuedAction"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "dismount"
+              ]
+            },
+            "execution": {
+              "const": "directControl"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_use_item": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "use",
+            "sustain",
+            "eat",
+            "defend",
+            "cast",
+            "reel"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "queuedAction",
+            "persistentAction"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "use",
+                "eat",
+                "defend",
+                "cast",
+                "reel"
+              ]
+            },
+            "execution": {
+              "const": "queuedAction"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "sustain"
+              ]
+            },
+            "execution": {
+              "const": "persistentAction"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_manage_inventory": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "equip",
+            "unequip",
+            "hotbar",
+            "drop",
+            "transfer",
+            "split",
+            "swap",
+            "arrange",
+            "organize",
+            "restock"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "queuedAction"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "equip",
+                "unequip",
+                "hotbar",
+                "drop",
+                "transfer",
+                "split",
+                "swap",
+                "arrange",
+                "organize",
+                "restock"
+              ]
+            },
+            "execution": {
+              "const": "queuedAction"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_access_object": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "container",
+            "offers",
+            "workstation",
+            "content",
+            "open",
+            "close"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "queuedAction",
+            "directControl"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "container",
+                "offers",
+                "workstation",
+                "content",
+                "open"
+              ]
+            },
+            "execution": {
+              "const": "queuedAction"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "close"
+              ]
+            },
+            "execution": {
+              "const": "directControl"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_operate_workstation": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "craft",
+            "smelt",
+            "collect",
+            "process",
+            "configure"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "queuedAction"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "craft",
+                "smelt",
+                "collect",
+                "process",
+                "configure"
+              ]
+            },
+            "execution": {
+              "const": "queuedAction"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_trade": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "execute"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "queuedAction"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "execute"
+              ]
+            },
+            "execution": {
+              "const": "queuedAction"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_combat": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "attack",
+            "fight",
+            "load",
+            "charge",
+            "release",
+            "projectile"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "queuedAction",
+            "persistentAction"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "attack",
+                "load",
+                "charge",
+                "release",
+                "projectile"
+              ]
+            },
+            "execution": {
+              "const": "queuedAction"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "fight"
+              ]
+            },
+            "execution": {
+              "const": "persistentAction"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_collect_resources": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "items",
+            "experience",
+            "gather",
+            "food",
+            "fish"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "queuedAction"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "items",
+                "experience",
+                "gather",
+                "food",
+                "fish"
+              ]
+            },
+            "execution": {
+              "const": "queuedAction"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_build": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "blueprint",
+            "shelter",
+            "fence",
+            "illuminate"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "queuedAction"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "blueprint",
+                "shelter",
+                "fence",
+                "illuminate"
+              ]
+            },
+            "execution": {
+              "const": "queuedAction"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_write_content": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "edit",
+            "sign"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "queuedAction"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "edit",
+                "sign"
+              ]
+            },
+            "execution": {
+              "const": "queuedAction"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    },
+    "IntentBinding_wait_for": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "enum": [
+            "duration",
+            "condition"
+          ]
+        },
+        "execution": {
+          "enum": [
+            "queuedAction"
+          ]
+        }
+      },
+      "required": [
+        "intent",
+        "execution"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "duration",
+                "condition"
+              ]
+            },
+            "execution": {
+              "const": "queuedAction"
+            }
+          },
+          "required": [
+            "intent",
+            "execution"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{"name":"field.success","status":"success","value":{"kind":"optional","present":true,"value":7},"trace":["inner:success"],"constructorCalls":0}
+{"name":"field.noPartial","status":"dataError","message":"inner-bad","hasPartial":true,"partial":{"kind":"optional","present":false},"trace":["inner:noPartial"],"constructorCalls":0}
+{"name":"field.partial","status":"dataError","message":"inner-bad","hasPartial":true,"partial":{"kind":"optional","present":true,"value":7},"trace":["inner:partial"],"constructorCalls":0}
+{"name":"field.hard","status":"hardException","phase":"operation","exception":"java.lang.IllegalStateException","message":"inner-hard","trace":["inner:hard"],"constructorCalls":0}
+{"name":"field.null","status":"hardException","phase":"operation","exception":"java.lang.NullPointerException","message":null,"trace":["inner:null"],"constructorCalls":0}
+{"name":"field.partialNull","status":"hardException","phase":"operation","exception":"java.lang.NullPointerException","message":null,"trace":["inner:partialNull"],"constructorCalls":0}
+{"name":"field.missingHardInner","status":"success","value":{"kind":"optional","present":false},"trace":[],"constructorCalls":0}
+{"name":"record.success","status":"success","value":{"kind":"event","optional":{"kind":"optional","present":true,"value":7},"next":9},"trace":["inner:success","next:success","construct"],"constructorCalls":1}
+{"name":"record.noPartial","status":"dataError","message":"inner-bad","hasPartial":true,"partial":{"kind":"event","optional":{"kind":"optional","present":false},"next":9},"trace":["inner:noPartial","next:success","construct"],"constructorCalls":1}
+{"name":"record.partial","status":"dataError","message":"inner-bad","hasPartial":true,"partial":{"kind":"event","optional":{"kind":"optional","present":true,"value":7},"next":9},"trace":["inner:partial","next:success","construct"],"constructorCalls":1}
+{"name":"record.hard","status":"hardException","phase":"operation","exception":"java.lang.IllegalStateException","message":"inner-hard","trace":["inner:hard"],"constructorCalls":0}
+{"name":"record.null","status":"hardException","phase":"operation","exception":"java.lang.NullPointerException","message":null,"trace":["inner:null"],"constructorCalls":0}
+{"name":"record.missingHardInner","status":"success","value":{"kind":"event","optional":{"kind":"optional","present":false},"next":9},"trace":["next:success","construct"],"constructorCalls":1}
+{"name":"record.partialNextHard","status":"hardException","phase":"operation","exception":"java.lang.IllegalStateException","message":"next-hard","trace":["inner:partial","next:hard"],"constructorCalls":0}
+{"name":"record.noPartialNextNoPartial","status":"dataError","message":"next-bad; inner-bad","hasPartial":false,"trace":["inner:noPartial","next:noPartial"],"constructorCalls":0}
+{"name":"record.partialNextPartial","status":"dataError","message":"next-bad; inner-bad","hasPartial":true,"partial":{"kind":"event","optional":{"kind":"optional","present":true,"value":7},"next":9},"trace":["inner:partial","next:partial","construct"],"constructorCalls":1}
+{"name":"record.noPartialConstructorHard","status":"hardException","phase":"operation","exception":"java.lang.IllegalStateException","message":"constructor-hard","trace":["inner:noPartial","next:success","construct"],"constructorCalls":1}
+{"name":"record.partialConstructorHard","status":"hardException","phase":"operation","exception":"java.lang.IllegalStateException","message":"constructor-hard","trace":["inner:partial","next:success","construct"],"constructorCalls":1}
+{"name":"lenient.field.success","status":"success","value":{"kind":"optional","present":true,"value":7},"trace":["inner:success"],"constructorCalls":0}
+{"name":"lenient.field.noPartial","status":"success","value":{"kind":"optional","present":false},"trace":["inner:noPartial"],"constructorCalls":0}
+{"name":"lenient.field.partial","status":"success","value":{"kind":"optional","present":false},"trace":["inner:partial"],"constructorCalls":0}
+{"name":"lenient.field.hard","status":"hardException","phase":"operation","exception":"java.lang.IllegalStateException","message":"inner-hard","trace":["inner:hard"],"constructorCalls":0}
+{"name":"lenient.field.null","status":"hardException","phase":"operation","exception":"java.lang.NullPointerException","message":null,"trace":["inner:null"],"constructorCalls":0}
+{"name":"lenient.field.partialNull","status":"hardException","phase":"operation","exception":"java.lang.NullPointerException","message":null,"trace":["inner:partialNull"],"constructorCalls":0}
+{"name":"lenient.field.missingHard","status":"success","value":{"kind":"optional","present":false},"trace":[],"constructorCalls":0}
+{"name":"strictDefault.field.success","status":"success","value":7,"trace":["inner:success"],"constructorCalls":0}
+{"name":"strictDefault.field.noPartial","status":"dataError","message":"inner-bad","hasPartial":true,"partial":17,"trace":["inner:noPartial"],"constructorCalls":0}
+{"name":"strictDefault.field.partial","status":"dataError","message":"inner-bad","hasPartial":true,"partial":7,"trace":["inner:partial"],"constructorCalls":0}
+{"name":"strictDefault.field.hard","status":"hardException","phase":"operation","exception":"java.lang.IllegalStateException","message":"inner-hard","trace":["inner:hard"],"constructorCalls":0}
+{"name":"strictDefault.field.null","status":"hardException","phase":"operation","exception":"java.lang.NullPointerException","message":null,"trace":["inner:null"],"constructorCalls":0}
+{"name":"strictDefault.field.partialNull","status":"hardException","phase":"operation","exception":"java.lang.NullPointerException","message":null,"trace":["inner:partialNull"],"constructorCalls":0}
+{"name":"strictDefault.field.missingHard","status":"success","value":17,"trace":[],"constructorCalls":0}
+{"name":"lenientDefault.field.success","status":"success","value":7,"trace":["inner:success"],"constructorCalls":0}
+{"name":"lenientDefault.field.noPartial","status":"success","value":17,"trace":["inner:noPartial"],"constructorCalls":0}
+{"name":"lenientDefault.field.partial","status":"success","value":17,"trace":["inner:partial"],"constructorCalls":0}
+{"name":"lenientDefault.field.hard","status":"hardException","phase":"operation","exception":"java.lang.IllegalStateException","message":"inner-hard","trace":["inner:hard"],"constructorCalls":0}
+{"name":"lenientDefault.field.null","status":"hardException","phase":"operation","exception":"java.lang.NullPointerException","message":null,"trace":["inner:null"],"constructorCalls":0}
+{"name":"lenientDefault.field.partialNull","status":"hardException","phase":"operation","exception":"java.lang.NullPointerException","message":null,"trace":["inner:partialNull"],"constructorCalls":0}
+{"name":"lenientDefault.field.missingHard","status":"success","value":17,"trace":[],"constructorCalls":0}
+{"name":"strictDefault.defaultNull.success","status":"success","value":7,"trace":["inner:success"],"constructorCalls":0}
+{"name":"strictDefault.defaultNull.noPartial","status":"dataError","message":"inner-bad","hasPartial":false,"trace":["inner:noPartial"],"constructorCalls":0}
+{"name":"strictDefault.defaultNull.partial","status":"dataError","message":"inner-bad","hasPartial":true,"partial":7,"trace":["inner:partial"],"constructorCalls":0}
+{"name":"strictDefault.defaultNull.missingHardInner","status":"hardException","phase":"result","exception":"java.lang.NullPointerException","message":null,"trace":[],"constructorCalls":0}
+{"name":"strict.explicitNull","status":"success","value":{"kind":"optional","present":false},"trace":[],"constructorCalls":0}
+{"name":"strictDefault.explicitNull","status":"success","value":17,"trace":[],"constructorCalls":0}
+{"name":"lenient.explicitNull","status":"success","value":{"kind":"optional","present":false},"trace":[],"constructorCalls":0}
+{"name":"strictDefault.record.success","status":"success","value":{"kind":"defaultEvent","optionalValue":7,"next":9},"trace":["inner:success","next:success","construct"],"constructorCalls":1}
+{"name":"strictDefault.record.noPartial","status":"dataError","message":"inner-bad","hasPartial":true,"partial":{"kind":"defaultEvent","optionalValue":17,"next":9},"trace":["inner:noPartial","next:success","construct"],"constructorCalls":1}
+{"name":"strictDefault.record.partial","status":"dataError","message":"inner-bad","hasPartial":true,"partial":{"kind":"defaultEvent","optionalValue":7,"next":9},"trace":["inner:partial","next:success","construct"],"constructorCalls":1}
+{"name":"strictDefault.record.next.noPartial","status":"dataError","message":"next-bad; inner-bad","hasPartial":false,"trace":["inner:noPartial","next:noPartial"],"constructorCalls":0}
+{"name":"strictDefault.record.next.partial","status":"dataError","message":"next-bad; inner-bad","hasPartial":true,"partial":{"kind":"defaultEvent","optionalValue":17,"next":9},"trace":["inner:noPartial","next:partial","construct"],"constructorCalls":1}
+{"name":"strictDefault.record.next.hard","status":"hardException","phase":"operation","exception":"java.lang.IllegalStateException","message":"next-hard","trace":["inner:noPartial","next:hard"],"constructorCalls":0}
+{"name":"strictDefault.record.constructorHard","status":"hardException","phase":"operation","exception":"java.lang.IllegalStateException","message":"constructor-hard","trace":["inner:noPartial","next:success","construct"],"constructorCalls":1}
+{"name":"lenientDefault.record.noPartial","status":"success","value":{"kind":"defaultEvent","optionalValue":17,"next":9},"trace":["inner:noPartial","next:success","construct"],"constructorCalls":1}
+{"name":"lenientDefault.record.partial","status":"success","value":{"kind":"defaultEvent","optionalValue":17,"next":9},"trace":["inner:partial","next:success","construct"],"constructorCalls":1}
+{"name":"requiredRecord.partial.next.success","status":"dataError","message":"inner-bad","hasPartial":true,"partial":{"kind":"event","optional":{"kind":"optional","present":true,"value":7},"next":9},"trace":["inner:partial","next:success","construct"],"constructorCalls":1}
+{"name":"requiredRecord.partial.next.noPartial","status":"dataError","message":"next-bad; inner-bad","hasPartial":false,"trace":["inner:partial","next:noPartial"],"constructorCalls":0}
+{"name":"requiredRecord.partial.next.partial","status":"dataError","message":"next-bad; inner-bad","hasPartial":true,"partial":{"kind":"event","optional":{"kind":"optional","present":true,"value":7},"next":9},"trace":["inner:partial","next:partial","construct"],"constructorCalls":1}
+{"name":"requiredRecord.partial.next.hard","status":"hardException","phase":"operation","exception":"java.lang.IllegalStateException","message":"next-hard","trace":["inner:partial","next:hard"],"constructorCalls":0}
+{"name":"requiredRecord.partial.next.null","status":"hardException","phase":"operation","exception":"java.lang.NullPointerException","message":"Cannot invoke \"java.lang.Integer.intValue()\" because \"<parameter4>\" is null","trace":["inner:partial","next:null","construct"],"constructorCalls":1}
+{"name":"requiredRecord.noPartial.missingNext","status":"dataError","message":"No key y in MapLike[{x=1, z=1}]; inner-bad","hasPartial":false,"trace":["inner:noPartial"],"constructorCalls":0}
+{"name":"requiredRecord.missingInner","status":"success","value":{"kind":"event","optional":{"kind":"optional","present":false},"next":9},"trace":["next:success","construct"],"constructorCalls":1}
+{"name":"requiredRecord.noPartial.constructorHard","status":"hardException","phase":"operation","exception":"java.lang.IllegalStateException","message":"constructor-hard","trace":["inner:noPartial","next:success","construct"],"constructorCalls":1}
+{"name":"tripleRecord.noPartial.next.success","status":"dataError","message":"last-bad; inner-bad","hasPartial":true,"partial":{"kind":"tripleEvent","optional":{"kind":"optional","present":false},"next":9,"last":11},"trace":["inner:noPartial","next:success","last:partial","construct"],"constructorCalls":1}
+{"name":"tripleRecord.noPartial.next.noPartial","status":"dataError","message":"last-bad; next-bad; inner-bad","hasPartial":false,"trace":["inner:noPartial","next:noPartial","last:partial"],"constructorCalls":0}
+{"name":"tripleRecord.noPartial.next.partial","status":"dataError","message":"last-bad; next-bad; inner-bad","hasPartial":true,"partial":{"kind":"tripleEvent","optional":{"kind":"optional","present":false},"next":9,"last":11},"trace":["inner:noPartial","next:partial","last:partial","construct"],"constructorCalls":1}
+{"name":"tripleRecord.noPartial.next.hard","status":"hardException","phase":"operation","exception":"java.lang.IllegalStateException","message":"next-hard","trace":["inner:noPartial","next:hard"],"constructorCalls":0}
+{"name":"tripleRecord.missingNext","status":"dataError","message":"No key y in MapLike[{x=1, z=1}]; inner-bad","hasPartial":false,"trace":["inner:partial","last:success"],"constructorCalls":0}
+{"name":"tripleRecord.lastHard","status":"hardException","phase":"operation","exception":"java.lang.IllegalStateException","message":"last-hard","trace":["inner:noPartial","next:noPartial","last:hard"],"constructorCalls":0}
+{"name":"tripleRecord.lastMissing","status":"dataError","message":"No key z in MapLike[{x=1, y=1}]; next-bad; inner-bad","hasPartial":false,"trace":["inner:partial","next:partial"],"constructorCalls":0}
+{"name":"record.constructorNull.success","status":"hardException","phase":"result","exception":"java.lang.NullPointerException","message":null,"trace":["inner:success","next:success","construct"],"constructorCalls":1}
+{"name":"record.constructorNull.noPartial","status":"dataError","message":"inner-bad","hasPartial":false,"trace":["inner:noPartial","next:success","construct"],"constructorCalls":1}
+{"name":"lenient.record.success","status":"dataError","message":"next-bad","hasPartial":false,"trace":["inner:success","next:noPartial"],"constructorCalls":0}
+{"name":"lenient.record.noPartial","status":"dataError","message":"next-bad","hasPartial":false,"trace":["inner:noPartial","next:noPartial"],"constructorCalls":0}
+{"name":"lenient.record.partial","status":"dataError","message":"next-bad","hasPartial":false,"trace":["inner:partial","next:noPartial"],"constructorCalls":0}

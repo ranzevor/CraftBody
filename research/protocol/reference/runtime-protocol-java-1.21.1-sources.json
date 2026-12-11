@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "version": {
+    "minecraftVersion": "1.21.1",
+    "version": 767,
+    "dataVersion": 3955
+  },
+  "generator": "research/protocol/export-runtime-protocol.mjs",
+  "publicEntry": "minecraft-data@3.117.0: minecraftData('1.21.1').protocol",
+  "source": {
+    "path": "research/protocol/source-artifacts/minecraft-data@3.117.0/minecraft-data/data/pc/1.21.1/protocol.json",
+    "format": "json",
+    "package": "minecraft-data",
+    "version": "3.117.0",
+    "field": "minecraftData('1.21.1').protocol"
+  },
+  "output": {
+    "path": "src/adapters/minecraft/data/protocol-1.21.1.json",
+    "format": "json",
+    "fields": [
+      "version",
+      "protocol"
+    ]
+  },
+  "license": {
+    "declared": "MIT",
+    "notices": [
+      "packages/minecraft-data@3.117.0/published/README.md",
+      "packages/minecraft-data@3.117.0/published/minecraft-data/README.md",
+      "sources/legal-code/MIT-permission-terms.txt"
+    ],
+    "retained": {
+      "path": "src/adapters/minecraft/data/COPYING-minecraft-data.txt",
+      "sections": [
+        "packages/minecraft-data@3.117.0/published/README.md",
+        "packages/minecraft-data@3.117.0/published/minecraft-data/README.md",
+        "sources/legal-code/MIT-permission-terms.txt"
+      ]
+    }
+  },
+  "scope": "固定协议描述符与项目自有字段读写；未采用Client、createClient、createSerializer或createDeserializer运行实现。"
+}

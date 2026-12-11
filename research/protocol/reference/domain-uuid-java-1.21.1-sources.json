@@ -1,0 +1,727 @@
+{
+  "minecraftVersion": "1.21.1",
+  "dataFixerUpperVersion": "8.0.16",
+  "mode": "official UUIDUtil.LENIENT_CODEC on JsonOps/NbtOps and controlled Codec.withAlternative on JavaOps",
+  "runtime": {
+    "javaVersion": "21.0.12.1",
+    "javaRuntimeVersion": "21.0.12.1+1-LTS",
+    "javaVendor": "Eclipse Adoptium",
+    "javaVmName": "OpenJDK 64-Bit Server VM",
+    "uuidCodec": "com.mojang.serialization.Codec$2",
+    "nbtOps": "up",
+    "coreClasses": [
+      {
+        "resource": "java/util/UUID.class",
+        "major": 65,
+        "bytes": 5059,
+        "sha256": "262bd01d58d5fb079667367fb50f10a6e2d9da6a124db9335c4e4460fee9a35e"
+      },
+      {
+        "resource": "java/lang/Number.class",
+        "major": 65,
+        "bytes": 534,
+        "sha256": "d9b5c0300a92325880d208b19c2864c8edda151268efdda879f0c88d3c4d47cc"
+      },
+      {
+        "resource": "java/lang/Byte.class",
+        "major": 65,
+        "bytes": 4302,
+        "sha256": "46f50ca1a99738a200d98bc64452d4266064facd8ebf67e32a53c57af3eeedde"
+      },
+      {
+        "resource": "java/lang/Short.class",
+        "major": 65,
+        "bytes": 4483,
+        "sha256": "af483b25bcbbccc896b2201afde07744de8f6d0d0ba21e0def4535b2a531eb6b"
+      },
+      {
+        "resource": "java/lang/String.class",
+        "major": 65,
+        "bytes": 35570,
+        "sha256": "1db312b26fbc19dd63168051fb69b4b4982bc8a9e96b9c92a3354e13c9f21bb7"
+      },
+      {
+        "resource": "java/lang/Character.class",
+        "major": 65,
+        "bytes": 14331,
+        "sha256": "d16c9a0f378318d5f346b691ad9432cd898fdadd1d3924dbc7f9d0d5c683d9cc"
+      },
+      {
+        "resource": "java/lang/IllegalStateException.class",
+        "major": 65,
+        "bytes": 634,
+        "sha256": "6b029b68e81e5bf27de42a7ccc0c7d0ba8ae4f4415bb961608a1d47d996d711c"
+      },
+      {
+        "resource": "java/lang/NullPointerException.class",
+        "major": 65,
+        "bytes": 942,
+        "sha256": "819af030f9a250f18aa0de0ba3e4cc7008ed831ae725cbf98aafe82bf65837ef"
+      },
+      {
+        "resource": "java/lang/reflect/InvocationTargetException.class",
+        "major": 65,
+        "bytes": 819,
+        "sha256": "4cfeb8d06ff8cb47be5a2a5cd689ed4c0c4f39dea3aebda3500522dadaa56213"
+      },
+      {
+        "resource": "java/lang/reflect/Method.class",
+        "major": 65,
+        "bytes": 11279,
+        "sha256": "76f433b217616c9e55445c6059e940ecae78d85d028fe8363482f150bef5d029"
+      },
+      {
+        "resource": "java/lang/reflect/Field.class",
+        "major": 65,
+        "bytes": 11633,
+        "sha256": "247596bca497597b2a56cbb562a3f0d742f69afd32d074f23454081a810b2cab"
+      },
+      {
+        "resource": "java/lang/Integer.class",
+        "major": 65,
+        "bytes": 12421,
+        "sha256": "bd71b2fdb249cdd788e2fc0a6159111433da6846d7a367c40b4bcbeeb34abb7a"
+      },
+      {
+        "resource": "java/lang/Long.class",
+        "major": 65,
+        "bytes": 12579,
+        "sha256": "fd3fdb3817a764d11a62f287576965e384a14ed3dedae04c7b662b9195bd3bd0"
+      },
+      {
+        "resource": "java/lang/Float.class",
+        "major": 65,
+        "bytes": 5809,
+        "sha256": "55855544e3a027cdcc5358ce697d3d17601fb534ea4f22571c79722c7fa82706"
+      },
+      {
+        "resource": "java/lang/Double.class",
+        "major": 65,
+        "bytes": 5457,
+        "sha256": "16ba4b796f30693d20b44db10a5c23eb74504ac08713876e69043f666c36172b"
+      },
+      {
+        "resource": "java/math/BigDecimal.class",
+        "major": 65,
+        "bytes": 47209,
+        "sha256": "3cb7d89047f01a4b8392d85d5ba100560275fa619cf1b9fdb3d192379267d638"
+      },
+      {
+        "resource": "java/math/BigInteger.class",
+        "major": 65,
+        "bytes": 43152,
+        "sha256": "65ab8fb6828df4dac367ece17962137762b91ee56017b200fcf874ee8305ed98"
+      },
+      {
+        "resource": "java/lang/NumberFormatException.class",
+        "major": 65,
+        "bytes": 1354,
+        "sha256": "a703cc8e5fce4343f943584f54031fbc9f79bb3f258d04442eb52190296bb6ed"
+      },
+      {
+        "resource": "java/util/stream/IntPipeline.class",
+        "major": 65,
+        "bytes": 17749,
+        "sha256": "f5a753865c9d7796959a02e21d7cf60868f3d28da85e3295041262fda8f4ec32"
+      },
+      {
+        "resource": "java/util/stream/SliceOps.class",
+        "major": 65,
+        "bytes": 5013,
+        "sha256": "edb08816655248b013976aabee8624a5e664d5a32afcefb6662ee89d58bc3257"
+      },
+      {
+        "resource": "java/util/stream/MatchOps.class",
+        "major": 65,
+        "bytes": 4819,
+        "sha256": "52df46843c3dd9a9fcc8bc137775fa03751ef56176ab46bfe53e9718b7017d42"
+      }
+    ],
+    "dfuClasses": [
+      {
+        "resource": "com/mojang/serialization/Codec.class",
+        "major": 61,
+        "bytes": 39697,
+        "sha256": "5ce5497386c657b4c7b2efab9612115aa9f43027cbca35642d804c8d08455c70"
+      },
+      {
+        "resource": "com/mojang/serialization/Codec$2.class",
+        "major": 61,
+        "bytes": 2049,
+        "sha256": "d5c87c0e7b85b4b76d27343dde597a0d0d3e7635ee0195b420b4a540e7682255"
+      },
+      {
+        "resource": "com/mojang/serialization/JavaOps.class",
+        "major": 61,
+        "bytes": 19958,
+        "sha256": "449c79a240f83fea92b64547a82b2572d53acccff6b88cabd743a9db92a269a3"
+      },
+      {
+        "resource": "com/mojang/serialization/codecs/PrimitiveCodec.class",
+        "major": 61,
+        "bytes": 3010,
+        "sha256": "5b754aa2b3b588aaaea7e5c3fb3e9bcab86a66b5da250336fb710ead5fad6134"
+      },
+      {
+        "resource": "com/mojang/datafixers/util/Pair.class",
+        "major": 61,
+        "bytes": 4908,
+        "sha256": "42b526ce9e34349dda69d0c96faf7b916786b99ceccbe624dd6b904adc59dd7e"
+      },
+      {
+        "resource": "com/mojang/datafixers/util/Either.class",
+        "major": 61,
+        "bytes": 5988,
+        "sha256": "97829e60b4dd70ed044ee487ef6bb46d0c8bd43ed21cdfac635d3dd97a9f5519"
+      },
+      {
+        "resource": "com/mojang/serialization/DynamicOps.class",
+        "major": 61,
+        "bytes": 26075,
+        "sha256": "00c49f7d62ab6202a01564a32740b2ee718e13171335810aeed4c08b9affd0d3"
+      },
+      {
+        "resource": "com/mojang/serialization/JsonOps.class",
+        "major": 61,
+        "bytes": 21081,
+        "sha256": "52a437c9048b0034a0b69e8462e4091c91af0536216dd253c274b80a2193d0ed"
+      },
+      {
+        "resource": "com/mojang/serialization/codecs/EitherCodec.class",
+        "major": 61,
+        "bytes": 7072,
+        "sha256": "2f3827571901f4a2e5535e9090c8610890764c800ebc3147bfcba60299668db3"
+      },
+      {
+        "resource": "com/mojang/serialization/DataResult.class",
+        "major": 61,
+        "bytes": 12428,
+        "sha256": "8e87bd250ba5f55a8f236b85630e1d5b84cfcc1e2126a1e609dc32d987d10f89"
+      },
+      {
+        "resource": "com/mojang/serialization/DataResult$Error.class",
+        "major": 61,
+        "bytes": 13596,
+        "sha256": "200b3376063d439025c4d926be22c994f91a76061902cd69b9d8f04b1c771896"
+      },
+      {
+        "resource": "com/mojang/serialization/DataResult$Success.class",
+        "major": 61,
+        "bytes": 9569,
+        "sha256": "fde43d4fddbb650edea7c36410ead89920b125ae27c0ce624aed27db345f24b8"
+      }
+    ],
+    "minecraftClasses": [
+      {
+        "resource": "kg.class",
+        "major": 65,
+        "bytes": 7172,
+        "sha256": "79277b78caf769cc22c1e45bef4f91d61c1510c6f59af75088d625b87705c53c"
+      },
+      {
+        "resource": "ad.class",
+        "major": 65,
+        "bytes": 47128,
+        "sha256": "e3ed21a4b0f9dc173fa9e1fa8ea190a068fa53fde1e141d70a3aacbeed0c6239"
+      },
+      {
+        "resource": "up.class",
+        "major": 65,
+        "bytes": 22414,
+        "sha256": "92da031ee7131b5538e42b0e02a0f64f09066a85302278331d233f2af0bef45b"
+      },
+      {
+        "resource": "uh.class",
+        "major": 65,
+        "bytes": 8356,
+        "sha256": "79608e265169c0d8d1d924dbf1be7f29e927a133479c5b15e4421f716cdc826e"
+      },
+      {
+        "resource": "uo.class",
+        "major": 65,
+        "bytes": 7524,
+        "sha256": "24c6803a86c744f5fc1edb771215a72b8abef2d1c747544a5bba1fafce0a06e9"
+      },
+      {
+        "resource": "uk.class",
+        "major": 65,
+        "bytes": 2026,
+        "sha256": "06b53a38cd1dd09fb588b7e0b5bedd1d6bd5ac97c97a56f9c69de00e376535cf"
+      },
+      {
+        "resource": "uz.class",
+        "major": 65,
+        "bytes": 11374,
+        "sha256": "748e3f4bd4898ae6e0b15b70a7f308c617c3cfd5b6fb48707d01c0902efa9b1f"
+      },
+      {
+        "resource": "ty.class",
+        "major": 65,
+        "bytes": 4532,
+        "sha256": "0b4ac1c7fede3660cab6c48ce6724ea417072e9b6eeb78c874618ae68b7758f3"
+      },
+      {
+        "resource": "tz.class",
+        "major": 65,
+        "bytes": 2507,
+        "sha256": "96f112f2d174e35314f291e06e8c66f3fe9104e1e361a420fda6208609c2aeb5"
+      },
+      {
+        "resource": "ub.class",
+        "major": 65,
+        "bytes": 15627,
+        "sha256": "3be8d334541338e0fdb82d106a047883931c53fde072c2234432e682310e5936"
+      },
+      {
+        "resource": "uc.class",
+        "major": 65,
+        "bytes": 2528,
+        "sha256": "92456f1f18a82c8d592695f1ef0b3da85d7fbdbb47ac9f77d3bf46eb49247990"
+      },
+      {
+        "resource": "ue.class",
+        "major": 65,
+        "bytes": 2441,
+        "sha256": "a2333bb515f54a9805f8731fa5f63eb734424eb7964beae1abd12136a0093205"
+      },
+      {
+        "resource": "uf.class",
+        "major": 65,
+        "bytes": 4665,
+        "sha256": "f367603f46b492f61f24671a80bf3ef1ce16a334d05cf053c950bb0a62e97b12"
+      },
+      {
+        "resource": "ug.class",
+        "major": 65,
+        "bytes": 2387,
+        "sha256": "1574e949512d1148057ce7c5844686720f9765047f161e32c26fbe274f857b2b"
+      },
+      {
+        "resource": "ui.class",
+        "major": 65,
+        "bytes": 4943,
+        "sha256": "7fcd1d636e4be20a288cee413fdedc4890093759b10012b3a1fe782010abb34e"
+      },
+      {
+        "resource": "uj.class",
+        "major": 65,
+        "bytes": 2447,
+        "sha256": "6f4e755e7d1cea5ed27263d160abccbc0f63d7619d189f66c41c429f7ccce39d"
+      },
+      {
+        "resource": "ut.class",
+        "major": 65,
+        "bytes": 2387,
+        "sha256": "edb4160e0d4265fb7e7bca8124c4ba1ae28ef7a460f6604f491a36c2be4fc427"
+      },
+      {
+        "resource": "uw.class",
+        "major": 65,
+        "bytes": 3283,
+        "sha256": "741f96ffb84c7c3a9754c58b341d90794dfdeee99c335a6ac95ddab4fa5b2fb8"
+      },
+      {
+        "resource": "uy.class",
+        "major": 65,
+        "bytes": 1319,
+        "sha256": "db5c56d0678b0279a242f521a0b4fc6445dcd773e41b7e22d56b3304bbe6d4be"
+      }
+    ],
+    "gsonClasses": [
+      {
+        "resource": "com/google/gson/JsonPrimitive.class",
+        "major": 51,
+        "bytes": 5419,
+        "sha256": "c603a211599e2d9fcb2f16bcf983d539788b6ed05f5afe06ecac9002c4860b1f"
+      },
+      {
+        "resource": "com/google/gson/internal/LazilyParsedNumber.class",
+        "major": 51,
+        "bytes": 2222,
+        "sha256": "63da87a64a1449a505d96c20fc4fab996d3817f3bb8d92ae9898da6aff4ae329"
+      }
+    ]
+  },
+  "javaDistribution": {
+    "path": "var/test-environment/downloads/OpenJDK21U-jre_x64_windows_hotspot_21.0.12.1_1.zip",
+    "bytes": 48999141,
+    "sha256": "d35f31e712f0fcf6ac5a093edc90204fbff22f720ba3950bd09d331d5e621636"
+  },
+  "client": {
+    "source": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+    "bytes": 26836906,
+    "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99"
+  },
+  "mappings": {
+    "source": "https://piston-data.mojang.com/v1/objects/2244b6f072256667bcd9a73df124d6c58de77992/client.txt",
+    "bytes": 9598610,
+    "sha256": "140c47931cccc8fc9e4c22d7603e2d714d1a953a146f51ea7397d95c955536ec"
+  },
+  "libraries": [
+    {
+      "name": "authlib-6.0.54.jar",
+      "bytes": 115242,
+      "sha256": "319ea7b53b5e52f62ad3e2b81e9db7f0751240edac548bd74f5f19e35dc21a3b",
+      "url": "https://libraries.minecraft.net/com/mojang/authlib/6.0.54/authlib-6.0.54.jar",
+      "sha1": "de8bc95660e1b2fe8793fd427a7a10dcec5b3ea7"
+    },
+    {
+      "name": "brigadier-1.3.10.jar",
+      "bytes": 80082,
+      "sha256": "c8ee4136e474ac7723ca2b432ec8d1a2bc88ef7d1ec57c314ba9e33cdc83dd75",
+      "url": "https://libraries.minecraft.net/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar",
+      "sha1": "d15b53a14cf20fdcaa98f731af5dda654452c010"
+    },
+    {
+      "name": "commons-io-2.15.1.jar",
+      "bytes": 501218,
+      "sha256": "a58af12ee1b68cfd2ebb0c27caef164f084381a00ec81a48cc275fd7ea54e154",
+      "url": "https://libraries.minecraft.net/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar",
+      "sha1": "f11560da189ab563a5c8e351941415430e9304ea"
+    },
+    {
+      "name": "commons-lang3-3.14.0.jar",
+      "bytes": 657952,
+      "sha256": "7b96bf3ee68949abb5bc465559ac270e0551596fa34523fddf890ec418dde13c",
+      "url": "https://libraries.minecraft.net/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar",
+      "sha1": "1ed471194b02f2c6cb734a0cd6f6f107c673afae"
+    },
+    {
+      "name": "datafixerupper-8.0.16.jar",
+      "bytes": 724313,
+      "sha256": "ffc138bc2596c291781b0d5e211ccac51f0f2345f27fc2742f335cedf7e2870d",
+      "url": "https://libraries.minecraft.net/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar",
+      "sha1": "67d4de6d7f95d89bcf5862995fb854ebaec02a34"
+    },
+    {
+      "name": "failureaccess-1.0.1.jar",
+      "bytes": 4617,
+      "sha256": "a171ee4c734dd2da837e4b16be9df4661afab72a41adaf31eb84dfdaf936ca26",
+      "url": "https://libraries.minecraft.net/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar",
+      "sha1": "1dcf1de382a0bf95a3d8b0849546c88bac1292c9"
+    },
+    {
+      "name": "fastutil-8.5.12.jar",
+      "bytes": 23326598,
+      "sha256": "b5543ee08d062d551cf0a5c9bc0fb70588b0382079029ba48941fa9c9be8a5d4",
+      "url": "https://libraries.minecraft.net/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar",
+      "sha1": "c24946d46824bd528054bface3231d2ecb7e95e8"
+    },
+    {
+      "name": "gson-2.10.1.jar",
+      "bytes": 283367,
+      "sha256": "4241c14a7727c34feea6507ec801318a3d4a90f070e4525681079fb94ee4c593",
+      "url": "https://libraries.minecraft.net/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar",
+      "sha1": "b3add478d4382b78ea20b1671390a858002feb6c"
+    },
+    {
+      "name": "guava-32.1.2-jre.jar",
+      "bytes": 3041591,
+      "sha256": "bc65dea7cfd9e4dacf8419d8af0e741655857d27885bb35d943d7187fc3a8fce",
+      "url": "https://libraries.minecraft.net/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar",
+      "sha1": "5e64ec7e056456bef3a4bc4c6fdaef71e8ab6318"
+    },
+    {
+      "name": "jna-5.14.0.jar",
+      "bytes": 1878533,
+      "sha256": "34ed1e1f27fa896bca50dbc4e99cf3732967cec387a7a0d5e3486c09673fe8c6",
+      "url": "https://libraries.minecraft.net/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar",
+      "sha1": "67bf3eaea4f0718cb376a181a629e5f88fa1c9dd"
+    },
+    {
+      "name": "jna-platform-5.14.0.jar",
+      "bytes": 1369287,
+      "sha256": "ae4caceb3840730c2537f9b7fb55a01baba580286b4122951488bcee558c2449",
+      "url": "https://libraries.minecraft.net/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar",
+      "sha1": "28934d48aed814f11e4c584da55c49fa7032b31b"
+    },
+    {
+      "name": "joml-1.10.5.jar",
+      "bytes": 712082,
+      "sha256": "cac9f22f83a7aa33eebda73c16ff5261e3cb4911b6bafcf4c79ea486099d0c9a",
+      "url": "https://libraries.minecraft.net/org/joml/joml/1.10.5/joml-1.10.5.jar",
+      "sha1": "22566d58af70ad3d72308bab63b8339906deb649"
+    },
+    {
+      "name": "jopt-simple-5.0.4.jar",
+      "bytes": 78146,
+      "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
+      "url": "https://libraries.minecraft.net/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar",
+      "sha1": "4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c"
+    },
+    {
+      "name": "log4j-api-2.22.1.jar",
+      "bytes": 335001,
+      "sha256": "5d7beae7ff15d8516d6517121d7f12a79a6ac180df64b5fcec55d5be21056e53",
+      "url": "https://libraries.minecraft.net/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar",
+      "sha1": "bea6fede6328fabafd7e68363161a7ea6605abd1"
+    },
+    {
+      "name": "log4j-core-2.22.1.jar",
+      "bytes": 1900022,
+      "sha256": "46dccecac556623d8e2ce8648496824a82951d139062a4e61148aff1a25ed18d",
+      "url": "https://libraries.minecraft.net/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar",
+      "sha1": "7183a25510a02ad00cc6a95d3b3d2a7d3c5a8dc4"
+    },
+    {
+      "name": "log4j-slf4j2-impl-2.22.1.jar",
+      "bytes": 27364,
+      "sha256": "1920cd69d8682c7ef249bb407a3d0685723aa1785867cf4c53258da6bf14da97",
+      "url": "https://libraries.minecraft.net/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar",
+      "sha1": "d7e6693c2606cb7e7335047d7bb96dec52db5665"
+    },
+    {
+      "name": "logging-1.2.7.jar",
+      "bytes": 15343,
+      "sha256": "3dc3190204bac5f4184d8405bfe1f724f73a6a15a0d3f36ec7f69e6872c1a76c",
+      "url": "https://libraries.minecraft.net/com/mojang/logging/1.2.7/logging-1.2.7.jar",
+      "sha1": "24cb95ffb0e3433fd6e844c04e68009e504ca1c0"
+    },
+    {
+      "name": "lz4-java-1.8.0.jar",
+      "bytes": 682804,
+      "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+      "url": "https://libraries.minecraft.net/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
+      "sha1": "4b986a99445e49ea5fbf5d149c4b63f6ed6c6780"
+    },
+    {
+      "name": "netty-buffer-4.1.97.Final.jar",
+      "bytes": 306590,
+      "sha256": "a4393f5b395486cc74d0325c9b41311abb9513ba0fd7ef8cf46e9345c3bffbea",
+      "url": "https://libraries.minecraft.net/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar",
+      "sha1": "f8f3d8644afa5e6e1a40a3a6aeb9d9aa970ecb4f"
+    },
+    {
+      "name": "netty-codec-4.1.97.Final.jar",
+      "bytes": 345274,
+      "sha256": "bcc96737a0f912fcf031cf8c45ebda352a90a40437db0832caad3d5a63618b38",
+      "url": "https://libraries.minecraft.net/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar",
+      "sha1": "384ba4d75670befbedb45c4d3b497a93639c206d"
+    },
+    {
+      "name": "netty-common-4.1.97.Final.jar",
+      "bytes": 659930,
+      "sha256": "a8aca0c8e9347acc75c885ecc749195d9775369aa520b9276f2d1128210a6c17",
+      "url": "https://libraries.minecraft.net/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar",
+      "sha1": "7cceacaf11df8dc63f23d0fb58e9d4640fc88404"
+    },
+    {
+      "name": "netty-handler-4.1.97.Final.jar",
+      "bytes": 560040,
+      "sha256": "bd4771d19149cbc9c7464ed2d58035d79cdfed7adb59d38718b0d8e7a3dcc2de",
+      "url": "https://libraries.minecraft.net/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar",
+      "sha1": "abb86c6906bf512bf2b797a41cd7d2e8d3cd7c36"
+    },
+    {
+      "name": "netty-resolver-4.1.97.Final.jar",
+      "bytes": 37792,
+      "sha256": "38a018c6d9fb2cb11b72881354782b45080bbd20b9a0ad6cde28b80d431ed0b1",
+      "url": "https://libraries.minecraft.net/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar",
+      "sha1": "cec8348108dc76c47cf87c669d514be52c922144"
+    },
+    {
+      "name": "netty-transport-4.1.97.Final.jar",
+      "bytes": 489624,
+      "sha256": "197fd2d6c6b4afe677d9e95bf2e36b49a0bcabdfce0583683fb73f29a3f5a407",
+      "url": "https://libraries.minecraft.net/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar",
+      "sha1": "f37380d23c9bb079bc702910833b2fd532c9abd0"
+    },
+    {
+      "name": "netty-transport-classes-epoll-4.1.97.Final.jar",
+      "bytes": 147139,
+      "sha256": "ee65fa17fe65f18fd22269f92bddad85bfb3a263cf65eba01e116a2f30b86ff5",
+      "url": "https://libraries.minecraft.net/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar",
+      "sha1": "795da37ded759e862457a82d9d92c4d39ce8ecee"
+    },
+    {
+      "name": "netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar",
+      "bytes": 40427,
+      "sha256": "93b5fe8f3829dcb5e033d8d40d59159366ff4cf8266c903bbd6a4aeed9e59bac",
+      "url": "https://libraries.minecraft.net/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar",
+      "sha1": "5514744c588190ffda076b35a9b8c9f24946a960"
+    },
+    {
+      "name": "netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar",
+      "bytes": 38954,
+      "sha256": "1e83fc9f82e5415cdbb688c6a5c6bbbd7d198e9fdd6fdf64b3dc5d54dd1acfd0",
+      "url": "https://libraries.minecraft.net/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar",
+      "sha1": "54188f271e388e7f313aea995e82f58ce2cdb809"
+    },
+    {
+      "name": "netty-transport-native-unix-common-4.1.97.Final.jar",
+      "bytes": 43897,
+      "sha256": "412fe140257c2dda5a5e15bee911298bd61928d03ee6be4db588e82c196c5dc6",
+      "url": "https://libraries.minecraft.net/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar",
+      "sha1": "d469d84265ab70095b01b40886cabdd433b6e664"
+    },
+    {
+      "name": "oshi-core-6.4.10.jar",
+      "bytes": 979212,
+      "sha256": "fef001a7a13515c273f30915915580782afbc45273cc07aa15994e51563ef310",
+      "url": "https://libraries.minecraft.net/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar",
+      "sha1": "b1d8ab82d11d92fd639b56d639f8f46f739dd5fa"
+    },
+    {
+      "name": "slf4j-api-2.0.9.jar",
+      "bytes": 64579,
+      "sha256": "0818930dc8d7debb403204611691da58e49d42c50b6ffcfdce02dadb7c3c2b6c",
+      "url": "https://libraries.minecraft.net/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+      "sha1": "7cf2726fdcfbc8610f9a71fb3ed639871f315340"
+    }
+  ],
+  "notices": [
+    {
+      "path": "research/protocol/license-notices/sources/java-item-recursive-1.21.1/client-mappings-header.txt",
+      "bytes": 652,
+      "sha256": "89b1fb489a907f7f2769eacd34c20453590585a87bd2f2636b5830f3b771b5f3",
+      "source": "https://piston-data.mojang.com/v1/objects/2244b6f072256667bcd9a73df124d6c58de77992/client.txt",
+      "scope": "original mappings header"
+    },
+    {
+      "path": "research/protocol/license-notices/sources/java-item-recursive-1.21.1/dfu-upstream-LICENSE.txt",
+      "bytes": 1093,
+      "sha256": "d1b7f2c4a38e319ccc90d93ffcc90f984843769e2d0aa5f576cec229d54bcdcd",
+      "source": "https://raw.githubusercontent.com/Mojang/DataFixerUpper/master/LICENSE"
+    },
+    {
+      "path": "research/protocol/license-notices/sources/java-item-recursive-1.21.1/gson-2.10.1-LICENSE.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "source": "https://raw.githubusercontent.com/google/gson/gson-parent-2.10.1/LICENSE"
+    },
+    {
+      "path": "research/protocol/license-notices/sources/java-item-recursive-1.21.1/commons-lang3-3.14.0-LICENSE.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "source": "commons-lang3-3.14.0.jar",
+      "jarEntry": "META-INF/LICENSE.txt"
+    },
+    {
+      "path": "research/protocol/license-notices/sources/java-item-recursive-1.21.1/commons-lang3-3.14.0-NOTICE.txt",
+      "bytes": 174,
+      "sha256": "2254574ad82687764e97a182763118379a948d6d6408cce25f0ba716a7b9ac08",
+      "source": "commons-lang3-3.14.0.jar",
+      "jarEntry": "META-INF/NOTICE.txt"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "research/protocol/probes/DomainUuidProbe.java",
+      "bytes": 9736,
+      "sha256": "943fc0df37179fdc075b3edb7693819f38438ac1420604843266c631db5e1925"
+    },
+    {
+      "path": "research/protocol/reference/domain-uuid-java-1.21.1-inputs.json",
+      "bytes": 34259,
+      "sha256": "a0f99e6de0574a8672ea0eb24bb3e2961106385566002ccb023aee9327becb5c"
+    },
+    {
+      "path": "research/protocol/reference/domain-uuid-java-1.21.1-results.jsonl",
+      "bytes": 75039,
+      "sha256": "815da5c207fe16dad5eb6530fd730cc9abd676ab5ddd0ec4a5fd3673cf00756a"
+    }
+  ],
+  "build": {
+    "source": "original CraftBody probe",
+    "javacVersion": "javac 17",
+    "release": 17,
+    "encoding": "UTF-8",
+    "probeClassMajor": 61,
+    "compileArguments": [
+      "--release",
+      "17",
+      "-encoding",
+      "UTF-8",
+      "-cp",
+      "<30 listed libraries>",
+      "-d",
+      "<classes>",
+      "<probe>"
+    ]
+  },
+  "launch": {
+    "mainClass": "craftbody.research.DomainUuidProbe",
+    "classpath": [
+      "<fresh compiled classes>",
+      "<verified client>",
+      "authlib-6.0.54.jar",
+      "brigadier-1.3.10.jar",
+      "commons-io-2.15.1.jar",
+      "commons-lang3-3.14.0.jar",
+      "datafixerupper-8.0.16.jar",
+      "failureaccess-1.0.1.jar",
+      "fastutil-8.5.12.jar",
+      "gson-2.10.1.jar",
+      "guava-32.1.2-jre.jar",
+      "jna-5.14.0.jar",
+      "jna-platform-5.14.0.jar",
+      "joml-1.10.5.jar",
+      "jopt-simple-5.0.4.jar",
+      "log4j-api-2.22.1.jar",
+      "log4j-core-2.22.1.jar",
+      "log4j-slf4j2-impl-2.22.1.jar",
+      "logging-1.2.7.jar",
+      "lz4-java-1.8.0.jar",
+      "netty-buffer-4.1.97.Final.jar",
+      "netty-codec-4.1.97.Final.jar",
+      "netty-common-4.1.97.Final.jar",
+      "netty-handler-4.1.97.Final.jar",
+      "netty-resolver-4.1.97.Final.jar",
+      "netty-transport-4.1.97.Final.jar",
+      "netty-transport-classes-epoll-4.1.97.Final.jar",
+      "netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar",
+      "netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar",
+      "netty-transport-native-unix-common-4.1.97.Final.jar",
+      "oshi-core-6.4.10.jar",
+      "slf4j-api-2.0.9.jar"
+    ],
+    "arguments": [
+      "--identity",
+      "or stdin JSONL"
+    ],
+    "removedEnvironment": [
+      "CLASSPATH",
+      "JAVA_TOOL_OPTIONS",
+      "JDK_JAVA_OPTIONS",
+      "_JAVA_OPTIONS"
+    ]
+  },
+  "ports": {
+    "uuid": "reflection kg.f = UUIDUtil.LENIENT_CODEC; parse(JsonOps.INSTANCE/NbtOps.INSTANCE,input)",
+    "snbt": "reflection TagParser.readValue (uz.d) on StringReader; complete input required",
+    "wire": "reflection NbtIo.readAnyTag (uo.b) with NbtAccounter.unlimitedHeap",
+    "converted": "JsonOps.INSTANCE.convertTo(NbtOps.INSTANCE,input)",
+    "alternative": "Codec.withAlternative(controlled original codecs).parse(JavaOps.INSTANCE,1)"
+  },
+  "observation": {
+    "value": "actual UUID.toString and decimal signed most/least bits",
+    "partial": "actual error message, hasPartial and decoded partial UUID or controlled Integer",
+    "trace": "Tracked Number.intValue visits or original child codec invocations",
+    "hardException": "actual Java class/message and phase input/decode/result"
+  },
+  "scope": {
+    "caseCount": 271,
+    "statuses": {
+      "dataError": 178,
+      "success": 59,
+      "hardException": 34
+    },
+    "byMode": {
+      "json": 156,
+      "tracked": 18,
+      "snbt": 48,
+      "converted": 4,
+      "wire": 29,
+      "alternative": 16
+    },
+    "hardExceptionPhases": {
+      "decode": 27,
+      "input": 7
+    },
+    "partialCases": 43,
+    "serverStarted": false,
+    "styleDecoded": false,
+    "componentDecoded": false,
+    "encodingObserved": false
+  }
+}

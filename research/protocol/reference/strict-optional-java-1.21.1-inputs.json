@@ -1,0 +1,466 @@
+[
+  {
+    "name": "field.success",
+    "mode": "field",
+    "inner": "success"
+  },
+  {
+    "name": "field.noPartial",
+    "mode": "field",
+    "inner": "noPartial"
+  },
+  {
+    "name": "field.partial",
+    "mode": "field",
+    "inner": "partial"
+  },
+  {
+    "name": "field.hard",
+    "mode": "field",
+    "inner": "hard"
+  },
+  {
+    "name": "field.null",
+    "mode": "field",
+    "inner": "null"
+  },
+  {
+    "name": "field.partialNull",
+    "mode": "field",
+    "inner": "partialNull"
+  },
+  {
+    "name": "field.missingHardInner",
+    "mode": "field",
+    "inner": "hard",
+    "missing": true
+  },
+  {
+    "name": "record.success",
+    "mode": "record",
+    "inner": "success"
+  },
+  {
+    "name": "record.noPartial",
+    "mode": "record",
+    "inner": "noPartial"
+  },
+  {
+    "name": "record.partial",
+    "mode": "record",
+    "inner": "partial"
+  },
+  {
+    "name": "record.hard",
+    "mode": "record",
+    "inner": "hard"
+  },
+  {
+    "name": "record.null",
+    "mode": "record",
+    "inner": "null"
+  },
+  {
+    "name": "record.missingHardInner",
+    "mode": "record",
+    "inner": "hard",
+    "missing": true
+  },
+  {
+    "name": "record.partialNextHard",
+    "mode": "record",
+    "inner": "partial",
+    "next": "hard"
+  },
+  {
+    "name": "record.noPartialNextNoPartial",
+    "mode": "record",
+    "inner": "noPartial",
+    "next": "noPartial"
+  },
+  {
+    "name": "record.partialNextPartial",
+    "mode": "record",
+    "inner": "partial",
+    "next": "partial"
+  },
+  {
+    "name": "record.noPartialConstructorHard",
+    "mode": "record",
+    "inner": "noPartial",
+    "constructorHard": true
+  },
+  {
+    "name": "record.partialConstructorHard",
+    "mode": "record",
+    "inner": "partial",
+    "constructorHard": true
+  },
+  {
+    "name": "lenient.field.success",
+    "mode": "field",
+    "inner": "success",
+    "variant": "lenient"
+  },
+  {
+    "name": "lenient.field.noPartial",
+    "mode": "field",
+    "inner": "noPartial",
+    "variant": "lenient"
+  },
+  {
+    "name": "lenient.field.partial",
+    "mode": "field",
+    "inner": "partial",
+    "variant": "lenient"
+  },
+  {
+    "name": "lenient.field.hard",
+    "mode": "field",
+    "inner": "hard",
+    "variant": "lenient"
+  },
+  {
+    "name": "lenient.field.null",
+    "mode": "field",
+    "inner": "null",
+    "variant": "lenient"
+  },
+  {
+    "name": "lenient.field.partialNull",
+    "mode": "field",
+    "inner": "partialNull",
+    "variant": "lenient"
+  },
+  {
+    "name": "lenient.field.missingHard",
+    "mode": "field",
+    "inner": "hard",
+    "variant": "lenient",
+    "missing": true
+  },
+  {
+    "name": "strictDefault.field.success",
+    "mode": "field",
+    "inner": "success",
+    "variant": "strictDefault"
+  },
+  {
+    "name": "strictDefault.field.noPartial",
+    "mode": "field",
+    "inner": "noPartial",
+    "variant": "strictDefault"
+  },
+  {
+    "name": "strictDefault.field.partial",
+    "mode": "field",
+    "inner": "partial",
+    "variant": "strictDefault"
+  },
+  {
+    "name": "strictDefault.field.hard",
+    "mode": "field",
+    "inner": "hard",
+    "variant": "strictDefault"
+  },
+  {
+    "name": "strictDefault.field.null",
+    "mode": "field",
+    "inner": "null",
+    "variant": "strictDefault"
+  },
+  {
+    "name": "strictDefault.field.partialNull",
+    "mode": "field",
+    "inner": "partialNull",
+    "variant": "strictDefault"
+  },
+  {
+    "name": "strictDefault.field.missingHard",
+    "mode": "field",
+    "inner": "hard",
+    "variant": "strictDefault",
+    "missing": true
+  },
+  {
+    "name": "lenientDefault.field.success",
+    "mode": "field",
+    "inner": "success",
+    "variant": "lenientDefault"
+  },
+  {
+    "name": "lenientDefault.field.noPartial",
+    "mode": "field",
+    "inner": "noPartial",
+    "variant": "lenientDefault"
+  },
+  {
+    "name": "lenientDefault.field.partial",
+    "mode": "field",
+    "inner": "partial",
+    "variant": "lenientDefault"
+  },
+  {
+    "name": "lenientDefault.field.hard",
+    "mode": "field",
+    "inner": "hard",
+    "variant": "lenientDefault"
+  },
+  {
+    "name": "lenientDefault.field.null",
+    "mode": "field",
+    "inner": "null",
+    "variant": "lenientDefault"
+  },
+  {
+    "name": "lenientDefault.field.partialNull",
+    "mode": "field",
+    "inner": "partialNull",
+    "variant": "lenientDefault"
+  },
+  {
+    "name": "lenientDefault.field.missingHard",
+    "mode": "field",
+    "inner": "hard",
+    "variant": "lenientDefault",
+    "missing": true
+  },
+  {
+    "name": "strictDefault.defaultNull.success",
+    "mode": "field",
+    "inner": "success",
+    "variant": "strictDefault",
+    "defaultNull": true
+  },
+  {
+    "name": "strictDefault.defaultNull.noPartial",
+    "mode": "field",
+    "inner": "noPartial",
+    "variant": "strictDefault",
+    "defaultNull": true
+  },
+  {
+    "name": "strictDefault.defaultNull.partial",
+    "mode": "field",
+    "inner": "partial",
+    "variant": "strictDefault",
+    "defaultNull": true
+  },
+  {
+    "name": "strictDefault.defaultNull.missingHardInner",
+    "mode": "field",
+    "inner": "hard",
+    "variant": "strictDefault",
+    "defaultNull": true,
+    "missing": true
+  },
+  {
+    "name": "strict.explicitNull",
+    "mode": "field",
+    "inner": "hard",
+    "variant": "strict",
+    "explicitNull": true
+  },
+  {
+    "name": "strictDefault.explicitNull",
+    "mode": "field",
+    "inner": "hard",
+    "variant": "strictDefault",
+    "explicitNull": true
+  },
+  {
+    "name": "lenient.explicitNull",
+    "mode": "field",
+    "inner": "hard",
+    "variant": "lenient",
+    "explicitNull": true
+  },
+  {
+    "name": "strictDefault.record.success",
+    "mode": "record",
+    "inner": "success",
+    "variant": "strictDefault"
+  },
+  {
+    "name": "strictDefault.record.noPartial",
+    "mode": "record",
+    "inner": "noPartial",
+    "variant": "strictDefault"
+  },
+  {
+    "name": "strictDefault.record.partial",
+    "mode": "record",
+    "inner": "partial",
+    "variant": "strictDefault"
+  },
+  {
+    "name": "strictDefault.record.next.noPartial",
+    "mode": "record",
+    "inner": "noPartial",
+    "variant": "strictDefault",
+    "next": "noPartial"
+  },
+  {
+    "name": "strictDefault.record.next.partial",
+    "mode": "record",
+    "inner": "noPartial",
+    "variant": "strictDefault",
+    "next": "partial"
+  },
+  {
+    "name": "strictDefault.record.next.hard",
+    "mode": "record",
+    "inner": "noPartial",
+    "variant": "strictDefault",
+    "next": "hard"
+  },
+  {
+    "name": "strictDefault.record.constructorHard",
+    "mode": "record",
+    "inner": "noPartial",
+    "variant": "strictDefault",
+    "constructorHard": true
+  },
+  {
+    "name": "lenientDefault.record.noPartial",
+    "mode": "record",
+    "inner": "noPartial",
+    "variant": "lenientDefault"
+  },
+  {
+    "name": "lenientDefault.record.partial",
+    "mode": "record",
+    "inner": "partial",
+    "variant": "lenientDefault"
+  },
+  {
+    "name": "requiredRecord.partial.next.success",
+    "mode": "requiredRecord",
+    "inner": "partial",
+    "next": "success"
+  },
+  {
+    "name": "requiredRecord.partial.next.noPartial",
+    "mode": "requiredRecord",
+    "inner": "partial",
+    "next": "noPartial"
+  },
+  {
+    "name": "requiredRecord.partial.next.partial",
+    "mode": "requiredRecord",
+    "inner": "partial",
+    "next": "partial"
+  },
+  {
+    "name": "requiredRecord.partial.next.hard",
+    "mode": "requiredRecord",
+    "inner": "partial",
+    "next": "hard"
+  },
+  {
+    "name": "requiredRecord.partial.next.null",
+    "mode": "requiredRecord",
+    "inner": "partial",
+    "next": "null"
+  },
+  {
+    "name": "requiredRecord.noPartial.missingNext",
+    "mode": "requiredRecord",
+    "inner": "noPartial",
+    "missingNext": true
+  },
+  {
+    "name": "requiredRecord.missingInner",
+    "mode": "requiredRecord",
+    "inner": "hard",
+    "missing": true
+  },
+  {
+    "name": "requiredRecord.noPartial.constructorHard",
+    "mode": "requiredRecord",
+    "inner": "noPartial",
+    "constructorHard": true
+  },
+  {
+    "name": "tripleRecord.noPartial.next.success",
+    "mode": "tripleRecord",
+    "inner": "noPartial",
+    "next": "success",
+    "last": "partial"
+  },
+  {
+    "name": "tripleRecord.noPartial.next.noPartial",
+    "mode": "tripleRecord",
+    "inner": "noPartial",
+    "next": "noPartial",
+    "last": "partial"
+  },
+  {
+    "name": "tripleRecord.noPartial.next.partial",
+    "mode": "tripleRecord",
+    "inner": "noPartial",
+    "next": "partial",
+    "last": "partial"
+  },
+  {
+    "name": "tripleRecord.noPartial.next.hard",
+    "mode": "tripleRecord",
+    "inner": "noPartial",
+    "next": "hard",
+    "last": "partial"
+  },
+  {
+    "name": "tripleRecord.missingNext",
+    "mode": "tripleRecord",
+    "inner": "partial",
+    "missingNext": true,
+    "last": "success"
+  },
+  {
+    "name": "tripleRecord.lastHard",
+    "mode": "tripleRecord",
+    "inner": "noPartial",
+    "next": "noPartial",
+    "last": "hard"
+  },
+  {
+    "name": "tripleRecord.lastMissing",
+    "mode": "tripleRecord",
+    "inner": "partial",
+    "next": "partial",
+    "missingLast": true
+  },
+  {
+    "name": "record.constructorNull.success",
+    "mode": "record",
+    "inner": "success",
+    "constructorNull": true
+  },
+  {
+    "name": "record.constructorNull.noPartial",
+    "mode": "record",
+    "inner": "noPartial",
+    "constructorNull": true
+  },
+  {
+    "name": "lenient.record.success",
+    "mode": "record",
+    "inner": "success",
+    "variant": "lenient",
+    "next": "noPartial"
+  },
+  {
+    "name": "lenient.record.noPartial",
+    "mode": "record",
+    "inner": "noPartial",
+    "variant": "lenient",
+    "next": "noPartial"
+  },
+  {
+    "name": "lenient.record.partial",
+    "mode": "record",
+    "inner": "partial",
+    "variant": "lenient",
+    "next": "noPartial"
+  }
+]

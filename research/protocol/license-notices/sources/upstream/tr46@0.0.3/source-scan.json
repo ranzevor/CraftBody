@@ -1,0 +1,26 @@
+[
+  {
+    "path": "index.js",
+    "bytes": 7567,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  },
+  {
+    "path": "scripts/generateMappingTable.js",
+    "bytes": 1231,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": true
+  },
+  {
+    "path": "scripts/getLatestUnicodeTests.js",
+    "bytes": 292,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": true
+  },
+  {
+    "path": "test/unicode.js",
+    "bytes": 2221,
+    "hasLicenseDeclaration": false,
+    "hasDataSource": false
+  }
+]

@@ -1,0 +1,2390 @@
+[
+  {
+    "name": "color.string.00.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"black\""
+  },
+  {
+    "name": "color.string.00.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"black\""
+  },
+  {
+    "name": "color.string.01.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"dark_blue\""
+  },
+  {
+    "name": "color.string.01.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"dark_blue\""
+  },
+  {
+    "name": "color.string.02.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"dark_green\""
+  },
+  {
+    "name": "color.string.02.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"dark_green\""
+  },
+  {
+    "name": "color.string.03.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"dark_aqua\""
+  },
+  {
+    "name": "color.string.03.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"dark_aqua\""
+  },
+  {
+    "name": "color.string.04.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"dark_red\""
+  },
+  {
+    "name": "color.string.04.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"dark_red\""
+  },
+  {
+    "name": "color.string.05.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"dark_purple\""
+  },
+  {
+    "name": "color.string.05.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"dark_purple\""
+  },
+  {
+    "name": "color.string.06.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"gold\""
+  },
+  {
+    "name": "color.string.06.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"gold\""
+  },
+  {
+    "name": "color.string.07.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"gray\""
+  },
+  {
+    "name": "color.string.07.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"gray\""
+  },
+  {
+    "name": "color.string.08.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"dark_gray\""
+  },
+  {
+    "name": "color.string.08.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"dark_gray\""
+  },
+  {
+    "name": "color.string.09.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"blue\""
+  },
+  {
+    "name": "color.string.09.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"blue\""
+  },
+  {
+    "name": "color.string.10.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"green\""
+  },
+  {
+    "name": "color.string.10.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"green\""
+  },
+  {
+    "name": "color.string.11.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"aqua\""
+  },
+  {
+    "name": "color.string.11.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"aqua\""
+  },
+  {
+    "name": "color.string.12.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"red\""
+  },
+  {
+    "name": "color.string.12.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"red\""
+  },
+  {
+    "name": "color.string.13.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"light_purple\""
+  },
+  {
+    "name": "color.string.13.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"light_purple\""
+  },
+  {
+    "name": "color.string.14.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"yellow\""
+  },
+  {
+    "name": "color.string.14.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"yellow\""
+  },
+  {
+    "name": "color.string.15.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"white\""
+  },
+  {
+    "name": "color.string.15.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"white\""
+  },
+  {
+    "name": "color.string.16.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"reset\""
+  },
+  {
+    "name": "color.string.16.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"reset\""
+  },
+  {
+    "name": "color.string.17.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"bold\""
+  },
+  {
+    "name": "color.string.17.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"bold\""
+  },
+  {
+    "name": "color.string.18.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"italic\""
+  },
+  {
+    "name": "color.string.18.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"italic\""
+  },
+  {
+    "name": "color.string.19.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"underlined\""
+  },
+  {
+    "name": "color.string.19.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"underlined\""
+  },
+  {
+    "name": "color.string.20.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"strikethrough\""
+  },
+  {
+    "name": "color.string.20.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"strikethrough\""
+  },
+  {
+    "name": "color.string.21.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"obfuscated\""
+  },
+  {
+    "name": "color.string.21.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"obfuscated\""
+  },
+  {
+    "name": "color.string.22.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"RED\""
+  },
+  {
+    "name": "color.string.22.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"RED\""
+  },
+  {
+    "name": "color.string.23.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"Dark_Blue\""
+  },
+  {
+    "name": "color.string.23.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"Dark_Blue\""
+  },
+  {
+    "name": "color.string.24.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"\""
+  },
+  {
+    "name": "color.string.24.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"\""
+  },
+  {
+    "name": "color.string.25.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\" red\""
+  },
+  {
+    "name": "color.string.25.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\" red\""
+  },
+  {
+    "name": "color.string.26.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"red \""
+  },
+  {
+    "name": "color.string.26.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"red \""
+  },
+  {
+    "name": "color.string.27.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#\""
+  },
+  {
+    "name": "color.string.27.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#\""
+  },
+  {
+    "name": "color.string.28.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#0\""
+  },
+  {
+    "name": "color.string.28.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#0\""
+  },
+  {
+    "name": "color.string.29.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#f\""
+  },
+  {
+    "name": "color.string.29.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#f\""
+  },
+  {
+    "name": "color.string.30.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#fff\""
+  },
+  {
+    "name": "color.string.30.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#fff\""
+  },
+  {
+    "name": "color.string.31.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#abcdef\""
+  },
+  {
+    "name": "color.string.31.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#abcdef\""
+  },
+  {
+    "name": "color.string.32.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#ABCDEF\""
+  },
+  {
+    "name": "color.string.32.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#ABCDEF\""
+  },
+  {
+    "name": "color.string.33.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#1234567\""
+  },
+  {
+    "name": "color.string.33.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#1234567\""
+  },
+  {
+    "name": "color.string.34.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#12345678\""
+  },
+  {
+    "name": "color.string.34.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#12345678\""
+  },
+  {
+    "name": "color.string.35.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#7fffffff\""
+  },
+  {
+    "name": "color.string.35.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#7fffffff\""
+  },
+  {
+    "name": "color.string.36.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#80000000\""
+  },
+  {
+    "name": "color.string.36.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#80000000\""
+  },
+  {
+    "name": "color.string.37.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#ffffffff\""
+  },
+  {
+    "name": "color.string.37.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#ffffffff\""
+  },
+  {
+    "name": "color.string.38.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#100000000\""
+  },
+  {
+    "name": "color.string.38.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#100000000\""
+  },
+  {
+    "name": "color.string.39.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#000000000000000000001\""
+  },
+  {
+    "name": "color.string.39.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#000000000000000000001\""
+  },
+  {
+    "name": "color.string.40.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#+1\""
+  },
+  {
+    "name": "color.string.40.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#+1\""
+  },
+  {
+    "name": "color.string.41.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#-1\""
+  },
+  {
+    "name": "color.string.41.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#-1\""
+  },
+  {
+    "name": "color.string.42.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#-0001\""
+  },
+  {
+    "name": "color.string.42.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#-0001\""
+  },
+  {
+    "name": "color.string.43.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#+7fffffff\""
+  },
+  {
+    "name": "color.string.43.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#+7fffffff\""
+  },
+  {
+    "name": "color.string.44.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#-80000000\""
+  },
+  {
+    "name": "color.string.44.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#-80000000\""
+  },
+  {
+    "name": "color.string.45.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#-80000001\""
+  },
+  {
+    "name": "color.string.45.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#-80000001\""
+  },
+  {
+    "name": "color.string.46.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#ff_ff\""
+  },
+  {
+    "name": "color.string.46.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#ff_ff\""
+  },
+  {
+    "name": "color.string.47.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"# 1\""
+  },
+  {
+    "name": "color.string.47.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"# 1\""
+  },
+  {
+    "name": "color.string.48.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#0x1\""
+  },
+  {
+    "name": "color.string.48.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#0x1\""
+  },
+  {
+    "name": "color.string.49.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#１２３ＡＢＣ\""
+  },
+  {
+    "name": "color.string.49.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#１２３ＡＢＣ\""
+  },
+  {
+    "name": "color.string.50.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#١٢٣\""
+  },
+  {
+    "name": "color.string.50.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#١٢٣\""
+  },
+  {
+    "name": "color.string.51.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#𝟙\""
+  },
+  {
+    "name": "color.string.51.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#𝟙\""
+  },
+  {
+    "name": "color.string.52.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#ab\\ud800\""
+  },
+  {
+    "name": "color.string.52.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#ab\ud800\""
+  },
+  {
+    "name": "color.string.53.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#\\udc00\""
+  },
+  {
+    "name": "color.string.53.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#\udc00\""
+  },
+  {
+    "name": "color.string.54.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"#\\u0000\""
+  },
+  {
+    "name": "color.string.54.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"#\u0000\""
+  },
+  {
+    "name": "color.string.55.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"＃123456\""
+  },
+  {
+    "name": "color.string.55.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"＃123456\""
+  },
+  {
+    "name": "color.string.56.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"transparent\""
+  },
+  {
+    "name": "color.string.56.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"transparent\""
+  },
+  {
+    "name": "color.string.57.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"none\""
+  },
+  {
+    "name": "color.string.57.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"none\""
+  },
+  {
+    "name": "color.string.58.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "\"-1\""
+  },
+  {
+    "name": "color.string.58.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "\"-1\""
+  },
+  {
+    "name": "color.wrongType.0.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "null"
+  },
+  {
+    "name": "color.wrongType.1.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "false"
+  },
+  {
+    "name": "color.wrongType.2.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "true"
+  },
+  {
+    "name": "color.wrongType.3.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "0"
+  },
+  {
+    "name": "color.wrongType.4.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "-1"
+  },
+  {
+    "name": "color.wrongType.5.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "123456"
+  },
+  {
+    "name": "color.wrongType.6.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "1.5"
+  },
+  {
+    "name": "color.wrongType.7.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "2147483648"
+  },
+  {
+    "name": "color.wrongType.8.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "[]"
+  },
+  {
+    "name": "color.wrongType.9.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "{}"
+  },
+  {
+    "name": "color.wrongType.10.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "[\"red\"]"
+  },
+  {
+    "name": "color.wrongType.11.json",
+    "kind": "color",
+    "mode": "json",
+    "input": "{\"color\":\"red\"}"
+  },
+  {
+    "name": "color.wrongType.0.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "0b"
+  },
+  {
+    "name": "color.wrongType.1.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "1b"
+  },
+  {
+    "name": "color.wrongType.2.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "127b"
+  },
+  {
+    "name": "color.wrongType.3.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "0s"
+  },
+  {
+    "name": "color.wrongType.4.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "1s"
+  },
+  {
+    "name": "color.wrongType.5.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "1"
+  },
+  {
+    "name": "color.wrongType.6.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "-1"
+  },
+  {
+    "name": "color.wrongType.7.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "2147483647"
+  },
+  {
+    "name": "color.wrongType.8.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "1L"
+  },
+  {
+    "name": "color.wrongType.9.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "9223372036854775807L"
+  },
+  {
+    "name": "color.wrongType.10.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "1f"
+  },
+  {
+    "name": "color.wrongType.11.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "1d"
+  },
+  {
+    "name": "color.wrongType.12.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "[]"
+  },
+  {
+    "name": "color.wrongType.13.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "[B;1b]"
+  },
+  {
+    "name": "color.wrongType.14.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "[I;1]"
+  },
+  {
+    "name": "color.wrongType.15.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "[L;1L]"
+  },
+  {
+    "name": "color.wrongType.16.nbt",
+    "kind": "color",
+    "mode": "nbt",
+    "input": "{}"
+  },
+  {
+    "name": "color.string.0.wire",
+    "kind": "color",
+    "mode": "wire",
+    "input": "080003726564"
+  },
+  {
+    "name": "color.string.1.wire",
+    "kind": "color",
+    "mode": "wire",
+    "input": "080003232d31"
+  },
+  {
+    "name": "color.string.2.wire",
+    "kind": "color",
+    "mode": "wire",
+    "input": "08001323efbc91efbc92efbc93efbca1efbca2efbca3"
+  },
+  {
+    "name": "color.string.3.wire",
+    "kind": "color",
+    "mode": "wire",
+    "input": "08000723d9a1d9a2d9a3"
+  },
+  {
+    "name": "color.string.4.wire",
+    "kind": "color",
+    "mode": "wire",
+    "input": "08000423eda080"
+  },
+  {
+    "name": "color.string.5.wire",
+    "kind": "color",
+    "mode": "wire",
+    "input": "08000423edb080"
+  },
+  {
+    "name": "color.string.6.wire",
+    "kind": "color",
+    "mode": "wire",
+    "input": "08000323c080"
+  },
+  {
+    "name": "color.wrongWidth.1.wire",
+    "kind": "color",
+    "mode": "wire",
+    "input": "0101"
+  },
+  {
+    "name": "color.wrongWidth.2.wire",
+    "kind": "color",
+    "mode": "wire",
+    "input": "020001"
+  },
+  {
+    "name": "color.wrongWidth.3.wire",
+    "kind": "color",
+    "mode": "wire",
+    "input": "0300000001"
+  },
+  {
+    "name": "color.wrongWidth.4.wire",
+    "kind": "color",
+    "mode": "wire",
+    "input": "040000000000000001"
+  },
+  {
+    "name": "color.wrongWidth.5.wire",
+    "kind": "color",
+    "mode": "wire",
+    "input": "053f800000"
+  },
+  {
+    "name": "color.wrongWidth.6.wire",
+    "kind": "color",
+    "mode": "wire",
+    "input": "063ff0000000000000"
+  },
+  {
+    "name": "color.rgb.-2147483648.direct",
+    "kind": "color",
+    "mode": "direct",
+    "input": "-2147483648"
+  },
+  {
+    "name": "color.rgb.-1.direct",
+    "kind": "color",
+    "mode": "direct",
+    "input": "-1"
+  },
+  {
+    "name": "color.rgb.0.direct",
+    "kind": "color",
+    "mode": "direct",
+    "input": "0"
+  },
+  {
+    "name": "color.rgb.11259375.direct",
+    "kind": "color",
+    "mode": "direct",
+    "input": "11259375"
+  },
+  {
+    "name": "color.rgb.2147483647.direct",
+    "kind": "color",
+    "mode": "direct",
+    "input": "2147483647"
+  },
+  {
+    "name": "click.action.open_url.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"open_url\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.action.open_url.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"open_url\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.action.open_file.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"open_file\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.action.open_file.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"open_file\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.action.run_command.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.action.run_command.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.action.suggest_command.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"suggest_command\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.action.suggest_command.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"suggest_command\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.action.change_page.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"change_page\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.action.change_page.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"change_page\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.action.copy_to_clipboard.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"copy_to_clipboard\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.action.copy_to_clipboard.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"copy_to_clipboard\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.unknownAction.0.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"OPEN_URL\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.unknownAction.0.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"OPEN_URL\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.unknownAction.1.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.unknownAction.1.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.unknownAction.2.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run-command\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.unknownAction.2.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run-command\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.unknownAction.3.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"unknown\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.unknownAction.3.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"unknown\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.unknownAction.4.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.unknownAction.4.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.unknownAction.5.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"minecraft:run_command\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.unknownAction.5.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"minecraft:run_command\",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.unknownAction.6.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"open_url \",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.unknownAction.6.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"open_url \",\"value\":\"payload\"}"
+  },
+  {
+    "name": "click.value.0.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":\"\"}"
+  },
+  {
+    "name": "click.value.0.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\",\"value\":\"\"}"
+  },
+  {
+    "name": "click.value.1.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":\"https://example.invalid/path\"}"
+  },
+  {
+    "name": "click.value.1.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\",\"value\":\"https://example.invalid/path\"}"
+  },
+  {
+    "name": "click.value.2.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":\"javascript:placeholder\"}"
+  },
+  {
+    "name": "click.value.2.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\",\"value\":\"javascript:placeholder\"}"
+  },
+  {
+    "name": "click.value.3.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"change_page\",\"value\":\"file:///placeholder\"}"
+  },
+  {
+    "name": "click.value.3.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"change_page\",\"value\":\"file:///placeholder\"}"
+  },
+  {
+    "name": "click.value.4.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":\"/say placeholder\"}"
+  },
+  {
+    "name": "click.value.4.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\",\"value\":\"/say placeholder\"}"
+  },
+  {
+    "name": "click.value.5.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":\"not_a_command\"}"
+  },
+  {
+    "name": "click.value.5.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\",\"value\":\"not_a_command\"}"
+  },
+  {
+    "name": "click.value.6.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":\"-1\"}"
+  },
+  {
+    "name": "click.value.6.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\",\"value\":\"-1\"}"
+  },
+  {
+    "name": "click.value.7.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":\"0\"}"
+  },
+  {
+    "name": "click.value.7.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\",\"value\":\"0\"}"
+  },
+  {
+    "name": "click.value.8.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":\"2147483648\"}"
+  },
+  {
+    "name": "click.value.8.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\",\"value\":\"2147483648\"}"
+  },
+  {
+    "name": "click.value.9.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":\"\\ud800x\\udc00\"}"
+  },
+  {
+    "name": "click.value.9.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\",\"value\":\"\ud800x\udc00\"}"
+  },
+  {
+    "name": "click.value.10.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":\"🚀\\u0000line\\nnext\"}"
+  },
+  {
+    "name": "click.value.10.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\",\"value\":\"🚀\u0000line\nnext\"}"
+  },
+  {
+    "name": "click.shape.0.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{}"
+  },
+  {
+    "name": "click.shape.0.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{}"
+  },
+  {
+    "name": "click.shape.1.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"value\":\"x\"}"
+  },
+  {
+    "name": "click.shape.1.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"value\":\"x\"}"
+  },
+  {
+    "name": "click.shape.2.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\"}"
+  },
+  {
+    "name": "click.shape.2.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\"}"
+  },
+  {
+    "name": "click.shape.3.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":0}"
+  },
+  {
+    "name": "click.shape.3.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\",\"value\":0}"
+  },
+  {
+    "name": "click.shape.4.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":false}"
+  },
+  {
+    "name": "click.shape.4.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\",\"value\":0b}"
+  },
+  {
+    "name": "click.shape.5.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":[]}"
+  },
+  {
+    "name": "click.shape.5.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\",\"value\":[]}"
+  },
+  {
+    "name": "click.shape.6.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":{}}"
+  },
+  {
+    "name": "click.shape.6.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\",\"value\":{}}"
+  },
+  {
+    "name": "click.shape.7.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":1,\"value\":\"x\"}"
+  },
+  {
+    "name": "click.shape.7.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":1,\"value\":\"x\"}"
+  },
+  {
+    "name": "click.shape.8.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":false,\"value\":\"x\"}"
+  },
+  {
+    "name": "click.shape.8.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":0b,\"value\":\"x\"}"
+  },
+  {
+    "name": "click.shape.9.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":[],\"value\":\"x\"}"
+  },
+  {
+    "name": "click.shape.9.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":[],\"value\":\"x\"}"
+  },
+  {
+    "name": "click.shape.10.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":{},\"value\":\"x\"}"
+  },
+  {
+    "name": "click.shape.10.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":{},\"value\":\"x\"}"
+  },
+  {
+    "name": "click.shape.11.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":\"x\",\"unknown\":{\"a\":1}}"
+  },
+  {
+    "name": "click.shape.11.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\",\"value\":\"x\",\"unknown\":{\"a\":1}}"
+  },
+  {
+    "name": "click.shape.12.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":\"x\",\"type\":\"open_file\"}"
+  },
+  {
+    "name": "click.shape.12.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\",\"value\":\"x\",\"type\":\"open_file\"}"
+  },
+  {
+    "name": "click.shape.13.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":\"\",\"unknown\":true}"
+  },
+  {
+    "name": "click.shape.13.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{\"action\":\"run_command\",\"value\":\"\",\"unknown\":1b}"
+  },
+  {
+    "name": "click.nullOrRoot.0.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "null"
+  },
+  {
+    "name": "click.nullOrRoot.1.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "false"
+  },
+  {
+    "name": "click.nullOrRoot.2.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "0"
+  },
+  {
+    "name": "click.nullOrRoot.3.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "\"run_command\""
+  },
+  {
+    "name": "click.nullOrRoot.4.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "[]"
+  },
+  {
+    "name": "click.nullOrRoot.5.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":null,\"value\":\"x\"}"
+  },
+  {
+    "name": "click.nullOrRoot.6.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":null}"
+  },
+  {
+    "name": "click.nullOrRoot.7.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":null,\"value\":null}"
+  },
+  {
+    "name": "click.nullOrRoot.8.json",
+    "kind": "click",
+    "mode": "json",
+    "input": "{\"action\":\"run_command\",\"value\":\"x\",\"unknown\":null}"
+  },
+  {
+    "name": "click.valueWidth.1.wire",
+    "kind": "click",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b72756e5f636f6d6d616e6401000576616c75650100"
+  },
+  {
+    "name": "click.valueWidth.1.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{action:\"run_command\",value:1b}"
+  },
+  {
+    "name": "click.valueWidth.2.wire",
+    "kind": "click",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b72756e5f636f6d6d616e6402000576616c7565000100"
+  },
+  {
+    "name": "click.valueWidth.2.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{action:\"run_command\",value:1s}"
+  },
+  {
+    "name": "click.valueWidth.3.wire",
+    "kind": "click",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b72756e5f636f6d6d616e6403000576616c75650000000100"
+  },
+  {
+    "name": "click.valueWidth.3.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{action:\"run_command\",value:1}"
+  },
+  {
+    "name": "click.valueWidth.4.wire",
+    "kind": "click",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b72756e5f636f6d6d616e6404000576616c7565000000000000000100"
+  },
+  {
+    "name": "click.valueWidth.4.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{action:\"run_command\",value:1L}"
+  },
+  {
+    "name": "click.valueWidth.5.wire",
+    "kind": "click",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b72756e5f636f6d6d616e6405000576616c75653f80000000"
+  },
+  {
+    "name": "click.valueWidth.5.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{action:\"run_command\",value:1f}"
+  },
+  {
+    "name": "click.valueWidth.6.wire",
+    "kind": "click",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b72756e5f636f6d6d616e6406000576616c75653ff000000000000000"
+  },
+  {
+    "name": "click.valueWidth.6.nbt",
+    "kind": "click",
+    "mode": "nbt",
+    "input": "{action:\"run_command\",value:1d}"
+  },
+  {
+    "name": "click.stringValue.262.wire",
+    "kind": "click",
+    "mode": "wire",
+    "input": "0a080006616374696f6e0011636f70795f746f5f636c6970626f61726408000576616c7565000000"
+  },
+  {
+    "name": "click.stringValue.263.wire",
+    "kind": "click",
+    "mode": "wire",
+    "input": "0a080006616374696f6e0011636f70795f746f5f636c6970626f61726408000576616c75650003eda08000"
+  },
+  {
+    "name": "click.stringValue.264.wire",
+    "kind": "click",
+    "mode": "wire",
+    "input": "0a080006616374696f6e0011636f70795f746f5f636c6970626f61726408000576616c75650003edb08000"
+  },
+  {
+    "name": "click.stringValue.265.wire",
+    "kind": "click",
+    "mode": "wire",
+    "input": "0a080006616374696f6e0011636f70795f746f5f636c6970626f61726408000576616c75650008eda0bdedba80c08000"
+  },
+  {
+    "name": "click.action.open_url.direct",
+    "kind": "click",
+    "mode": "direct",
+    "input": "{\"action\":\"OPEN_URL\",\"value\":\"raw 🚀\\ud800\"}"
+  },
+  {
+    "name": "click.action.open_file.direct",
+    "kind": "click",
+    "mode": "direct",
+    "input": "{\"action\":\"OPEN_FILE\",\"value\":\"raw 🚀\\ud800\"}"
+  },
+  {
+    "name": "click.action.run_command.direct",
+    "kind": "click",
+    "mode": "direct",
+    "input": "{\"action\":\"RUN_COMMAND\",\"value\":\"raw 🚀\\ud800\"}"
+  },
+  {
+    "name": "click.action.suggest_command.direct",
+    "kind": "click",
+    "mode": "direct",
+    "input": "{\"action\":\"SUGGEST_COMMAND\",\"value\":\"raw 🚀\\ud800\"}"
+  },
+  {
+    "name": "click.action.change_page.direct",
+    "kind": "click",
+    "mode": "direct",
+    "input": "{\"action\":\"CHANGE_PAGE\",\"value\":\"raw 🚀\\ud800\"}"
+  },
+  {
+    "name": "click.action.copy_to_clipboard.direct",
+    "kind": "click",
+    "mode": "direct",
+    "input": "{\"action\":\"COPY_TO_CLIPBOARD\",\"value\":\"raw 🚀\\ud800\"}"
+  },
+  {
+    "name": "style.empty.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{}"
+  },
+  {
+    "name": "style.empty.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{}"
+  },
+  {
+    "name": "style.bold.true.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"bold\":true}"
+  },
+  {
+    "name": "style.bold.true.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"bold\":1b}"
+  },
+  {
+    "name": "style.bold.false.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"bold\":false}"
+  },
+  {
+    "name": "style.bold.false.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"bold\":0b}"
+  },
+  {
+    "name": "style.bold.null.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"bold\":null}"
+  },
+  {
+    "name": "style.italic.true.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"italic\":true}"
+  },
+  {
+    "name": "style.italic.true.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"italic\":1b}"
+  },
+  {
+    "name": "style.italic.false.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"italic\":false}"
+  },
+  {
+    "name": "style.italic.false.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"italic\":0b}"
+  },
+  {
+    "name": "style.italic.null.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"italic\":null}"
+  },
+  {
+    "name": "style.underlined.true.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"underlined\":true}"
+  },
+  {
+    "name": "style.underlined.true.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"underlined\":1b}"
+  },
+  {
+    "name": "style.underlined.false.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"underlined\":false}"
+  },
+  {
+    "name": "style.underlined.false.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"underlined\":0b}"
+  },
+  {
+    "name": "style.underlined.null.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"underlined\":null}"
+  },
+  {
+    "name": "style.strikethrough.true.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"strikethrough\":true}"
+  },
+  {
+    "name": "style.strikethrough.true.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"strikethrough\":1b}"
+  },
+  {
+    "name": "style.strikethrough.false.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"strikethrough\":false}"
+  },
+  {
+    "name": "style.strikethrough.false.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"strikethrough\":0b}"
+  },
+  {
+    "name": "style.strikethrough.null.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"strikethrough\":null}"
+  },
+  {
+    "name": "style.obfuscated.true.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"obfuscated\":true}"
+  },
+  {
+    "name": "style.obfuscated.true.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"obfuscated\":1b}"
+  },
+  {
+    "name": "style.obfuscated.false.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"obfuscated\":false}"
+  },
+  {
+    "name": "style.obfuscated.false.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"obfuscated\":0b}"
+  },
+  {
+    "name": "style.obfuscated.null.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"obfuscated\":null}"
+  },
+  {
+    "name": "style.boldWidth.299.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{bold:0b}"
+  },
+  {
+    "name": "style.boldWidth.300.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{bold:1b}"
+  },
+  {
+    "name": "style.boldWidth.301.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{bold:-1b}"
+  },
+  {
+    "name": "style.boldWidth.302.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{bold:2b}"
+  },
+  {
+    "name": "style.boldWidth.303.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{bold:0s}"
+  },
+  {
+    "name": "style.boldWidth.304.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{bold:1s}"
+  },
+  {
+    "name": "style.boldWidth.305.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{bold:1}"
+  },
+  {
+    "name": "style.boldWidth.306.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{bold:1L}"
+  },
+  {
+    "name": "style.boldWidth.307.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{bold:1f}"
+  },
+  {
+    "name": "style.boldWidth.308.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{bold:1d}"
+  },
+  {
+    "name": "style.boldWidth.309.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{bold:\"true\"}"
+  },
+  {
+    "name": "style.boldWidth.310.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{bold:[]}"
+  },
+  {
+    "name": "style.boldWidth.311.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{bold:{}}"
+  },
+  {
+    "name": "style.boldType.312.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"bold\":0}"
+  },
+  {
+    "name": "style.boldType.313.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"bold\":1}"
+  },
+  {
+    "name": "style.boldType.314.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"bold\":-1}"
+  },
+  {
+    "name": "style.boldType.315.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"bold\":2}"
+  },
+  {
+    "name": "style.boldType.316.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"bold\":\"true\"}"
+  },
+  {
+    "name": "style.boldType.317.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"bold\":\"yes\"}"
+  },
+  {
+    "name": "style.boldType.318.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"bold\":{}}"
+  },
+  {
+    "name": "style.boldType.319.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"bold\":[]}"
+  },
+  {
+    "name": "style.color.320.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"color\":\"red\"}"
+  },
+  {
+    "name": "style.color.320.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"color\":\"red\"}"
+  },
+  {
+    "name": "style.color.322.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"color\":\"#-1\"}"
+  },
+  {
+    "name": "style.color.322.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"color\":\"#-1\"}"
+  },
+  {
+    "name": "style.color.324.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"color\":\"#7fffffff\"}"
+  },
+  {
+    "name": "style.color.324.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"color\":\"#7fffffff\"}"
+  },
+  {
+    "name": "style.color.326.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"color\":\"#１２３ＡＢＣ\"}"
+  },
+  {
+    "name": "style.color.326.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"color\":\"#１２３ＡＢＣ\"}"
+  },
+  {
+    "name": "style.color.328.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"color\":\"reset\"}"
+  },
+  {
+    "name": "style.color.328.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"color\":\"reset\"}"
+  },
+  {
+    "name": "style.color.330.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"color\":\"bad\"}"
+  },
+  {
+    "name": "style.color.330.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"color\":\"bad\"}"
+  },
+  {
+    "name": "style.color.332.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"color\":\"\"}"
+  },
+  {
+    "name": "style.color.332.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"color\":\"\"}"
+  },
+  {
+    "name": "style.colorType.334.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"color\":null}"
+  },
+  {
+    "name": "style.colorType.335.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"color\":false}"
+  },
+  {
+    "name": "style.colorType.336.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"color\":1}"
+  },
+  {
+    "name": "style.colorType.337.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"color\":{}}"
+  },
+  {
+    "name": "style.colorType.338.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"color\":[]}"
+  },
+  {
+    "name": "style.click.run_command.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"clickEvent\":{\"action\":\"run_command\",\"value\":\"\"}}"
+  },
+  {
+    "name": "style.click.run_command.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"clickEvent\":{\"action\":\"run_command\",\"value\":\"\"}}"
+  },
+  {
+    "name": "style.click.open_file.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"clickEvent\":{\"action\":\"open_file\",\"value\":\"\"}}"
+  },
+  {
+    "name": "style.click.open_file.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"clickEvent\":{\"action\":\"open_file\",\"value\":\"\"}}"
+  },
+  {
+    "name": "style.click.change_page.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"clickEvent\":{\"action\":\"change_page\",\"value\":\"\"}}"
+  },
+  {
+    "name": "style.click.change_page.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"clickEvent\":{\"action\":\"change_page\",\"value\":\"\"}}"
+  },
+  {
+    "name": "style.click.unknown.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"clickEvent\":{\"action\":\"unknown\",\"value\":\"\"}}"
+  },
+  {
+    "name": "style.click.unknown.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"clickEvent\":{\"action\":\"unknown\",\"value\":\"\"}}"
+  },
+  {
+    "name": "style.clickType.347.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"clickEvent\":null}"
+  },
+  {
+    "name": "style.clickType.348.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"clickEvent\":false}"
+  },
+  {
+    "name": "style.clickType.349.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"clickEvent\":1}"
+  },
+  {
+    "name": "style.clickType.350.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"clickEvent\":{}}"
+  },
+  {
+    "name": "style.clickType.351.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"clickEvent\":[]}"
+  },
+  {
+    "name": "style.insertion.352.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"insertion\":\"\"}"
+  },
+  {
+    "name": "style.insertion.352.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"insertion\":\"\"}"
+  },
+  {
+    "name": "style.insertion.354.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"insertion\":\"minecraft:default\"}"
+  },
+  {
+    "name": "style.insertion.354.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"insertion\":\"minecraft:default\"}"
+  },
+  {
+    "name": "style.insertion.356.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"insertion\":\"craftbody:font\"}"
+  },
+  {
+    "name": "style.insertion.356.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"insertion\":\"craftbody:font\"}"
+  },
+  {
+    "name": "style.insertion.358.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"insertion\":\"\\ud800\"}"
+  },
+  {
+    "name": "style.insertion.358.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"insertion\":\"\ud800\"}"
+  },
+  {
+    "name": "style.insertion.360.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"insertion\":\"Upper:Bad\"}"
+  },
+  {
+    "name": "style.insertion.360.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"insertion\":\"Upper:Bad\"}"
+  },
+  {
+    "name": "style.font.362.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"font\":\"\"}"
+  },
+  {
+    "name": "style.font.362.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"font\":\"\"}"
+  },
+  {
+    "name": "style.font.364.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"font\":\"minecraft:default\"}"
+  },
+  {
+    "name": "style.font.364.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"font\":\"minecraft:default\"}"
+  },
+  {
+    "name": "style.font.366.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"font\":\"craftbody:font\"}"
+  },
+  {
+    "name": "style.font.366.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"font\":\"craftbody:font\"}"
+  },
+  {
+    "name": "style.font.368.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"font\":\"\\ud800\"}"
+  },
+  {
+    "name": "style.font.368.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"font\":\"\ud800\"}"
+  },
+  {
+    "name": "style.font.370.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"font\":\"Upper:Bad\"}"
+  },
+  {
+    "name": "style.font.370.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"font\":\"Upper:Bad\"}"
+  },
+  {
+    "name": "style.insertion.type.372.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"insertion\":null}"
+  },
+  {
+    "name": "style.insertion.type.373.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"insertion\":false}"
+  },
+  {
+    "name": "style.insertion.type.374.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"insertion\":1}"
+  },
+  {
+    "name": "style.insertion.type.375.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"insertion\":{}}"
+  },
+  {
+    "name": "style.insertion.type.376.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"insertion\":[]}"
+  },
+  {
+    "name": "style.font.type.377.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"font\":null}"
+  },
+  {
+    "name": "style.font.type.378.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"font\":false}"
+  },
+  {
+    "name": "style.font.type.379.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"font\":1}"
+  },
+  {
+    "name": "style.font.type.380.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"font\":{}}"
+  },
+  {
+    "name": "style.font.type.381.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"font\":[]}"
+  },
+  {
+    "name": "style.allFields.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"color\":\"red\",\"bold\":false,\"italic\":true,\"underlined\":false,\"strikethrough\":true,\"obfuscated\":false,\"clickEvent\":{\"action\":\"copy_to_clipboard\",\"value\":\"raw 🚀\\ud800\"},\"insertion\":\"insert\\u0000\",\"font\":\"minecraft:default\",\"unknown\":{\"deep\":[\"ignored\"]}}"
+  },
+  {
+    "name": "style.allFields.nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"color\":\"red\",\"bold\":0b,\"italic\":1b,\"underlined\":0b,\"strikethrough\":1b,\"obfuscated\":0b,\"clickEvent\":{\"action\":\"copy_to_clipboard\",\"value\":\"raw 🚀\ud800\"},\"insertion\":\"insert\u0000\",\"font\":\"minecraft:default\",\"unknown\":{\"deep\":[\"ignored\"]}}"
+  },
+  {
+    "name": "style.nullFields.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"color\":null,\"bold\":null,\"italic\":null,\"underlined\":null,\"strikethrough\":null,\"obfuscated\":null,\"clickEvent\":null,\"hoverEvent\":null,\"insertion\":null,\"font\":null,\"unknown\":null}"
+  },
+  {
+    "name": "style.boldWidth.1.wire",
+    "kind": "style",
+    "mode": "wire",
+    "input": "0a010004626f6c640100"
+  },
+  {
+    "name": "style.boldWidth.2.wire",
+    "kind": "style",
+    "mode": "wire",
+    "input": "0a020004626f6c64000100"
+  },
+  {
+    "name": "style.boldWidth.3.wire",
+    "kind": "style",
+    "mode": "wire",
+    "input": "0a030004626f6c640000000100"
+  },
+  {
+    "name": "style.boldWidth.4.wire",
+    "kind": "style",
+    "mode": "wire",
+    "input": "0a040004626f6c64000000000000000100"
+  },
+  {
+    "name": "style.boldWidth.5.wire",
+    "kind": "style",
+    "mode": "wire",
+    "input": "0a050004626f6c643f80000000"
+  },
+  {
+    "name": "style.boldWidth.6.wire",
+    "kind": "style",
+    "mode": "wire",
+    "input": "0a060004626f6c643ff000000000000000"
+  },
+  {
+    "name": "style.end.wire",
+    "kind": "style",
+    "mode": "wire",
+    "input": "00"
+  },
+  {
+    "name": "style.root.392.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "null"
+  },
+  {
+    "name": "style.root.393.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "0"
+  },
+  {
+    "name": "style.root.394.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "false"
+  },
+  {
+    "name": "style.root.395.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "[]"
+  },
+  {
+    "name": "style.root.396.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "[{}]"
+  },
+  {
+    "name": "style.root.397.json",
+    "kind": "style",
+    "mode": "json",
+    "input": "\"red\""
+  }
+]

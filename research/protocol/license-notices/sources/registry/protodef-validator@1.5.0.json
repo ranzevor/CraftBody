@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "registryUrl": "https://registry.npmjs.org/protodef-validator/1.5.0",
+  "package": {
+    "name": "protodef-validator",
+    "version": "1.5.0",
+    "license": "MIT",
+    "publicEntry": "index.js",
+    "typeEntry": null
+  },
+  "distribution": {
+    "lockPath": "node_modules/protodef-validator",
+    "tarball": "https://registry.npmjs.org/protodef-validator/-/protodef-validator-1.5.0.tgz",
+    "fileCount": 33,
+    "unpackedSize": 73459
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/ProtoDef-io/node-protodef-validator.git"
+  },
+  "dependencies": {
+    "ajv": "^6.5.4"
+  },
+  "peerDependencies": {}
+}

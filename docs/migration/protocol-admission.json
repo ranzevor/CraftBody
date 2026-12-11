@@ -1,0 +1,2946 @@
+{
+  "schemaVersion": 1,
+  "status": "pending",
+  "target": {
+    "edition": "java",
+    "minecraftVersion": "1.21.1",
+    "protocolVersion": 767,
+    "dataVersion": 3955,
+    "initialAuthentication": "offline"
+  },
+  "cleanupPolicy": {
+    "configuration": "../../config/runtime.defaults.json",
+    "workersShutdownTimeoutMs": 10000,
+    "schedulerCleanupTimeoutMs": 10000,
+    "acceptance": "采用运行时解析后的 workers.shutdownTimeoutMs 与 scheduler.cleanupTimeoutMs 分别验证有界关闭和清理。"
+  },
+  "candidates": [
+    {
+      "name": "minecraft-protocol",
+      "version": "1.68.0",
+      "status": "pending",
+      "intendedUse": "公开包体解码候选；编码入口只用于隔离表征",
+      "registry": "https://registry.npmjs.org",
+      "metadataUrl": "https://registry.npmjs.org/minecraft-protocol/1.68.0",
+      "latestTagAtCapture": {
+        "version": "1.68.0",
+        "capturedAt": "2026-10-10T04:38:50.625Z"
+      },
+      "prerelease": false,
+      "declaredLicense": "BSD-3-Clause",
+      "engines": {
+        "node": ">=22"
+      },
+      "publicEntry": "src/index.js",
+      "tarball": {
+        "url": "https://registry.npmjs.org/minecraft-protocol/-/minecraft-protocol-1.68.0.tgz",
+        "integrity": "sha512-atAGg/fhIVqyK6voWvED5QA+4ah65PNwpoDnkHawWhVzQbwFii77KcF6OpsU/Xlbi0o9GpihHiPdORSxXEA+Ug=="
+      },
+      "registrySignature": {
+        "metadataPresent": true,
+        "cryptographicallyVerified": false
+      },
+      "provenanceAttestation": {
+        "url": "https://registry.npmjs.org/-/npm/v1/attestations/minecraft-protocol@1.68.0",
+        "cryptographicallyVerified": false
+      }
+    },
+    {
+      "name": "minecraft-data",
+      "version": "3.117.0",
+      "status": "pending",
+      "intendedUse": "固定版本静态注册数据",
+      "registry": "https://registry.npmjs.org",
+      "metadataUrl": "https://registry.npmjs.org/minecraft-data/3.117.0",
+      "latestTagAtCapture": {
+        "version": "3.117.0",
+        "capturedAt": "2026-10-10T04:38:50.762Z"
+      },
+      "prerelease": false,
+      "declaredLicense": "MIT",
+      "engines": {},
+      "publicEntry": "index.js",
+      "tarball": {
+        "url": "https://registry.npmjs.org/minecraft-data/-/minecraft-data-3.117.0.tgz",
+        "integrity": "sha512-glKv0EEmVwKvJwdNAKAal2P7gi/nijU9rEMp8gJmqYYRVswS6hA0q9566lcGHH07Ocmpqw5bMRbARC25pR13gA=="
+      },
+      "registrySignature": {
+        "metadataPresent": true,
+        "cryptographicallyVerified": false
+      },
+      "provenanceAttestation": {
+        "url": "https://registry.npmjs.org/-/npm/v1/attestations/minecraft-data@3.117.0",
+        "cryptographicallyVerified": false
+      }
+    }
+  ],
+  "closure": {
+    "lockfileVersion": 3,
+    "directDependencies": [
+      {
+        "name": "minecraft-protocol",
+        "version": "1.68.0",
+        "target": "node_modules/minecraft-protocol"
+      },
+      {
+        "name": "minecraft-data",
+        "version": "3.117.0",
+        "target": "node_modules/minecraft-data"
+      }
+    ],
+    "environment": {
+      "node": "22.15.0",
+      "npm": "10.9.2",
+      "platform": "win32",
+      "arch": "x64",
+      "lifecycleScriptsExecuted": false
+    },
+    "packageCount": 76,
+    "uniqueNameVersionCount": 75,
+    "branchMetadata": {
+      "optionalPackages": 0,
+      "optionalDependencyEdges": 0,
+      "osCpuRestrictedPackages": 0
+    },
+    "declaredLicenseClasses": [
+      "Apache-2.0",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "CC0-1.0",
+      "ISC",
+      "MIT"
+    ],
+    "authenticationDependencies": [
+      "prismarine-auth",
+      "prismarine-realms",
+      "yggdrasil"
+    ],
+    "deprecations": [],
+    "packages": [
+      {
+        "path": "node_modules/@azure/msal-common",
+        "name": "@azure/msal-common",
+        "version": "14.16.1",
+        "resolved": "https://registry.npmjs.org/@azure/msal-common/-/msal-common-14.16.1.tgz",
+        "integrity": "sha512-nyxsA6NA4SVKh5YyRpbSXiMr7oQbwark7JU9LMeg6tJYTSPyAGkdx61wPT4gyxZfxlSxMMEyAsWaubBlNyIa1w==",
+        "declaredLicense": "MIT",
+        "engines": {
+          "node": ">=0.8.0"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/@azure/msal-node",
+        "name": "@azure/msal-node",
+        "version": "2.16.3",
+        "resolved": "https://registry.npmjs.org/@azure/msal-node/-/msal-node-2.16.3.tgz",
+        "integrity": "sha512-CO+SE4weOsfJf+C5LM8argzvotrXw252/ZU6SM2Tz63fEblhH1uuVaaO4ISYFuN4Q6BhTo7I3qIdi8ydUQCqhw==",
+        "declaredLicense": "MIT",
+        "engines": {
+          "node": ">=16"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "@azure/msal-common",
+            "requested": "14.16.1",
+            "target": "node_modules/@azure/msal-common",
+            "version": "14.16.1"
+          },
+          {
+            "name": "jsonwebtoken",
+            "requested": "^9.0.0",
+            "target": "node_modules/jsonwebtoken",
+            "version": "9.0.3"
+          },
+          {
+            "name": "uuid",
+            "requested": "^8.3.0",
+            "target": "node_modules/uuid",
+            "version": "11.1.1"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/@types/node",
+        "name": "@types/node",
+        "version": "26.6.5",
+        "resolved": "https://registry.npmjs.org/@types/node/-/node-26.6.5.tgz",
+        "integrity": "sha512-uMzsv9stDdofIZBx4UGh4Z9ZgXnGC9seRDscilBcTHAeOFk67MZg/k9bWVfO+bk4qZmG+l52hRnLwUiH2LnJTg==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "undici-types",
+            "requested": "~8.9.0",
+            "target": "node_modules/undici-types",
+            "version": "8.9.0"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/@types/node-rsa",
+        "name": "@types/node-rsa",
+        "version": "1.1.4",
+        "resolved": "https://registry.npmjs.org/@types/node-rsa/-/node-rsa-1.1.4.tgz",
+        "integrity": "sha512-dB0ECel6JpMnq5ULvpUTunx3yNm8e/dIkv8Zu9p2c8me70xIRUUG3q+qXRwcSf9rN3oqamv4116iHy90dJGRpA==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "@types/node",
+            "requested": "*",
+            "target": "node_modules/@types/node",
+            "version": "26.6.5"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/@types/readable-stream",
+        "name": "@types/readable-stream",
+        "version": "4.0.25",
+        "resolved": "https://registry.npmjs.org/@types/readable-stream/-/readable-stream-4.0.25.tgz",
+        "integrity": "sha512-7GsxL8Wd5X3jh73/qgW7WCnbBvGSdD8U3E4Jiuus3/8I+PN20DtlkJtwFhr/sImXfDDQ2Z03i/9wNiIF3TVSsw==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "@types/node",
+            "requested": "*",
+            "target": "node_modules/@types/node",
+            "version": "26.6.5"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/@xboxreplay/xboxlive-auth",
+        "name": "@xboxreplay/xboxlive-auth",
+        "version": "5.1.0",
+        "resolved": "https://registry.npmjs.org/@xboxreplay/xboxlive-auth/-/xboxlive-auth-5.1.0.tgz",
+        "integrity": "sha512-UngHHsehZbiTjyyNmo8HvdoUDKMID1U9uVfrpFWUK/2UxPuVTKy5n+CzZQ3S488sW5vOhgh0lHqqynT8ouwgvw==",
+        "declaredLicense": "Apache-2.0",
+        "engines": {
+          "node": ">=16.0.0"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/abort-controller",
+        "name": "abort-controller",
+        "version": "3.0.0",
+        "resolved": "https://registry.npmjs.org/abort-controller/-/abort-controller-3.0.0.tgz",
+        "integrity": "sha512-h8lQ8tacZYnR3vNQTgibj+tODHI5/+l06Au2Pcriv/Gmet0eaj4TwWH41sO9wnHDiQsEj19q0drzdWdeAHtweg==",
+        "declaredLicense": "MIT",
+        "engines": {
+          "node": ">=6.5"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "event-target-shim",
+            "requested": "^5.0.0",
+            "target": "node_modules/event-target-shim",
+            "version": "5.0.1"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/aes-js",
+        "name": "aes-js",
+        "version": "3.1.2",
+        "resolved": "https://registry.npmjs.org/aes-js/-/aes-js-3.1.2.tgz",
+        "integrity": "sha512-e5pEa2kBnBOgR4Y/p20pskXI74UEz7de8ZGVo58asOtvSVG5YAbJeELPZxOmt+Bnz3rX753YKhfIn4X4l1PPRQ==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE.txt"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/ajv",
+        "name": "ajv",
+        "version": "6.15.0",
+        "resolved": "https://registry.npmjs.org/ajv/-/ajv-6.15.0.tgz",
+        "integrity": "sha512-fgFx7Hfoq60ytK2c7DhnF8jIvzYgOMxfugjLOSMHjLIPgenqa7S7oaagATUq99mV6IYvN2tRmC0wnTYX6iPbMw==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "fast-deep-equal",
+            "requested": "^3.1.1",
+            "target": "node_modules/fast-deep-equal",
+            "version": "3.1.3"
+          },
+          {
+            "name": "fast-json-stable-stringify",
+            "requested": "^2.0.0",
+            "target": "node_modules/fast-json-stable-stringify",
+            "version": "2.1.0"
+          },
+          {
+            "name": "json-schema-traverse",
+            "requested": "^0.4.1",
+            "target": "node_modules/json-schema-traverse",
+            "version": "0.4.1"
+          },
+          {
+            "name": "uri-js",
+            "requested": "^4.2.2",
+            "target": "node_modules/uri-js",
+            "version": "4.4.1"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/asn1",
+        "name": "asn1",
+        "version": "0.2.3",
+        "resolved": "https://registry.npmjs.org/asn1/-/asn1-0.2.3.tgz",
+        "integrity": "sha512-6i37w/+EhlWlGUJff3T/Q8u1RGmP5wgbiwYnOnbOqvtrPxT63/sYFyP9RcpxtxGymtfA075IvmOnL7ycNOWl3w==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/base64-js",
+        "name": "base64-js",
+        "version": "1.5.1",
+        "resolved": "https://registry.npmjs.org/base64-js/-/base64-js-1.5.1.tgz",
+        "integrity": "sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/buffer",
+        "name": "buffer",
+        "version": "6.0.3",
+        "resolved": "https://registry.npmjs.org/buffer/-/buffer-6.0.3.tgz",
+        "integrity": "sha512-FTiCpNxtwiZZHEZbcbTIcZjERVICn9yq/pDFkTl95/AxzD1naBctN7YO68riM/gLSDY7sdrMby8hofADYuuqOA==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "base64-js",
+            "requested": "^1.3.1",
+            "target": "node_modules/base64-js",
+            "version": "1.5.1"
+          },
+          {
+            "name": "ieee754",
+            "requested": "^1.2.1",
+            "target": "node_modules/ieee754",
+            "version": "1.2.1"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/buffer-equal",
+        "name": "buffer-equal",
+        "version": "1.0.1",
+        "resolved": "https://registry.npmjs.org/buffer-equal/-/buffer-equal-1.0.1.tgz",
+        "integrity": "sha512-QoV3ptgEaQpvVwbXdSO39iqPQTCxSF7A5U99AxbHYqUdCizL/lH2Z0A2y6nbZucxMEOtNyZfG2s6gsVugGpKkg==",
+        "declaredLicense": "MIT",
+        "engines": {
+          "node": ">=0.4"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/buffer-equal-constant-time",
+        "name": "buffer-equal-constant-time",
+        "version": "1.0.1",
+        "resolved": "https://registry.npmjs.org/buffer-equal-constant-time/-/buffer-equal-constant-time-1.0.1.tgz",
+        "integrity": "sha512-zRpUiDwd/xk6ADqPMATG8vc9VPrkck7T07OIx0gnjmJAnHnTVXNQG3vfvWNuiZIkwu9KrKdA1iJKfsfTVxE6NA==",
+        "declaredLicense": "BSD-3-Clause",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE.txt"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/commander",
+        "name": "commander",
+        "version": "2.20.3",
+        "resolved": "https://registry.npmjs.org/commander/-/commander-2.20.3.tgz",
+        "integrity": "sha512-GpVkmM8vF2vQUkj2LvZmD35JxeJOLCwJ9cUkugyk2nuhbv3+mJvpLYYt+0+USMxE+oj+ey/lJEnhZw75x/OMcQ==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/debug",
+        "name": "debug",
+        "version": "4.4.3",
+        "resolved": "https://registry.npmjs.org/debug/-/debug-4.4.3.tgz",
+        "integrity": "sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==",
+        "declaredLicense": "MIT",
+        "engines": {
+          "node": ">=6.0"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "ms",
+            "requested": "^2.1.3",
+            "target": "node_modules/ms",
+            "version": "2.1.3"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/discontinuous-range",
+        "name": "discontinuous-range",
+        "version": "1.0.0",
+        "resolved": "https://registry.npmjs.org/discontinuous-range/-/discontinuous-range-1.0.0.tgz",
+        "integrity": "sha512-c68LpLbO+7kP/b1Hr1qs8/BJ09F5khZGTxqxZuhzxpmwJKOgRFHJWIb9/KmqnqHhLdO55aOxFH/EGBvUQbL/RQ==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/ecdsa-sig-formatter",
+        "name": "ecdsa-sig-formatter",
+        "version": "1.0.11",
+        "resolved": "https://registry.npmjs.org/ecdsa-sig-formatter/-/ecdsa-sig-formatter-1.0.11.tgz",
+        "integrity": "sha512-nagl3RYrbNv6kQkeJIpt6NJZy8twLB/2vtz6yN9Z4vRKHN4/QZJIEbqohALSgwKdnksuY3k5Addp5lg8sVoVcQ==",
+        "declaredLicense": "Apache-2.0",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "safe-buffer",
+            "requested": "^5.0.1",
+            "target": "node_modules/safe-buffer",
+            "version": "5.2.1"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/endian-toggle",
+        "name": "endian-toggle",
+        "version": "0.0.0",
+        "resolved": "https://registry.npmjs.org/endian-toggle/-/endian-toggle-0.0.0.tgz",
+        "integrity": "sha512-ShfqhXeHRE4TmggSlHXG8CMGIcsOsqDw/GcoPcosToE59Rm9e4aXaMhEQf2kPBsBRrKem1bbOAv5gOKnkliMFQ==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/event-target-shim",
+        "name": "event-target-shim",
+        "version": "5.0.1",
+        "resolved": "https://registry.npmjs.org/event-target-shim/-/event-target-shim-5.0.1.tgz",
+        "integrity": "sha512-i/2XbnSz/uxRCU6+NdVJgKWDTM427+MqYbkQzD321DuCQJUqOuJKIA0IM2+W2xtYHdKOmZ4dR6fExsd4SXL+WQ==",
+        "declaredLicense": "MIT",
+        "engines": {
+          "node": ">=6"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/events",
+        "name": "events",
+        "version": "3.3.0",
+        "resolved": "https://registry.npmjs.org/events/-/events-3.3.0.tgz",
+        "integrity": "sha512-mQw+2fkQbALzQ7V0MY0IqdnXNOeTtP4r0lN9z7AAawCXgqea7bDii20AYrIBrFd/Hx0M2Ocz6S111CaFkUcb0Q==",
+        "declaredLicense": "MIT",
+        "engines": {
+          "node": ">=0.8.x"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/fast-deep-equal",
+        "name": "fast-deep-equal",
+        "version": "3.1.3",
+        "resolved": "https://registry.npmjs.org/fast-deep-equal/-/fast-deep-equal-3.1.3.tgz",
+        "integrity": "sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/fast-json-stable-stringify",
+        "name": "fast-json-stable-stringify",
+        "version": "2.1.0",
+        "resolved": "https://registry.npmjs.org/fast-json-stable-stringify/-/fast-json-stable-stringify-2.1.0.tgz",
+        "integrity": "sha512-lhd/wF+Lk98HZoTCtlVraHtfh5XYijIjalXck7saUtuanSDyLMxnHhSXEDJqHxD7msR8D0uCmqlkwjCV8xvwHw==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/ieee754",
+        "name": "ieee754",
+        "version": "1.2.1",
+        "resolved": "https://registry.npmjs.org/ieee754/-/ieee754-1.2.1.tgz",
+        "integrity": "sha512-dcyqhDvX1C46lXZcVqCpK+FtMRQVdIMN6/Df5js2zouUsqG7I6sFxitIC+7KYK29KdXOLHdu9zL4sFnoVQnqaA==",
+        "declaredLicense": "BSD-3-Clause",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/json-schema-traverse",
+        "name": "json-schema-traverse",
+        "version": "0.4.1",
+        "resolved": "https://registry.npmjs.org/json-schema-traverse/-/json-schema-traverse-0.4.1.tgz",
+        "integrity": "sha512-xbbCH5dCYU5T8LcEhhuh7HJ88HXuW3qsI3Y0zOZFKfZEHcpWiHU/Jxzk629Brsab/mMiHQti9wMP+845RPe3Vg==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/jsonwebtoken",
+        "name": "jsonwebtoken",
+        "version": "9.0.3",
+        "resolved": "https://registry.npmjs.org/jsonwebtoken/-/jsonwebtoken-9.0.3.tgz",
+        "integrity": "sha512-MT/xP0CrubFRNLNKvxJ2BYfy53Zkm++5bX9dtuPbqAeQpTVe0MQTFhao8+Cp//EmJp244xt6Drw/GVEGCUj40g==",
+        "declaredLicense": "MIT",
+        "engines": {
+          "npm": ">=6",
+          "node": ">=12"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "jws",
+            "requested": "^4.0.1",
+            "target": "node_modules/jws",
+            "version": "4.0.1"
+          },
+          {
+            "name": "lodash.includes",
+            "requested": "^4.3.0",
+            "target": "node_modules/lodash.includes",
+            "version": "4.3.0"
+          },
+          {
+            "name": "lodash.isboolean",
+            "requested": "^3.0.3",
+            "target": "node_modules/lodash.isboolean",
+            "version": "3.0.3"
+          },
+          {
+            "name": "lodash.isinteger",
+            "requested": "^4.0.4",
+            "target": "node_modules/lodash.isinteger",
+            "version": "4.0.4"
+          },
+          {
+            "name": "lodash.isnumber",
+            "requested": "^3.0.3",
+            "target": "node_modules/lodash.isnumber",
+            "version": "3.0.3"
+          },
+          {
+            "name": "lodash.isplainobject",
+            "requested": "^4.0.6",
+            "target": "node_modules/lodash.isplainobject",
+            "version": "4.0.6"
+          },
+          {
+            "name": "lodash.isstring",
+            "requested": "^4.0.1",
+            "target": "node_modules/lodash.isstring",
+            "version": "4.0.1"
+          },
+          {
+            "name": "lodash.once",
+            "requested": "^4.0.0",
+            "target": "node_modules/lodash.once",
+            "version": "4.1.1"
+          },
+          {
+            "name": "ms",
+            "requested": "^2.1.1",
+            "target": "node_modules/ms",
+            "version": "2.1.3"
+          },
+          {
+            "name": "semver",
+            "requested": "^7.5.4",
+            "target": "node_modules/semver",
+            "version": "7.8.5"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/jwa",
+        "name": "jwa",
+        "version": "2.0.1",
+        "resolved": "https://registry.npmjs.org/jwa/-/jwa-2.0.1.tgz",
+        "integrity": "sha512-hRF04fqJIP8Abbkq5NKGN0Bbr3JxlQ+qhZufXVr0DvujKy93ZCbXZMHDL4EOtodSbCWxOqR8MS1tXA5hwqCXDg==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "buffer-equal-constant-time",
+            "requested": "^1.0.1",
+            "target": "node_modules/buffer-equal-constant-time",
+            "version": "1.0.1"
+          },
+          {
+            "name": "ecdsa-sig-formatter",
+            "requested": "1.0.11",
+            "target": "node_modules/ecdsa-sig-formatter",
+            "version": "1.0.11"
+          },
+          {
+            "name": "safe-buffer",
+            "requested": "^5.0.1",
+            "target": "node_modules/safe-buffer",
+            "version": "5.2.1"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/jws",
+        "name": "jws",
+        "version": "4.0.1",
+        "resolved": "https://registry.npmjs.org/jws/-/jws-4.0.1.tgz",
+        "integrity": "sha512-EKI/M/yqPncGUUh44xz0PxSidXFr/+r0pA70+gIYhjv+et7yxM+s29Y+VGDkovRofQem0fs7Uvf4+YmAdyRduA==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "jwa",
+            "requested": "^2.0.1",
+            "target": "node_modules/jwa",
+            "version": "2.0.1"
+          },
+          {
+            "name": "safe-buffer",
+            "requested": "^5.0.1",
+            "target": "node_modules/safe-buffer",
+            "version": "5.2.1"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/lodash.includes",
+        "name": "lodash.includes",
+        "version": "4.3.0",
+        "resolved": "https://registry.npmjs.org/lodash.includes/-/lodash.includes-4.3.0.tgz",
+        "integrity": "sha512-W3Bx6mdkRTGtlJISOvVD/lbqjTlPPUDTMnlXZFnVwi9NKJ6tiAk6LVdlhZMm17VZisqhKcgzpO5Wz91PCt5b0w==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/lodash.isboolean",
+        "name": "lodash.isboolean",
+        "version": "3.0.3",
+        "resolved": "https://registry.npmjs.org/lodash.isboolean/-/lodash.isboolean-3.0.3.tgz",
+        "integrity": "sha512-Bz5mupy2SVbPHURB98VAcw+aHh4vRV5IPNhILUCsOzRmsTmSQ17jIuqopAentWoehktxGd9e/hbIXq980/1QJg==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/lodash.isinteger",
+        "name": "lodash.isinteger",
+        "version": "4.0.4",
+        "resolved": "https://registry.npmjs.org/lodash.isinteger/-/lodash.isinteger-4.0.4.tgz",
+        "integrity": "sha512-DBwtEWN2caHQ9/imiNeEA5ys1JoRtRfY3d7V9wkqtbycnAmTvRRmbHKDV4a0EYc678/dia0jrte4tjYwVBaZUA==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/lodash.isnumber",
+        "name": "lodash.isnumber",
+        "version": "3.0.3",
+        "resolved": "https://registry.npmjs.org/lodash.isnumber/-/lodash.isnumber-3.0.3.tgz",
+        "integrity": "sha512-QYqzpfwO3/CWf3XP+Z+tkQsfaLL/EnUlXWVkIk5FUPc4sBdTehEqZONuyRt2P67PXAk+NXmTBcc97zw9t1FQrw==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/lodash.isplainobject",
+        "name": "lodash.isplainobject",
+        "version": "4.0.6",
+        "resolved": "https://registry.npmjs.org/lodash.isplainobject/-/lodash.isplainobject-4.0.6.tgz",
+        "integrity": "sha512-oSXzaWypCMHkPC3NvBEaPHf0KsA5mvPrOPgQWDsbg8n7orZ290M0BmC/jgRZ4vcJ6DTAhjrsSYgdsW/F+MFOBA==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/lodash.isstring",
+        "name": "lodash.isstring",
+        "version": "4.0.1",
+        "resolved": "https://registry.npmjs.org/lodash.isstring/-/lodash.isstring-4.0.1.tgz",
+        "integrity": "sha512-0wJxfxH1wgO3GrbuP+dTTk7op+6L41QCXbGINEmD+ny/G/eCqGzxyCsh7159S+mgDDcoarnBw6PC1PS5+wUGgw==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/lodash.merge",
+        "name": "lodash.merge",
+        "version": "4.6.2",
+        "resolved": "https://registry.npmjs.org/lodash.merge/-/lodash.merge-4.6.2.tgz",
+        "integrity": "sha512-0KpjqXRVvrYyCsX1swR/XTK0va6VQkQM6MNo7PqW77ByjAhoARA8EfrP1N4+KlKj8YS0ZUCtRT/YUuhyYDujIQ==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/lodash.once",
+        "name": "lodash.once",
+        "version": "4.1.1",
+        "resolved": "https://registry.npmjs.org/lodash.once/-/lodash.once-4.1.1.tgz",
+        "integrity": "sha512-Sb487aTOCr9drQVL8pIxOzVhafOjZN9UU54hiN8PU3uAiSV7lx1yYNpbNmex2PK6dSJoNTSJUUswT651yww3Mg==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/lodash.reduce",
+        "name": "lodash.reduce",
+        "version": "4.6.0",
+        "resolved": "https://registry.npmjs.org/lodash.reduce/-/lodash.reduce-4.6.0.tgz",
+        "integrity": "sha512-6raRe2vxCYBhpBu+B+TtNGUzah+hQjVdu3E17wfusjyrXBka2nBS8OH/gjVZ5PvHOhWmIZTYri09Z6n/QfnNMw==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/macaddress",
+        "name": "macaddress",
+        "version": "0.5.4",
+        "resolved": "https://registry.npmjs.org/macaddress/-/macaddress-0.5.4.tgz",
+        "integrity": "sha512-i8xVWoUjj2woYU8kbpQby86Kq7uF7xl2brtKREXUBWpfgqx1fKXEeYzDiVMVxA/IufC1d3xxwJRHtFCX+9IspA==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/minecraft-data",
+        "name": "minecraft-data",
+        "version": "3.117.0",
+        "resolved": "https://registry.npmjs.org/minecraft-data/-/minecraft-data-3.117.0.tgz",
+        "integrity": "sha512-glKv0EEmVwKvJwdNAKAal2P7gi/nijU9rEMp8gJmqYYRVswS6hA0q9566lcGHH07Ocmpqw5bMRbARC25pR13gA==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [],
+        "dependencies": [],
+        "lifecycleScripts": [
+          "prepare"
+        ]
+      },
+      {
+        "path": "node_modules/minecraft-folder-path",
+        "name": "minecraft-folder-path",
+        "version": "1.2.0",
+        "resolved": "https://registry.npmjs.org/minecraft-folder-path/-/minecraft-folder-path-1.2.0.tgz",
+        "integrity": "sha512-qaUSbKWoOsH9brn0JQuBhxNAzTDMwrOXorwuRxdJKKKDYvZhtml+6GVCUrY5HRiEsieBEjCUnhVpDuQiKsiFaw==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/minecraft-protocol",
+        "name": "minecraft-protocol",
+        "version": "1.68.0",
+        "resolved": "https://registry.npmjs.org/minecraft-protocol/-/minecraft-protocol-1.68.0.tgz",
+        "integrity": "sha512-atAGg/fhIVqyK6voWvED5QA+4ah65PNwpoDnkHawWhVzQbwFii77KcF6OpsU/Xlbi0o9GpihHiPdORSxXEA+Ug==",
+        "declaredLicense": "BSD-3-Clause",
+        "engines": {
+          "node": ">=22"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "@types/node-rsa",
+            "requested": "^1.1.4",
+            "target": "node_modules/@types/node-rsa",
+            "version": "1.1.4"
+          },
+          {
+            "name": "@types/readable-stream",
+            "requested": "^4.0.0",
+            "target": "node_modules/@types/readable-stream",
+            "version": "4.0.25"
+          },
+          {
+            "name": "aes-js",
+            "requested": "^3.1.2",
+            "target": "node_modules/aes-js",
+            "version": "3.1.2"
+          },
+          {
+            "name": "buffer-equal",
+            "requested": "^1.0.0",
+            "target": "node_modules/buffer-equal",
+            "version": "1.0.1"
+          },
+          {
+            "name": "debug",
+            "requested": "^4.3.2",
+            "target": "node_modules/debug",
+            "version": "4.4.3"
+          },
+          {
+            "name": "endian-toggle",
+            "requested": "^0.0.0",
+            "target": "node_modules/endian-toggle",
+            "version": "0.0.0"
+          },
+          {
+            "name": "lodash.merge",
+            "requested": "^4.3.0",
+            "target": "node_modules/lodash.merge",
+            "version": "4.6.2"
+          },
+          {
+            "name": "minecraft-data",
+            "requested": "^3.109.0",
+            "target": "node_modules/minecraft-data",
+            "version": "3.117.0"
+          },
+          {
+            "name": "minecraft-folder-path",
+            "requested": "^1.2.0",
+            "target": "node_modules/minecraft-folder-path",
+            "version": "1.2.0"
+          },
+          {
+            "name": "node-fetch",
+            "requested": "^2.6.1",
+            "target": "node_modules/node-fetch",
+            "version": "2.7.0"
+          },
+          {
+            "name": "node-rsa",
+            "requested": "^0.4.2",
+            "target": "node_modules/node-rsa",
+            "version": "0.4.2"
+          },
+          {
+            "name": "prismarine-auth",
+            "requested": "^3.1.1",
+            "target": "node_modules/prismarine-auth",
+            "version": "3.1.1"
+          },
+          {
+            "name": "prismarine-chat",
+            "requested": "^1.10.0",
+            "target": "node_modules/prismarine-chat",
+            "version": "1.13.0"
+          },
+          {
+            "name": "prismarine-nbt",
+            "requested": "^2.5.0",
+            "target": "node_modules/prismarine-nbt",
+            "version": "2.8.0"
+          },
+          {
+            "name": "prismarine-realms",
+            "requested": "^1.2.0",
+            "target": "node_modules/prismarine-realms",
+            "version": "1.6.0"
+          },
+          {
+            "name": "protodef",
+            "requested": "^1.17.0",
+            "target": "node_modules/protodef",
+            "version": "1.19.0"
+          },
+          {
+            "name": "readable-stream",
+            "requested": "^4.1.0",
+            "target": "node_modules/readable-stream",
+            "version": "4.8.0"
+          },
+          {
+            "name": "uuid-1345",
+            "requested": "^1.0.1",
+            "target": "node_modules/uuid-1345",
+            "version": "1.0.2"
+          },
+          {
+            "name": "yggdrasil",
+            "requested": "^1.4.0",
+            "target": "node_modules/yggdrasil",
+            "version": "1.8.0"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/mojangson",
+        "name": "mojangson",
+        "version": "2.1.0",
+        "resolved": "https://registry.npmjs.org/mojangson/-/mojangson-2.1.0.tgz",
+        "integrity": "sha512-uz0PPHAc/kRO5tBOmEZIWxLlne3NRqO2PRyvIXbU0523tItgpvt0XG83IFZgH21EaKY1/B9c9ca074/eZlI59Q==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [],
+        "dependencies": [
+          {
+            "name": "nearley",
+            "requested": "^2.19.5",
+            "target": "node_modules/nearley",
+            "version": "2.20.1"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/moo",
+        "name": "moo",
+        "version": "0.5.3",
+        "resolved": "https://registry.npmjs.org/moo/-/moo-0.5.3.tgz",
+        "integrity": "sha512-m2fmM2dDm7GZQsY7KK2cme8agi+AAljILjQnof7p1ZMDe6dQ4bdnSMx0cPppudoeNv5hEFQirN6u+O4fDE0IWA==",
+        "declaredLicense": "BSD-3-Clause",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/ms",
+        "name": "ms",
+        "version": "2.1.3",
+        "resolved": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
+        "integrity": "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "license.md"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/nearley",
+        "name": "nearley",
+        "version": "2.20.1",
+        "resolved": "https://registry.npmjs.org/nearley/-/nearley-2.20.1.tgz",
+        "integrity": "sha512-+Mc8UaAebFzgV+KpI5n7DasuuQCHA89dmwm7JXw3TV43ukfNQ9DnBH3Mdb2g/I4Fdxc26pwimBWvjIw0UAILSQ==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE.txt"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "commander",
+            "requested": "^2.19.0",
+            "target": "node_modules/commander",
+            "version": "2.20.3"
+          },
+          {
+            "name": "moo",
+            "requested": "^0.5.0",
+            "target": "node_modules/moo",
+            "version": "0.5.3"
+          },
+          {
+            "name": "railroad-diagrams",
+            "requested": "^1.0.0",
+            "target": "node_modules/railroad-diagrams",
+            "version": "1.0.0"
+          },
+          {
+            "name": "randexp",
+            "requested": "0.4.6",
+            "target": "node_modules/randexp",
+            "version": "0.4.6"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/node-fetch",
+        "name": "node-fetch",
+        "version": "2.7.0",
+        "resolved": "https://registry.npmjs.org/node-fetch/-/node-fetch-2.7.0.tgz",
+        "integrity": "sha512-c4FRfUm/dbcWZ7U+1Wq0AwCyFL+3nt2bEw05wfxSz+DWpWsitgmSgYmy2dQdWyKC1694ELPqMs/YzUSNozLt8A==",
+        "declaredLicense": "MIT",
+        "engines": {
+          "node": "4.x || >=6.0.0"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE.md"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "whatwg-url",
+            "requested": "^5.0.0",
+            "target": "node_modules/whatwg-url",
+            "version": "5.0.0"
+          }
+        ],
+        "lifecycleScripts": [
+          "prepare"
+        ]
+      },
+      {
+        "path": "node_modules/node-rsa",
+        "name": "node-rsa",
+        "version": "0.4.2",
+        "resolved": "https://registry.npmjs.org/node-rsa/-/node-rsa-0.4.2.tgz",
+        "integrity": "sha512-Bvso6Zi9LY4otIZefYrscsUpo2mUpiAVIEmSZV2q41sP8tHZoert3Yu6zv4f/RXJqMNZQKCtnhDugIuCma23YA==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [],
+        "dependencies": [
+          {
+            "name": "asn1",
+            "requested": "0.2.3",
+            "target": "node_modules/asn1",
+            "version": "0.2.3"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/prismarine-auth",
+        "name": "prismarine-auth",
+        "version": "3.1.1",
+        "resolved": "https://registry.npmjs.org/prismarine-auth/-/prismarine-auth-3.1.1.tgz",
+        "integrity": "sha512-NuNrMGZdoigFKsvi1ZZgAEvNYNuE5qe6lo/tw+bqeNbkhpjHC0u1JNxLEujnfqduXI18e19PvUtWNMDl/gH7yw==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "@azure/msal-node",
+            "requested": "^2.0.2",
+            "target": "node_modules/@azure/msal-node",
+            "version": "2.16.3"
+          },
+          {
+            "name": "@xboxreplay/xboxlive-auth",
+            "requested": "^5.1.0",
+            "target": "node_modules/@xboxreplay/xboxlive-auth",
+            "version": "5.1.0"
+          },
+          {
+            "name": "debug",
+            "requested": "^4.3.3",
+            "target": "node_modules/debug",
+            "version": "4.4.3"
+          },
+          {
+            "name": "smart-buffer",
+            "requested": "^4.1.0",
+            "target": "node_modules/smart-buffer",
+            "version": "4.2.0"
+          },
+          {
+            "name": "uuid-1345",
+            "requested": "^1.0.2",
+            "target": "node_modules/uuid-1345",
+            "version": "1.0.2"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/prismarine-biome",
+        "name": "prismarine-biome",
+        "version": "1.4.0",
+        "resolved": "https://registry.npmjs.org/prismarine-biome/-/prismarine-biome-1.4.0.tgz",
+        "integrity": "sha512-fD2WmjN8Zr/xA/jeMInReLgaDlznwA5xlaK529PzWuGzgjpc5ijVu1Lp1oqHyZn3WxOG/bRVtW1bU+tmgCurWA==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/prismarine-block",
+        "name": "prismarine-block",
+        "version": "1.23.0",
+        "resolved": "https://registry.npmjs.org/prismarine-block/-/prismarine-block-1.23.0.tgz",
+        "integrity": "sha512-j2UoU4KbXMvNlBw+aLkMOnEuMayYefznUfbrfv1VIbckG3RA9LpNWltOMHXuOR5YkHp8uIZPOclj95XC88jgGw==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [],
+        "dependencies": [
+          {
+            "name": "minecraft-data",
+            "requested": "^3.38.0",
+            "target": "node_modules/minecraft-data",
+            "version": "3.117.0"
+          },
+          {
+            "name": "prismarine-biome",
+            "requested": "^1.1.0",
+            "target": "node_modules/prismarine-biome",
+            "version": "1.4.0"
+          },
+          {
+            "name": "prismarine-chat",
+            "requested": "^1.5.0",
+            "target": "node_modules/prismarine-chat",
+            "version": "1.13.0"
+          },
+          {
+            "name": "prismarine-item",
+            "requested": "^1.10.1",
+            "target": "node_modules/prismarine-item",
+            "version": "1.18.0"
+          },
+          {
+            "name": "prismarine-nbt",
+            "requested": "^2.0.0",
+            "target": "node_modules/prismarine-nbt",
+            "version": "2.8.0"
+          },
+          {
+            "name": "prismarine-registry",
+            "requested": "^1.1.0",
+            "target": "node_modules/prismarine-registry",
+            "version": "1.12.0"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/prismarine-chat",
+        "name": "prismarine-chat",
+        "version": "1.13.0",
+        "resolved": "https://registry.npmjs.org/prismarine-chat/-/prismarine-chat-1.13.0.tgz",
+        "integrity": "sha512-tvDbrQmJEoy09yLE5nnedGhQYxnRDaPRePMv7W39dFaHr2LGcA2JfCmH0vG5193+BsEFz3a5+0EpQSK8OW7YmA==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "debug",
+            "requested": "^4.3.2",
+            "target": "node_modules/debug",
+            "version": "4.4.3"
+          },
+          {
+            "name": "mojangson",
+            "requested": "^2.0.1",
+            "target": "node_modules/mojangson",
+            "version": "2.1.0"
+          },
+          {
+            "name": "prismarine-nbt",
+            "requested": "^2.0.0",
+            "target": "node_modules/prismarine-nbt",
+            "version": "2.8.0"
+          },
+          {
+            "name": "prismarine-registry",
+            "requested": "^1.4.0",
+            "target": "node_modules/prismarine-registry",
+            "version": "1.12.0"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/prismarine-item",
+        "name": "prismarine-item",
+        "version": "1.18.0",
+        "resolved": "https://registry.npmjs.org/prismarine-item/-/prismarine-item-1.18.0.tgz",
+        "integrity": "sha512-8pEq6YfcneVvarvUFnex09a3+MR8/4NCQVyawIKAa3kh/g9dHLexoEcpQEgM3cmpg4gbLmspSiARGwed5uGhlg==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [],
+        "dependencies": [
+          {
+            "name": "prismarine-nbt",
+            "requested": "^2.0.0",
+            "target": "node_modules/prismarine-nbt",
+            "version": "2.8.0"
+          },
+          {
+            "name": "prismarine-registry",
+            "requested": "^1.4.0",
+            "target": "node_modules/prismarine-registry",
+            "version": "1.12.0"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/prismarine-nbt",
+        "name": "prismarine-nbt",
+        "version": "2.8.0",
+        "resolved": "https://registry.npmjs.org/prismarine-nbt/-/prismarine-nbt-2.8.0.tgz",
+        "integrity": "sha512-5D6FUZq0PNtf3v/41ImDlwThVesOv5adyqCRMZLzmkUGEmRJNNh5C6AsnvrClBftXs+IF0yqPnZoj8kcNPiMGg==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [],
+        "dependencies": [
+          {
+            "name": "protodef",
+            "requested": "^1.18.0",
+            "target": "node_modules/protodef",
+            "version": "1.19.0"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/prismarine-realms",
+        "name": "prismarine-realms",
+        "version": "1.6.0",
+        "resolved": "https://registry.npmjs.org/prismarine-realms/-/prismarine-realms-1.6.0.tgz",
+        "integrity": "sha512-AwemW0vwxG9hQaFtg1twSV7eymB6QtYxGK0jjpxfdA2sdK15kU8jh8uD1o5XF0oxSMU+BbpzZMCmXtXq4QE6bw==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "debug",
+            "requested": "^4.3.3",
+            "target": "node_modules/debug",
+            "version": "4.4.3"
+          },
+          {
+            "name": "node-fetch",
+            "requested": "^2.6.1",
+            "target": "node_modules/node-fetch",
+            "version": "2.7.0"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/prismarine-registry",
+        "name": "prismarine-registry",
+        "version": "1.12.0",
+        "resolved": "https://registry.npmjs.org/prismarine-registry/-/prismarine-registry-1.12.0.tgz",
+        "integrity": "sha512-OC5U6YrflY6OcAWRZEqe2HGZuNp0bIuP7H+oKEHD6rLfKNDxo8Ymx5eh2VvrZWnMVugpwID1Qj/UjA4MoCzNDw==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "minecraft-data",
+            "requested": "^3.70.0",
+            "target": "node_modules/minecraft-data",
+            "version": "3.117.0"
+          },
+          {
+            "name": "prismarine-block",
+            "requested": "^1.17.1",
+            "target": "node_modules/prismarine-block",
+            "version": "1.23.0"
+          },
+          {
+            "name": "prismarine-nbt",
+            "requested": "^2.0.0",
+            "target": "node_modules/prismarine-nbt",
+            "version": "2.8.0"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/process",
+        "name": "process",
+        "version": "0.11.10",
+        "resolved": "https://registry.npmjs.org/process/-/process-0.11.10.tgz",
+        "integrity": "sha512-cdGef/drWFoydD1JsMzuFf8100nZl+GT+yacc2bEced5f9Rjk4z+WtFUTBu9PhOi9j/jfmBPu0mMEY4wIdAF8A==",
+        "declaredLicense": "MIT",
+        "engines": {
+          "node": ">= 0.6.0"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/protodef",
+        "name": "protodef",
+        "version": "1.19.0",
+        "resolved": "https://registry.npmjs.org/protodef/-/protodef-1.19.0.tgz",
+        "integrity": "sha512-94f3GR7pk4Qi5YVLaLvWBfTGUIzzO8hyo7vFVICQuu5f5nwKtgGDaeC1uXIu49s5to/49QQhEYeL0aigu1jEGA==",
+        "declaredLicense": "MIT",
+        "engines": {
+          "node": ">=14"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "lodash.reduce",
+            "requested": "^4.6.0",
+            "target": "node_modules/lodash.reduce",
+            "version": "4.6.0"
+          },
+          {
+            "name": "protodef-validator",
+            "requested": "^1.3.0",
+            "target": "node_modules/protodef-validator",
+            "version": "1.5.0"
+          },
+          {
+            "name": "readable-stream",
+            "requested": "^4.4.0",
+            "target": "node_modules/readable-stream",
+            "version": "4.8.0"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/protodef-validator",
+        "name": "protodef-validator",
+        "version": "1.5.0",
+        "resolved": "https://registry.npmjs.org/protodef-validator/-/protodef-validator-1.5.0.tgz",
+        "integrity": "sha512-GrPKsNpcd7/4bIAZN3Ojgk5ILsRX9s1IItzU+o29D1o0AKbIaLuBCmaSGbZE90Gn8zxF2/Vj8aPUHjo0AbgFdw==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [],
+        "dependencies": [
+          {
+            "name": "ajv",
+            "requested": "^6.5.4",
+            "target": "node_modules/ajv",
+            "version": "6.15.0"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/punycode",
+        "name": "punycode",
+        "version": "2.3.1",
+        "resolved": "https://registry.npmjs.org/punycode/-/punycode-2.3.1.tgz",
+        "integrity": "sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==",
+        "declaredLicense": "MIT",
+        "engines": {
+          "node": ">=6"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE-MIT.txt"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/railroad-diagrams",
+        "name": "railroad-diagrams",
+        "version": "1.0.0",
+        "resolved": "https://registry.npmjs.org/railroad-diagrams/-/railroad-diagrams-1.0.0.tgz",
+        "integrity": "sha512-cz93DjNeLY0idrCNOH6PviZGRN9GJhsdm9hpn1YCS879fj4W+x5IFJhhkRZcwVgMmFF7R82UA/7Oh+R8lLZg6A==",
+        "declaredLicense": "CC0-1.0",
+        "engines": {},
+        "licenseFiles": [],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/randexp",
+        "name": "randexp",
+        "version": "0.4.6",
+        "resolved": "https://registry.npmjs.org/randexp/-/randexp-0.4.6.tgz",
+        "integrity": "sha512-80WNmd9DA0tmZrw9qQa62GPPWfuXJknrmVmLcxvq4uZBdYqb1wYoKTmnlGUchvVWe0XiLupYkBoXVOxz3C8DYQ==",
+        "declaredLicense": "MIT",
+        "engines": {
+          "node": ">=0.12"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "discontinuous-range",
+            "requested": "1.0.0",
+            "target": "node_modules/discontinuous-range",
+            "version": "1.0.0"
+          },
+          {
+            "name": "ret",
+            "requested": "~0.1.10",
+            "target": "node_modules/ret",
+            "version": "0.1.15"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/readable-stream",
+        "name": "readable-stream",
+        "version": "4.8.0",
+        "resolved": "https://registry.npmjs.org/readable-stream/-/readable-stream-4.8.0.tgz",
+        "integrity": "sha512-2jhTTU3Eilp/2DMT71gbcoqC35eQHasMJH0RHkYxwlxIv3+FR6Y5xAFZIwEGLxKkjZYEFlsiMNIdwUqjK2lLHQ==",
+        "declaredLicense": "MIT",
+        "engines": {
+          "node": "^12.22.0 || ^14.17.0 || >=16.0.0"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "abort-controller",
+            "requested": "^3.0.0",
+            "target": "node_modules/abort-controller",
+            "version": "3.0.0"
+          },
+          {
+            "name": "buffer",
+            "requested": "^6.0.3",
+            "target": "node_modules/buffer",
+            "version": "6.0.3"
+          },
+          {
+            "name": "events",
+            "requested": "^3.3.0",
+            "target": "node_modules/events",
+            "version": "3.3.0"
+          },
+          {
+            "name": "process",
+            "requested": "^0.11.10",
+            "target": "node_modules/process",
+            "version": "0.11.10"
+          },
+          {
+            "name": "string_decoder",
+            "requested": "^1.3.0",
+            "target": "node_modules/string_decoder",
+            "version": "1.3.0"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/ret",
+        "name": "ret",
+        "version": "0.1.15",
+        "resolved": "https://registry.npmjs.org/ret/-/ret-0.1.15.tgz",
+        "integrity": "sha512-TTlYpa+OL+vMMNG24xSlQGEJ3B/RzEfUlLct7b5G/ytav+wPrplCpVMFuwzXbkecJrb6IYo1iFb0S9v37754mg==",
+        "declaredLicense": "MIT",
+        "engines": {
+          "node": ">=0.12"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/safe-buffer",
+        "name": "safe-buffer",
+        "version": "5.2.1",
+        "resolved": "https://registry.npmjs.org/safe-buffer/-/safe-buffer-5.2.1.tgz",
+        "integrity": "sha512-rp3So07KcdmmKbGvgaNxQSJr7bGVSVk5S9Eq1F+ppbRo70+YeaDxkw5Dd8NPN+GD6bjnYm2VuPuCXmpuYvmCXQ==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/semver",
+        "name": "semver",
+        "version": "7.8.5",
+        "resolved": "https://registry.npmjs.org/semver/-/semver-7.8.5.tgz",
+        "integrity": "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==",
+        "declaredLicense": "ISC",
+        "engines": {
+          "node": ">=10"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/smart-buffer",
+        "name": "smart-buffer",
+        "version": "4.2.0",
+        "resolved": "https://registry.npmjs.org/smart-buffer/-/smart-buffer-4.2.0.tgz",
+        "integrity": "sha512-94hK0Hh8rPqQl2xXc3HsaBoOXKV20MToPkcXvwbISWLEs+64sBq5kFgn2kJDHb1Pry9yrP0dxrCI9RRci7RXKg==",
+        "declaredLicense": "MIT",
+        "engines": {
+          "node": ">= 6.0.0",
+          "npm": ">= 3.0.0"
+        },
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/string_decoder",
+        "name": "string_decoder",
+        "version": "1.3.0",
+        "resolved": "https://registry.npmjs.org/string_decoder/-/string_decoder-1.3.0.tgz",
+        "integrity": "sha512-hkRX8U1WjJFd8LsDJ2yQ/wWWxaopEsABU1XfkM8A+j0+85JAGppt16cr1Whg6KIbb4okU6Mql6BOj+uup/wKeA==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "safe-buffer",
+            "requested": "~5.2.0",
+            "target": "node_modules/safe-buffer",
+            "version": "5.2.1"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/tr46",
+        "name": "tr46",
+        "version": "0.0.3",
+        "resolved": "https://registry.npmjs.org/tr46/-/tr46-0.0.3.tgz",
+        "integrity": "sha512-N3WMsuqV66lT30CrXNbEjx4GEwlow3v6rr4mCcv6prnfwhS01rkgyFdjPNBYd9br7LpXV1+Emh01fHnq2Gdgrw==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/undici-types",
+        "name": "undici-types",
+        "version": "8.9.0",
+        "resolved": "https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz",
+        "integrity": "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/uri-js",
+        "name": "uri-js",
+        "version": "4.4.1",
+        "resolved": "https://registry.npmjs.org/uri-js/-/uri-js-4.4.1.tgz",
+        "integrity": "sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==",
+        "declaredLicense": "BSD-2-Clause",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "punycode",
+            "requested": "^2.1.0",
+            "target": "node_modules/punycode",
+            "version": "2.3.1"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/uuid",
+        "name": "uuid",
+        "version": "11.1.1",
+        "resolved": "https://registry.npmjs.org/uuid/-/uuid-11.1.1.tgz",
+        "integrity": "sha512-vIYxrBCC/N/K+Js3qSN88go7kIfNPssr/hHCesKCQNAjmgvYS2oqr69kIufEG+O4+PfezOH4EbIeHCfFov8ZgQ==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE.md"
+          }
+        ],
+        "dependencies": [],
+        "lifecycleScripts": [
+          "prepare"
+        ]
+      },
+      {
+        "path": "node_modules/uuid-1345",
+        "name": "uuid-1345",
+        "version": "1.0.2",
+        "resolved": "https://registry.npmjs.org/uuid-1345/-/uuid-1345-1.0.2.tgz",
+        "integrity": "sha512-bA5zYZui+3nwAc0s3VdGQGBfbVsJLVX7Np7ch2aqcEWFi5lsAEcmO3+lx3djM1npgpZI8KY2FITZ2uYTnYUYyw==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "macaddress",
+            "requested": "^0.5.1",
+            "target": "node_modules/macaddress",
+            "version": "0.5.4"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/webidl-conversions",
+        "name": "webidl-conversions",
+        "version": "3.0.1",
+        "resolved": "https://registry.npmjs.org/webidl-conversions/-/webidl-conversions-3.0.1.tgz",
+        "integrity": "sha512-2JAn3z8AR6rjK8Sm8orRC0h/bcl/DqL7tRPdGZ4I1CjdF+EaMLmYxBHyXuKL849eucPFhvBoxMsflfOb8kxaeQ==",
+        "declaredLicense": "BSD-2-Clause",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE.md"
+          }
+        ],
+        "dependencies": []
+      },
+      {
+        "path": "node_modules/whatwg-url",
+        "name": "whatwg-url",
+        "version": "5.0.0",
+        "resolved": "https://registry.npmjs.org/whatwg-url/-/whatwg-url-5.0.0.tgz",
+        "integrity": "sha512-saE57nupxk6v3HY35+jzBwYa0rKSy0XR8JSxZPwgLr7ys0IBzhGviA1/TUGJLmSVqs8pb9AnvICXEuOHLprYTw==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE.txt"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "tr46",
+            "requested": "~0.0.3",
+            "target": "node_modules/tr46",
+            "version": "0.0.3"
+          },
+          {
+            "name": "webidl-conversions",
+            "requested": "^3.0.0",
+            "target": "node_modules/webidl-conversions",
+            "version": "3.0.1"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/yggdrasil",
+        "name": "yggdrasil",
+        "version": "1.8.0",
+        "resolved": "https://registry.npmjs.org/yggdrasil/-/yggdrasil-1.8.0.tgz",
+        "integrity": "sha512-r5bKOhkZ52DJ6q034uSkdsdZLoFVhOmfDOagRs6h/JX5W7+XIPOMb+peCbElhLEoIckwt43NCUoNQbydOzuPcQ==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE"
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "node-fetch",
+            "requested": "^2.6.1",
+            "target": "node_modules/node-fetch",
+            "version": "2.7.0"
+          },
+          {
+            "name": "uuid",
+            "requested": "^10.0.0",
+            "target": "node_modules/yggdrasil/node_modules/uuid",
+            "version": "11.1.1"
+          }
+        ]
+      },
+      {
+        "path": "node_modules/yggdrasil/node_modules/uuid",
+        "name": "uuid",
+        "version": "11.1.1",
+        "resolved": "https://registry.npmjs.org/uuid/-/uuid-11.1.1.tgz",
+        "integrity": "sha512-vIYxrBCC/N/K+Js3qSN88go7kIfNPssr/hHCesKCQNAjmgvYS2oqr69kIufEG+O4+PfezOH4EbIeHCfFov8ZgQ==",
+        "declaredLicense": "MIT",
+        "engines": {},
+        "licenseFiles": [
+          {
+            "path": "LICENSE.md"
+          }
+        ],
+        "dependencies": [],
+        "lifecycleScripts": [
+          "prepare"
+        ]
+      }
+    ]
+  },
+  "licensing": {
+    "status": "archived",
+    "independentLicenseFilePackages": 66,
+    "missingIndependentLicense": [
+      {
+        "package": "minecraft-data",
+        "version": "3.117.0",
+        "declaredLicense": "MIT",
+        "embeddedEvidence": true,
+        "status": "archived",
+        "archivePackage": "node_modules/minecraft-data"
+      },
+      {
+        "package": "mojangson",
+        "version": "2.1.0",
+        "declaredLicense": "MIT",
+        "embeddedEvidence": false,
+        "status": "archived",
+        "archivePackage": "node_modules/mojangson"
+      },
+      {
+        "package": "node-rsa",
+        "version": "0.4.2",
+        "declaredLicense": "MIT",
+        "embeddedEvidence": true,
+        "status": "archived",
+        "archivePackage": "node_modules/node-rsa"
+      },
+      {
+        "package": "prismarine-biome",
+        "version": "1.4.0",
+        "declaredLicense": "MIT",
+        "embeddedEvidence": false,
+        "status": "archived",
+        "archivePackage": "node_modules/prismarine-biome"
+      },
+      {
+        "package": "prismarine-block",
+        "version": "1.23.0",
+        "declaredLicense": "MIT",
+        "embeddedEvidence": false,
+        "status": "archived",
+        "archivePackage": "node_modules/prismarine-block"
+      },
+      {
+        "package": "prismarine-item",
+        "version": "1.18.0",
+        "declaredLicense": "MIT",
+        "embeddedEvidence": false,
+        "status": "archived",
+        "archivePackage": "node_modules/prismarine-item"
+      },
+      {
+        "package": "prismarine-nbt",
+        "version": "2.8.0",
+        "declaredLicense": "MIT",
+        "embeddedEvidence": false,
+        "status": "archived",
+        "archivePackage": "node_modules/prismarine-nbt"
+      },
+      {
+        "package": "protodef-validator",
+        "version": "1.5.0",
+        "declaredLicense": "MIT",
+        "embeddedEvidence": false,
+        "status": "archived",
+        "archivePackage": "node_modules/protodef-validator"
+      },
+      {
+        "package": "railroad-diagrams",
+        "version": "1.0.0",
+        "declaredLicense": "CC0-1.0",
+        "embeddedEvidence": true,
+        "status": "archived",
+        "archivePackage": "node_modules/railroad-diagrams"
+      },
+      {
+        "package": "tr46",
+        "version": "0.0.3",
+        "declaredLicense": "MIT",
+        "embeddedEvidence": false,
+        "status": "archived",
+        "archivePackage": "node_modules/tr46"
+      }
+    ],
+    "embeddedLicenses": [
+      {
+        "package": "node-rsa",
+        "version": "0.4.2",
+        "path": "README.md",
+        "sections": [
+          {
+            "declaredLicense": "MIT",
+            "copyright": "Copyright (c) 2014 rzcoder",
+            "reference": {
+              "source": "node-rsa:README.md",
+              "start": 313,
+              "end": 321
+            }
+          },
+          {
+            "description": "Tom Wu 的 rsa.js/jsbn.js 许可与再分发保留条件",
+            "copyright": "Copyright (c) 2003-2005 Tom Wu",
+            "reference": {
+              "source": "node-rsa:README.md",
+              "start": 323,
+              "end": 351
+            }
+          }
+        ],
+        "redistributionAction": "同时保留 rzcoder 和 Tom Wu 两段完整许可、版权及声明。"
+      },
+      {
+        "package": "railroad-diagrams",
+        "version": "1.0.0",
+        "path": "README.md",
+        "sections": [
+          {
+            "declaredLicense": "CC0-1.0",
+            "reference": {
+              "source": "railroad-diagrams:README.md",
+              "start": 79,
+              "end": 86
+            },
+            "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+          }
+        ],
+        "redistributionAction": "在许可归档中保留包内 CC0 声明及适用许可全文。"
+      },
+      {
+        "package": "minecraft-data",
+        "version": "3.117.0",
+        "path": "minecraft-data/README.md",
+        "sections": [
+          {
+            "declaredLicense": "MIT",
+            "reference": {
+              "source": "minecraft-data:minecraft-data/README.md",
+              "start": 145,
+              "end": 150
+            }
+          }
+        ],
+        "redistributionAction": "随制品保留 wrapper 和固定数据子模块的 MIT 全文、原有版权及数据来源通知。"
+      }
+    ],
+    "archive": {
+      "path": "../../research/protocol/license-notices/index.json",
+      "packageCount": 76,
+      "fileCount": 290,
+      "status": "archived"
+    }
+  },
+  "upstreamData": {
+    "wrapper": {
+      "package": "minecraft-data",
+      "version": "3.117.0",
+      "artifactRoot": "research/protocol/source-artifacts/minecraft-data@3.117.0"
+    },
+    "submodule": {
+      "package": "minecraft-data",
+      "version": "3.117.0",
+      "path": "minecraft-data",
+      "artifactRoot": "research/protocol/source-artifacts/minecraft-data@3.117.0/minecraft-data"
+    },
+    "versionRecord": {
+      "version": 767,
+      "minecraftVersion": "1.21.1",
+      "majorVersion": "1.21",
+      "releaseType": "release"
+    },
+    "dataVersion": 3955,
+    "dataPaths": {
+      "attributes": "pc/1.21.1",
+      "blocks": "pc/1.21.1",
+      "blockCollisionShapes": "pc/1.20.5",
+      "biomes": "pc/1.20.5",
+      "effects": "pc/1.20.5",
+      "items": "pc/1.21.1",
+      "enchantments": "pc/1.21.1",
+      "recipes": "pc/1.21.1",
+      "instruments": "pc/1.20.5",
+      "materials": "pc/1.21.1",
+      "language": "pc/1.21.1",
+      "entities": "pc/1.20.5",
+      "protocol": "pc/1.21.1",
+      "windows": "pc/1.16.1",
+      "version": "pc/1.21.1",
+      "foods": "pc/1.21.1",
+      "particles": "pc/1.20.5",
+      "blockLoot": "pc/1.20",
+      "entityLoot": "pc/1.20",
+      "loginPacket": "pc/1.21.1",
+      "tints": "pc/1.21.1",
+      "mapIcons": "pc/1.20.2",
+      "commands": "pc/1.20.3",
+      "sounds": "pc/1.21.1",
+      "proto": "pc/1.21.1"
+    },
+    "references": [
+      {
+        "source": "minecraft-data:minecraft-data/data/pc/1.21.1/version.json",
+        "start": 1,
+        "end": 6
+      },
+      {
+        "source": "minecraft-data:minecraft-data/data/pc/common/protocolVersions.json",
+        "start": 1209,
+        "end": 1216
+      }
+    ]
+  },
+  "publicApi": {
+    "protocol": {
+      "entry": "minecraft-protocol",
+      "exports": [
+        "createClient",
+        "Client",
+        "states",
+        "createSerializer",
+        "createDeserializer",
+        "supportedVersions"
+      ],
+      "options": {
+        "version": "1.21.1",
+        "auth": "offline",
+        "host": "explicit",
+        "port": "explicit",
+        "username": "explicit",
+        "hideErrors": true,
+        "keepAlive": true,
+        "customPackets": "forbidden"
+      },
+      "references": [
+        {
+          "source": "minecraft-protocol:src/index.js",
+          "start": 9,
+          "end": 19
+        },
+        {
+          "source": "minecraft-protocol:docs/API.md",
+          "start": 114,
+          "end": 139
+        }
+      ]
+    },
+    "packetBodies": {
+      "serializer": "createSerializer({ state, isServer, version })",
+      "deserializer": "createDeserializer({ state, isServer, version })",
+      "methods": [
+        "createPacketBuffer",
+        "parsePacketBuffer"
+      ],
+      "clientToServer": {
+        "serializerIsServer": false,
+        "deserializerIsServer": true
+      },
+      "serverToClient": {
+        "serializerIsServer": true,
+        "deserializerIsServer": false
+      },
+      "references": [
+        {
+          "source": "minecraft-protocol:src/index.d.ts",
+          "start": 81,
+          "end": 96
+        },
+        {
+          "source": "minecraft-protocol:src/transforms/serializer.js",
+          "start": 47,
+          "end": 52
+        },
+        {
+          "source": "minecraft-protocol:examples/compiler_parse_buffer/index.js",
+          "start": 1,
+          "end": 20
+        }
+      ],
+      "serializerUsage": "research-only",
+      "runtimeEncoder": "../../src/adapters/minecraft/wireEncoder.js",
+      "sharedSchema": "../../src/adapters/minecraft/wireSchema.js"
+    },
+    "data": {
+      "entry": "minecraft-data",
+      "call": "minecraftData('1.21.1')",
+      "rootProperties": [
+        "versionsByMinecraftVersion"
+      ],
+      "returnedDataFields": [
+        "protocol",
+        "blocks",
+        "items",
+        "recipes"
+      ],
+      "ownership": "构建项目只读静态快照；动态注册数据由会话归约。",
+      "references": [
+        {
+          "source": "minecraft-data:doc/api.md",
+          "start": 1,
+          "end": 35
+        },
+        {
+          "source": "minecraft-data:index.js",
+          "start": 53,
+          "end": 71
+        },
+        {
+          "source": "minecraft-data:index.js",
+          "start": 101,
+          "end": 106
+        }
+      ]
+    }
+  },
+  "packetReplyContracts": [
+    {
+      "state": "configuration",
+      "incoming": "ping",
+      "outgoing": "pong",
+      "fields": {
+        "id": "i32，与来包相同"
+      },
+      "validation": "not_run",
+      "references": [
+        {
+          "source": "minecraft-data:minecraft-data/data/pc/1.21.1/protocol.json",
+          "start": 3421,
+          "end": 3429
+        },
+        {
+          "source": "minecraft-data:minecraft-data/data/pc/1.21.1/protocol.json",
+          "start": 3601,
+          "end": 3609
+        }
+      ]
+    },
+    {
+      "state": "play",
+      "incoming": "ping",
+      "outgoing": "pong",
+      "fields": {
+        "id": "i32，与来包相同"
+      },
+      "validation": "not_run",
+      "references": [
+        {
+          "source": "minecraft-data:minecraft-data/data/pc/1.21.1/protocol.json",
+          "start": 5358,
+          "end": 5366
+        },
+        {
+          "source": "minecraft-data:minecraft-data/data/pc/1.21.1/protocol.json",
+          "start": 8315,
+          "end": 8323
+        }
+      ]
+    },
+    {
+      "state": "play",
+      "incoming": "position",
+      "incomingFields": {
+        "x": "f64",
+        "y": "f64",
+        "z": "f64",
+        "yaw": "f32",
+        "pitch": "f32",
+        "flags": "PositionUpdateRelatives",
+        "teleportId": "varint"
+      },
+      "outgoing": "teleport_confirm",
+      "fields": {
+        "teleportId": "varint，与来包相同"
+      },
+      "validation": "not_run",
+      "references": [
+        {
+          "source": "minecraft-data:minecraft-data/data/pc/1.21.1/protocol.json",
+          "start": 5718,
+          "end": 5750
+        },
+        {
+          "source": "minecraft-data:minecraft-data/data/pc/1.21.1/protocol.json",
+          "start": 7606,
+          "end": 7614
+        }
+      ]
+    },
+    {
+      "state": "play",
+      "incoming": "chunk_batch_finished",
+      "incomingFields": {
+        "batchSize": "varint"
+      },
+      "outgoing": "chunk_batch_received",
+      "fields": {
+        "chunksPerTick": "f32，由项目区块消费能力确定"
+      },
+      "validation": "not_run",
+      "references": [
+        {
+          "source": "minecraft-data:minecraft-data/data/pc/1.21.1/protocol.json",
+          "start": 4045,
+          "end": 4053
+        },
+        {
+          "source": "minecraft-data:minecraft-data/data/pc/1.21.1/protocol.json",
+          "start": 7786,
+          "end": 7794
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "minecraft-protocol:package.json",
+      "package": "minecraft-protocol",
+      "version": "1.68.0",
+      "path": "package.json",
+      "packagePath": "node_modules/minecraft-protocol",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-protocol@1.68.0/package.json",
+      "format": "json"
+    },
+    {
+      "id": "minecraft-protocol:docs/API.md",
+      "package": "minecraft-protocol",
+      "version": "1.68.0",
+      "path": "docs/API.md",
+      "packagePath": "node_modules/minecraft-protocol",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-protocol@1.68.0/docs/API.md",
+      "format": "markdown"
+    },
+    {
+      "id": "minecraft-protocol:src/index.js",
+      "package": "minecraft-protocol",
+      "version": "1.68.0",
+      "path": "src/index.js",
+      "packagePath": "node_modules/minecraft-protocol",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-protocol@1.68.0/src/index.js",
+      "format": "javascript"
+    },
+    {
+      "id": "minecraft-protocol:src/index.d.ts",
+      "package": "minecraft-protocol",
+      "version": "1.68.0",
+      "path": "src/index.d.ts",
+      "packagePath": "node_modules/minecraft-protocol",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-protocol@1.68.0/src/index.d.ts",
+      "format": "typescript-declaration"
+    },
+    {
+      "id": "minecraft-protocol:src/version.js",
+      "package": "minecraft-protocol",
+      "version": "1.68.0",
+      "path": "src/version.js",
+      "packagePath": "node_modules/minecraft-protocol",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-protocol@1.68.0/src/version.js",
+      "format": "javascript"
+    },
+    {
+      "id": "minecraft-protocol:src/states.js",
+      "package": "minecraft-protocol",
+      "version": "1.68.0",
+      "path": "src/states.js",
+      "packagePath": "node_modules/minecraft-protocol",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-protocol@1.68.0/src/states.js",
+      "format": "javascript"
+    },
+    {
+      "id": "minecraft-protocol:src/createClient.js",
+      "package": "minecraft-protocol",
+      "version": "1.68.0",
+      "path": "src/createClient.js",
+      "packagePath": "node_modules/minecraft-protocol",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-protocol@1.68.0/src/createClient.js",
+      "format": "javascript"
+    },
+    {
+      "id": "minecraft-protocol:src/client.js",
+      "package": "minecraft-protocol",
+      "version": "1.68.0",
+      "path": "src/client.js",
+      "packagePath": "node_modules/minecraft-protocol",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-protocol@1.68.0/src/client.js",
+      "format": "javascript"
+    },
+    {
+      "id": "minecraft-protocol:src/client/play.js",
+      "package": "minecraft-protocol",
+      "version": "1.68.0",
+      "path": "src/client/play.js",
+      "packagePath": "node_modules/minecraft-protocol",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-protocol@1.68.0/src/client/play.js",
+      "format": "javascript"
+    },
+    {
+      "id": "minecraft-protocol:src/client/keepalive.js",
+      "package": "minecraft-protocol",
+      "version": "1.68.0",
+      "path": "src/client/keepalive.js",
+      "packagePath": "node_modules/minecraft-protocol",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-protocol@1.68.0/src/client/keepalive.js",
+      "format": "javascript"
+    },
+    {
+      "id": "minecraft-protocol:src/client/tcp_dns.js",
+      "package": "minecraft-protocol",
+      "version": "1.68.0",
+      "path": "src/client/tcp_dns.js",
+      "packagePath": "node_modules/minecraft-protocol",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-protocol@1.68.0/src/client/tcp_dns.js",
+      "format": "javascript"
+    },
+    {
+      "id": "minecraft-protocol:src/client/setProtocol.js",
+      "package": "minecraft-protocol",
+      "version": "1.68.0",
+      "path": "src/client/setProtocol.js",
+      "packagePath": "node_modules/minecraft-protocol",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-protocol@1.68.0/src/client/setProtocol.js",
+      "format": "javascript"
+    },
+    {
+      "id": "minecraft-protocol:src/client/versionChecking.js",
+      "package": "minecraft-protocol",
+      "version": "1.68.0",
+      "path": "src/client/versionChecking.js",
+      "packagePath": "node_modules/minecraft-protocol",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-protocol@1.68.0/src/client/versionChecking.js",
+      "format": "javascript"
+    },
+    {
+      "id": "minecraft-protocol:src/transforms/serializer.js",
+      "package": "minecraft-protocol",
+      "version": "1.68.0",
+      "path": "src/transforms/serializer.js",
+      "packagePath": "node_modules/minecraft-protocol",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-protocol@1.68.0/src/transforms/serializer.js",
+      "format": "javascript"
+    },
+    {
+      "id": "minecraft-protocol:examples/compiler_parse_buffer/index.js",
+      "package": "minecraft-protocol",
+      "version": "1.68.0",
+      "path": "examples/compiler_parse_buffer/index.js",
+      "packagePath": "node_modules/minecraft-protocol",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-protocol@1.68.0/examples/compiler_parse_buffer/index.js",
+      "format": "javascript"
+    },
+    {
+      "id": "minecraft-protocol:LICENSE",
+      "package": "minecraft-protocol",
+      "version": "1.68.0",
+      "path": "LICENSE",
+      "packagePath": "node_modules/minecraft-protocol",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-protocol@1.68.0/LICENSE",
+      "format": "license-text"
+    },
+    {
+      "id": "minecraft-data:package.json",
+      "package": "minecraft-data",
+      "version": "3.117.0",
+      "path": "package.json",
+      "packagePath": "node_modules/minecraft-data",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-data@3.117.0/package.json",
+      "format": "json"
+    },
+    {
+      "id": "minecraft-data:doc/api.md",
+      "package": "minecraft-data",
+      "version": "3.117.0",
+      "path": "doc/api.md",
+      "packagePath": "node_modules/minecraft-data",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-data@3.117.0/doc/api.md",
+      "format": "markdown"
+    },
+    {
+      "id": "minecraft-data:index.js",
+      "package": "minecraft-data",
+      "version": "3.117.0",
+      "path": "index.js",
+      "packagePath": "node_modules/minecraft-data",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-data@3.117.0/index.js",
+      "format": "javascript"
+    },
+    {
+      "id": "minecraft-data:minecraft-data/data/dataPaths.json",
+      "package": "minecraft-data",
+      "version": "3.117.0",
+      "path": "minecraft-data/data/dataPaths.json",
+      "packagePath": "node_modules/minecraft-data",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-data@3.117.0/minecraft-data/data/dataPaths.json",
+      "format": "json"
+    },
+    {
+      "id": "minecraft-data:minecraft-data/data/pc/1.21.1/version.json",
+      "package": "minecraft-data",
+      "version": "3.117.0",
+      "path": "minecraft-data/data/pc/1.21.1/version.json",
+      "packagePath": "node_modules/minecraft-data",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-data@3.117.0/minecraft-data/data/pc/1.21.1/version.json",
+      "format": "json"
+    },
+    {
+      "id": "minecraft-data:minecraft-data/data/pc/common/protocolVersions.json",
+      "package": "minecraft-data",
+      "version": "3.117.0",
+      "path": "minecraft-data/data/pc/common/protocolVersions.json",
+      "packagePath": "node_modules/minecraft-data",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-data@3.117.0/minecraft-data/data/pc/common/protocolVersions.json",
+      "format": "json"
+    },
+    {
+      "id": "minecraft-data:minecraft-data/data/pc/1.21.1/protocol.json",
+      "package": "minecraft-data",
+      "version": "3.117.0",
+      "path": "minecraft-data/data/pc/1.21.1/protocol.json",
+      "packagePath": "node_modules/minecraft-data",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-data@3.117.0/minecraft-data/data/pc/1.21.1/protocol.json",
+      "format": "json"
+    },
+    {
+      "id": "minecraft-data:minecraft-data/data/pc/1.21.1/proto.yml",
+      "package": "minecraft-data",
+      "version": "3.117.0",
+      "path": "minecraft-data/data/pc/1.21.1/proto.yml",
+      "packagePath": "node_modules/minecraft-data",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-data@3.117.0/minecraft-data/data/pc/1.21.1/proto.yml",
+      "format": "yaml"
+    },
+    {
+      "id": "minecraft-data:minecraft-data/README.md",
+      "package": "minecraft-data",
+      "version": "3.117.0",
+      "path": "minecraft-data/README.md",
+      "packagePath": "node_modules/minecraft-data",
+      "artifactPath": "research/protocol/source-artifacts/minecraft-data@3.117.0/minecraft-data/README.md",
+      "format": "markdown"
+    },
+    {
+      "id": "protodef:src/serializer.js",
+      "package": "protodef",
+      "version": "1.19.0",
+      "path": "src/serializer.js",
+      "packagePath": "node_modules/protodef",
+      "artifactPath": "research/protocol/source-artifacts/protodef@1.19.0/src/serializer.js",
+      "format": "javascript"
+    },
+    {
+      "id": "node-rsa:README.md",
+      "package": "node-rsa",
+      "version": "0.4.2",
+      "path": "README.md",
+      "packagePath": "node_modules/node-rsa",
+      "artifactPath": "research/protocol/source-artifacts/node-rsa@0.4.2/README.md",
+      "format": "markdown"
+    },
+    {
+      "id": "railroad-diagrams:README.md",
+      "package": "railroad-diagrams",
+      "version": "1.0.0",
+      "path": "README.md",
+      "packagePath": "node_modules/railroad-diagrams",
+      "artifactPath": "research/protocol/source-artifacts/railroad-diagrams@1.0.0/README.md",
+      "format": "markdown"
+    }
+  ],
+  "sourceFindings": [
+    {
+      "id": "explicit-java-version",
+      "fact": "发布包支持列表包含 1.21.1，默认版本为 26.1；API 文档客户端默认版本说明仍为 1.8。",
+      "implementationCondition": "连接与编解码显式传入 version:'1.21.1'；拒绝 false 自动协商和版本回退。",
+      "references": [
+        {
+          "source": "minecraft-protocol:src/version.js",
+          "start": 3,
+          "end": 5
+        },
+        {
+          "source": "minecraft-protocol:docs/API.md",
+          "start": 129,
+          "end": 139
+        },
+        {
+          "source": "minecraft-protocol:src/createClient.js",
+          "start": 24,
+          "end": 37
+        }
+      ]
+    },
+    {
+      "id": "automatic-replies",
+      "fact": "库在登录与配置流程回复 login_acknowledged、configuration_acknowledged、settings、select_known_packs(packs=[])、finish_configuration；默认 keepAlive 插件回复 keep_alive。",
+      "implementationCondition": "Client/createClient 已退出正式运行；项目状态机单独拥有所有登录、配置与保活回复，并验证每个触发包只回复一次。",
+      "references": [
+        {
+          "source": "minecraft-protocol:src/client/play.js",
+          "start": 32,
+          "end": 86
+        },
+        {
+          "source": "minecraft-protocol:src/client/keepalive.js",
+          "start": 3,
+          "end": 23
+        }
+      ]
+    },
+    {
+      "id": "play-versus-game-ready",
+      "fact": "playerJoin 在首次进入 PLAY 后发出，配置重入不再次调用首次 onReady。",
+      "implementationCondition": "ready 依赖项目初始世界、玩家、位置和库存同步；配置重入暂停动作、刷新注册数据和上下文，再满足就绪条件。",
+      "references": [
+        {
+          "source": "minecraft-protocol:src/client/play.js",
+          "start": 39,
+          "end": 55
+        },
+        {
+          "source": "minecraft-protocol:src/client/play.js",
+          "start": 82,
+          "end": 110
+        },
+        {
+          "source": "minecraft-protocol:docs/API.md",
+          "start": 278,
+          "end": 280
+        }
+      ]
+    },
+    {
+      "id": "project-reply-gaps",
+      "fact": "已读取的客户端源码未发现 configuration/play 的 ping→pong、play 的 position→teleport_confirm、chunk_batch_finished→chunk_batch_received 自动处理。",
+      "implementationCondition": "按 1.21.1 包定义核验回复字段、状态、单一所有者与连接代次；position 含 teleportId，chunk_batch_received 含 chunksPerTick:f32。",
+      "references": [
+        {
+          "source": "minecraft-data:minecraft-data/data/pc/1.21.1/protocol.json",
+          "start": 3421,
+          "end": 3429
+        },
+        {
+          "source": "minecraft-data:minecraft-data/data/pc/1.21.1/protocol.json",
+          "start": 3601,
+          "end": 3609
+        },
+        {
+          "source": "minecraft-data:minecraft-data/data/pc/1.21.1/protocol.json",
+          "start": 5718,
+          "end": 5766
+        },
+        {
+          "source": "minecraft-data:minecraft-data/data/pc/1.21.1/protocol.json",
+          "start": 7606,
+          "end": 7614
+        },
+        {
+          "source": "minecraft-data:minecraft-data/data/pc/1.21.1/protocol.json",
+          "start": 7786,
+          "end": 7794
+        }
+      ]
+    },
+    {
+      "id": "bounded-connection-cleanup",
+      "fact": "默认 SRV 异步回调继续调用 net.connect；Client.end 的 socket.destroy 兜底固定为 30 秒。",
+      "implementationCondition": "Client/createClient 已退出正式运行；项目直接持有 Socket、AbortSignal、连接代次与有界关闭，未确认资源请求宿主隔离。",
+      "references": [
+        {
+          "source": "minecraft-protocol:docs/API.md",
+          "start": 137,
+          "end": 139
+        },
+        {
+          "source": "minecraft-protocol:docs/API.md",
+          "start": 189,
+          "end": 191
+        },
+        {
+          "source": "minecraft-protocol:src/client/tcp_dns.js",
+          "start": 19,
+          "end": 42
+        },
+        {
+          "source": "minecraft-protocol:src/client.js",
+          "start": 14,
+          "end": 14
+        },
+        {
+          "source": "minecraft-protocol:src/client.js",
+          "start": 195,
+          "end": 209
+        }
+      ]
+    },
+    {
+      "id": "asynchronous-connect-event",
+      "fact": "offline createClient 先调用 options.connect，再安装 setProtocol 等 onReady 钩子。",
+      "implementationCondition": "公开 Client 绑定仅用于隔离表征；正式连接使用项目状态机，初始发送等待连接就绪并重验当前代次。",
+      "references": [
+        {
+          "source": "minecraft-protocol:src/createClient.js",
+          "start": 57,
+          "end": 76
+        },
+        {
+          "source": "minecraft-protocol:src/client/tcp_dns.js",
+          "start": 11,
+          "end": 15
+        }
+      ]
+    },
+    {
+      "id": "malformed-packet-stdio",
+      "fact": "hideErrors 传递为解码器 noErrorLogging；FullPacketParser 的 partialReadError 分支只结束本次回调，默认分支可能 console.log。",
+      "implementationCondition": "正式运行仅评估公开包体 API；核对包名、状态、方向和完整消费长度，项目自有 framing/压缩拒绝畸形流，诊断进入受限错误通道。",
+      "references": [
+        {
+          "source": "minecraft-protocol:src/createClient.js",
+          "start": 34,
+          "end": 37
+        },
+        {
+          "source": "minecraft-protocol:src/client.js",
+          "start": 45,
+          "end": 52
+        },
+        {
+          "source": "protodef:src/serializer.js",
+          "start": 59,
+          "end": 90
+        }
+      ]
+    },
+    {
+      "id": "shared-caches",
+      "fact": "minecraft-data 返回共享缓存对象；协议缓存键不含 customPackets，合并自定义定义时修改 mcData.protocol。",
+      "implementationCondition": "只使用固定 1.21.1 且不接收调用者 customPackets；不修改库返回对象，项目只读快照、会话状态与动态注册表分别隔离。",
+      "references": [
+        {
+          "source": "minecraft-data:index.js",
+          "start": 53,
+          "end": 71
+        },
+        {
+          "source": "minecraft-protocol:src/transforms/serializer.js",
+          "start": 14,
+          "end": 35
+        }
+      ]
+    },
+    {
+      "id": "inherited-data-layouts",
+      "fact": "1.21.1 的 windows 映射为 pc/1.16.1，多个世界与实体表继承 1.20.5 数据。",
+      "implementationCondition": "窗口、锻造和 Crafter 布局按 1.21.1 独立验收；不以继承路径证明布局已适配。",
+      "references": [
+        {
+          "source": "minecraft-data:minecraft-data/data/dataPaths.json",
+          "start": 1480,
+          "end": 1507
+        }
+      ]
+    }
+  ],
+  "completedChecks": [
+    {
+      "id": "registry-and-tarball",
+      "result": "两固定候选的包名、版本、公开入口、许可与锁文件分发字段对应；供应链完整性值保留在锁文件。"
+    },
+    {
+      "id": "resolved-packages",
+      "result": "76 个锁定包的名称、实际版本、解析地址与 integrity 齐全；两处 uuid 通过固定 override 使用 11.1.1，锁文件版本与准入快照一致。"
+    },
+    {
+      "id": "license-material-coverage",
+      "result": "66 个包有根目录独立许可文件路径；十个无独立根文件的包已归档嵌入许可、适用完整正文和原有通知，索引按包路径与版本引用。"
+    },
+    {
+      "id": "source-artifact-bindings",
+      "result": "28 个关键源码、数据与许可输入绑定项目内源制品路径、包版本、可读格式和引用行；许可归档另按包路径关联。"
+    },
+    {
+      "id": "forbidden-package-static-scan",
+      "result": "当前隔离闭包无 Mineflayer/Pathfinder 包；候选 JS/CJS/MJS 静态导入扫描无对应禁止包直接引用。"
+    }
+  ],
+  "pendingChecks": [
+    {
+      "id": "public-api",
+      "action": "在隔离夹具中仅导入两个包的公开根入口，验证导出、1.21.1 注册记录与 supportedVersions。",
+      "acceptance": "公开函数可调用；协议版本 767、dataVersion 3955、静态数据映射符合清单。",
+      "status": "passed",
+      "requiredFor": [
+        "packet-codec",
+        "static-data"
+      ],
+      "result": "新仓库独立安装：固定公开API/1.21.1版本/767/3955及只读数据通过。"
+    },
+    {
+      "id": "packet-codec",
+      "action": "覆盖全部有效方向、字段及条件分支、64位整数、未知/截断/余字节与预算；核验自有wire编码器产物并完成NBT入站MUTF8和名称保真。",
+      "acceptance": "已定义方向的有效包与字段往返一致；空定义方向不产生有效包结果；无效输入进入错误路径；解码消费长度等于包体长度。",
+      "status": "partial",
+      "requiredFor": [
+        "packet-codec",
+        "static-data"
+      ],
+      "result": "原API错误边界与serializer缺陷由隔离夹具保留；自有出站编码器和共享schema、入站VarLong signed64恢复及原始NBT树替换已实现。全部默认包与丰富分支已检查；项目注入式连接驱动及公开包TCP组合已实现，全字段、权威领域、正式依赖及目标环境仍须继续准入验收。"
+    },
+    {
+      "id": "framing-compression",
+      "action": "独立验证完整 TCP framing、分片/粘包和压缩阈值切换、畸形长度与压缩包。",
+      "acceptance": "完整流与包体编解码分别通过；畸形流无成功结果并收敛关闭。",
+      "status": "failed",
+      "requiredFor": [
+        "client-transport"
+      ],
+      "result": "压缩阈值二次设置失效，畸形流接受/吞错，负长度同步循环。"
+    },
+    {
+      "id": "reply-ownership",
+      "action": "构造登录、配置重入、keep_alive、ping、位置校正与 chunk batch 流程。",
+      "acceptance": "自动与项目回复各有唯一所有者，字段和协议状态正确，旧连接代次不产生回复。",
+      "status": "not_run",
+      "requiredFor": [
+        "client-transport"
+      ]
+    },
+    {
+      "id": "connect-cancel-cleanup",
+      "action": "注入迟到 DNS、连接失败、取消、远端静默和重复关闭。",
+      "acceptance": "取消后不新建连接；socket/worker/计时器在有效配置的清理和关闭期限内收敛；关闭终态唯一。",
+      "status": "not_run",
+      "requiredFor": [
+        "client-transport"
+      ]
+    },
+    {
+      "id": "client-isolation",
+      "action": "同时创建两个 Client，交错配置、注册数据、位置与关闭事件。",
+      "acceptance": "会话状态、动态注册数据、事件和清理相互隔离，固定静态数据不被改写。",
+      "status": "partial",
+      "requiredFor": [
+        "packet-codec",
+        "static-data"
+      ],
+      "result": "已执行合成Client及项目包体/framing/生命周期双会话隔离，身份、压缩、配置代次和取消互不影响；正式动态注册归约和游戏世界隔离仍待验收。"
+    },
+    {
+      "id": "stdout-and-bad-packets",
+      "action": "通过公开编解码与 Client 流分别注入未知、截断及畸形 frame，并捕获 stdout/错误通道。",
+      "acceptance": "MCP stdout 无候选诊断文本；坏包不产生成功结果，错误与清理可观察。",
+      "status": "partial",
+      "requiredFor": [
+        "packet-codec",
+        "static-data"
+      ],
+      "result": "已执行合成Client隔离和诊断捕获；选定codec及正式动态归约仍待验收。"
+    },
+    {
+      "id": "java-1.21.1-offline-server",
+      "action": "使用独立 Java 1.21.1 offline 专用服务器执行登录、静止、初始世界/玩家/位置/库存同步、校正、配置重入和断线。",
+      "acceptance": "项目游戏 ready 条件有实机证据；回复正确；断线与取消在有效配置期限内收敛。",
+      "status": "not_run",
+      "requiredFor": [
+        "packet-codec",
+        "static-data"
+      ]
+    },
+    {
+      "id": "license-notices",
+      "action": "核对固定闭包的完整许可、版权和第三方声明；包身份与当前归档材料按路径、版本和可读结构验证。",
+      "acceptance": "固定 76 包逐一可追溯，node-rsa 两段许可完整保留，minecraft-data wrapper/子模块及来源材料明确。",
+      "status": "passed",
+      "requiredFor": [
+        "packet-codec",
+        "static-data"
+      ],
+      "result": "固定 76 包当前许可材料已归档；两处 uuid 11.1.1 使用同一上游 MIT 根许可并按各自安装路径独立记录。"
+    },
+    {
+      "id": "target-build-closure",
+      "action": "在拟准入的项目锁文件与目标平台构建中重新验证解析闭包、包字节、许可及禁用包/导入。",
+      "acceptance": "目标构建使用固定候选与核验闭包，不含 Mineflayer/Pathfinder、私有或内嵌实现，无静默版本回退。",
+      "status": "not_run",
+      "requiredFor": [
+        "packet-codec",
+        "static-data"
+      ]
+    },
+    {
+      "id": "nbt-mutf8-decoding",
+      "action": "从原始wire独立解码NBT modified UTF8，保留字符串UTF16单元和不同原始名称的全部字段；不能仅修订已损失的候选对象。",
+      "acceptance": "直接字节NUL、补充字符、孤立高低代理项和名称碰撞反例完整保真；混合文本、截断与预算回归通过。",
+      "status": "passed",
+      "requiredFor": [
+        "packet-codec"
+      ],
+      "evidence": "protocol-research.md",
+      "result": "独立MUTF8与NBT树读取保留UTF16单元、名称碰撞全部字段、signed数组和BigInt；普通end与optional缺失区分，空List恢复原始u8类型。预检按路径保存原始NBT，包参数复制前整树替换，候选异常原型/Proxy/存取器不被遍历；根回归和真实公开包64项研究夹具通过，两平台组合结果见执行核验。"
+    },
+    {
+      "id": "owned-wire-encoder",
+      "action": "核验共享schema、有界writer/匿名NBT writer、默认出站入口和所有固定方向的自有wire产物及目标平台组合。",
+      "acceptance": "内联holder显式00头、signed64 VarLong和NBT modified UTF8具独立字节断言；错误不发布部分包体，参数和固定公开数据不改写；目标平台组合检查完整通过。",
+      "status": "passed",
+      "requiredFor": [
+        "packet-codec"
+      ],
+      "evidence": "protocol-research.md",
+      "result": "默认出站采用自有编码器；九个有效方向的226个默认包与丰富分支、独立holder头/signed64/NBT字节、输入隔离、失败恢复和关闭回归通过；两平台完整及协议组合结果见执行核验。"
+    },
+    {
+      "id": "owned-protocol-lifecycle",
+      "action": "按官方固定版本分别持有收发阶段、唯一控制回复和配置失效，经最终发送guard接入Socket有序发送及真实关闭。",
+      "acceptance": "旧状态ACK、保活、ping、传送与批次回复各一次且字段保真；异步返回间隙取消后无状态推进或写入；正式领域与Java服务器按同一归属验收。",
+      "status": "partial",
+      "requiredFor": [
+        "packet-codec",
+        "static-data"
+      ],
+      "evidence": "protocol-research.md",
+      "result": "自有协议生命周期、根回归及真实公开包/framing组合覆盖控制回复、signed32完整压缩范围、双会话与迟到资格；正式Socket发送/背压、领域同步、实际关闭和Java服务器继续验收。"
+    },
+    {
+      "id": "owned-sending-and-cleanup",
+      "action": "项目端口及注入式连接驱动已核验FIFO、实际Socket背压、同步最终提交、格式屏障和真实编码/写回调/原生压缩收尾；继续验收权威领域及正式运行依赖。",
+      "acceptance": "字节线序固定且无重发；编码或容量等待不消费效果资格；实际写入后失效按效果不确定处理；首期限内所有必要资源真实释放，Socket关闭不伪造write callback或nativeJobs归零。",
+      "status": "partial",
+      "requiredFor": [
+        "packet-codec",
+        "static-data"
+      ],
+      "evidence": "protocol-research.md",
+      "result": "项目有序发送与Frame原生作业收尾端口已实现，根回归覆盖预算、取消、期限、格式及清理重入；真实本机TCP核验背压、完整字节、双连接隔离和实际回调回收。完整协议连接/领域装配、真实Java服务器及目标闭包继续验收。"
+    }
+  ],
+  "admissionRule": "选定scope的全部requiredFor验收通过、许可完整且目标闭包核对后才可重新评审admitted；已拒绝Client/createClient/createSerializer不得进入正式运行。项目自有流、状态机、游戏归约、真实Java服务器和目标构建闭包继续按原语与真实游戏验收；NBT入站保真通过不单独完成createDeserializer准入。版本、完整性、闭包或入口变化重新准入。",
+  "usageDecision": {
+    "selectedScopes": [
+      "packet-codec",
+      "static-data"
+    ],
+    "rejectedScopes": [
+      "client-transport"
+    ],
+    "selectedPublicEntries": [
+      "createDeserializer",
+      "supportedVersions",
+      "states"
+    ],
+    "rejectedPublicEntries": [
+      "Client",
+      "createClient",
+      "createSerializer"
+    ],
+    "evidence": "protocol-research.md",
+    "reason": "Client流接受畸形帧/压缩且负长度阻塞；serializer漏写holder头、VarLong不保真并使用普通UTF8。项目持有网络、状态机和自有出站编码，候选入站经独立字段预检、signed64恢复和原始NBT整树替换；游戏归约、真实服务器与目标闭包继续准入评审。",
+    "runtimeEncoder": "../../src/adapters/minecraft/wireEncoder.js"
+  }
+}

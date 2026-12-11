@@ -1,0 +1,18 @@
+{
+  "name": "craftbody-protocol-admission",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.15.0",
+    "npm": "10.9.2"
+  },
+  "packageManager": "npm@10.9.2",
+  "dependencies": {
+    "minecraft-protocol": "1.68.0",
+    "minecraft-data": "3.117.0"
+  },
+  "overrides": {
+    "uuid": "11.1.1"
+  }
+}

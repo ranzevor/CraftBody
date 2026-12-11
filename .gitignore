@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+var/
+tmp/
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+config/local*.json
+/src/rules/data/items-1.21.1.json
+/src/rules/data/item-names-1.21.1.json
+/research/protocol/reference/item-defaults-java-1.21.1.json
+/tests/fixtures/component-default-language-observed-java-1.21.1.json
+.DS_Store
+Thumbs.db

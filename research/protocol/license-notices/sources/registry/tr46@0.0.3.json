@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "registryUrl": "https://registry.npmjs.org/tr46/0.0.3",
+  "package": {
+    "name": "tr46",
+    "version": "0.0.3",
+    "license": "MIT",
+    "publicEntry": "index.js",
+    "typeEntry": null
+  },
+  "distribution": {
+    "lockPath": "node_modules/tr46",
+    "tarball": "https://registry.npmjs.org/tr46/-/tr46-0.0.3.tgz",
+    "fileCount": null,
+    "unpackedSize": null
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sebmaster/tr46.js.git"
+  },
+  "dependencies": {},
+  "peerDependencies": {}
+}

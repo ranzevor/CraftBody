@@ -1,0 +1,5 @@
+{"id":"minecraft:stone","networkId":1,"inputCount":1,"hex":"01010000","remaining":0,"empty":false,"count":1,"max":64,"encoded":"01010000"}
+{"id":"minecraft:ender_pearl","networkId":993,"inputCount":128,"hex":"8001e1070000","remaining":0,"empty":false,"count":128,"max":16,"encoded":"8001e1070000"}
+{"id":"minecraft:minecart","networkId":766,"inputCount":2147483647,"hex":"ffffffff07fe050000","remaining":0,"empty":false,"count":2147483647,"max":1,"encoded":"ffffffff07fe050000"}
+{"id":null,"networkId":-1,"inputCount":0,"hex":"00","remaining":0,"empty":true,"count":0,"max":1,"encoded":"00"}
+{"id":null,"networkId":-1,"inputCount":-1,"hex":"ffffffff0f","remaining":0,"empty":true,"count":0,"max":1,"encoded":"00"}

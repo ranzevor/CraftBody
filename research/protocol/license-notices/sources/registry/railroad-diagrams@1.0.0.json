@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "registryUrl": "https://registry.npmjs.org/railroad-diagrams/1.0.0",
+  "package": {
+    "name": "railroad-diagrams",
+    "version": "1.0.0",
+    "license": "CC0-1.0",
+    "publicEntry": "railroad-diagrams.js",
+    "typeEntry": null
+  },
+  "distribution": {
+    "lockPath": "node_modules/railroad-diagrams",
+    "tarball": "https://registry.npmjs.org/railroad-diagrams/-/railroad-diagrams-1.0.0.tgz",
+    "fileCount": null,
+    "unpackedSize": null
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tabatkins/railroad-diagrams.git"
+  },
+  "dependencies": {},
+  "peerDependencies": {}
+}

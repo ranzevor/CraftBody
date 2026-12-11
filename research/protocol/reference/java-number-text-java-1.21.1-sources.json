@@ -1,0 +1,207 @@
+{
+  "minecraftVersion": "1.21.1",
+  "mode": "exact Byte/Short/Integer/Long/Float/Double boxed toString; floating inputs from raw IEEE bits",
+  "javaRuntime": {
+    "version": "21.0.12.1+1-LTS",
+    "javaClasses": [
+      {
+        "resource": "java/lang/Byte.class",
+        "major": 65,
+        "bytes": 4302,
+        "sha256": "46f50ca1a99738a200d98bc64452d4266064facd8ebf67e32a53c57af3eeedde"
+      },
+      {
+        "resource": "java/lang/Short.class",
+        "major": 65,
+        "bytes": 4483,
+        "sha256": "af483b25bcbbccc896b2201afde07744de8f6d0d0ba21e0def4535b2a531eb6b"
+      },
+      {
+        "resource": "java/lang/Integer.class",
+        "major": 65,
+        "bytes": 12421,
+        "sha256": "bd71b2fdb249cdd788e2fc0a6159111433da6846d7a367c40b4bcbeeb34abb7a"
+      },
+      {
+        "resource": "java/lang/Long.class",
+        "major": 65,
+        "bytes": 12579,
+        "sha256": "fd3fdb3817a764d11a62f287576965e384a14ed3dedae04c7b662b9195bd3bd0"
+      },
+      {
+        "resource": "java/lang/Float.class",
+        "major": 65,
+        "bytes": 5809,
+        "sha256": "55855544e3a027cdcc5358ce697d3d17601fb534ea4f22571c79722c7fa82706"
+      },
+      {
+        "resource": "java/lang/Double.class",
+        "major": 65,
+        "bytes": 5457,
+        "sha256": "16ba4b796f30693d20b44db10a5c23eb74504ac08713876e69043f666c36172b"
+      },
+      {
+        "resource": "jdk/internal/math/FloatToDecimal.class",
+        "major": 65,
+        "bytes": 4994,
+        "sha256": "ffbe7233e1b8189748491e9eea4f6559572f91d713ae24e53a2bee9bb39603fb"
+      },
+      {
+        "resource": "jdk/internal/math/DoubleToDecimal.class",
+        "major": 65,
+        "bytes": 5801,
+        "sha256": "70aae895ed19771cc92eda9ca7b55a676a715887eac767da91e272f2becda937"
+      },
+      {
+        "resource": "jdk/internal/math/MathUtils.class",
+        "major": 65,
+        "bytes": 21842,
+        "sha256": "8c52f03b23cdd89c87c72ba96ef2ec8d1d33672da6038572b60fdd4a4d1ce88f"
+      },
+      {
+        "resource": "jdk/internal/math/FloatingDecimal.class",
+        "major": 65,
+        "bytes": 10865,
+        "sha256": "ecd6764f2cc21c9e0135d2576900496358b80834b3c952cd0737f9279ae06a7f"
+      }
+    ]
+  },
+  "libraries": [],
+  "scope": {
+    "caseCount": 14954,
+    "byType": {
+      "byte": 5,
+      "short": 5,
+      "int": 7,
+      "long": 9,
+      "float": 2082,
+      "double": 12846
+    },
+    "integerCases": 26,
+    "floatingCases": 14928,
+    "nanCases": 14,
+    "roundTripBitDifferences": 12,
+    "coverage": {
+      "float": {
+        "minExponentField": 0,
+        "maxExponentField": 254,
+        "exponentCount": 255,
+        "fractionPatterns": [
+          "000000",
+          "000001",
+          "7fffff"
+        ],
+        "signs": 2,
+        "requiredPatterns": 1530
+      },
+      "double": {
+        "minExponentField": 0,
+        "maxExponentField": 2046,
+        "exponentCount": 2047,
+        "fractionPatterns": [
+          "0000000000000",
+          "0000000000001",
+          "fffffffffffff"
+        ],
+        "signs": 2,
+        "requiredPatterns": 12282
+      },
+      "random": {
+        "float": {
+          "algorithm": "xorshift32, shifts 13/17/5, uint32 state; clear sign bit and add both signs",
+          "seed": "6d2b79f5",
+          "draws": 256
+        },
+        "double": {
+          "algorithm": "xorshift64, shifts 13/7/17, mask uint64 after each left xor; clear sign bit and add both signs",
+          "seed": "9e3779b97f4a7c15",
+          "draws": 256
+        }
+      },
+      "uniqueTypeAndValue": true
+    },
+    "serverStarted": false,
+    "componentCodecExecuted": false,
+    "translatableExpanded": false
+  },
+  "projectAcceptanceFields": [
+    "type",
+    "bits",
+    "text",
+    "units",
+    "parsedBits",
+    "roundTripBitsEqual",
+    "roundTripValueEqual",
+    "promotedDoubleText"
+  ],
+  "researchObservationFields": [
+    "promotedDoubleBits"
+  ],
+  "publicSpecificationSources": [
+    {
+      "type": "float",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Float.html#toString(float)",
+      "title": "Java SE 21 Float.toString",
+      "sectionBytes": 6167,
+      "sectionSha256": "5721a1177d5ddfcc589e0045da95e3c1b689b1e1682df20eee13cbcbba1ce9ba"
+    },
+    {
+      "type": "double",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Double.html#toString(double)",
+      "title": "Java SE 21 Double.toString",
+      "sectionBytes": 6131,
+      "sectionSha256": "69c9d19a9d4547c638640b9a970ebb699b06b10d088a15851e5758a1a34411e2"
+    },
+    {
+      "type": "byte",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Byte.html#toString(byte)",
+      "title": "Java SE 21 Byte.toString",
+      "sectionBytes": 835,
+      "sectionSha256": "5da4dae2f6dae720e08267959063e48a64e90bfac5f7dd46da6ef7dab1a58b46"
+    },
+    {
+      "type": "short",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Short.html#toString(short)",
+      "title": "Java SE 21 Short.toString",
+      "sectionBytes": 840,
+      "sectionSha256": "46bfcb8269d4ea4543a5be7b8bbfed03c70d7435954faeec21c1d9b5078e81b5"
+    },
+    {
+      "type": "int",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html#toString(int)",
+      "title": "Java SE 21 Integer.toString",
+      "sectionBytes": 862,
+      "sectionSha256": "e081b26cdb7082ad73e7cc72393e601fcea39da99967c0d4485ee35c4fe4c275"
+    },
+    {
+      "type": "long",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html#toString(long)",
+      "title": "Java SE 21 Long.toString",
+      "sectionBytes": 890,
+      "sectionSha256": "70d767f84c5e6c0092b9f7c07228956131005a2e88ee3ab61b9700a5c924fd5e"
+    }
+  ],
+  "publicSpecificationContract": {
+    "decimal": "s*10^i; s>0 and not divisible by 10; length n is decimal digit count of s",
+    "candidateSelection": "R为IEEE nearest可回到m的十进制集合；p为R的最小有效长度。p>=2只考虑长度p；p=1考虑长度1或2。候选中选择最近，等距选偶系数。",
+    "format": "规范e=n+i-1，-3<=e<7为普通形式，其余科学形式；至少一位小数，大写E，正指数无加号。",
+    "specialValues": "NaN；正负Infinity；正零0.0，负零-0.0；ASCII字符。",
+    "excerpts": [
+      {
+        "text": "Otherwise, let T be the set of all decimals in R with length 1 or 2.",
+        "sources": [
+          "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Float.html#toString(float)",
+          "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Double.html#toString(double)"
+        ]
+      },
+      {
+        "text": "select the one with the even significand.",
+        "sources": [
+          "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Float.html#toString(float)",
+          "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Double.html#toString(double)"
+        ]
+      }
+    ],
+    "integerFormat": "Byte和Short以10为基数；Integer和Long按带符号十进制表示。"
+  }
+}

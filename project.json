@@ -1,0 +1,33 @@
+{
+  "name": "CraftBody",
+  "audience": "Minecraft Java 1.21.1 players and developers",
+  "problem": "Provide self-implemented MCP game actions, multiple bots, Web administration and first-person Viewer",
+  "scope": [
+    "protocol",
+    "items/components",
+    "inventory",
+    "world/entities",
+    "physics",
+    "actions/scheduling",
+    "multi-bot",
+    "MCP",
+    "Web",
+    "Viewer"
+  ],
+  "nonGoals": [
+    "other Minecraft versions",
+    "automatic paid hosting",
+    "production data operations"
+  ],
+  "constraints": [
+    "Node 22.15.0/npm 10.9.2",
+    "protocol 767/DataVersion 3955",
+    "no Mineflayer or embedded high-level implementations"
+  ],
+  "releaseKind": "initial-source",
+  "releaseScope": "docs/release-v0.1.0.md",
+  "releaseStatus": "unpublished",
+  "licenseStatus": "Apache-2.0",
+  "privateSecurityChannel": "ranzevor@gmail.com",
+  "requirements": "docs/requirements.json"
+}

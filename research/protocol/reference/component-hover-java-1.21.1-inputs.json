@@ -1,0 +1,3604 @@
+[
+  {
+    "name": "dispatch-0-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "null"
+  },
+  {
+    "name": "dispatch-0-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "null"
+  },
+  {
+    "name": "dispatch-2-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "1"
+  },
+  {
+    "name": "dispatch-2-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "1"
+  },
+  {
+    "name": "dispatch-4-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "true"
+  },
+  {
+    "name": "dispatch-4-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "1b"
+  },
+  {
+    "name": "dispatch-6-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "\"hover\""
+  },
+  {
+    "name": "dispatch-6-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "\"hover\""
+  },
+  {
+    "name": "dispatch-8-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "[]"
+  },
+  {
+    "name": "dispatch-8-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "[]"
+  },
+  {
+    "name": "dispatch-10-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{}"
+  },
+  {
+    "name": "dispatch-10-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{}"
+  },
+  {
+    "name": "dispatch-12-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\"}"
+  },
+  {
+    "name": "dispatch-12-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\"}"
+  },
+  {
+    "name": "dispatch-14-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\"}"
+  },
+  {
+    "name": "dispatch-14-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\"}"
+  },
+  {
+    "name": "dispatch-16-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_item\"}"
+  },
+  {
+    "name": "dispatch-16-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_item\"}"
+  },
+  {
+    "name": "dispatch-18-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"invalid\",\"contents\":{\"with\":[null]},\"value\":{\"with\":[null]}}"
+  },
+  {
+    "name": "dispatch-18-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"invalid\",\"contents\":{\"with\":[null]},\"value\":{\"with\":[null]}}"
+  },
+  {
+    "name": "dispatch-20-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"SHOW_TEXT\",\"contents\":\"x\"}"
+  },
+  {
+    "name": "dispatch-20-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"SHOW_TEXT\",\"contents\":\"x\"}"
+  },
+  {
+    "name": "dispatch-22-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":1,\"contents\":\"x\"}"
+  },
+  {
+    "name": "dispatch-22-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":1,\"contents\":\"x\"}"
+  },
+  {
+    "name": "dispatch-24-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":true,\"contents\":\"x\"}"
+  },
+  {
+    "name": "dispatch-24-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":1b,\"contents\":\"x\"}"
+  },
+  {
+    "name": "dispatch-26-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":null,\"contents\":\"x\"}"
+  },
+  {
+    "name": "dispatch-26-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":null,\"contents\":\"x\"}"
+  },
+  {
+    "name": "modern-text-0-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":\"x\"}"
+  },
+  {
+    "name": "modern-text-0-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":\"x\"}"
+  },
+  {
+    "name": "legacy-text-0-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"value\":\"x\"}"
+  },
+  {
+    "name": "legacy-text-0-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"value\":\"x\"}"
+  },
+  {
+    "name": "text-fallback-0-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":\"x\",\"value\":\"fallback\"}"
+  },
+  {
+    "name": "text-fallback-0-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":\"x\",\"value\":\"fallback\"}"
+  },
+  {
+    "name": "modern-text-1-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":\"\"}"
+  },
+  {
+    "name": "modern-text-1-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":\"\"}"
+  },
+  {
+    "name": "legacy-text-1-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"value\":\"\"}"
+  },
+  {
+    "name": "legacy-text-1-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"value\":\"\"}"
+  },
+  {
+    "name": "text-fallback-1-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":\"\",\"value\":\"fallback\"}"
+  },
+  {
+    "name": "text-fallback-1-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":\"\",\"value\":\"fallback\"}"
+  },
+  {
+    "name": "modern-text-2-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}"
+  },
+  {
+    "name": "legacy-text-2-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"value\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}"
+  },
+  {
+    "name": "text-fallback-2-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]},\"value\":\"fallback\"}"
+  },
+  {
+    "name": "modern-text-3-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":[\"a\",{\"text\":\"b\",\"extra\":[\"c\"]}]}"
+  },
+  {
+    "name": "legacy-text-3-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"value\":[\"a\",{\"text\":\"b\",\"extra\":[\"c\"]}]}"
+  },
+  {
+    "name": "text-fallback-3-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":[\"a\",{\"text\":\"b\",\"extra\":[\"c\"]}],\"value\":\"fallback\"}"
+  },
+  {
+    "name": "modern-text-4-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":{}}"
+  },
+  {
+    "name": "modern-text-4-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":{}}"
+  },
+  {
+    "name": "legacy-text-4-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"value\":{}}"
+  },
+  {
+    "name": "legacy-text-4-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"value\":{}}"
+  },
+  {
+    "name": "text-fallback-4-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":{},\"value\":\"fallback\"}"
+  },
+  {
+    "name": "text-fallback-4-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":{},\"value\":\"fallback\"}"
+  },
+  {
+    "name": "modern-text-5-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":[]}"
+  },
+  {
+    "name": "modern-text-5-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":[]}"
+  },
+  {
+    "name": "legacy-text-5-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"value\":[]}"
+  },
+  {
+    "name": "legacy-text-5-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"value\":[]}"
+  },
+  {
+    "name": "text-fallback-5-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":[],\"value\":\"fallback\"}"
+  },
+  {
+    "name": "text-fallback-5-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":[],\"value\":\"fallback\"}"
+  },
+  {
+    "name": "modern-text-6-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":true}"
+  },
+  {
+    "name": "modern-text-6-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":1b}"
+  },
+  {
+    "name": "legacy-text-6-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"value\":true}"
+  },
+  {
+    "name": "legacy-text-6-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"value\":1b}"
+  },
+  {
+    "name": "text-fallback-6-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":true,\"value\":\"fallback\"}"
+  },
+  {
+    "name": "text-fallback-6-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":1b,\"value\":\"fallback\"}"
+  },
+  {
+    "name": "modern-text-7-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":1}"
+  },
+  {
+    "name": "modern-text-7-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":1}"
+  },
+  {
+    "name": "legacy-text-7-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"value\":1}"
+  },
+  {
+    "name": "legacy-text-7-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"value\":1}"
+  },
+  {
+    "name": "text-fallback-7-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":1,\"value\":\"fallback\"}"
+  },
+  {
+    "name": "text-fallback-7-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":1,\"value\":\"fallback\"}"
+  },
+  {
+    "name": "modern-text-8-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":null}"
+  },
+  {
+    "name": "modern-text-8-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":null}"
+  },
+  {
+    "name": "legacy-text-8-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"value\":null}"
+  },
+  {
+    "name": "legacy-text-8-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"value\":null}"
+  },
+  {
+    "name": "text-fallback-8-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":null,\"value\":\"fallback\"}"
+  },
+  {
+    "name": "text-fallback-8-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":null,\"value\":\"fallback\"}"
+  },
+  {
+    "name": "modern-text-9-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":{\"type\":\"text\",\"text\":\"x\",\"color\":\"RED\"}}"
+  },
+  {
+    "name": "modern-text-9-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":{\"type\":\"text\",\"text\":\"x\",\"color\":\"RED\"}}"
+  },
+  {
+    "name": "legacy-text-9-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"value\":{\"type\":\"text\",\"text\":\"x\",\"color\":\"RED\"}}"
+  },
+  {
+    "name": "legacy-text-9-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"value\":{\"type\":\"text\",\"text\":\"x\",\"color\":\"RED\"}}"
+  },
+  {
+    "name": "text-fallback-9-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":{\"type\":\"text\",\"text\":\"x\",\"color\":\"RED\"},\"value\":\"fallback\"}"
+  },
+  {
+    "name": "text-fallback-9-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":{\"type\":\"text\",\"text\":\"x\",\"color\":\"RED\"},\"value\":\"fallback\"}"
+  },
+  {
+    "name": "modern-text-10-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":{\"text\":\"x\",\"extra\":[{}]}}"
+  },
+  {
+    "name": "modern-text-10-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":{\"text\":\"x\",\"extra\":[{}]}}"
+  },
+  {
+    "name": "legacy-text-10-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"value\":{\"text\":\"x\",\"extra\":[{}]}}"
+  },
+  {
+    "name": "legacy-text-10-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"value\":{\"text\":\"x\",\"extra\":[{}]}}"
+  },
+  {
+    "name": "text-fallback-10-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":{\"text\":\"x\",\"extra\":[{}]},\"value\":\"fallback\"}"
+  },
+  {
+    "name": "text-fallback-10-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":{\"text\":\"x\",\"extra\":[{}]},\"value\":\"fallback\"}"
+  },
+  {
+    "name": "modern-text-11-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":{\"type\":\"translatable\",\"translate\":\"k\",\"with\":[{}],\"bold\":false}}"
+  },
+  {
+    "name": "modern-text-11-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":{\"type\":\"translatable\",\"translate\":\"k\",\"with\":[{}],\"bold\":0b}}"
+  },
+  {
+    "name": "legacy-text-11-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"value\":{\"type\":\"translatable\",\"translate\":\"k\",\"with\":[{}],\"bold\":false}}"
+  },
+  {
+    "name": "legacy-text-11-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"value\":{\"type\":\"translatable\",\"translate\":\"k\",\"with\":[{}],\"bold\":0b}}"
+  },
+  {
+    "name": "text-fallback-11-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"contents\":{\"type\":\"translatable\",\"translate\":\"k\",\"with\":[{}],\"bold\":false},\"value\":\"fallback\"}"
+  },
+  {
+    "name": "text-fallback-11-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"contents\":{\"type\":\"translatable\",\"translate\":\"k\",\"with\":[{}],\"bold\":0b},\"value\":\"fallback\"}"
+  },
+  {
+    "name": "registered-allay-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:allay\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-allay-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:allay\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-area_effect_cloud-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:area_effect_cloud\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-area_effect_cloud-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:area_effect_cloud\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-armadillo-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:armadillo\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-armadillo-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:armadillo\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-armor_stand-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:armor_stand\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-armor_stand-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:armor_stand\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-arrow-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:arrow\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-arrow-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:arrow\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-axolotl-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:axolotl\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-axolotl-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:axolotl\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-bat-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:bat\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-bat-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:bat\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-bee-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:bee\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-bee-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:bee\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-blaze-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:blaze\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-blaze-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:blaze\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-block_display-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:block_display\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-block_display-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:block_display\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-boat-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:boat\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-boat-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:boat\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-bogged-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:bogged\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-bogged-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:bogged\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-breeze-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:breeze\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-breeze-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:breeze\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-breeze_wind_charge-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:breeze_wind_charge\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-breeze_wind_charge-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:breeze_wind_charge\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-camel-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:camel\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-camel-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:camel\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-cat-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:cat\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-cat-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:cat\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-cave_spider-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:cave_spider\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-cave_spider-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:cave_spider\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-chest_boat-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:chest_boat\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-chest_boat-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:chest_boat\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-chest_minecart-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:chest_minecart\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-chest_minecart-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:chest_minecart\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-chicken-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:chicken\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-chicken-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:chicken\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-cod-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:cod\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-cod-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:cod\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-command_block_minecart-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:command_block_minecart\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-command_block_minecart-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:command_block_minecart\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-cow-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:cow\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-cow-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:cow\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-creeper-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:creeper\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-creeper-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:creeper\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-dolphin-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:dolphin\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-dolphin-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:dolphin\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-donkey-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:donkey\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-donkey-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:donkey\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-dragon_fireball-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:dragon_fireball\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-dragon_fireball-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:dragon_fireball\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-drowned-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:drowned\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-drowned-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:drowned\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-egg-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:egg\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-egg-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:egg\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-elder_guardian-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:elder_guardian\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-elder_guardian-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:elder_guardian\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-end_crystal-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:end_crystal\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-end_crystal-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:end_crystal\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-ender_dragon-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:ender_dragon\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-ender_dragon-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:ender_dragon\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-ender_pearl-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:ender_pearl\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-ender_pearl-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:ender_pearl\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-enderman-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:enderman\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-enderman-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:enderman\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-endermite-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:endermite\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-endermite-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:endermite\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-evoker-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:evoker\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-evoker-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:evoker\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-evoker_fangs-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:evoker_fangs\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-evoker_fangs-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:evoker_fangs\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-experience_bottle-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:experience_bottle\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-experience_bottle-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:experience_bottle\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-experience_orb-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:experience_orb\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-experience_orb-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:experience_orb\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-eye_of_ender-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:eye_of_ender\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-eye_of_ender-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:eye_of_ender\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-falling_block-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:falling_block\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-falling_block-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:falling_block\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-firework_rocket-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:firework_rocket\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-firework_rocket-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:firework_rocket\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-fox-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:fox\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-fox-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:fox\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-frog-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:frog\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-frog-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:frog\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-furnace_minecart-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:furnace_minecart\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-furnace_minecart-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:furnace_minecart\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-ghast-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:ghast\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-ghast-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:ghast\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-giant-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:giant\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-giant-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:giant\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-glow_item_frame-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:glow_item_frame\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-glow_item_frame-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:glow_item_frame\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-glow_squid-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:glow_squid\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-glow_squid-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:glow_squid\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-goat-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:goat\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-goat-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:goat\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-guardian-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:guardian\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-guardian-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:guardian\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-hoglin-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:hoglin\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-hoglin-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:hoglin\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-hopper_minecart-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:hopper_minecart\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-hopper_minecart-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:hopper_minecart\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-horse-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:horse\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-horse-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:horse\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-husk-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:husk\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-husk-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:husk\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-illusioner-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:illusioner\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-illusioner-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:illusioner\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-interaction-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:interaction\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-interaction-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:interaction\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-iron_golem-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:iron_golem\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-iron_golem-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:iron_golem\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-item-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:item\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-item-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:item\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-item_display-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:item_display\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-item_display-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:item_display\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-item_frame-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:item_frame\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-item_frame-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:item_frame\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-ominous_item_spawner-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:ominous_item_spawner\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-ominous_item_spawner-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:ominous_item_spawner\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-fireball-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:fireball\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-fireball-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:fireball\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-leash_knot-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:leash_knot\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-leash_knot-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:leash_knot\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-lightning_bolt-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:lightning_bolt\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-lightning_bolt-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:lightning_bolt\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-llama-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:llama\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-llama-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:llama\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-llama_spit-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:llama_spit\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-llama_spit-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:llama_spit\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-magma_cube-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:magma_cube\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-magma_cube-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:magma_cube\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-marker-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:marker\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-marker-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:marker\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-minecart-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:minecart\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-minecart-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:minecart\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-mooshroom-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:mooshroom\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-mooshroom-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:mooshroom\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-mule-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:mule\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-mule-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:mule\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-ocelot-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:ocelot\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-ocelot-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:ocelot\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-painting-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:painting\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-painting-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:painting\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-panda-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:panda\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-panda-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:panda\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-parrot-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:parrot\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-parrot-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:parrot\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-phantom-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:phantom\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-phantom-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:phantom\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-pig-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:pig\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-pig-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:pig\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-piglin-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:piglin\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-piglin-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:piglin\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-piglin_brute-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:piglin_brute\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-piglin_brute-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:piglin_brute\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-pillager-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:pillager\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-pillager-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:pillager\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-polar_bear-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:polar_bear\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-polar_bear-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:polar_bear\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-potion-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:potion\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-potion-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:potion\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-pufferfish-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:pufferfish\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-pufferfish-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:pufferfish\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-rabbit-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:rabbit\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-rabbit-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:rabbit\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-ravager-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:ravager\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-ravager-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:ravager\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-salmon-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:salmon\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-salmon-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:salmon\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-sheep-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:sheep\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-sheep-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:sheep\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-shulker-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:shulker\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-shulker-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:shulker\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-shulker_bullet-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:shulker_bullet\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-shulker_bullet-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:shulker_bullet\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-silverfish-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:silverfish\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-silverfish-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:silverfish\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-skeleton-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:skeleton\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-skeleton-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:skeleton\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-skeleton_horse-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:skeleton_horse\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-skeleton_horse-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:skeleton_horse\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-slime-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:slime\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-slime-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:slime\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-small_fireball-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:small_fireball\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-small_fireball-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:small_fireball\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-sniffer-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:sniffer\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-sniffer-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:sniffer\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-snow_golem-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:snow_golem\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-snow_golem-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:snow_golem\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-snowball-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:snowball\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-snowball-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:snowball\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-spawner_minecart-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:spawner_minecart\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-spawner_minecart-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:spawner_minecart\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-spectral_arrow-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:spectral_arrow\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-spectral_arrow-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:spectral_arrow\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-spider-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:spider\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-spider-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:spider\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-squid-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:squid\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-squid-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:squid\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-stray-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:stray\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-stray-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:stray\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-strider-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:strider\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-strider-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:strider\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-tadpole-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:tadpole\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-tadpole-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:tadpole\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-text_display-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:text_display\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-text_display-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:text_display\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-tnt-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:tnt\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-tnt-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:tnt\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-tnt_minecart-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:tnt_minecart\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-tnt_minecart-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:tnt_minecart\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-trader_llama-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:trader_llama\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-trader_llama-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:trader_llama\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-trident-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:trident\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-trident-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:trident\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-tropical_fish-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:tropical_fish\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-tropical_fish-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:tropical_fish\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-turtle-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:turtle\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-turtle-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:turtle\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-vex-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:vex\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-vex-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:vex\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-villager-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:villager\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-villager-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:villager\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-vindicator-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:vindicator\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-vindicator-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:vindicator\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-wandering_trader-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:wandering_trader\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-wandering_trader-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:wandering_trader\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-warden-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:warden\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-warden-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:warden\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-wind_charge-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:wind_charge\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-wind_charge-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:wind_charge\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-witch-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:witch\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-witch-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:witch\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-wither-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:wither\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-wither-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:wither\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-wither_skeleton-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:wither_skeleton\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-wither_skeleton-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:wither_skeleton\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-wither_skull-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:wither_skull\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-wither_skull-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:wither_skull\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-wolf-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:wolf\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-wolf-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:wolf\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-zoglin-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:zoglin\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-zoglin-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:zoglin\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-zombie-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:zombie\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-zombie-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:zombie\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-zombie_horse-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:zombie_horse\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-zombie_horse-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:zombie_horse\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-zombie_villager-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:zombie_villager\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-zombie_villager-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:zombie_villager\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-zombified_piglin-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:zombified_piglin\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-zombified_piglin-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:zombified_piglin\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-player-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:player\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-player-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:player\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-fishing_bobber-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:fishing_bobber\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "registered-fishing_bobber-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:fishing_bobber\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "entity-type-0-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-0-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-1-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"pig\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-1-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"pig\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-2-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"custom:thing\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-2-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"custom:thing\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-3-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"no_such_type\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-3-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"no_such_type\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-4-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-4-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-5-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-5-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"minecraft:\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-6-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\":pig\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-6-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\":pig\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-7-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"Upper:Bad\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-7-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"Upper:Bad\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-8-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"pig:bad:again\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-8-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"pig:bad:again\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-9-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":1,\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-9-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":1,\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-10-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":true,\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-10-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":1b,\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-11-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":null,\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-type-11-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":null,\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"n\"}}"
+  },
+  {
+    "name": "entity-id-0-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-1-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"0-0-0-0-0\",\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-2-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"1-2-3-4-5\",\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-3-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"+1-+2-+3-+4-+5\",\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-4-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"ffffffff-ffff-ffff-ffff-ffffffffffff\",\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-5-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"1-2-3-4-５\",\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-6-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"\",\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-7-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"bad\",\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-8-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000x\",\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-9-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":1,\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-10-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":true,\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-11-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[],\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-12-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0],\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-13-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0],\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-14-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,1],\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-15-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,1,2],\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-16-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[2147483648,0,0,0],\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-17-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0.5,0,0,0],\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-18-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,\"0\",0,0],\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-id-19-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":null,\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-name-0-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "entity-name-0-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "entity-name-1-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":null}}"
+  },
+  {
+    "name": "entity-name-1-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":null}}"
+  },
+  {
+    "name": "entity-name-2-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"\"}}"
+  },
+  {
+    "name": "entity-name-2-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":\"\"}}"
+  },
+  {
+    "name": "entity-name-3-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "entity-name-4-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{}}}"
+  },
+  {
+    "name": "entity-name-4-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{}}}"
+  },
+  {
+    "name": "entity-name-5-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":[]}}"
+  },
+  {
+    "name": "entity-name-5-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":[]}}"
+  },
+  {
+    "name": "entity-name-6-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":[\"name\"]}}"
+  },
+  {
+    "name": "entity-name-6-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":[\"name\"]}}"
+  },
+  {
+    "name": "entity-name-7-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":[{},\"name\"]}}"
+  },
+  {
+    "name": "entity-name-8-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":true}}"
+  },
+  {
+    "name": "entity-name-8-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":1b}}"
+  },
+  {
+    "name": "entity-name-9-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":1}}"
+  },
+  {
+    "name": "entity-name-9-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":1}}"
+  },
+  {
+    "name": "entity-name-10-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{\"type\":\"text\",\"text\":\"x\",\"bold\":2}}}"
+  },
+  {
+    "name": "entity-name-10-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{\"type\":\"text\",\"text\":\"x\",\"bold\":2}}}"
+  },
+  {
+    "name": "entity-name-11-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{\"text\":\"x\",\"hoverEvent\":{\"action\":\"show_text\",\"contents\":\"tooltip\"}}}}"
+  },
+  {
+    "name": "entity-name-11-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{\"text\":\"x\",\"hoverEvent\":{\"action\":\"show_text\",\"contents\":\"tooltip\"}}}}"
+  },
+  {
+    "name": "entity-name-12-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{\"type\":\"selector\",\"selector\":\"@s\",\"separator\":\"/\"}}}"
+  },
+  {
+    "name": "entity-name-12-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{\"type\":\"selector\",\"selector\":\"@s\",\"separator\":\"/\"}}}"
+  },
+  {
+    "name": "entity-name-13-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{\"type\":\"nbt\",\"nbt\":\"a\",\"entity\":\"@s\"}}}"
+  },
+  {
+    "name": "entity-name-13-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{\"type\":\"nbt\",\"nbt\":\"a\",\"entity\":\"@s\"}}}"
+  },
+  {
+    "name": "entity-fields-452-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{}}"
+  },
+  {
+    "name": "entity-fields-452-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{}}"
+  },
+  {
+    "name": "entity-fields-454-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\"}}"
+  },
+  {
+    "name": "entity-fields-454-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\"}}"
+  },
+  {
+    "name": "entity-fields-456-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "entity-fields-456-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"id\":\"00000000-0000-0000-0000-000000000000\"}}"
+  },
+  {
+    "name": "entity-fields-458-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"missing\",\"id\":\"bad\",\"name\":{}}}"
+  },
+  {
+    "name": "entity-fields-458-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"missing\",\"id\":\"bad\",\"name\":{}}}"
+  },
+  {
+    "name": "entity-fields-460-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":1}}"
+  },
+  {
+    "name": "entity-fields-460-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":1}}"
+  },
+  {
+    "name": "entity-fields-462-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":{\"type\":\"text\",\"text\":\"x\",\"bold\":2}}}"
+  },
+  {
+    "name": "entity-fields-462-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":{\"type\":\"text\",\"text\":\"x\",\"bold\":2}}}"
+  },
+  {
+    "name": "legacy-entity-0-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"text\\\\\\\":\\\\\\\"文本🙂\\\\\\\",\\\\\\\"bold\\\\\\\":false,\\\\\\\"extra\\\\\\\":[\\\\\\\"后\\\\\\\",{\\\\\\\"translate\\\\\\\":\\\\\\\"sample\\\\\\\",\\\\\\\"fallback\\\\\\\":\\\\\\\"%s\\\\\\\",\\\\\\\"with\\\\\\\":[\\\\\\\"参数\\\\\\\"]}]}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-0-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"text\\\\\\\":\\\\\\\"文本🙂\\\\\\\",\\\\\\\"bold\\\\\\\":false,\\\\\\\"extra\\\\\\\":[\\\\\\\"后\\\\\\\",{\\\\\\\"translate\\\\\\\":\\\\\\\"sample\\\\\\\",\\\\\\\"fallback\\\\\\\":\\\\\\\"%s\\\\\\\",\\\\\\\"with\\\\\\\":[\\\\\\\"参数\\\\\\\"]}]}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-0-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"{\\\\\\\"text\\\\\\\":\\\\\\\"文本🙂\\\\\\\",\\\\\\\"bold\\\\\\\":false,\\\\\\\"extra\\\\\\\":[\\\\\\\"后\\\\\\\",{\\\\\\\"translate\\\\\\\":\\\\\\\"sample\\\\\\\",\\\\\\\"fallback\\\\\\\":\\\\\\\"%s\\\\\\\",\\\\\\\"with\\\\\\\":[\\\\\\\"参数\\\\\\\"]}]}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-0-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"{\\\\\\\"text\\\\\\\":\\\\\\\"文本🙂\\\\\\\",\\\\\\\"bold\\\\\\\":false,\\\\\\\"extra\\\\\\\":[\\\\\\\"后\\\\\\\",{\\\\\\\"translate\\\\\\\":\\\\\\\"sample\\\\\\\",\\\\\\\"fallback\\\\\\\":\\\\\\\"%s\\\\\\\",\\\\\\\"with\\\\\\\":[\\\\\\\"参数\\\\\\\"]}]}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-1-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"custom:unknown\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-1-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"custom:unknown\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-1-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"custom:unknown\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-1-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"custom:unknown\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-2-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-2-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-2-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-2-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-3-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"Upper:Bad\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-3-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"Upper:Bad\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-3-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"Upper:Bad\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-3-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"Upper:Bad\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-4-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"pig\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-4-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"pig\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-4-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"pig\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-4-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"pig\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-5-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-5-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-5-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"{}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-5-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"{}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-6-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{}\\\",type:\\\"Upper:Bad\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-6-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{}\\\",type:\\\"Upper:Bad\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-6-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"{}\\\",type:\\\"Upper:Bad\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-6-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"{}\\\",type:\\\"Upper:Bad\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-7-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{}\\\",type:\\\"player\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-7-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{}\\\",type:\\\"player\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-7-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"{}\\\",type:\\\"player\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-7-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"{}\\\",type:\\\"player\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-8-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"type\\\\\\\":\\\\\\\"text\\\\\\\",\\\\\\\"text\\\\\\\":\\\\\\\"n\\\\\\\",\\\\\\\"bold\\\\\\\":2}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-8-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"type\\\\\\\":\\\\\\\"text\\\\\\\",\\\\\\\"text\\\\\\\":\\\\\\\"n\\\\\\\",\\\\\\\"bold\\\\\\\":2}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-8-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"{\\\\\\\"type\\\\\\\":\\\\\\\"text\\\\\\\",\\\\\\\"text\\\\\\\":\\\\\\\"n\\\\\\\",\\\\\\\"bold\\\\\\\":2}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-8-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"{\\\\\\\"type\\\\\\\":\\\\\\\"text\\\\\\\",\\\\\\\"text\\\\\\\":\\\\\\\"n\\\\\\\",\\\\\\\"bold\\\\\\\":2}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-9-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"type\\\\\\\":\\\\\\\"text\\\\\\\",\\\\\\\"text\\\\\\\":\\\\\\\"n\\\\\\\",\\\\\\\"bold\\\\\\\":2}\\\",type:\\\"Upper:Bad\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-9-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"type\\\\\\\":\\\\\\\"text\\\\\\\",\\\\\\\"text\\\\\\\":\\\\\\\"n\\\\\\\",\\\\\\\"bold\\\\\\\":2}\\\",type:\\\"Upper:Bad\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-9-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"{\\\\\\\"type\\\\\\\":\\\\\\\"text\\\\\\\",\\\\\\\"text\\\\\\\":\\\\\\\"n\\\\\\\",\\\\\\\"bold\\\\\\\":2}\\\",type:\\\"Upper:Bad\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-9-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"{\\\\\\\"type\\\\\\\":\\\\\\\"text\\\\\\\",\\\\\\\"text\\\\\\\":\\\\\\\"n\\\\\\\",\\\\\\\"bold\\\\\\\":2}\\\",type:\\\"Upper:Bad\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-10-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"type\\\\\\\":\\\\\\\"text\\\\\\\",\\\\\\\"text\\\\\\\":\\\\\\\"n\\\\\\\",\\\\\\\"bold\\\\\\\":2}\\\",type:\\\"player\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-10-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"type\\\\\\\":\\\\\\\"text\\\\\\\",\\\\\\\"text\\\\\\\":\\\\\\\"n\\\\\\\",\\\\\\\"bold\\\\\\\":2}\\\",type:\\\"player\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-10-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"{\\\\\\\"type\\\\\\\":\\\\\\\"text\\\\\\\",\\\\\\\"text\\\\\\\":\\\\\\\"n\\\\\\\",\\\\\\\"bold\\\\\\\":2}\\\",type:\\\"player\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-10-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"{\\\\\\\"type\\\\\\\":\\\\\\\"text\\\\\\\",\\\\\\\"text\\\\\\\":\\\\\\\"n\\\\\\\",\\\\\\\"bold\\\\\\\":2}\\\",type:\\\"player\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-11-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-11-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-11-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"{\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "entity-fallback-11-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":[0,0,0,0,5],\"name\":\"modern\"},\"value\":\"{name:\\\"{\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-12-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\",type:\\\"Upper:Bad\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-12-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\",type:\\\"Upper:Bad\\\",id:\\\"bad\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-13-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"null\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-13-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"null\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-14-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"true\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-14-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"true\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-15-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"1\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-15-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"1\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-16-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-16-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-17-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-17-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-18-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:1,type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-18-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:1,type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-19-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:1,id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-19-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:1,id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-20-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"player\\\",id:1}\"}"
+  },
+  {
+    "name": "legacy-entity-20-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"player\\\",id:1}\"}"
+  },
+  {
+    "name": "legacy-entity-21-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"text\\\\\\\":\\\\\\\"文本🙂\\\\\\\",\\\\\\\"bold\\\\\\\":false,\\\\\\\"extra\\\\\\\":[\\\\\\\"后\\\\\\\",{\\\\\\\"translate\\\\\\\":\\\\\\\"sample\\\\\\\",\\\\\\\"fallback\\\\\\\":\\\\\\\"%s\\\\\\\",\\\\\\\"with\\\\\\\":[\\\\\\\"参数\\\\\\\"]}]}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"} trailing\"}"
+  },
+  {
+    "name": "legacy-entity-21-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"text\\\\\\\":\\\\\\\"文本🙂\\\\\\\",\\\\\\\"bold\\\\\\\":false,\\\\\\\"extra\\\\\\\":[\\\\\\\"后\\\\\\\",{\\\\\\\"translate\\\\\\\":\\\\\\\"sample\\\\\\\",\\\\\\\"fallback\\\\\\\":\\\\\\\"%s\\\\\\\",\\\\\\\"with\\\\\\\":[\\\\\\\"参数\\\\\\\"]}]}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"} trailing\"}"
+  },
+  {
+    "name": "legacy-entity-22-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"[]\"}"
+  },
+  {
+    "name": "legacy-entity-22-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"[]\"}"
+  },
+  {
+    "name": "legacy-entity-23-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"n\\\"\"}"
+  },
+  {
+    "name": "legacy-entity-23-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"n\\\"\"}"
+  },
+  {
+    "name": "legacy-entity-24-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\",list:[1,\\\"x\\\"]}\"}"
+  },
+  {
+    "name": "legacy-entity-24-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"\\\\\\\"n\\\\\\\"\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\",list:[1,\\\"x\\\"]}\"}"
+  },
+  {
+    "name": "legacy-entity-25-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"translate\\\\\\\":\\\\\\\"key\\\\\\\",\\\\\\\"with\\\\\\\":[{\\\\\\\"hidden\\\\\\\":null}]}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-25-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"translate\\\\\\\":\\\\\\\"key\\\\\\\",\\\\\\\"with\\\\\\\":[{\\\\\\\"hidden\\\\\\\":null}]}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-26-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"translate\\\\\\\":\\\\\\\"key\\\\\\\",\\\\\\\"with\\\\\\\":[1e99999999999]}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-26-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"translate\\\\\\\":\\\\\\\"key\\\\\\\",\\\\\\\"with\\\\\\\":[1e99999999999]}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-27-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"type\\\\\\\":\\\\\\\"selector\\\\\\\",\\\\\\\"selector\\\\\\\":\\\\\\\"@e[type=\\\\\\\"}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-27-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"type\\\\\\\":\\\\\\\"selector\\\\\\\",\\\\\\\"selector\\\\\\\":\\\\\\\"@e[type=\\\\\\\"}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-28-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"type\\\\\\\":\\\\\\\"nbt\\\\\\\",\\\\\\\"nbt\\\\\\\":\\\\\\\"[\\\\\\\",\\\\\\\"entity\\\\\\\":\\\\\\\"@s\\\\\\\"}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-entity-28-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"type\\\\\\\":\\\\\\\"nbt\\\\\\\",\\\\\\\"nbt\\\\\\\":\\\\\\\"[\\\\\\\",\\\\\\\"entity\\\\\\\":\\\\\\\"@s\\\\\\\"}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}"
+  },
+  {
+    "name": "legacy-expand-546-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":{\"translate\":\"payload\"}}",
+    "language": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}",
+      "fmt": "%s"
+    },
+    "keybinds": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}"
+    }
+  },
+  {
+    "name": "legacy-expand-546-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":{\"translate\":\"payload\"}}",
+    "language": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}",
+      "fmt": "%s"
+    },
+    "keybinds": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}"
+    }
+  },
+  {
+    "name": "legacy-expand-548-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":{\"keybind\":\"payload\"}}",
+    "language": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}",
+      "fmt": "%s"
+    },
+    "keybinds": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}"
+    }
+  },
+  {
+    "name": "legacy-expand-548-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":{\"keybind\":\"payload\"}}",
+    "language": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}",
+      "fmt": "%s"
+    },
+    "keybinds": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}"
+    }
+  },
+  {
+    "name": "legacy-expand-550-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":{\"translate\":\"fmt\",\"with\":[\"{name:\\\"{\\\\\\\"text\\\\\\\":\\\\\\\"文本🙂\\\\\\\",\\\\\\\"bold\\\\\\\":false,\\\\\\\"extra\\\\\\\":[\\\\\\\"后\\\\\\\",{\\\\\\\"translate\\\\\\\":\\\\\\\"sample\\\\\\\",\\\\\\\"fallback\\\\\\\":\\\\\\\"%s\\\\\\\",\\\\\\\"with\\\\\\\":[\\\\\\\"参数\\\\\\\"]}]}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"]}}",
+    "language": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}",
+      "fmt": "%s"
+    },
+    "keybinds": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}"
+    }
+  },
+  {
+    "name": "legacy-expand-550-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":{\"translate\":\"fmt\",\"with\":[\"{name:\\\"{\\\\\\\"text\\\\\\\":\\\\\\\"文本🙂\\\\\\\",\\\\\\\"bold\\\\\\\":false,\\\\\\\"extra\\\\\\\":[\\\\\\\"后\\\\\\\",{\\\\\\\"translate\\\\\\\":\\\\\\\"sample\\\\\\\",\\\\\\\"fallback\\\\\\\":\\\\\\\"%s\\\\\\\",\\\\\\\"with\\\\\\\":[\\\\\\\"参数\\\\\\\"]}]}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"]}}",
+    "language": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}",
+      "fmt": "%s"
+    },
+    "keybinds": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}"
+    }
+  },
+  {
+    "name": "legacy-expand-552-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":{\"text\":\"{name:\\\"{\\\\\\\"text\\\\\\\":\\\\\\\"文本🙂\\\\\\\",\\\\\\\"bold\\\\\\\":false,\\\\\\\"extra\\\\\\\":[\\\\\\\"后\\\\\\\",{\\\\\\\"translate\\\\\\\":\\\\\\\"sample\\\\\\\",\\\\\\\"fallback\\\\\\\":\\\\\\\"%s\\\\\\\",\\\\\\\"with\\\\\\\":[\\\\\\\"参数\\\\\\\"]}]}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\",\"extra\":[\"\"]}}",
+    "language": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}",
+      "fmt": "%s"
+    },
+    "keybinds": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}"
+    }
+  },
+  {
+    "name": "legacy-expand-552-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":{\"text\":\"{name:\\\"{\\\\\\\"text\\\\\\\":\\\\\\\"文本🙂\\\\\\\",\\\\\\\"bold\\\\\\\":false,\\\\\\\"extra\\\\\\\":[\\\\\\\"后\\\\\\\",{\\\\\\\"translate\\\\\\\":\\\\\\\"sample\\\\\\\",\\\\\\\"fallback\\\\\\\":\\\\\\\"%s\\\\\\\",\\\\\\\"with\\\\\\\":[\\\\\\\"参数\\\\\\\"]}]}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\",\"extra\":[\"\"]}}",
+    "language": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}",
+      "fmt": "%s"
+    },
+    "keybinds": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}"
+    }
+  },
+  {
+    "name": "legacy-expand-554-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":{\"type\":\"selector\",\"selector\":\"{name:\\\"{\\\\\\\"text\\\\\\\":\\\\\\\"文本🙂\\\\\\\",\\\\\\\"bold\\\\\\\":false,\\\\\\\"extra\\\\\\\":[\\\\\\\"后\\\\\\\",{\\\\\\\"translate\\\\\\\":\\\\\\\"sample\\\\\\\",\\\\\\\"fallback\\\\\\\":\\\\\\\"%s\\\\\\\",\\\\\\\"with\\\\\\\":[\\\\\\\"参数\\\\\\\"]}]}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}}",
+    "language": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}",
+      "fmt": "%s"
+    },
+    "keybinds": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}"
+    }
+  },
+  {
+    "name": "legacy-expand-554-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":{\"type\":\"selector\",\"selector\":\"{name:\\\"{\\\\\\\"text\\\\\\\":\\\\\\\"文本🙂\\\\\\\",\\\\\\\"bold\\\\\\\":false,\\\\\\\"extra\\\\\\\":[\\\\\\\"后\\\\\\\",{\\\\\\\"translate\\\\\\\":\\\\\\\"sample\\\\\\\",\\\\\\\"fallback\\\\\\\":\\\\\\\"%s\\\\\\\",\\\\\\\"with\\\\\\\":[\\\\\\\"参数\\\\\\\"]}]}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}}",
+    "language": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}",
+      "fmt": "%s"
+    },
+    "keybinds": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}"
+    }
+  },
+  {
+    "name": "legacy-expand-556-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_entity\",\"value\":{\"type\":\"score\",\"score\":{\"name\":\"@s\",\"objective\":\"o\"}}}",
+    "language": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}",
+      "fmt": "%s"
+    },
+    "keybinds": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}"
+    }
+  },
+  {
+    "name": "legacy-expand-556-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_entity\",\"value\":{\"type\":\"score\",\"score\":{\"name\":\"@s\",\"objective\":\"o\"}}}",
+    "language": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}",
+      "fmt": "%s"
+    },
+    "keybinds": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}"
+    }
+  },
+  {
+    "name": "legacy-show-text-no-expand-json",
+    "kind": "hover",
+    "mode": "json",
+    "input": "{\"action\":\"show_text\",\"value\":{\"keybind\":\"payload\"}}",
+    "language": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}",
+      "fmt": "%s"
+    },
+    "keybinds": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}"
+    }
+  },
+  {
+    "name": "legacy-show-text-no-expand-nbt",
+    "kind": "hover",
+    "mode": "nbt",
+    "input": "{\"action\":\"show_text\",\"value\":{\"keybind\":\"payload\"}}",
+    "language": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}",
+      "fmt": "%s"
+    },
+    "keybinds": {
+      "payload": "{name:\"{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}\",type:\"player\",id:\"0-0-0-0-0\"}"
+    }
+  },
+  {
+    "name": "component-nested-560-json",
+    "kind": "component",
+    "mode": "json",
+    "input": "{\"text\":\"outer\",\"color\":\"red\",\"hoverEvent\":{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{\"text\":\"name\",\"hoverEvent\":{\"action\":\"show_text\",\"contents\":{\"text\":\"tip\",\"extra\":[\"tail\"]}}}}}}"
+  },
+  {
+    "name": "component-nested-560-nbt",
+    "kind": "component",
+    "mode": "nbt",
+    "input": "{\"text\":\"outer\",\"color\":\"red\",\"hoverEvent\":{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{\"text\":\"name\",\"hoverEvent\":{\"action\":\"show_text\",\"contents\":{\"text\":\"tip\",\"extra\":[\"tail\"]}}}}}}"
+  },
+  {
+    "name": "flat-nested-562-json",
+    "kind": "flat",
+    "mode": "json",
+    "input": "\"{\\\"text\\\":\\\"outer\\\",\\\"color\\\":\\\"red\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_entity\\\",\\\"contents\\\":{\\\"type\\\":\\\"player\\\",\\\"id\\\":\\\"00000000-0000-0000-0000-000000000000\\\",\\\"name\\\":{\\\"text\\\":\\\"name\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_text\\\",\\\"contents\\\":{\\\"text\\\":\\\"tip\\\",\\\"extra\\\":[\\\"tail\\\"]}}}}}}\""
+  },
+  {
+    "name": "flat-nested-562-nbt",
+    "kind": "flat",
+    "mode": "nbt",
+    "input": "\"{\\\"text\\\":\\\"outer\\\",\\\"color\\\":\\\"red\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_entity\\\",\\\"contents\\\":{\\\"type\\\":\\\"player\\\",\\\"id\\\":\\\"00000000-0000-0000-0000-000000000000\\\",\\\"name\\\":{\\\"text\\\":\\\"name\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_text\\\",\\\"contents\\\":{\\\"text\\\":\\\"tip\\\",\\\"extra\\\":[\\\"tail\\\"]}}}}}}\""
+  },
+  {
+    "name": "component-nested-564-json",
+    "kind": "component",
+    "mode": "json",
+    "input": "{\"translate\":\"k\",\"with\":[{\"text\":\"outer\",\"color\":\"red\",\"hoverEvent\":{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{\"text\":\"name\",\"hoverEvent\":{\"action\":\"show_text\",\"contents\":{\"text\":\"tip\",\"extra\":[\"tail\"]}}}}}}],\"hoverEvent\":{\"action\":\"show_text\",\"value\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "flat-nested-566-json",
+    "kind": "flat",
+    "mode": "json",
+    "input": "\"{\\\"translate\\\":\\\"k\\\",\\\"with\\\":[{\\\"text\\\":\\\"outer\\\",\\\"color\\\":\\\"red\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_entity\\\",\\\"contents\\\":{\\\"type\\\":\\\"player\\\",\\\"id\\\":\\\"00000000-0000-0000-0000-000000000000\\\",\\\"name\\\":{\\\"text\\\":\\\"name\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_text\\\",\\\"contents\\\":{\\\"text\\\":\\\"tip\\\",\\\"extra\\\":[\\\"tail\\\"]}}}}}}],\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_text\\\",\\\"value\\\":{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}}}\""
+  },
+  {
+    "name": "flat-nested-566-nbt",
+    "kind": "flat",
+    "mode": "nbt",
+    "input": "\"{\\\"translate\\\":\\\"k\\\",\\\"with\\\":[{\\\"text\\\":\\\"outer\\\",\\\"color\\\":\\\"red\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_entity\\\",\\\"contents\\\":{\\\"type\\\":\\\"player\\\",\\\"id\\\":\\\"00000000-0000-0000-0000-000000000000\\\",\\\"name\\\":{\\\"text\\\":\\\"name\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_text\\\",\\\"contents\\\":{\\\"text\\\":\\\"tip\\\",\\\"extra\\\":[\\\"tail\\\"]}}}}}}],\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_text\\\",\\\"value\\\":{\\\"text\\\":\\\"文本🙂\\\",\\\"bold\\\":false,\\\"extra\\\":[\\\"后\\\",{\\\"translate\\\":\\\"sample\\\",\\\"fallback\\\":\\\"%s\\\",\\\"with\\\":[\\\"参数\\\"]}]}}}\""
+  },
+  {
+    "name": "component-nested-568-json",
+    "kind": "component",
+    "mode": "json",
+    "input": "{\"type\":\"selector\",\"selector\":\"@s\",\"separator\":{\"text\":\"outer\",\"color\":\"red\",\"hoverEvent\":{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{\"text\":\"name\",\"hoverEvent\":{\"action\":\"show_text\",\"contents\":{\"text\":\"tip\",\"extra\":[\"tail\"]}}}}}}}"
+  },
+  {
+    "name": "component-nested-568-nbt",
+    "kind": "component",
+    "mode": "nbt",
+    "input": "{\"type\":\"selector\",\"selector\":\"@s\",\"separator\":{\"text\":\"outer\",\"color\":\"red\",\"hoverEvent\":{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{\"text\":\"name\",\"hoverEvent\":{\"action\":\"show_text\",\"contents\":{\"text\":\"tip\",\"extra\":[\"tail\"]}}}}}}}"
+  },
+  {
+    "name": "flat-nested-570-json",
+    "kind": "flat",
+    "mode": "json",
+    "input": "\"{\\\"type\\\":\\\"selector\\\",\\\"selector\\\":\\\"@s\\\",\\\"separator\\\":{\\\"text\\\":\\\"outer\\\",\\\"color\\\":\\\"red\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_entity\\\",\\\"contents\\\":{\\\"type\\\":\\\"player\\\",\\\"id\\\":\\\"00000000-0000-0000-0000-000000000000\\\",\\\"name\\\":{\\\"text\\\":\\\"name\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_text\\\",\\\"contents\\\":{\\\"text\\\":\\\"tip\\\",\\\"extra\\\":[\\\"tail\\\"]}}}}}}}\""
+  },
+  {
+    "name": "flat-nested-570-nbt",
+    "kind": "flat",
+    "mode": "nbt",
+    "input": "\"{\\\"type\\\":\\\"selector\\\",\\\"selector\\\":\\\"@s\\\",\\\"separator\\\":{\\\"text\\\":\\\"outer\\\",\\\"color\\\":\\\"red\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_entity\\\",\\\"contents\\\":{\\\"type\\\":\\\"player\\\",\\\"id\\\":\\\"00000000-0000-0000-0000-000000000000\\\",\\\"name\\\":{\\\"text\\\":\\\"name\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_text\\\",\\\"contents\\\":{\\\"text\\\":\\\"tip\\\",\\\"extra\\\":[\\\"tail\\\"]}}}}}}}\""
+  },
+  {
+    "name": "component-nested-572-json",
+    "kind": "component",
+    "mode": "json",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"entity\":\"@s\",\"separator\":{\"text\":\"outer\",\"color\":\"red\",\"hoverEvent\":{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{\"text\":\"name\",\"hoverEvent\":{\"action\":\"show_text\",\"contents\":{\"text\":\"tip\",\"extra\":[\"tail\"]}}}}}}}"
+  },
+  {
+    "name": "component-nested-572-nbt",
+    "kind": "component",
+    "mode": "nbt",
+    "input": "{\"type\":\"nbt\",\"nbt\":\"a\",\"entity\":\"@s\",\"separator\":{\"text\":\"outer\",\"color\":\"red\",\"hoverEvent\":{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{\"text\":\"name\",\"hoverEvent\":{\"action\":\"show_text\",\"contents\":{\"text\":\"tip\",\"extra\":[\"tail\"]}}}}}}}"
+  },
+  {
+    "name": "flat-nested-574-json",
+    "kind": "flat",
+    "mode": "json",
+    "input": "\"{\\\"type\\\":\\\"nbt\\\",\\\"nbt\\\":\\\"a\\\",\\\"entity\\\":\\\"@s\\\",\\\"separator\\\":{\\\"text\\\":\\\"outer\\\",\\\"color\\\":\\\"red\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_entity\\\",\\\"contents\\\":{\\\"type\\\":\\\"player\\\",\\\"id\\\":\\\"00000000-0000-0000-0000-000000000000\\\",\\\"name\\\":{\\\"text\\\":\\\"name\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_text\\\",\\\"contents\\\":{\\\"text\\\":\\\"tip\\\",\\\"extra\\\":[\\\"tail\\\"]}}}}}}}\""
+  },
+  {
+    "name": "flat-nested-574-nbt",
+    "kind": "flat",
+    "mode": "nbt",
+    "input": "\"{\\\"type\\\":\\\"nbt\\\",\\\"nbt\\\":\\\"a\\\",\\\"entity\\\":\\\"@s\\\",\\\"separator\\\":{\\\"text\\\":\\\"outer\\\",\\\"color\\\":\\\"red\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_entity\\\",\\\"contents\\\":{\\\"type\\\":\\\"player\\\",\\\"id\\\":\\\"00000000-0000-0000-0000-000000000000\\\",\\\"name\\\":{\\\"text\\\":\\\"name\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_text\\\",\\\"contents\\\":{\\\"text\\\":\\\"tip\\\",\\\"extra\\\":[\\\"tail\\\"]}}}}}}}\""
+  },
+  {
+    "name": "component-nested-576-json",
+    "kind": "component",
+    "mode": "json",
+    "input": "[{\"text\":\"outer\",\"color\":\"red\",\"hoverEvent\":{\"action\":\"show_entity\",\"contents\":{\"type\":\"player\",\"id\":\"00000000-0000-0000-0000-000000000000\",\"name\":{\"text\":\"name\",\"hoverEvent\":{\"action\":\"show_text\",\"contents\":{\"text\":\"tip\",\"extra\":[\"tail\"]}}}}}},\"tail\"]"
+  },
+  {
+    "name": "flat-nested-578-json",
+    "kind": "flat",
+    "mode": "json",
+    "input": "\"[{\\\"text\\\":\\\"outer\\\",\\\"color\\\":\\\"red\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_entity\\\",\\\"contents\\\":{\\\"type\\\":\\\"player\\\",\\\"id\\\":\\\"00000000-0000-0000-0000-000000000000\\\",\\\"name\\\":{\\\"text\\\":\\\"name\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_text\\\",\\\"contents\\\":{\\\"text\\\":\\\"tip\\\",\\\"extra\\\":[\\\"tail\\\"]}}}}}},\\\"tail\\\"]\""
+  },
+  {
+    "name": "flat-nested-578-nbt",
+    "kind": "flat",
+    "mode": "nbt",
+    "input": "\"[{\\\"text\\\":\\\"outer\\\",\\\"color\\\":\\\"red\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_entity\\\",\\\"contents\\\":{\\\"type\\\":\\\"player\\\",\\\"id\\\":\\\"00000000-0000-0000-0000-000000000000\\\",\\\"name\\\":{\\\"text\\\":\\\"name\\\",\\\"hoverEvent\\\":{\\\"action\\\":\\\"show_text\\\",\\\"contents\\\":{\\\"text\\\":\\\"tip\\\",\\\"extra\\\":[\\\"tail\\\"]}}}}}},\\\"tail\\\"]\""
+  },
+  {
+    "name": "style-580-json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"color\":\"red\",\"hoverEvent\":{\"action\":\"show_text\",\"contents\":{\"text\":\"文本🙂\",\"bold\":false,\"extra\":[\"后\",{\"translate\":\"sample\",\"fallback\":\"%s\",\"with\":[\"参数\"]}]}}}"
+  },
+  {
+    "name": "style-582-json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"hoverEvent\":{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"text\\\\\\\":\\\\\\\"文本🙂\\\\\\\",\\\\\\\"bold\\\\\\\":false,\\\\\\\"extra\\\\\\\":[\\\\\\\"后\\\\\\\",{\\\\\\\"translate\\\\\\\":\\\\\\\"sample\\\\\\\",\\\\\\\"fallback\\\\\\\":\\\\\\\"%s\\\\\\\",\\\\\\\"with\\\\\\\":[\\\\\\\"参数\\\\\\\"]}]}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}}"
+  },
+  {
+    "name": "style-582-nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"hoverEvent\":{\"action\":\"show_entity\",\"value\":\"{name:\\\"{\\\\\\\"text\\\\\\\":\\\\\\\"文本🙂\\\\\\\",\\\\\\\"bold\\\\\\\":false,\\\\\\\"extra\\\\\\\":[\\\\\\\"后\\\\\\\",{\\\\\\\"translate\\\\\\\":\\\\\\\"sample\\\\\\\",\\\\\\\"fallback\\\\\\\":\\\\\\\"%s\\\\\\\",\\\\\\\"with\\\\\\\":[\\\\\\\"参数\\\\\\\"]}]}\\\",type:\\\"player\\\",id:\\\"0-0-0-0-0\\\"}\"}}"
+  },
+  {
+    "name": "style-584-json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"bold\":false,\"hoverEvent\":{\"action\":\"show_text\",\"contents\":{\"type\":\"text\",\"text\":\"x\",\"color\":\"RED\"}},\"font\":\"default\"}"
+  },
+  {
+    "name": "style-584-nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"bold\":0b,\"hoverEvent\":{\"action\":\"show_text\",\"contents\":{\"type\":\"text\",\"text\":\"x\",\"color\":\"RED\"}},\"font\":\"default\"}"
+  },
+  {
+    "name": "style-586-json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"color\":\"RED\",\"hoverEvent\":{\"action\":\"show_entity\",\"contents\":{\"type\":\"Upper:Bad\",\"id\":\"bad\",\"name\":{}}},\"font\":\"Upper:Bad\"}"
+  },
+  {
+    "name": "style-586-nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"color\":\"RED\",\"hoverEvent\":{\"action\":\"show_entity\",\"contents\":{\"type\":\"Upper:Bad\",\"id\":\"bad\",\"name\":{}}},\"font\":\"Upper:Bad\"}"
+  },
+  {
+    "name": "style-588-json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"hoverEvent\":1}"
+  },
+  {
+    "name": "style-588-nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"hoverEvent\":1}"
+  },
+  {
+    "name": "style-590-json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"hoverEvent\":null}"
+  },
+  {
+    "name": "style-590-nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"hoverEvent\":null}"
+  },
+  {
+    "name": "style-592-json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"hoverEvent\":{}}"
+  },
+  {
+    "name": "style-592-nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"hoverEvent\":{}}"
+  },
+  {
+    "name": "style-594-json",
+    "kind": "style",
+    "mode": "json",
+    "input": "{\"hoverEvent\":{\"action\":\"show_item\"}}"
+  },
+  {
+    "name": "style-594-nbt",
+    "kind": "style",
+    "mode": "nbt",
+    "input": "{\"hoverEvent\":{\"action\":\"show_item\"}}"
+  },
+  {
+    "name": "registered-allay-wire",
+    "kind": "hover",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b73686f775f656e746974790a0008636f6e74656e747308000474797065000f6d696e6563726166743a616c6c61790800026964002430303030303030302d303030302d303030302d303030302d3030303030303030303030300000"
+  },
+  {
+    "name": "registered-player-wire",
+    "kind": "hover",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b73686f775f656e746974790a0008636f6e74656e74730800047479706500106d696e6563726166743a706c617965720800026964002430303030303030302d303030302d303030302d303030302d3030303030303030303030300000"
+  },
+  {
+    "name": "registered-pig-wire",
+    "kind": "hover",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b73686f775f656e746974790a0008636f6e74656e747308000474797065000d6d696e6563726166743a7069670800026964002430303030303030302d303030302d303030302d303030302d3030303030303030303030300000"
+  },
+  {
+    "name": "registered-fishing_bobber-wire",
+    "kind": "hover",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b73686f775f656e746974790a0008636f6e74656e74730800047479706500186d696e6563726166743a66697368696e675f626f626265720800026964002430303030303030302d303030302d303030302d303030302d3030303030303030303030300000"
+  },
+  {
+    "name": "legacy-entity-1-wire",
+    "kind": "hover",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b73686f775f656e7469747908000576616c756500337b6e616d653a225c226e5c22222c747970653a22637573746f6d3a756e6b6e6f776e222c69643a22302d302d302d302d30227d00"
+  },
+  {
+    "name": "legacy-entity-5-wire",
+    "kind": "hover",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b73686f775f656e7469747908000576616c756500287b6e616d653a227b7d222c747970653a22706c61796572222c69643a22302d302d302d302d30227d00"
+  },
+  {
+    "name": "legacy-entity-8-wire",
+    "kind": "hover",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b73686f775f656e7469747908000576616c756500537b6e616d653a227b5c22747970655c223a5c22746578745c222c5c22746578745c223a5c226e5c222c5c22626f6c645c223a327d222c747970653a22706c61796572222c69643a22302d302d302d302d30227d00"
+  },
+  {
+    "name": "legacy-entity-9-wire",
+    "kind": "hover",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b73686f775f656e7469747908000576616c756500507b6e616d653a227b5c22747970655c223a5c22746578745c222c5c22746578745c223a5c226e5c222c5c22626f6c645c223a327d222c747970653a2255707065723a426164222c69643a22626164227d00"
+  },
+  {
+    "name": "legacy-entity-10-wire",
+    "kind": "hover",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b73686f775f656e7469747908000576616c7565004d7b6e616d653a227b5c22747970655c223a5c22746578745c222c5c22746578745c223a5c226e5c222c5c22626f6c645c223a327d222c747970653a22706c61796572222c69643a22626164227d00"
+  },
+  {
+    "name": "legacy-entity-11-wire",
+    "kind": "hover",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b73686f775f656e7469747908000576616c756500277b6e616d653a227b222c747970653a22706c61796572222c69643a22302d302d302d302d30227d00"
+  },
+  {
+    "name": "legacy-entity-19-wire",
+    "kind": "hover",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b73686f775f656e7469747908000576616c756500247b6e616d653a225c226e5c22222c747970653a312c69643a22302d302d302d302d30227d00"
+  },
+  {
+    "name": "legacy-entity-25-wire",
+    "kind": "hover",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b73686f775f656e7469747908000576616c7565005a7b6e616d653a227b5c227472616e736c6174655c223a5c226b65795c222c5c22776974685c223a5b7b5c2268696464656e5c223a6e756c6c7d5d7d222c747970653a22706c61796572222c69643a22302d302d302d302d30227d00"
+  },
+  {
+    "name": "legacy-entity-26-wire",
+    "kind": "hover",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b73686f775f656e7469747908000576616c756500567b6e616d653a227b5c227472616e736c6174655c223a5c226b65795c222c5c22776974685c223a5b316539393939393939393939395d7d222c747970653a22706c61796572222c69643a22302d302d302d302d30227d00"
+  },
+  {
+    "name": "legacy-entity-28-wire",
+    "kind": "hover",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000b73686f775f656e7469747908000576616c756500587b6e616d653a227b5c22747970655c223a5c226e62745c222c5c226e62745c223a5c225b5c222c5c22656e746974795c223a5c2240735c227d222c747970653a22706c61796572222c69643a22302d302d302d302d30227d00"
+  },
+  {
+    "name": "style-584-wire",
+    "kind": "style",
+    "mode": "wire",
+    "input": "0a010004626f6c64000a000a686f7665724576656e74080006616374696f6e000973686f775f746578740a0008636f6e74656e74730800047479706500047465787408000474657874000178080005636f6c6f7200035245440000080004666f6e74000764656661756c7400"
+  },
+  {
+    "name": "style-586-wire",
+    "kind": "style",
+    "mode": "wire",
+    "input": "0a080005636f6c6f7200035245440a000a686f7665724576656e74080006616374696f6e000b73686f775f656e746974790a0008636f6e74656e747308000474797065000955707065723a426164080002696400036261640a00046e616d65000000080004666f6e74000955707065723a42616400"
+  },
+  {
+    "name": "dispatch-18-wire",
+    "kind": "hover",
+    "mode": "wire",
+    "input": "0a080006616374696f6e0007696e76616c69640a0008636f6e74656e747309000477697468080000000100046e756c6c000a000576616c756509000477697468080000000100046e756c6c0000"
+  },
+  {
+    "name": "text-fallback-4-wire",
+    "kind": "hover",
+    "mode": "wire",
+    "input": "0a080006616374696f6e000973686f775f746578740a0008636f6e74656e74730008000576616c7565000866616c6c6261636b00"
+  },
+  {
+    "name": "flat-nested-570-wire",
+    "kind": "flat",
+    "mode": "wire",
+    "input": "0801237b2274797065223a2273656c6563746f72222c2273656c6563746f72223a224073222c22736570617261746f72223a7b2274657874223a226f75746572222c22636f6c6f72223a22726564222c22686f7665724576656e74223a7b22616374696f6e223a2273686f775f656e74697479222c22636f6e74656e7473223a7b2274797065223a22706c61796572222c226964223a2230303030303030302d303030302d303030302d303030302d303030303030303030303030222c226e616d65223a7b2274657874223a226e616d65222c22686f7665724576656e74223a7b22616374696f6e223a2273686f775f74657874222c22636f6e74656e7473223a7b2274657874223a22746970222c226578747261223a5b227461696c225d7d7d7d7d7d7d7d"
+  }
+]

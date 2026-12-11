@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "registryUrl": "https://registry.npmjs.org/prismarine-block/1.23.0",
+  "package": {
+    "name": "prismarine-block",
+    "version": "1.23.0",
+    "license": "MIT",
+    "publicEntry": "index.js",
+    "typeEntry": "./index.d.ts"
+  },
+  "distribution": {
+    "lockPath": "node_modules/prismarine-block",
+    "tarball": "https://registry.npmjs.org/prismarine-block/-/prismarine-block-1.23.0.tgz",
+    "fileCount": 15,
+    "unpackedSize": 61792
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PrismarineJS/prismarine-block.git"
+  },
+  "dependencies": {
+    "minecraft-data": "^3.38.0",
+    "prismarine-nbt": "^2.0.0",
+    "prismarine-chat": "^1.5.0",
+    "prismarine-item": "^1.10.1",
+    "prismarine-biome": "^1.1.0",
+    "prismarine-registry": "^1.1.0"
+  },
+  "peerDependencies": {}
+}
