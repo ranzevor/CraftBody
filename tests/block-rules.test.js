@@ -85,6 +85,25 @@ test('流体表面取决于可站立来源与上方流体；全部下降流体am
   assert.equal(rules.collisionAt(flowing,origin,context({canStandOnWater:true})).boxes?.length,0);
 });
 
+test('只有固定注册名与方块 ID 匹配且半砖类型有效时才提供半砖轮廓', () => {
+  const altered = structuredClone(input);
+  /** @param {string} name */
+  const block = name => altered.blocks.find(/** @param {any} row */ row => row.name === name);
+  const oak = block('oak_slab'), stone = block('stone_slab');
+  [oak.name, stone.name] = [stone.name, oak.name];
+  const unknown = block('smooth_stone_slab');
+  altered.collisionShapes.blocks.unregistered_slab = altered.collisionShapes.blocks[unknown.name];
+  unknown.name = 'unregistered_slab';
+  const malformed = block('brick_slab');
+  const type = malformed.states.find(/** @param {any} prop */ prop => prop.name === 'type');
+  type.values = type.values.map(/** @param {string} value */ value => value === 'bottom' ? 'unknown' : value);
+  const changed = createMinecraftBlockRules(altered);
+  for (const source of [oak, stone, unknown, malformed]) {
+    assert.equal(changed.stateById(source.defaultState).slabType, undefined, source.name);
+  }
+  assert.equal(rules.stateByName?.('stone_slab')?.slabType, 'bottom');
+});
+
 test('动态方块实体必须提供实际形状来源；空列表和未提供分别表达',()=>{
   const shulker=state('shulker_box'),piston=state('moving_piston');
   assert.equal(rules.collisionAt(shulker,origin,null).reason,'blockEntityShapeUnavailable');

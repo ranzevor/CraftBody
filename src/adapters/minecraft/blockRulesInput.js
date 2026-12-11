@@ -2,6 +2,7 @@ import { types } from 'node:util';
 import { readDataRecord } from '../../contracts/data-record.js';
 import { BlockRulesError } from '../../contracts/block-rules.js';
 import { resourceLocation } from '../../contracts/resource-location.js';
+import { minecraftBuiltInRegistryCatalog } from './builtInRegistryData.js';
 import { fixedCollisionCoordinates, translatedCollisionCoordinates } from './collisionCoordinateData.js';
 
 /** @typedef {import('../../contracts/block-rules.js').CollisionBox} Box */
@@ -85,6 +86,7 @@ function offset(x,z,limit) {
   const component=/** @param {number} shift */shift=>Math.max(-limit,Math.min(limit,(Math.fround(Number((mixed>>BigInt(shift))&15n)/15)-0.5)*0.5));
   return {x:component(0),z:component(8)};
 }
+const blockNames = minecraftBuiltInRegistryCatalog.entriesByRegistry('minecraft:block');
 const cube=boxes([[0,0,0,1,1,1]]);
 const powderFall=boxes([[0,0,0,1,0.8999999761581421,1]]);
 const scaffoldingBottom=boxes([[0,0,0,1,0.125,1]]);
@@ -165,8 +167,13 @@ export function createMinecraftBlockRules(source) {
     const collisionFamily=/** @type {Rule['collisionFamily']} */(data.name==='minecraft:bamboo'||data.name==='minecraft:pointed_dripstone'?'offset':
       data.name==='minecraft:scaffolding'?'scaffolding':data.name==='minecraft:powder_snow'?'powderSnow':liquid?'liquid':
       data.name==='minecraft:moving_piston'||/(^|:)\w*shulker_box$/.test(data.name)?'blockEntity':'static');
+    // 固定的 1.21.1 注册目录中，_slab 方块均使用 SlabBlock 的三种选取轮廓。
+    const type = properties.type;
+    const slabType = data.name.endsWith('_slab') && blockNames?.[data.id] === data.name &&
+      (type === 'bottom' || type === 'top' || type === 'double') ? type : undefined;
     const value=Object.freeze({stateId,blockId:data.id,defaultStateId:data.defaultStateId,name:data.name,properties:Object.freeze(properties),isAir:['minecraft:air','minecraft:cave_air','minecraft:void_air'].includes(data.name),
-      hardness:data.hardness,resistance:data.resistance,diggable:data.diggable,material:data.material,harvestTools:data.harvestTools,drops:data.drops,fluid,collisionFamily});
+      hardness:data.hardness,resistance:data.resistance,diggable:data.diggable,material:data.material,harvestTools:data.harvestTools,drops:data.drops,fluid,collisionFamily,
+      ...(slabType === undefined ? {} : {slabType})});
     states.set(stateId,value);return value;
   }
   /** @param {number} stateId @param {import('../../contracts/kernel.js').Position} location @param {Context|null} context @returns {import('../../contracts/block-rules.js').BlockCollisionShape} */

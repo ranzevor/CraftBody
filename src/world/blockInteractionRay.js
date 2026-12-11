@@ -15,6 +15,8 @@ const lowerFaces=[4,0,2],upperFaces=[5,1,3];
 const fullBlocks=new Set(['stone','granite','polished_granite','diorite','polished_diorite','andesite','polished_andesite',
   'dirt','grass_block','coarse_dirt','cobblestone','bedrock','glass','oak_planks','sand','gravel','stone_bricks','bricks','obsidian','crafting_table','furnace','blast_furnace','smoker']);
 /** @type {Box} */const full=Object.freeze([0,0,0,1,1,1]);
+/** @type {Box} */const lowerSlab=Object.freeze([0,0,0,1,0.5,1]);
+/** @type {Box} */const upperSlab=Object.freeze([0,0.5,0,1,1,1]);
 /** @type {Box} */const torch=Object.freeze([6/16,0,6/16,10/16,10/16,10/16]);
 /** @type {Readonly<Record<string,Box>>} */const wallTorch=Object.freeze({
   north:[5.5/16,3/16,11/16,10.5/16,13/16,1],south:[5.5/16,3/16,0,10.5/16,13/16,5/16],
@@ -26,6 +28,11 @@ const horizontal=['north','east','south','west'];
 function outline(rule) {
   const id=rule.name;
   if(['minecraft:air','minecraft:cave_air','minecraft:void_air','minecraft:water','minecraft:lava'].includes(id))return [];
+  switch (rule.slabType) {
+    case 'bottom': return [lowerSlab];
+    case 'top': return [upperSlab];
+    case 'double': return [full];
+  }
   if(isChest(id)){
     const {type,facing}=rule.properties;
     const index=horizontal.indexOf(facing);

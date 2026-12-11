@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { aimAtBlock, traceBlockView } from '../src/world/blockInteractionRay.js';
 import { minecraftBlockRules } from '../src/adapters/minecraft/blockRulesData.js';
+import { minecraftBuiltInRegistryCatalog } from '../src/adapters/minecraft/builtInRegistryData.js';
 import { createEntityClientStore } from '../src/physics/entityClientStore.js';
 import { minecraftEntityTypes } from '../src/adapters/minecraft/entityTypeData.js';
 import { minecraftEntityMath as trig,minecraftShulkerSupplier } from '../src/adapters/minecraft/entityCollisionData.js';
@@ -46,6 +47,38 @@ test('无碰撞火把挡住穿过其轮廓的射线，旁边和液体可通过�
   map.set(key(cell),state('short_grass'));assert.equal(traceBlockView(above,0,0,4.5,read,trig).reason,'unsupportedOutline');
   assert.equal(traceBlockView(above,0,0,4.5,p=>key(p)===key(cell)?null:read(p),trig).reason,'unavailableBlock');
   map.set(key(cell),state('glass'));assert.equal(traceBlockView(above,0,0,4.5,read,trig).hit?.block,'minecraft:glass');
+});
+
+test('60种原版半砖的上下、双层和含水状态按实际占据的半格选取', () => {
+  const registry = minecraftBuiltInRegistryCatalog.entriesByRegistry('minecraft:block');
+  assert.ok(registry);
+  const slabNames = new Set(registry.filter(name => name.endsWith('_slab')));
+  assert.equal(slabNames.size, 60);
+  const states = new Set();
+  const wall = {x: 0, y: 0, z: 0}, chest = state('chest');
+  for (let id = 0; id < minecraftBlockRules.stateCount; id++) {
+    const rule = minecraftBlockRules.stateById(id);
+    if (!slabNames.has(rule.name)) continue;
+    const {type, waterlogged} = rule.properties;
+    assert.ok(['bottom', 'top', 'double'].includes(type));
+    assert.ok(['true', 'false'].includes(waterlogged));
+    const label = rule.name + '/' + type + '/' + waterlogged;
+    states.add(label);
+    const read = reader(new Map([[key(wall), {stateId: id, rule}], [key(target), chest]]));
+    for (const y of [0.25, 0.75]) {
+      const ray = traceBlockView({x: 0.5, y, z: -1}, 0, 0, 4.5, read, trig);
+      const occupied = type === 'double' || type === (y < 0.5 ? 'bottom' : 'top');
+      assert.equal(ray.hit?.stateId, occupied ? id : chest.stateId, label + ' y=' + y);
+      assert.equal(ray.hit?.face, 'north');
+    }
+    const above = traceBlockView({x: 0.5, y: 2, z: 0.5}, 0, 90, 3, read, trig).hit;
+    const below = traceBlockView({x: 0.5, y: -1, z: 0.5}, 0, -90, 3, read, trig).hit;
+    assert.ok(above && below, label);
+    assert.deepEqual([above.face, below.face], ['up', 'down']);
+    assert.ok(Math.abs(above.point.y - (type === 'bottom' ? 0.5 : 1)) < 1e-7, label);
+    assert.ok(Math.abs(below.point.y - (type === 'top' ? 0.5 : 0)) < 1e-7, label);
+  }
+  assert.equal(states.size, slabNames.size * 3 * 2);
 });
 
 test('工作台的完整轮廓覆盖顶部、侧边并遮住后方方块',()=>{
@@ -140,6 +173,33 @@ test('真实编码/守卫/FIFO只写一次主手命中，ACK、原箱事件与�
   assert.equal(f.confirmed.length,0);f.blocks.blockEvent(f.domain,target,state('trapped_chest').rule.blockId,1,1);
   const result=await work;assert.equal(result.outcome,'achieved');assert.equal(/** @type {any} */(result.data).windowRef,'owned-window');
   assert.equal(f.registered.length,1);assert.equal(f.confirmed.length,1);
+});
+
+test('准备开箱后半砖空隙被封住，写入前复核会阻止旧命中发包', async t => {
+  const f = fixture();
+  t.after(f.close);
+  const barrier = key({x: 0, y: 0, z: 1});
+  const bottom = state('stone_slab');
+  let doubled;
+  for (let id = 0; id < minecraftBlockRules.stateCount; id++) {
+    const rule = minecraftBlockRules.stateById(id);
+    if (rule.blockId === bottom.rule.blockId && rule.properties.type === 'double' && rule.properties.waterlogged === 'false') {
+      doubled = {stateId: id, rule};
+      break;
+    }
+  }
+  assert.ok(doubled);
+  f.map.set(barrier, bottom);
+  const work = f.open();
+  await Promise.race([f.encoded, work.then(() => assert.fail('空隙可见时应进入发送队列'))]);
+  f.map.set(barrier, doubled);
+  const result = await work;
+  assert.equal(result.outcome, 'unmet');
+  assert.ok(result.data && typeof result.data === 'object' && 'sentToServer' in result.data && 'reason' in result.data);
+  assert.equal(result.data.reason, 'occluded');
+  assert.equal(result.data.sentToServer, false);
+  assert.equal(f.socket.writes.length, 0);
+  assert.equal(f.confirmed.length, 0);
 });
 
 test('四种游戏模式在合法工作台上由匹配ACK和本角色新制作菜单确认',async t=>{
