@@ -1,26 +1,57 @@
 import { readFileSync } from 'node:fs';
 
+/** 字段正文中的代码跨度先于其中的 HTML 符号识别，只有成对的注释才从段落中移除。
+ * @param {string} text */
+function visibleText(text) {
+  const markup = /\\[\\`<]|(?<!`)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)|<!--[\s\S]*?-->/gu;
+  return text.replace(markup, token => token.startsWith('<!--') ? '' : token).trim();
+}
+
 /** @param {string} text */
 function templateFields(text) {
   const fields = [];
   let field;
+  let paragraphOpen = false;
   let fence = '';
-  for (const line of text.replace(/<!--[\s\S]*?(?:-->|$)/gu, '').split(/\r?\n/u)) {
+  let commentBlock = false;
+  for (const line of text.split(/\r\n?|\n/u)) {
     const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/u.exec(line);
     if (fence) {
       if (marker && marker[1].startsWith(fence) && !marker[2].trim()) fence = '';
       continue;
     }
-    if (marker) { fence = marker[1]; continue; }
+    if (commentBlock) {
+      if (line.includes('-->')) commentBlock = false;
+      continue;
+    }
+    if (marker && (marker[1][0] === '~' || !marker[2].includes('`'))) {
+      fence = marker[1];
+      paragraphOpen = false;
+      continue;
+    }
+    if (/^ {0,3}<!--/u.test(line)) {
+      commentBlock = !line.includes('-->');
+      paragraphOpen = false;
+      continue;
+    }
 
     const entry = /^[-*] +([^：:]+?)[：:][ \t]*(.*)$/u.exec(line);
     if (entry) {
       field = { label: entry[1].trim(), value: entry[2].trim() };
       fields.push(field);
-    } else if (field && /^(?: {2,}|\t)\S/u.test(line)) {
-      field.value += ' ' + line.trim();
-    } else if (line.trim()) {
-      field = undefined;
+      paragraphOpen = true;
+    } else if (!line.trim()) {
+      paragraphOpen = false;
+    } else {
+      const indented = /^(?: {2,}|\t)/u.test(line);
+      const newBlock = /^ {0,3}(?:[-+*](?:[ \t]|$)|\d{1,9}[.)](?:[ \t]|$)|#{1,6}(?:[ \t]|$)|>|-{3,}[ \t]*$|_{3,}[ \t]*$|\*{3,}[ \t]*$)/u.test(line);
+      if (field && (indented || (paragraphOpen && !newBlock))) {
+        field.value += '\n' + line.trim();
+        paragraphOpen = true;
+      } else {
+        field = undefined;
+        paragraphOpen = false;
+      }
     }
   }
   return fields;
@@ -43,7 +74,7 @@ function checkPullRequestBody(body) {
   const fields = templateFields(typeof body === 'string' ? body : '');
   for (const label of labels) {
     const matches = fields.filter(field => field.label === label);
-    const value = matches[0]?.value.trim() ?? '';
+    const value = visibleText(matches[0]?.value ?? '');
     if (matches.length !== 1 || !/[\p{L}\p{N}]/u.test(value) || /^(?:TODO|TBD|待填写|待补充)$/iu.test(value)) {
       throw new Error('请按 PR 模板填写一次该字段：' + label);
     }

@@ -34,6 +34,39 @@ test('模板字段逐项填写，允许缩进续行、不同换行及文本中�
   assert.equal(result.status, 0, result.stderr);
 });
 
+test('代码中的注释起始符保持可见，字段可使用列表的惰性续行', () => {
+  const body = fields.join('\n');
+  const examples = [
+    body.replace('核对运行器及 PR 元数据入口。', '检查 `<!--` 的解析。'),
+    body.replace('核对运行器及 PR 元数据入口。', '检查 ``单个 ` 和 <!--`` 的解析。'),
+    '```html\n<!--\n```\n\n' + body,
+    '~~~html\n<!--\n~~~~\n' + body,
+    body.replace('：维护者请求 #1', '：\n维护者请求 #1'),
+    body.replace('：维护者请求 #1', '：\r\n\r\n  维护者请求 #1'),
+    '<!--\n```\n-->\n' + body
+  ];
+  for (const example of examples) {
+    const result = pr(example);
+    assert.equal(result.status, 0, result.stderr);
+  }
+});
+
+test('真正注释内的字段和文字不计入内容，空字段不能借用相邻独立段落或块', () => {
+  const body = fields.join('\n');
+  for (const example of [
+    '<!--\n' + body + '\n-->',
+    body.replace(fields[3], '<!--\n' + fields[3] + '\n-->'),
+    body.replace('维护者请求 #1', '<!--\n  内部注释\n  -->'),
+    body.replace('维护者请求 #1', '\n\n独立段落'),
+    body.replace('维护者请求 #1', '\n# 独立标题'),
+    body.replace('维护者请求 #1', '\n- 另一项'),
+    body.replace('维护者请求 #1', '\n2. 另一项'),
+    body.replace('维护者请求 #1', '')
+  ]) {
+    assert.equal(pr(example).status, 1);
+  }
+});
+
 test('PR 拒绝缺项、未填模板、重复字段、隐藏文字和错误标题', () => {
   for (const field of fields) {
     assert.equal(pr(fields.filter(other => other !== field).join('\n')).status, 1, field);
