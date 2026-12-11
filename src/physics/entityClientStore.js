@@ -9,7 +9,7 @@ import { nextShulkerPeek,snapShulkerPosition,shulkerBounds,interpolateEntityStep
 /** @typedef {import('../contracts/kernel.js').Position} Position */
 /** @typedef {import('../contracts/block-rules.js').CollisionBox} Box */
 /** @typedef {ReturnType<typeof createAttributeSet>} Attributes */
-/** @typedef {{entityId:number,incarnation:number,type:string,kind:'boat'|'shulker'|'player'|'boundedLiving'|'other',position:Readonly<Position>|null,rotation:Readonly<{yaw:number,pitch:number}>|null,target:Readonly<Position>|null,targetRotation:Readonly<{yaw:number,pitch:number}>|null,bounds:Box|null,vehicleId:number|null,passengers:number[],lerpSteps:number,bodyReason:'ridingBodyUnavailable'|'localBodyUnavailable'|null,peek:number,rawPeek:number,attachFace:number,health:number,attributes:Attributes|null,dimensionScale:number,dimensionWidth:number,pose:number,width:number,height:number,ageTicks:number,attributeNodes:number,attributeText:number}} Client */
+/** @typedef {{entityId:number,incarnation:number,type:string,kind:'boat'|'shulker'|'player'|'boundedLiving'|'other',position:Readonly<Position>|null,rotation:Readonly<{yaw:number,pitch:number}>|null,target:Readonly<Position>|null,targetRotation:Readonly<{yaw:number,pitch:number}>|null,bounds:Box|null,vehicleId:number|null,passengers:number[],lerpSteps:number,bodyReason:'ridingBodyUnavailable'|'localBodyUnavailable'|null,peek:number,rawPeek:number,attachFace:number,health:number,attributes:Attributes|null,dimensionScale:number,dimensionWidth:number,pose:number,width:number,height:number,ageTicks:number,attributeNodes:number,attributeText:number,armorStandFlags:number}} Client */
 /** @param {string} code @param {string} message @returns {never} */
 function invalid(code,message){throw new EntityClientError(code,message);}
 // 这些 LivingEntity 沿三帧目标插值，幼体、盔甲架的小型/标记姿态都包含在成年注册尺寸内。
@@ -43,11 +43,20 @@ export function createEntityClientStore(options){
   }
   /** @param {Client} row */
   function refreshBounds(row){
-    if(!row.position||row.bodyReason!==null||row.kind==='other'||row.kind==='boundedLiving'){row.bounds=null;return;}
+    if(!row.position||row.bodyReason!==null||row.kind==='other'||row.kind==='boundedLiving'&&row.type!=='minecraft:armor_stand'){row.bounds=null;return;}
     const p=row.position;
     if(row.kind==='shulker')row.bounds=shulkerBounds(p,scale(row),row.attachFace,row.peek,math,row.dimensionWidth);
-    else {const size=row.kind==='player'?playerPoseDimensions(row.pose,row.dimensionScale):row,half=size.width/2;
-      row.bounds=Object.freeze({minX:p.x-half,minY:p.y,minZ:p.z-half,maxX:p.x+half,maxY:p.y+size.height,maxZ:p.z+half});}
+    else {
+      let size = row.kind === 'player' ? playerPoseDimensions(row.pose,row.dimensionScale) : {width:row.width,height:row.height};
+      if (row.type === 'minecraft:armor_stand') {
+        // LivingEntity 的睡眠尺寸固定；ArmorStand 的小型尺寸先缩半，再乘当前通用缩放。
+        const factor = row.armorStandFlags & 16 ? 0 : row.armorStandFlags & 1 ? 0.5 : 1;
+        const scaled = (/** @type {number} */ n) => Math.fround(Math.fround(n * factor) * row.dimensionScale);
+        size = row.pose === 2 ? {width:Math.fround(0.2),height:Math.fround(0.2)} : {width:scaled(row.width),height:scaled(row.height)};
+      }
+      const half=size.width/2;
+      row.bounds=Object.freeze({minX:p.x-half,minY:p.y,minZ:p.z-half,maxX:p.x+half,maxY:p.y+size.height,maxZ:p.z+half});
+    }
   }
   /** @param {Client} row @param {Position} input */
   function setShulkerPosition(row,input){
@@ -65,7 +74,7 @@ export function createEntityClientStore(options){
       rotation:row.rotation?.yaw!==null&&row.rotation?.pitch!==null&&row.rotation?Object.freeze({yaw:row.rotation.yaw,pitch:row.rotation.pitch}):null,
       target:kind==='other'?null:row.targetPosition,targetRotation:row.rotation?.yaw!==null&&row.rotation?.pitch!==null&&row.rotation?Object.freeze({yaw:row.rotation.yaw,pitch:row.rotation.pitch}):null,
       bounds:null,vehicleId:null,passengers:[],lerpSteps:0,bodyReason:null,peek:0,rawPeek:0,attachFace:0,
-      health:attributes&&kind==='shulker'?Math.fround(attributes.read('generic.max_health').value):0,attributes,dimensionScale:1,dimensionWidth:row.type.width,pose:0,width:row.type.width,height:row.type.height,ageTicks:0,attributeNodes:0,attributeText:0};
+      health:attributes&&kind==='shulker'?Math.fround(attributes.read('generic.max_health').value):0,attributes,dimensionScale:1,dimensionWidth:row.type.width,pose:0,width:row.type.width,height:row.type.height,ageTicks:0,attributeNodes:0,attributeText:0,armorStandFlags:0};
     refreshBounds(result);return result;
   }
   /** @param {Map<number,Client>} selected @param {number} entityId @param {number|null} localVehicle */
@@ -77,7 +86,10 @@ export function createEntityClientStore(options){
   /** @param {Client} row @param {import('../contracts/entity-network.js').EntityNetworkMetadata} entry */
   function metadata(row,entry){
     if(row.kind==='player'||row.kind==='boundedLiving'){
-      if(entry.key===6&&entry.type==='pose'){
+      if(row.type==='minecraft:armor_stand'&&entry.key===15){
+        if(entry.type!=='byte')invalid('mismatchedClientMetadata','盔甲架标志需要 byte serializer。');
+        row.armorStandFlags=integer(entry.value,-128,127);row.dimensionScale=scale(row);refreshBounds(row);
+      }else if(entry.key===6&&entry.type==='pose'){
         const pose=integer(entry.value,-2147483648,2147483647);row.pose=pose>=0&&pose<18?pose:0;row.dimensionScale=scale(row);refreshBounds(row);
       }else if(entry.key===14&&entry.type==='optional_block_pos'&&entry.value!==null){
         const p=readDataRecord(entry.value,['x','y','z']);row.position=Object.freeze({x:integer(p.x,-2147483648,2147483647)+0.5,
@@ -191,6 +203,7 @@ export function createEntityClientStore(options){
       entityId:row.entityId,incarnation:row.incarnation,type:row.type,position:row.position,rotation:row.rotation,bounds:row.bounds,possiblePickBounds:possiblePickBounds(row),vehicleId:row.vehicleId,
       passengers:Object.freeze([...row.passengers]),rootVehicleId:root(states,row.entityId,localVehicleId),locallyControlled:row.kind==='boat'&&row.passengers[0]===localEntityId,
       collisionEligible:row.kind==='boat'||row.kind==='shulker'&&!(row.health<=0),bodyReason:row.bodyReason,peek:row.kind==='shulker'&&row.bodyReason===null?row.peek:null,
+      ...(row.type==='minecraft:armor_stand'?{armorStandMarker:(row.armorStandFlags&16)!==0}:{}),
       rawPeek:row.kind==='shulker'&&row.bodyReason===null?row.rawPeek:null,attachFace:row.kind==='shulker'?row.attachFace:null,scale:row.kind==='shulker'?scale(row):null,
       health:row.kind==='shulker'?row.health:null,lerpSteps:row.lerpSteps})))});
     current();return value;

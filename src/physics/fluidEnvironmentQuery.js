@@ -108,11 +108,16 @@ export function createFluidEnvironmentQuery({world,physics,clock,readSupportFace
     }
     return {binding,revision,marker,read,flow,fluidHeight,fresh,fail,get reason(){return reason;}};
   }
-  /** @param {Position} raw @param {import('../contracts/kernel.js').WorldReadContext} context @returns {import('../contracts/block-motion.js').FluidCellResult} */
-  function query(raw,context){
+  /** @overload @param {Position} raw @param {import('../contracts/kernel.js').WorldReadContext} context @param {true} includeFlow @returns {import('../contracts/block-motion.js').FluidCellResult} */
+  /** @overload @param {Position} raw @param {import('../contracts/kernel.js').WorldReadContext} context @param {false} includeFlow @returns {import('../contracts/block-motion.js').FluidHeightResult} */
+  /** @param {Position} raw @param {import('../contracts/kernel.js').WorldReadContext} context @param {boolean} includeFlow */
+  function queryCell(raw,context,includeFlow){
     const p=point(raw),source=reader(context);let cell=null;
-    try{const selected=source.read(p),height=source.fluidHeight(selected),flow=source.flow(selected);if(source.fresh())cell=Object.freeze({...selected,height,flow});}
-    catch(error){if(error!==source.marker)throw error;}
+    try{
+      const selected=source.read(p),height=source.fluidHeight(selected);
+      const value=includeFlow?{...selected,height,flow:source.flow(selected)}:{...selected,height};
+      if(source.fresh())cell=Object.freeze(value);
+    }catch(error){if(error!==source.marker)throw error;}
     return Object.freeze({status:cell?'calculated':'unknown',cell,binding:source.binding,stateRevision:source.revision,reason:cell?null:source.reason??'stale',isCurrent:source.fresh});
   }
   /** @param {import('../contracts/block-motion.js').FluidContactInput} raw @param {import('../contracts/kernel.js').WorldReadContext} context @returns {import('../contracts/block-motion.js').FluidContactResult} */
@@ -160,5 +165,5 @@ export function createFluidEnvironmentQuery({world,physics,clock,readSupportFace
     }catch(error){if(error!==source.marker)throw error;}
     return value??Object.freeze({status:'unknown',touching:null,depth:null,flowCount:null,velocity:null,push:null,binding:source.binding,stateRevision:source.revision,reason:source.reason??'stale',isCurrent:source.fresh});
   }
-  return Object.freeze({query,queryContact});
+  return Object.freeze({query:(position,context)=>queryCell(position,context,true),queryHeight:(position,context)=>queryCell(position,context,false),queryContact});
 }

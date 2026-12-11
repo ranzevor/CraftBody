@@ -1,4 +1,4 @@
-import { createApi, createPlayerEventClient, ApiError, element, message, node, stateLabel as label, intentLabel, toolLabel, slotLabel, equipmentSlotLabel, argumentLabel, furnaceLabel, operationChoices, formArguments, nextPageArguments, playerResultText, managementResultText } from './shared.js';
+import { createApi, createPlayerEventClient, ApiError, element, message, node, stateLabel as label, intentLabel, toolLabel, slotLabel, equipmentSlotLabel, argumentLabel, furnaceLabel, blockFaceLabel, operationChoices, formArguments, nextPageArguments, playerResultText, managementResultText } from './shared.js';
 let ended = false, busy = false, refreshPending = false, generation = 0, currentPanel = 'overview';
 let operationPinned = false, operationRevision = 0, operationView = '';
 let eventsLive = false, eventOperationsPending = false;
@@ -223,6 +223,9 @@ function fillArguments() {
     else if (name === 'equipmentSlot') {
       if (!input.required) input.add(new Option('按物品选择', ''));
       for (const slot of rule.enum) input.add(new Option(equipmentSlotLabel(slot), slot));
+    } else if (name === 'face') {
+      input.add(new Option('自动选择可见面', ''));
+      for (const face of rule.enum) input.add(new Option(blockFaceLabel(face), face));
     } else if (name === 'stage' || name === 'workstation' || name === 'amountMode') {
       input.add(new Option('使用默认值', ''));
       for (const value of rule.enum ?? [rule.const]) input.add(new Option(furnaceLabel(value), value));

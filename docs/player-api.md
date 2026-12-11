@@ -2,7 +2,7 @@
 
 实现目标固定为 Minecraft Java 1.21.1、protocol 767、DataVersion 3955。MCP 使用 2025-06-18；其 [tools 规范](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)定义目录和工具结果的传输形状。
 
-当前开发树有 37 个意图接入实际处理器，85 个意图待接入。下文列出已接入的输入、结果与恢复行为。完整范围见[玩家设计](design/player-tools.md)和[覆盖矩阵](coverage.md)。
+当前开发树有 39 个意图接入实际处理器，83 个意图待接入。下文列出已接入的输入、结果与恢复行为。完整范围见[玩家设计](design/player-tools.md)和[覆盖矩阵](coverage.md)。
 
 ## 唯一入口
 
@@ -51,6 +51,24 @@ listTools 发布 inputSchema、outputSchema 和 _meta 中的 craftbody/toolContr
 `manage_inventory.equip` 至少提供精确来源槽 `from`（9 至 44）或物品名 `item`。可用 `equipmentSlot` 指定 `main`、`off`、`head`、`torso`、`legs`、`feet`。同名物品组件不同时，使用 `from` 选定具体物品。护甲槽只穿一件，替换前须能妥善安置原装备。
 
 `manage_inventory.unequip` 需要 `equipmentSlot`，可用 `to` 锁定玩家背包或快捷栏里的目标槽。不指定 `to` 时可在多个槽中分配容量，`movedCount` 只累计已确认的数量。穿戴和卸装均进入角色队列，终态报告实际槽位、数量和原装备去向。
+
+## 单次挖掘与放置
+
+`operate_block.dig` 和 `operate_block.place` 在生存模式下进入所选角色的动作队列。每次调用处理一个方块，`x`、`y`、`z` 是当前维度的整数坐标。放置时填写新方块要占据的格子及材料 `item`。角色在触及范围内选择可见的支撑面；提供 `face` 可锁定要点的支撑面。挖掘的 `face` 锁定目标本身的面。
+
+`expectedState` 约束操作前的目标，`desiredState` 约束放置后的方块。可单写资源名，如 `dirt`、`minecraft:air`，也可写 `方块名[属性=值,...]`。属性不能重复。先查询第一个动作的终态，再提交第二个动作。例如，要在坐标 `(8,17,10)` 挖走泥土并在原位放回，可依次使用以下两组参数。
+
+```json
+{"intent":"dig","x":8,"y":17,"z":10,"expectedState":"minecraft:dirt"}
+```
+
+```json
+{"intent":"place","x":8,"y":17,"z":10,"item":"minecraft:dirt","expectedState":"minecraft:air","desiredState":"minecraft:dirt","face":"up"}
+```
+
+目标须在当前角色的触及范围内。当前支持泥土等普通方块，以及按实际半格处理的原版半砖。放置优先使用主手中匹配的材料，否则从自身库存准备；已有目标占位、实体挡住放置格或前置状态不符时会返回原因。门、床等多格放置尚未接入。
+
+用受理回执的操作引用调用 `inspect_operations.status`。终态中的 `beforeBlock`、`afterBlock` 表示该坐标观察到的方块及其属性。例如，半砖叠成整块后，`type` 会由 `bottom` 或 `top` 变为 `double`。`hand` 为主手，`face` 和 `hitPoint` 给出命中面与世界坐标，`sentToServer` 表示是否已发送本次挖掘或放置的游戏包。若备料已经换手但未完成放置，返回 `partial` 和 `equipmentChanged`。若选槽回执尚未确认，返回 `unknown` 和 `equipmentUnconfirmed`。两种情况都可以用 `inspect_inventory.equipment` 查看当前主手。挖掘结果报告 `dug`，放置结果报告 `placed` 和已确认的材料扣除数 `consumedCount`。未能判定扣除数时返回 `null`。动作效果为 `unknown` 时，先复核原操作，避免重复挖放。挖掘完成以方块移除为准，掉落物拾取单独计量。
 
 ## 方块交互与关窗
 

@@ -20,7 +20,7 @@ test('玩家目录24/122，已实现分发与未实现错误分开；参数不�
   const implemented = capabilities.data.tools.flatMap((/** @type {any} */ tool) => tool.intents
     .filter((/** @type {any} */ entry) => entry.implementation === 'implemented')
     .map((/** @type {any} */ entry) => tool.name + '.' + entry.intent));
-  assert.deepEqual(implemented.sort(), [...requirements.initialSourceRelease.implementedIntents].sort());
+  assert.deepEqual(implemented.sort(), [...requirements.initialSourceRelease.implementedIntents, ...requirements.unreleasedImplementedIntents].sort());
   assert.equal(entries.filter(entry => entry.gameVerification === 'unverified').length, 122);
   await assert.rejects(f.application.call('query_rules', { intent: 'recipes' }, { requestKey: 'unsupported', signal }), error('capabilityUnavailable'));
   for (const args of [{ intent: 'survival', authorizationScope: { permissions: ['all'] } }, { intent: 'survival', roleRef: null }, { intent: 'item', slot: 46 }]) {

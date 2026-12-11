@@ -129,7 +129,7 @@ test('HTTP未实现意图返回可行动错误，不能用目录描述器代替�
   const capabilities = await call('caps', 'get_game_context', { intent: 'capabilities' });
   assert.equal(capabilities.status, 200);
   const intents = capabilities.body.result.data.tools.flatMap((/** @type {any} */ tool) => tool.intents);
-  assert.equal(intents.filter((/** @type {any} */ intent) => intent.implementation === 'implemented').length, requirements.initialSourceRelease.implementedIntents.length);
+  assert.equal(intents.filter((/** @type {any} */ intent) => intent.implementation === 'implemented').length, requirements.initialSourceRelease.implementedIntents.length + requirements.unreleasedImplementedIntents.length);
   assert.equal(intents.filter((/** @type {any} */ intent) => intent.gameVerification === 'unverified').length, 122);
 });
 

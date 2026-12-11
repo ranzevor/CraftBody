@@ -28,6 +28,21 @@ test('穿戴、箱体命中与关窗结果保留玩家需要的事实', () => {
   assert.match(kept,/窗口仍打开/);assert.match(kept,/已发关窗包　否/);assert.match(kept,/已确认收回物品总数　0/);
 });
 
+
+test('挖放表单区分前置状态及期望结果，Web 展示未确认的扣料', () => {
+  const spec=/** @type {any} */ (playerToolSpecs.find(tool=>tool.name==='operate_block'));
+  const branch=spec.inputSchema.oneOf.find((/** @type {any} */ b)=>b.properties.intent.const==='place');
+  const values=formArguments(branch.properties,[['x','-1'],['y','64'],['z','3'],['item','dirt'],['face','up'],
+    ['expectedState','air'],['desiredState','minecraft:dirt']]);
+  assert.deepEqual(values,{x:-1,y:64,z:3,item:'dirt',face:'up',expectedState:'air',desiredState:'minecraft:dirt'});
+  assert.equal(argumentLabel('desiredState',false),'放置后的方块状态');
+  const common={position:{x:-1,y:64,z:3},beforeBlock:'minecraft:air',afterBlock:'minecraft:dirt',face:'up',hitPoint:{x:-.5,y:64,z:3.5},hand:'main',sentToServer:true,reason:null};
+  const placed=operationText({state:'completed',outcome:'achieved',data:{...common,item:'dirt',placed:true,consumedCount:1}});
+  for(const fact of ['操作前方块　空气','操作后方块　泥土','支撑面　顶面','命中位置　(-0.5, 64, 3.5)','已扣材料　1'])assert.ok(placed.includes(fact),fact);
+  const waiting=operationText({state:'failed',outcome:'unknown',data:{...common,item:'dirt',placed:false,consumedCount:null}});
+  assert.ok(waiting.includes('已扣材料　尚未确认'));assert.doesNotMatch(waiting,/已扣材料　0/);
+});
+
 test('工作台表单保留精确的配方引用、整数组合和零超产，结果分开显示产出与入包', () => {
   const spec = /** @type {any} */ (playerToolSpecs.find(tool => tool.name === 'operate_workstation'));
   const branch = spec.inputSchema.oneOf.find((/** @type {any} */ row) => row.properties.intent.const === 'craft');

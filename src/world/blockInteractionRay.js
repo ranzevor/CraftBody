@@ -1,3 +1,5 @@
+import { isPlainFullBlock } from '../contracts/block-work.js';
+
 /** @typedef {import('../contracts/kernel.js').Position} Position */
 /** @typedef {import('../contracts/block-rules.js').BlockStateRule} Rule */
 /** @typedef {Readonly<{stateId:number,rule:Rule|null}>} Cell */
@@ -12,8 +14,8 @@ const f=Math.fround,epsilon=1e-7,radians=f(Math.PI/180);
 /** @type {readonly Face[]} */const faces=Object.freeze(['down','up','north','south','west','east']);
 const axes=/** @type {const} */(['x','y','z']);
 const lowerFaces=[4,0,2],upperFaces=[5,1,3];
-const fullBlocks=new Set(['stone','granite','polished_granite','diorite','polished_diorite','andesite','polished_andesite',
-  'dirt','grass_block','coarse_dirt','cobblestone','bedrock','glass','oak_planks','sand','gravel','stone_bricks','bricks','obsidian','crafting_table','furnace','blast_furnace','smoker']);
+const otherFullOutlines=new Set(['minecraft:grass_block','minecraft:sand','minecraft:gravel',
+  'minecraft:furnace','minecraft:blast_furnace','minecraft:smoker']);
 /** @type {Box} */const full=Object.freeze([0,0,0,1,1,1]);
 /** @type {Box} */const lowerSlab=Object.freeze([0,0,0,1,0.5,1]);
 /** @type {Box} */const upperSlab=Object.freeze([0,0.5,0,1,1,1]);
@@ -44,7 +46,7 @@ function outline(rule) {
   if(id==='minecraft:wall_torch'||id==='minecraft:soul_wall_torch'){
     const box=wallTorch[rule.properties.facing];return box?[box]:null;
   }
-  return id.startsWith('minecraft:')&&fullBlocks.has(id.slice(10))?[full]:null;
+  return isPlainFullBlock(id)||otherFullOutlines.has(id)?[full]:null;
 }
 /** @param {Position} target @param {Position} eye @param {number} range */
 export function withinBlockReach(target,eye,range){
@@ -114,8 +116,8 @@ export function traceBlockView(eye,yaw,pitch,range,read,trig) {
 }
 
 /** 给定目标方块，尝试可见表面的瞄准点；每个候选均以实际 Float 视角重新做首命中检测。
- * @param {Position} target @param {Position} eye @param {number} range @param {ReadBlock} read @param {Trig} trig @param {import('./entityPickRay.js').EntityTest} [entityTest] */
-export function aimAtBlock(target,eye,range,read,trig,entityTest) {
+ * @param {Position} target @param {Position} eye @param {number} range @param {ReadBlock} read @param {Trig} trig @param {import('./entityPickRay.js').EntityTest} [entityTest] @param {Face} [face] @param {(hit:Hit)=>string|null} [acceptHit] */
+export function aimAtBlock(target,eye,range,read,trig,entityTest,face,acceptHit) {
   if(!withinBlockReach(target,eye,range))return {hit:null,yaw:0,pitch:0,reason:'outOfReach'};
   const value=read(target),boxes=value?.rule&&outline(value.rule);
   if(!value?.rule||!boxes?.length)return {hit:null,yaw:0,pitch:0,reason:!value?.rule?'unavailableBlock':boxes?'noOutline':'unsupportedOutline'};
@@ -138,8 +140,13 @@ export function aimAtBlock(target,eye,range,read,trig,entityTest) {
       const yaw=f(Math.atan2(-dx,dz)*180/Math.PI),pitch=f(Math.atan2(-dy,Math.hypot(dx,dz))*180/Math.PI);
       const ray=traceBlockView(eye,yaw,pitch,range,read,trig);
       if(ray.hit&&sameCell(ray.hit.position,target)){
+        if(face&&ray.hit.face!==face){if(reason==='outOfReach')reason='faceUnavailable';continue;}
         const obstruction=entityTest?.(eye,ray.hit.point);
-        if(!obstruction)return {...ray,yaw,pitch};
+        if(!obstruction){
+          const refusal=acceptHit?.(ray.hit);
+          if(!refusal)return {...ray,yaw,pitch};
+          reason=refusal;continue;
+        }
         if(reason!=='entityCoverageUnavailable')reason=obstruction;
       }else if(reason!=='entityCoverageUnavailable'&&reason!=='entityOccluded'){
         if(ray.hit)reason='occluded';else if(ray.reason==='unsupportedOutline'||ray.reason==='unavailableBlock')reason=ray.reason;

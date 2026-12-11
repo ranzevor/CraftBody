@@ -43,8 +43,8 @@ function effectReference(value) {
  * @param {{clock:import('../contracts/kernel.js').ClockPort,sessionRef:string,
  * validateContext:(context:Context)=>Validity,validateLease:(lease:object,context:Context,resources:readonly string[])=>Validity,
  * getGamePort:()=>GamePort|null,getWindowAccess?:()=>WindowAccess|null,getHotbarSelection?:()=>SelectionPort|null,onSubmitted:(intent:Intent,context:Context,command:Command)=>object,
- * onUncertain:(intent:Intent,context:Context,command:Command,previousEffectRef:object|null)=>object,onHotbarUncertain?:(intent:Intent,context:Context)=>void,blockInteraction?:Pick<ReturnType<typeof import('./blockInteractionTransport.js').createBlockInteractionTransport>,'valid'|'encode'|'write'|'submitted'>,recovery?:RecoveryPorts}} options */
-export function createInventoryActionTransport({ clock, sessionRef, validateContext, validateLease, getGamePort, getWindowAccess, getHotbarSelection, onSubmitted, onUncertain, onHotbarUncertain, blockInteraction, recovery }) {
+ * onUncertain:(intent:Intent,context:Context,command:Command,previousEffectRef:object|null)=>object,onHotbarUncertain?:(intent:Intent,context:Context)=>void,blockInteraction?:Pick<ReturnType<typeof import('./blockInteractionTransport.js').createBlockInteractionTransport>,'valid'|'encode'|'write'|'submitted'>,blockWork?:ReturnType<typeof import('./blockWorkTransport.js').createBlockWorkTransport>,recovery?:RecoveryPorts}} options */
+export function createInventoryActionTransport({ clock, sessionRef, validateContext, validateLease, getGamePort, getWindowAccess, getHotbarSelection, onSubmitted, onUncertain, onHotbarUncertain, blockInteraction, blockWork, recovery }) {
   if (!sessionRef || [clock?.nowMonoMs, validateContext, validateLease, getGamePort, onSubmitted, onUncertain].some(port => typeof port !== 'function')) {
     throw new TypeError('库存发送桥需要会话、时钟、控制验证和效果登记端口。');
   }
@@ -206,6 +206,7 @@ export function createInventoryActionTransport({ clock, sessionRef, validateCont
     const token = Object.freeze({});
     const guard = createSendGuard({ clock, sessionRef, validateContext: contextValidity, validateLease,
       validateEffect: (intent, context) => {
+        if(intent.kind==='dig'||intent.kind==='place')return blockWork?.valid(intent,context)?{valid:true}:{valid:false,reason:'staleBlockWork'};
         if(intent.kind==='interact')return blockInteraction?.valid(intent,context)?{valid:true}:{valid:false,reason:'staleBlockHit'};
         const close = windowCloses.get(intent);
         if (close) return close.context === context && currentClose(close, token) ? { valid: true } : { valid: false, reason: 'staleWindow' };
@@ -215,8 +216,9 @@ export function createInventoryActionTransport({ clock, sessionRef, validateCont
         try { cursorValidity(binding); return { valid: true }; }
         catch { return { valid: false, reason: 'staleInventoryCursor' }; }
       },
-      checkMovement: () => ({ valid: true }), validateClaim: () => ({ valid: false, reason: 'unexpectedInventoryClaim' }),
+      checkMovement: () => ({ valid: true }), validateClaim:(claim,context)=>blockWork?.validClaim(claim,context)?{valid:true}:{valid:false,reason:'unboundConstructionClaim'},
       writer: intent => {
+        if((intent.kind==='dig'||intent.kind==='place')&&blockWork)return blockWork.write(intent,writer);
         if(intent.kind==='interact'&&blockInteraction)return blockInteraction.write(intent,writer);
         const close = windowCloses.get(intent);
         if (close) {
@@ -261,6 +263,7 @@ export function createInventoryActionTransport({ clock, sessionRef, validateCont
         }
       },
       onSubmitted: (intent, context) => {
+        if(intent.kind==='dig'||intent.kind==='place'){blockWork?.submitted(intent,context,false);return;}
         if(intent.kind==='interact'){blockInteraction?.submitted(intent,context,false);return;}
         const close = windowCloses.get(intent);
         if (close) { close.sent = true; close.closed = close.access.closeWindow(close.reference); return; }
@@ -271,12 +274,14 @@ export function createInventoryActionTransport({ clock, sessionRef, validateCont
         registerSubmitted(binding,intent);
       },
       onUncertainEffect: (intent, context) => {
+        if(intent.kind==='dig'||intent.kind==='place'){blockWork?.submitted(intent,context,true);return;}
         if(intent.kind==='interact'){blockInteraction?.submitted(intent,context,true);return;}
         const binding = bindings.get(intent);
         if (binding) registerUncertain(binding, intent);
       },
-      ...(recovery?{cleanup:{validateContext:recovery.validateCleanup,validateClaim:validateReturn,
-        onSubmitted:(/** @type {Intent} */ intent)=>{const binding=bindings.get(intent);if(!binding)throw new Error('库存归还缺少发送绑定。');registerSubmitted(binding,intent);},
+      ...(recovery?{cleanup:{validateContext:recovery.validateCleanup,
+        validateClaim:(claim,cleanup)=>blockWork?.validAbort(claim,cleanup)?{valid:true}:validateReturn(claim,cleanup),allowDigAbort:blockWork?.validAbort,
+        onSubmitted:(/** @type {Intent} */ intent)=>{if(intent.kind==='dig')return;const binding=bindings.get(intent);if(!binding)throw new Error('库存归还缺少发送绑定。');registerSubmitted(binding,intent);},
         onUncertainEffect:(/** @type {Intent} */ intent)=>{const binding=bindings.get(intent);if(binding)registerUncertain(binding,intent);}}}:{}),
     });
     guards.set(guard.issuerPort, { token, guard });
@@ -284,6 +289,7 @@ export function createInventoryActionTransport({ clock, sessionRef, validateCont
   }
   /** @param {Intent} intent @param {Context} context */
   function encodeEffect(intent, context) {
+    if((intent.kind==='dig'||intent.kind==='place')&&blockWork)return blockWork.encode(intent,context);
     if(intent.kind==='interact'&&blockInteraction)return blockInteraction.encode(intent,context);
     const close = windowCloses.get(intent);
     if (close) {
@@ -304,6 +310,7 @@ export function createInventoryActionTransport({ clock, sessionRef, validateCont
   }
   /** @param {Intent} intent @param {CleanupContext} cleanup */
   function encodeCleanupEffect(intent,cleanup) {
+    if(intent.kind==='dig'&&blockWork)return blockWork.encodeAbort(intent,cleanup);
     const binding = bindings.get(intent), returning = binding?.returning;
     if (!binding || !returning || returning.cleanup !== cleanup || binding.done || binding.attempted ||
         !bindingFor(intent,binding.context,binding.token) || !validateReturn(returning.claim,cleanup).valid) throw new Error('库存归还缺少当前清理绑定。');
@@ -400,5 +407,13 @@ export function createInventoryActionTransport({ clock, sessionRef, validateCont
     const claim=returnClaims.get(token);if(!claim||claim.state==='closed')return;
     claim.state='closed';returnLeases.delete(claim.lease);recovery?.releaseLease(claim.reservation,settled);
   }
-  return Object.freeze({ createGameGuard, encodeEffect, encodeCleanupEffect, selectHotbar, sendWindowClose, sendClick, prepareReturn, prepareSwapReturn, validateReturn, sendReturn, releaseReturn });
+  /** @param {string} targetRef @param {object} claim @param {CleanupContext} cleanup */
+  async function sendBlockAbort(targetRef,claim,cleanup){
+    const game=getGamePort(),guard=game&&guards.get(game.issuerPort)?.guard.cleanupPort;
+    if(!game?.sendCleanupReturn||!guard||!blockWork)throw new Error('原挖掘没有可用的清理连接。');
+    const intent=guard.issueIntent({kind:'dig',targetRef,expectedRevision:null},cleanup,claim);
+    blockWork.bindAbort(intent,claim,cleanup);
+    await game.sendCleanupReturn(intent,cleanup,claim);
+  }
+  return Object.freeze({ createGameGuard, encodeEffect, encodeCleanupEffect, sendBlockAbort, selectHotbar, sendWindowClose, sendClick, prepareReturn, prepareSwapReturn, validateReturn, sendReturn, releaseReturn });
 }

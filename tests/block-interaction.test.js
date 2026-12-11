@@ -327,14 +327,14 @@ test('远处盔甲架、僵尸和小鸡的可能身体均不截断本箱射线�
     assert.equal(f.socket.writes.length,1,type);f.controller.abort();await work;
   }
   const f=fixture();t.after(f.close);f.spawn(0.5,0.5,null,'armor_stand');const result=await f.open();
-  assert.equal(/** @type {any} */(result.data).reason,'entityCoverageUnavailable');assert.equal(f.socket.writes.length,0);
+  assert.equal(/** @type {any} */(result.data).reason,'entityOccluded');assert.equal(f.socket.writes.length,0);
 });
 
 test('入队后出现可选实体、实体覆盖缺失及另一连接的确认不能取得写入资格',async t=>{
   const moved=fixture('A');t.after(moved.close);const queued=moved.open();await moved.encoded;moved.spawn(0.5,0.5);
   const rejected=await queued;assert.equal(rejected.outcome,'unmet');assert.equal(/** @type {any} */(rejected.data).reason,'entityOccluded');assert.equal(moved.socket.writes.length,0);
   for(const kind of ['missing','unknownMode','unsupported']){
-    const f=fixture();t.after(f.close);if(kind==='missing')f.uncover();else f.spawn(0.5,0.5,null,kind==='unknownMode'?'player':'armor_stand');
+    const f=fixture();t.after(f.close);if(kind==='missing')f.uncover();else f.spawn(0.5,0.5,null,kind==='unknownMode'?'player':'zombie');
     assert.equal(/** @type {any} */((await f.open()).data).reason,'entityCoverageUnavailable');assert.equal(f.socket.writes.length,0);
   }
   const a=fixture('A',3),b=fixture('B',3);t.after(a.close);t.after(b.close);
