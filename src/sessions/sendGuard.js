@@ -123,10 +123,10 @@ export function createSendGuard({clock,sessionRef,validateContext,validateLease,
   }
   /** @param {EffectSpec} spec @param {CleanupContext} context @param {object} claim */
   function issueCleanupIntent(spec, context, claim) {
-    if (!cleanup || !cleanup.validateContext(context).valid || !cleanup.validateClaim(claim, context).valid) throw new Error('库存归还清理资格无效。');
+    if (!cleanup || !cleanup.validateContext(context).valid || !cleanup.validateClaim(claim, context).valid) throw new Error('清理上下文或操作凭据无效。');
     spec = requireDataSpec(spec, ['kind','targetRef','expectedRevision']);
     const allowed=spec.kind==='window'||spec.kind==='dig'&&cleanup.allowDigAbort?.(claim,context,spec.targetRef)===true;
-    if (!allowed || typeof spec.targetRef !== 'string' || !spec.targetRef || spec.expectedRevision !== null) throw new TypeError('清理只接受已绑定的库存归还效果。');
+    if (!allowed || typeof spec.targetRef !== 'string' || !spec.targetRef || spec.expectedRevision !== null) throw new TypeError('清理请求的动作、目标或预期修订无效。');
     const intent = Object.freeze({ ...spec, intentRef: sessionRef + ':return:' + ++serial });
     cleanupIntents.set(intent, { context, claim, consumed: false });
     return intent;
