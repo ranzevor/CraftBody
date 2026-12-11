@@ -42,10 +42,10 @@ export function createEntityPickTest(network,client,localId,context,mode){
   for(const body of client.entities){
     const row=rows.get(body.entityId);
     if(!row||body.incarnation!==row.incarnation||body.type!==row.type.name)return null;
-    if(body.entityId===localId||invisibleToPick.has(body.type))continue;
+    if(body.entityId===localId||invisibleToPick.has(body.type)||body.armorStandMarker===true)continue;
     const player=body.type==='minecraft:player',gameMode=player&&row.uuid?mode(row.uuid):null;
     if(player&&gameMode===3)continue;
-    const exact=player||body.type==='minecraft:boat'||body.type==='minecraft:chest_boat'||body.type==='minecraft:shulker';
+    const exact=player||body.armorStandMarker===false||body.type==='minecraft:boat'||body.type==='minecraft:chest_boat'||body.type==='minecraft:shulker';
     const box=exact?body.bounds:body.possiblePickBounds;
     if(!box||!Object.values(box).every(Number.isFinite)){incomplete=true;continue;}
     candidates.push({box,sameVehicle:body.rootVehicleId===ownRoot,known:exact&&(!player||gameMode===0||gameMode===1||gameMode===2)});

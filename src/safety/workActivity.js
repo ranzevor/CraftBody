@@ -2,7 +2,7 @@
 /** @typedef {import('../contracts/kernel.js').ActionContext} ActionContext */
 /** @typedef {import('../contracts/kernel.js').ContextValidationResult} Validity */
 /** @typedef {Readonly<{startMonoMs:number,endMonoMs:number}>} WorkInterval */
-/** @typedef {{transaction:WorkTransaction,evidenceRef:object,movementRef:object,startMonoMs:number,endMonoMs:number|null,hardDeadlineMonoMs:number,cancelTimer:()=>void,removeAbort:()=>void}} Activity */
+/** @typedef {{transaction:WorkTransaction,evidenceRef:object,evidenceHistory:WeakSet<object>,movementRef:object,startMonoMs:number,endMonoMs:number|null,hardDeadlineMonoMs:number,cancelTimer:()=>void,removeAbort:()=>void}} Activity */
 /** @typedef {{history:WorkInterval[],active:Set<Activity>}} MovementActivity */
 
 /**
@@ -20,6 +20,7 @@ export function createWorkActivity({ clock, describeTransaction, validateTransac
   const transactions = new WeakMap();
   /** @type {WeakSet<object>} */
   const starting = new WeakSet();
+  /** @type {WeakSet<Activity>} */let paused = new WeakSet();
   /** @type {WeakMap<object,MovementActivity>} */
   const movements = new WeakMap();
   /** @type {Set<Activity>} */
@@ -92,12 +93,12 @@ export function createWorkActivity({ clock, describeTransaction, validateTransac
     return changed;
   }
 
-  /** @param {object} txnRef @param {object} evidenceRef */
-  function beginActualWork(txnRef, evidenceRef) {
+  /** @param {object} txnRef @param {object} evidenceRef @param {Activity|null} previous */
+  function openInterval(txnRef, evidenceRef, previous) {
     if (disposed) return Object.freeze({ accepted: false, reason: 'disposed' });
     if (!isObject(txnRef)) return Object.freeze({ accepted: false, reason: 'unissuedTransaction' });
     if (!isObject(evidenceRef)) return Object.freeze({ accepted: false, reason: 'unverifiedEvidence' });
-    if (transactions.has(txnRef) || starting.has(txnRef)) return Object.freeze({ accepted: false, reason: 'duplicateTransaction' });
+    if ((previous ? transactions.get(txnRef)!==previous || !paused.has(previous) || previous.evidenceHistory.has(evidenceRef) : transactions.has(txnRef)) || starting.has(txnRef)) return Object.freeze({ accepted: false, reason: 'duplicateTransaction' });
     starting.add(txnRef);
     /** @type {Activity|null} */
     let opening = null;
@@ -105,14 +106,14 @@ export function createWorkActivity({ clock, describeTransaction, validateTransac
       reconcile(true);
       const now = clock.nowMonoMs();
       const description = describeTransaction(txnRef);
-      if (!description || !usableTransaction(description, txnRef, now)) {
+      if (!description || !usableTransaction(description, txnRef, now) || previous && !sameTransaction(previous.transaction,description)) {
         return Object.freeze({ accepted: false, reason: 'invalidTransaction' });
       }
       const transactionValidity = validateTransaction(txnRef);
       if (!transactionValidity.valid) return Object.freeze({ accepted: false, reason: transactionValidity.reason });
       if (verifyActualEvidence(txnRef, evidenceRef) !== true) return Object.freeze({ accepted: false, reason: 'unverifiedEvidence' });
       const movementRef = getMovementRef(description.context);
-      if (!isObject(movementRef)) return Object.freeze({ accepted: false, reason: 'noMovement' });
+      if (!isObject(movementRef) || previous && movementRef!==previous.movementRef) return Object.freeze({ accepted: false, reason: 'noMovement' });
       const movementValidity = checkMovement(movementRef);
       if (!movementValidity.valid) return Object.freeze({ accepted: false, reason: movementValidity.reason });
       const finalDescription = describeTransaction(txnRef);
@@ -121,17 +122,20 @@ export function createWorkActivity({ clock, describeTransaction, validateTransac
       const startMonoMs = clock.nowMonoMs();
       if (!finalDescription || !sameTransaction(description, finalDescription) ||
           !usableTransaction(finalDescription, txnRef, startMonoMs) ||
-          finalMovementRef !== movementRef || !finalValidity.valid) {
+          finalMovementRef !== movementRef || !finalValidity.valid || previous && !paused.has(previous)) {
         return Object.freeze({ accepted: false, reason: finalValidity.valid ? 'invalidTransaction' : finalValidity.reason });
       }
       const transaction = Object.freeze({ ...finalDescription });
+      const evidenceHistory = previous?.evidenceHistory ?? new WeakSet();
+      evidenceHistory.add(evidenceRef);
       /** @type {Activity} */
-      const activity = { transaction, evidenceRef, movementRef, startMonoMs, endMonoMs: null,
+      const activity = { transaction, evidenceRef, evidenceHistory, movementRef, startMonoMs, endMonoMs: null,
         hardDeadlineMonoMs: Math.min(transaction.hardDeadlineMonoMs, transaction.context.deadlineMonoMs),
         cancelTimer: () => {}, removeAbort: () => {} };
       opening = activity;
       let movement = movements.get(movementRef);
       if (!movement) { movement = { history: [], active: new Set() }; movements.set(movementRef, movement); }
+      if(previous)paused.delete(previous);
       transactions.set(txnRef, activity);
       movement.active.add(activity);
       active.add(activity);
@@ -152,10 +156,26 @@ export function createWorkActivity({ clock, describeTransaction, validateTransac
     }
   }
 
+  /** @param {object} txnRef @param {object} evidenceRef */
+  function beginActualWork(txnRef,evidenceRef){return openInterval(txnRef,evidenceRef,null);}
+
+  /** 暂缺作业观察时截止原区间；新的可信观察只能续记同一原事务。
+   * @param {object} txnRef */
+  function pauseActualWork(txnRef){
+    const previous=transactions.get(txnRef);
+    if(!previous||!stop(previous,clock.nowMonoMs()))return false;
+    paused.add(previous);notify();return true;
+  }
+  /** @param {object} txnRef @param {object} evidenceRef */
+  function resumeActualWork(txnRef,evidenceRef){
+    const previous=transactions.get(txnRef);
+    if(!previous||!paused.has(previous))return Object.freeze({accepted:false,reason:'notPaused'});
+    return openInterval(txnRef,evidenceRef,previous);
+  }
   /** @param {object} txnRef @param {string} [reason] */
   function endActualWork(txnRef, reason = 'ended') {
     const activity = isObject(txnRef) ? transactions.get(txnRef) : undefined;
-    if (!activity || !stop(activity, clock.nowMonoMs())) return Object.freeze({ ended: false, reason: 'notActive' });
+    if (!activity || !paused.delete(activity) && !stop(activity, clock.nowMonoMs())) return Object.freeze({ ended: false, reason: 'notActive' });
     notify();
     return Object.freeze({ ended: true, reason });
   }
@@ -164,6 +184,7 @@ export function createWorkActivity({ clock, describeTransaction, validateTransac
 
   /** @param {string} [reason] */
   function invalidate(reason = 'invalidated') {
+    paused=new WeakSet();
     const now = clock.nowMonoMs();
     let changed = false;
     for (const activity of [...active]) changed = stop(activity, now) || changed;
@@ -200,7 +221,7 @@ export function createWorkActivity({ clock, describeTransaction, validateTransac
 
   return Object.freeze({
     readPort: Object.freeze({ activeIntervals, currentActivity }),
-    writePort: Object.freeze({ beginActualWork, endActualWork, refresh, invalidate, dispose }),
+    writePort: Object.freeze({ beginActualWork, pauseActualWork, resumeActualWork, endActualWork, refresh, invalidate, dispose }),
   });
 }
 

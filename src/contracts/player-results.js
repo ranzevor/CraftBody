@@ -4,13 +4,31 @@ import { snapshotBoundedJson } from './bounded-json.js';
 
 /** @param {Record<string,any>} properties @param {readonly string[]} [required] */
 const object = (properties, required = Object.keys(properties)) => ({ type: 'object', properties, required, additionalProperties: false });
-/** @param {any} schema */ const nullable = schema => ({ anyOf: [schema, { type: 'null' }] });
+/** @param {any} schema */
+function nullable(schema) {
+  const keys = Object.keys(schema);
+  if (keys.length === 1 && Array.isArray(schema.enum)) return { enum: [...schema.enum, null] };
+  if (keys.length === 1 && Object.hasOwn(schema, 'const')) return { enum: [schema.const, null] };
+  if (['string','boolean','number','integer'].includes(schema.type) &&
+      keys.every(key => ['type','minLength','maxLength','minimum','maximum'].includes(key))) {
+    return { ...schema, type: [schema.type, 'null'] };
+  }
+  return { anyOf: [schema, { type: 'null' }] };
+}
 /** @param {string} name */ const ref = name => ({ $ref: '#/$defs/' + name });
 /** @param {any} items @param {number} maximum @param {number} [minimum] */
 const array = (items, maximum, minimum = 0) => ({ type: 'array', items, minItems: minimum, maxItems: maximum });
 const string = { type: 'string' }, number = { type: 'number' }, boolean = { type: 'boolean' };
 const reference = { type: 'string', minLength: 1, maxLength: 200 };
 /** @param {number} minimum @param {number} maximum */ const integer = (minimum, maximum) => ({ type: 'integer', minimum, maximum });
+const blockPosition = object({x:integer(-30000000,29999999),y:integer(-2048,2047),z:integer(-30000000,29999999)});
+const hitFace = {enum:['down','up','north','south','west','east']};
+const blockFace = nullable(hitFace);
+const blockWorkFacts = {
+  position:ref('BlockPosition'), beforeBlock:nullable(reference), afterBlock:nullable(reference),
+  face:blockFace, hitPoint:nullable(ref('Vector3')), hand:{const:'main'}, sentToServer:boolean, reason:nullable(string)
+};
+const confirmedBlockFacts = {sentToServer:{const:true},beforeBlock:reference,afterBlock:reference,face:hitFace,hitPoint:ref('Vector3'),reason:{type:'null'}};
 const furnaceFacts = {
   item:string,workstation:nullable(ref('Vector3')),workstationType:nullable({enum:['minecraft:furnace','minecraft:blast_furnace','minecraft:smoker']}),
   windowRef:nullable(reference),windowClosed:nullable(boolean),reason:nullable(string)
@@ -121,6 +139,19 @@ function qualifiedSurvival(schema) {
 }
 /** 当前实现的完整公开字段；不接受调试字段或任意JSON业务对象。 */
 const definitions = {
+  Count: integer(0, 2147483647),
+  ActionMessage: nullable({ type:'string',minLength:1,maxLength:400 }),
+  BlockPosition: blockPosition,
+  BlockWorkData: {
+    ...object({...blockWorkFacts, dug:boolean, item:string, placed:boolean, consumedCount:nullable(integer(0,1))},Object.keys(blockWorkFacts)),
+    oneOf:[
+      { required:['dug'],properties:{item:false,placed:false,consumedCount:false},
+        if:{properties:{dug:{const:true}}},then:ref('ConfirmedBlockWork') },
+      { required:['item','placed','consumedCount'],properties:{dug:false},
+        if:{properties:{placed:{const:true}}},then:{...ref('ConfirmedBlockWork'),properties:{consumedCount:{const:1}}} }
+    ]
+  },
+  ConfirmedBlockWork: { type:'object',properties:confirmedBlockFacts },
   RuleItemNames: object({ en_us: { type: 'string', minLength: 1, maxLength: 256 }, zh_cn: { type: 'string', minLength: 1, maxLength: 256 } }),
   RuleItemSummary: object({ id: reference, names: ref('RuleItemNames'), defaultMaxStackSize: { enum: [1, 16, 64] }, defaultMaxDamage: nullable(integer(1, 2147483647)),
     defaultRarity: { enum: ['common', 'uncommon', 'rare', 'epic'] }, componentTypes: array({ enum: builtinDefaultComponentTypes }, 30) }),
@@ -144,41 +175,43 @@ const definitions = {
   WaitData: object({ waitedMs: integer(1, 119999) }),
   EquipmentActionData: object({equipmentSlot:nullable({enum:['main','off','head','torso','legs','feet']}), item:nullable(string),
     fromSlot:nullable(integer(5,45)),toSlot:nullable(integer(5,45)),displacedToSlot:nullable(integer(9,44)),
-    movedCount:nullable(integer(0,99)),changed:nullable(boolean),message:nullable({type:'string',minLength:1,maxLength:400})}),
+    movedCount:nullable(integer(0,99)),changed:nullable(boolean),message:ref('ActionMessage')}),
   InventoryHotbarData: object({ requestedHotbarSlot: integer(0,8), selectedHotbarSlot: nullable(integer(0,8)),
-    sentToServer: boolean, serverCorrectionSlot: nullable(integer(0,8)), message: nullable({type:'string',minLength:1,maxLength:400}) }),
-  InventoryTransferData: object({ fromSlot: integer(0, 32766), toSlot: integer(0, 32766), requestedCount: integer(0, 2147483647),
-    movedCount: integer(0, 2147483647), remainingCount: nullable(integer(0, 2147483647)),
-    message: nullable({ type: 'string', minLength: 1, maxLength: 400 }) }),
-  InventorySwapData: object({ fromSlot: integer(0, 32766), toSlot: integer(0, 32766), fromCount: integer(0, 2147483647), toCount: integer(0, 2147483647),
-    swapped: nullable(boolean), message: nullable({ type: 'string', minLength: 1, maxLength: 400 }) }),
+    sentToServer: boolean, serverCorrectionSlot: nullable(integer(0,8)), message: ref('ActionMessage') }),
+  InventoryTransferData: object({ fromSlot: integer(0, 32766), toSlot: integer(0, 32766), requestedCount: ref('Count'),
+    movedCount: ref('Count'), remainingCount: nullable(ref('Count')),
+    message: ref('ActionMessage') }),
+  InventorySwapData: object({ fromSlot: integer(0, 32766), toSlot: integer(0, 32766), fromCount: ref('Count'), toCount: ref('Count'),
+    swapped: nullable(boolean), message: ref('ActionMessage') }),
   CraftQuantity: object({item:string,count:integer(1,2147483647)}),
-  CraftData: object({item:string,recipeId:nullable(string),recipeRef:nullable(reference),requestedBatches:integer(0,2147483647),
-    completedBatches:integer(0,2147483647),craftedCount:integer(0,2147483647),storedCount:integer(0,2147483647),
+  CraftData: object({item:string,recipeId:nullable(string),recipeRef:nullable(reference),requestedBatches:ref('Count'),
+    completedBatches:ref('Count'),craftedCount:ref('Count'),storedCount:ref('Count'),
     consumed:array(ref('CraftQuantity'),1333),remainders:array(ref('CraftQuantity'),1333),
     workstation:nullable(ref('Vector3')),windowRef:nullable(reference),windowClosed:nullable(boolean),reason:nullable(string)}),
   SmeltData: object({...furnaceFacts,requestedStage:{enum:['load','start','until_output']},
     stage:nullable({enum:['loaded','processing_started','output_ready']}),recipeId:nullable(string),input:nullable(string),fuel:nullable(string),
-    loadedInput:integer(0,2147483647),loadedFuel:integer(0,2147483647),outputCount:nullable(integer(0,2147483647))}),
-  CollectData: object({...furnaceFacts,stage:nullable({const:'output_collected'}),requestedCount:nullable(integer(0,2147483647)),
-    takenCount:integer(0,2147483647),storedCount:integer(0,2147483647)}),
+    loadedInput:ref('Count'),loadedFuel:ref('Count'),outputCount:nullable(ref('Count'))}),
+  CollectData: object({...furnaceFacts,stage:nullable({const:'output_collected'}),requestedCount:nullable(ref('Count')),
+    takenCount:ref('Count'),storedCount:ref('Count')}),
   MotionPosition: object({ x: number, y: number, z: number, yaw: number, pitch: number }),
   Vector3: object({ x: number, y: number, z: number }),
-  BlockInteractData: object({position:object({x:integer(-30000000,29999999),y:integer(-2048,2047),z:integer(-30000000,29999999)}),
-    block:nullable(string),face:nullable({enum:['down','up','north','south','west','east']}),hitPoint:nullable(ref('Vector3')),hand:{const:'main'},
+  DigData: { type:'object',...ref('BlockWorkData'),properties:{dug:boolean},required:['dug'] },
+  PlaceData: { type:'object',...ref('BlockWorkData'),properties:{placed:boolean},required:['placed'] },
+  BlockInteractData: object({position:ref('BlockPosition'),
+    block:nullable(string),face:blockFace,hitPoint:nullable(ref('Vector3')),hand:{const:'main'},
     sentToServer:boolean,windowRef:nullable(reference),confirmation:nullable({enum:['targetBlockEventAndMenu','ownMenuAtValidTarget']}),reason:nullable(string)},
     ['position','block','face','hitPoint','hand','sentToServer','windowRef','reason']),
-  OrientData: object({ yaw: number, pitch: number, sentToServer: boolean, message: nullable({ type: 'string', minLength: 1, maxLength: 400 }) }),
+  OrientData: object({ yaw: number, pitch: number, sentToServer: boolean, message: ref('ActionMessage') }),
   MotionInputData: object({ durationMs: integer(1, 3600000), elapsedMs: integer(0, 3600000), ticksStepped: integer(0, 100000),
     startPosition: ref('MotionPosition'), endPosition: ref('MotionPosition'), displacement: ref('Vector3'),
     onGround: nullable(boolean), sprinting: boolean, sneaking: boolean, pose: nullable(integer(0, 17)),
-    inputReleased: boolean, sentToServer: boolean, message: nullable({ type: 'string', minLength: 1, maxLength: 400 }) }),
+    inputReleased: boolean, sentToServer: boolean, message: ref('ActionMessage') }),
   JumpData: object({ startY: number, peakY: number, endY: number, heightGain: number, tookOff: boolean, landed: boolean,
-    horizontalDisplacement: number, sentToServer: boolean, message: nullable({ type: 'string', minLength: 1, maxLength: 400 }) }),
-  WindowCloseData: object({ closed: nullable(boolean), sentToServer: boolean, restoredCount: integer(0, 2147483647), message: nullable(string) }),
-  StopMotionData: object({ stopped: boolean, stoppedDirectInput: boolean, cancelledQueuedCount: integer(0, 2147483647),
-    interruptedOperation: nullable(ref('Operation')), message: nullable({ type: 'string', minLength: 1, maxLength: 400 }) }),
-  ActionData: { oneOf: [ref('WaitData'), ref('EquipmentActionData'), ref('InventoryHotbarData'), ref('InventoryTransferData'), ref('InventorySwapData'), ref('JumpData'), ref('BlockInteractData'), ref('CraftData'), ref('SmeltData'), ref('CollectData')] },
+    horizontalDisplacement: number, sentToServer: boolean, message: ref('ActionMessage') }),
+  WindowCloseData: object({ closed: nullable(boolean), sentToServer: boolean, restoredCount: ref('Count'), message: nullable(string) }),
+  StopMotionData: object({ stopped: boolean, stoppedDirectInput: boolean, cancelledQueuedCount: ref('Count'),
+    interruptedOperation: nullable(ref('Operation')), message: ref('ActionMessage') }),
+  ActionData: { oneOf: [ref('WaitData'), ref('EquipmentActionData'), ref('InventoryHotbarData'), ref('InventoryTransferData'), ref('InventorySwapData'), ref('JumpData'), ref('BlockInteractData'), ref('BlockWorkData'), ref('CraftData'), ref('SmeltData'), ref('CollectData')] },
   Operation: operationSchema(true),
   OperationSummary: operationSchema(false),
   Connection: object({ state: { enum: ['idle', 'connecting', 'synchronizing', 'waitingRespawn', 'ready', 'closing', 'isolated', 'disposed'] },
@@ -208,7 +241,7 @@ const definitions = {
   DeathData: observed('death', object({ dead: boolean, lastDeathLocation: nullable(object({ dimension: string,
     position: object({ x: integer(-33554432, 33554431), y: integer(-2048, 2047), z: integer(-33554432, 33554431) }) })) }), ['observed']),
   WorldData: observed('world', object({ dimension: string, dimensionType: string, minY: integer(-2147483648, 2147483647),
-    height: integer(1, 2147483647), loadedColumns: integer(0, 2147483647) }), ['observed']),
+    height: integer(1, 2147483647), loadedColumns: ref('Count') }), ['observed']),
   TextArgument: { oneOf: [ref('Text'), object({ type: { const: 'string' }, value: string }), object({ type: { const: 'boolean' }, value: boolean }),
     object({ type: { enum: ['byte', 'short', 'int', 'float', 'double'] }, value: number }),
     object({ type: { const: 'long' }, value: { type: 'string', pattern: '^-?[0-9]+$' } })] },
@@ -222,7 +255,7 @@ const definitions = {
     ] } })
   ] }, siblings: array(ref('Text'), 256) }),
   Item: object({ id: string, displayName:nullable(string), count: integer(1, 2147483647), componentTypes: array(string, 1024),
-    maximumStackSize: nullable(integer(-2147483648, 2147483647)), repairCost: nullable(integer(0, 2147483647)),
+    maximumStackSize: nullable(integer(-2147483648, 2147483647)), repairCost: nullable(ref('Count')),
     customNameStatus: { enum: ['absent', 'observed', 'unavailable'] }, customName: nullable(ref('Text')) },
     ['id','count','componentTypes','maximumStackSize','repairCost','customNameStatus','customName']),
   Slot: slot(false), IndexedSlot: slot(true),
@@ -243,7 +276,7 @@ const definitions = {
   OperationData: object({ operation: ref('Operation'), acknowledged: boolean }),
   ConnectionData: object({ connection: ref('Connection') }),
   TargetData: object({ targetOperation: nullable(ref('Operation')), changed: boolean }),
-  ClearData: object({ requestedCount: integer(0, 2147483647) })
+  ClearData: object({ requestedCount: ref('Count') })
 };
 /** @param {any} data @param {string} [outcome] */
 const result = (data, outcome = 'achieved') => object({ kind: { const: 'result' }, outcome: { const: outcome }, data });
@@ -256,7 +289,8 @@ const queuedData = {
   'manage_inventory.equip': 'EquipmentActionData', 'manage_inventory.unequip': 'EquipmentActionData',
   'manage_inventory.hotbar': 'InventoryHotbarData',
   'manage_inventory.transfer': 'InventoryTransferData', 'manage_inventory.split': 'InventoryTransferData',
-  'manage_inventory.swap': 'InventorySwapData', 'control_motion.jump': 'JumpData', 'operate_block.interact': 'BlockInteractData', 'operate_workstation.craft': 'CraftData',
+  'manage_inventory.swap': 'InventorySwapData', 'control_motion.jump': 'JumpData', 'operate_block.interact': 'BlockInteractData',
+  'operate_block.dig': 'DigData', 'operate_block.place': 'PlaceData', 'operate_workstation.craft': 'CraftData',
   'operate_workstation.smelt': 'SmeltData', 'operate_workstation.collect': 'CollectData'
 };
 /** 同一工具只发布一次队列句柄和状态约束，终态业务数据按该工具的意图取并集。

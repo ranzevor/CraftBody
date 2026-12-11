@@ -40,7 +40,7 @@ MCP stdio 与 HTTP 玩家入口共用[玩家应用](src/application/playerTools.
 
 - **`manage_inventory`** `equip`、`unequip`、`hotbar`、`transfer`、`split`、`swap`
 
-- **`operate_block`** `interact`（普通箱、陷阱箱、工作台、熔炉、高炉和烟熏炉）
+- **`operate_block`** `interact`（普通箱、陷阱箱、工作台、熔炉、高炉和烟熏炉）。开发分支另提供 `dig` 和 `place`，在指定坐标挖除或放置一个方块。
 
 - **`access_object`** `close`
 
@@ -66,7 +66,7 @@ MCP stdio 与 HTTP 玩家入口共用[玩家应用](src/application/playerTools.
 ### 后续路线
 
 - **真实游戏动作** 接下来包括材料组件筛选、导航到工作台、其他专用工作站，以及在线认证、载具、更多方块交互与建造。
-- **完整玩家能力** 其余 85 个意图待接入，包括配方查询 `query_rules.recipes`。
+- **完整玩家能力** 当前开发分支还有 83 个意图待接入，包括配方查询 `query_rules.recipes`。
 - **Web 与 Viewer** 页面事件订阅和第一视角渲染已有实现。观看流、素材导入和多观看者已接入，真实客户端素材、完整视觉效果、手动控制及跨平台验收继续推进。
 
 后续按游戏同步、物理与交互原语、完整玩家动作、Web 与 Viewer 的依赖顺序实施。每个版本单独固定范围和通过条件，完整目标见[产品验收](docs/acceptance.md)。

@@ -47,11 +47,11 @@ jobs:
       - name: 验证不依赖官方物品表的源码、协议和业务契约
         run: >-
           node --test --test-concurrency=1
-          tests/action-context.test.js tests/action-queue.test.js tests/block-collision-query.test.js
-          tests/block-rules.test.js tests/bot-session.test.js tests/chunk-world.test.js tests/component-*.test.js
+          tests/action-context.test.js tests/action-queue.test.js tests/block-*.test.js tests/work-activity.test.js
+          tests/bot-session.test.js tests/chunk-world.test.js tests/component-*.test.js
           tests/control-arbiter.test.js tests/configuration*.test.js tests/contracts.test.js
           tests/delivery-content.test.js tests/documentation-links.test.js tests/effect-ledger.test.js
-          tests/frame-transport.test.js tests/migration-matrix.test.js tests/module-boundaries.test.js
+          tests/frame-transport.test.js tests/mcp-catalog-*.test.js tests/migration-matrix.test.js tests/module-boundaries.test.js
           tests/packet-*.test.js tests/player-physics-owner.test.js tests/registry-*.test.js
           tests/secret-reference.test.js tests/slot-wire-semantics.test.js tests/source-*.test.js
           tests/viewer-*.test.js tests/web-authorization.test.js tests/web-build.test.js tests/wire-*.test.js

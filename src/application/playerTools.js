@@ -2,6 +2,7 @@ import { createEventStream, EventStreamError } from './eventStream.js';
 import { createMonotonicClock } from '../sessions/clock.js';
 import { createItemRules } from '../rules/itemRules.js';
 import { ItemRulesError } from '../contracts/item-rules.js';
+import { blockStatePattern, parseBlockState } from '../contracts/block-work.js';
 import { ActionQueueError } from '../contracts/player-queue.js';
 import { requestAdmission } from '../contracts/request-admission.js';
 import { randomUUID, createHash } from 'node:crypto';
@@ -29,6 +30,12 @@ const gearItem=Object.freeze({type:'string',minLength:1,maxLength:200,pattern:'^
 const storageIndex=Object.freeze({type:'integer',minimum:9,maximum:44});
 const inventoryQuantity = Object.freeze({ type: 'integer', minimum: 1, maximum: 99 });
 const workstationPosition = {x:{type:'integer',minimum:-30000000,maximum:29999999},y:{type:'integer',minimum:-2048,maximum:2047},z:{type:'integer',minimum:-30000000,maximum:29999999}};
+const blockWorkParameters = {
+  ...workstationPosition,
+  expectedState: { type: 'string', minLength: 1, maxLength: 200, pattern: blockStatePattern },
+  face: { type: 'string', minLength: 2, maxLength: 5, enum: ['down','up','north','south','west','east'] },
+  timeoutMs: inventoryParameters.timeoutMs
+};
 const furnaceParameters = {
   item:gearItem, workstation:{type:'string',minLength:6,maxLength:13,enum:['furnace','blast_furnace','smoker']},
   windowRef:reference, ...workstationPosition, itemCount:inventoryQuantity, timeoutMs:inventoryParameters.timeoutMs
@@ -55,7 +62,9 @@ const definitions = Object.freeze({
   'operate_workstation.smelt': {properties:{...furnaceParameters,input:gearItem,fuel:gearItem,fuelCount:inventoryQuantity,recipeId:gearItem,
     stage:{type:'string',minLength:4,maxLength:12,enum:['load','start','until_output']}},required:['item']},
   'operate_workstation.collect': {properties:{...furnaceParameters,amountMode:{type:'string',minLength:3,maxLength:3,const:'all'}},required:['item']},
-  'operate_block.interact': { properties:{x:{type:'integer',minimum:-30000000,maximum:29999999},y:{type:'integer',minimum:-2048,maximum:2047},z:{type:'integer',minimum:-30000000,maximum:29999999},timeoutMs:inventoryParameters.timeoutMs},required:['x','y','z'] },
+  'operate_block.interact': { properties:{...workstationPosition,timeoutMs:inventoryParameters.timeoutMs},required:['x','y','z'] },
+  'operate_block.dig': { properties:blockWorkParameters, required:['x','y','z'] },
+  'operate_block.place': { properties:{...blockWorkParameters,item:gearItem,desiredState:blockWorkParameters.expectedState}, required:['x','y','z','item'] },
   'inspect_inventory.window': { properties: { offset: { type: 'integer', minimum: 0, maximum: 32766 }, limit: { type: 'integer', minimum: 1, maximum: 45 } } },
   'manage_inventory.equip': { properties:{equipmentSlot:gearName,item:gearItem,from:storageIndex,timeoutMs:inventoryParameters.timeoutMs} },
   'manage_inventory.unequip': { properties:{equipmentSlot:gearName,item:gearItem,to:storageIndex,timeoutMs:inventoryParameters.timeoutMs},required:['equipmentSlot'] },
@@ -168,6 +177,11 @@ export function validatePlayerParameters(input, name) {
   if (missing) throw new PlayerToolError('invalidParameters', '参数缺少必要字段：' + missing + '。');
   const fullKey = name + '.' + args.intent;
   if(fullKey==='manage_inventory.equip' && args.from===undefined && args.item===undefined)throw new PlayerToolError('invalidParameters','穿戴需要提供来源槽 from 或物品名称 item。');
+  if (name === 'operate_block') {
+    for (const field of ['expectedState', 'desiredState']) {
+      if (args[field] !== undefined && !parseBlockState(args[field])) throw new PlayerToolError('invalidParameters', '请提供有效的方块状态，属性名不能重复。');
+    }
+  }
   if (name === 'operate_workstation') {
     const coordinates = ['x','y','z'].filter(key => Object.hasOwn(args,key)).length;
     if (coordinates !== 0 && coordinates !== 3) throw new PlayerToolError('invalidParameters','锁定工作站位置需要完整的 x、y、z 坐标。');
@@ -193,7 +207,7 @@ export function validatePlayerParameters(input, name) {
 /** @param {string} key @param {any} value @returns {Result} */
 function finish(key, value) {
   /** @type {Record<string,unknown>} */ let projected = { kind: 'result', outcome: 'achieved', data: value };
-  if (key === 'wait_for.duration' || key === 'control_motion.jump' || key === 'operate_block.interact' || key.startsWith('operate_workstation.') || key.startsWith('manage_inventory.')) projected = value;
+  if (key === 'wait_for.duration' || key === 'control_motion.jump' || key.startsWith('operate_block.') || key.startsWith('operate_workstation.') || key.startsWith('manage_inventory.')) projected = value;
   else if (key === 'control_motion.orient' || key === 'control_motion.input' || key === 'access_object.close') {
     projected = value.outcome === 'unknown' ?
       { kind: 'result', outcome: 'unknown', data: value.data, error: { code: 'EFFECT_UNCONFIRMED', message: value.data?.message ?? '效果尚未确认，请先查询角色状态。', retry: 'inspect_first' } } :
@@ -575,6 +589,8 @@ export function createPlayerApplication({ bots, allowedBotNames, defaultBotName,
         case 'manage_inventory.unequip':
         case 'manage_inventory.hotbar':
         case 'operate_block.interact':
+        case 'operate_block.dig':
+        case 'operate_block.place':
         case 'operate_workstation.craft':
         case 'operate_workstation.smelt':
         case 'operate_workstation.collect':
@@ -589,7 +605,9 @@ export function createPlayerApplication({ bots, allowedBotNames, defaultBotName,
               args.intent === 'smelt' ? !bot.workstationActions?.smelt : !bot.workstationActions?.collect)) {
             throw new PlayerToolError('actionUnavailable','当前角色没有对应的工作站操作入口。');
           }
-          if (key === 'operate_block.interact' && !bot.blockActions) throw new PlayerToolError('actionUnavailable', '当前角色没有方块交互入口。');
+          if (name === 'operate_block' && (!bot.blockActions || (args.intent === 'dig' && !bot.blockActions.dig) || (args.intent === 'place' && !bot.blockActions.place))) {
+            throw new PlayerToolError('actionUnavailable', '当前角色没有对应的方块操作入口。');
+          }
           if (key === 'control_motion.jump' && !bot.motionControl) throw new PlayerToolError('actionUnavailable', '当前角色没有跳跃控制入口。');
           if (key.startsWith('manage_inventory.') && (!bot.inventoryActions ||
             (key==='manage_inventory.equip'||key==='manage_inventory.unequip') && !bot.inventoryActions.equipment ||
@@ -654,7 +672,13 @@ export function createPlayerApplication({ bots, allowedBotNames, defaultBotName,
                   /** @type {import('../contracts/player-application.js').CollectActionRequest} */(input),context);
                 return actions.craft(/** @type {import('../contracts/player-application.js').CraftActionRequest} */(input),context);
               }
-              if (key === 'operate_block.interact') return await /** @type {NonNullable<Bot['blockActions']>} */(bot.blockActions).interact({x:args.x,y:args.y,z:args.z},context);
+              if (name === 'operate_block') {
+                const actions = /** @type {NonNullable<Bot['blockActions']>} */ (bot.blockActions);
+                const {intent,roleRef,timeoutMs,...input} = args;
+                if (intent === 'dig') return /** @type {NonNullable<typeof actions.dig>} */ (actions.dig)(/** @type {import('../contracts/block-work.js').DigRequest} */ (input),context);
+                if (intent === 'place') return /** @type {NonNullable<typeof actions.place>} */ (actions.place)(/** @type {import('../contracts/block-work.js').PlaceRequest} */ (input),context);
+                return actions.interact({x:args.x,y:args.y,z:args.z},context);
+              }
               if (key === 'control_motion.jump') {
                 return await /** @type {NonNullable<Bot['motionControl']>} */ (bot.motionControl).jump(args, context);
               }

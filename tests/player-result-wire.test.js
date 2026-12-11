@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { PassThrough, Writable } from 'node:stream';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { createMcpStdioServer } from '../src/adapters/mcp/stdio.js';
+import { createPlayerApplication } from '../src/application/playerTools.js';
+import { createActionResult } from '../src/contracts/action-result.js';
 import { playerFailure } from '../src/contracts/player-results.js';
 import { windowCloseResult } from '../src/inventory/windowClosing.js';
 import { playerApplicationFixture } from './helpers/playerApplication.js';
@@ -200,11 +202,79 @@ test('实际MCP校正未回复的已知坐标是位置资格合法邻例', async
   assert.equal(Object.hasOwn(value.data.player, 'positionReason'), false); assert.equal(f.validator('get_game_context')(value), true);
   reply.complete();
 });
+
+test('实际 MCP 受理单次挖放，公开终态区分方块变化与扣料，客户端可复核输入及输出 Schema', async t => {
+  const clock = new FakeClock(), game = playerApplicationFixture({clock});
+  const position = {x:-1,y:64,z:3};
+  /** @type {string[]} */ const calls = [];
+  /** @type {import('../src/contracts/player-application.js').BlockActionsPort} */
+  const actions = {
+    async interact() { throw new Error('意外的交互入口'); },
+    async dig(input) {
+      assert.deepEqual(input,{...position,expectedState:'dirt',face:'east'});
+      calls.push('dig');
+      return createActionResult('achieved',{position,beforeBlock:'minecraft:dirt',afterBlock:'minecraft:air',
+        face:'east',hitPoint:{x:0,y:64.5,z:3.5},hand:'main',sentToServer:true,dug:true,reason:null});
+    },
+    async place(input) {
+      calls.push('place');
+      const confirmed = input.expectedState === 'air';
+      return createActionResult(confirmed ? 'achieved' : 'unknown',{
+        position,beforeBlock:'minecraft:air',afterBlock:confirmed ? 'minecraft:dirt' : null,face:'up',hitPoint:{x:-.5,y:64,z:3.5},hand:'main',
+        item:input.item,placed:confirmed,consumedCount:confirmed ? 1 : null,sentToServer:true,reason:confirmed ? null : 'confirmationUnavailable'
+      });
+    }
+  };
+  const app = createPlayerApplication({bots:game.bots.map((bot,i)=>i === 0 ? {...bot,blockActions:actions} : bot),
+    allowedBotNames:['A'],defaultBotName:'A',maxTimeoutMs:1000});
+  t.after(async()=>{await app.dispose();await game.close();});
+  const client = await wire(t,app,clock);
+  const spec = client.tools.find(tool=>tool.name==='operate_block');
+  const inputSchema = new Ajv2020({strict:true}).compile(spec.inputSchema);
+  const args = {intent:'place',...position,item:'dirt',expectedState:'air',desiredState:'minecraft:dirt',face:'up'};
+  assert.ok(inputSchema(args));
+  assert.ok(inputSchema({intent:'dig',...position,expectedState:'stone_slab[type=bottom,waterlogged=false]'}));
+  for (const input of [{...args,x:0.5},{...args,item:undefined},{...args,desiredState:'dirt[badname]'},
+    {...args,expectedState:'stone_slab[type=bottom,type=top]'},{...args,face:'invalid'},{...args,extra:1},
+    {intent:'dig',...position,desiredState:'air'}]) assert.equal(inputSchema(input),false);
+  /** @param {'dig'|'place'} intent @param {Record<string,unknown>} input */
+  async function run(intent,input) {
+    const accepted = await client.call('operate_block',intent,input);
+    assert.ok(accepted.operation?.ref);
+    let operation;
+    for(let i=0;i<20;i++){
+      const status=await client.call('inspect_operations','status',{operationRef:accepted.operation.ref});
+      operation=status.data.operation;
+      if(['completed','failed'].includes(operation.state))return operation;
+      await flush();
+    }
+    assert.fail('动作没有进入终态：'+intent);
+  }
+  const dug=await run('dig',{...position,expectedState:'dirt',face:'east'});
+  assert.equal(dug.outcome,'achieved');assert.equal(dug.data.dug,true);
+  assert.deepEqual([dug.data.beforeBlock,dug.data.afterBlock],['minecraft:dirt','minecraft:air']);
+  const placed=await run('place',args);
+  assert.equal(placed.outcome,'achieved');assert.equal(placed.data.placed,true);assert.equal(placed.data.consumedCount,1);
+  const outputSchema = new Ajv2020({strict:true}).compile(spec.outputSchema);
+  const result = {kind:'result',operation:{ref:'test-operation',state:'completed'},outcome:'achieved'};
+  assert.equal(outputSchema({...result,data:placed.data}),true);
+  assert.equal(outputSchema({...result,data:{...placed.data,consumedCount:null}}),false);
+  assert.equal(outputSchema({...result,data:{...placed.data,hitPoint:null}}),false);
+  assert.equal(outputSchema({...result,data:{...placed.data,dug:false}}),false);
+  assert.equal(outputSchema({...result,data:{...dug.data,consumedCount:1}}),false);
+  assert.equal(outputSchema({...result,data:{...dug.data,extra:true}}),false);
+  assert.equal(outputSchema({...result,data:{...dug.data,sentToServer:false}}),false);
+  const uncertain=await run('place',{...position,item:'dirt'});
+  assert.equal(uncertain.outcome,'unknown');assert.equal(uncertain.error.retry,'inspect_first');
+  assert.equal(uncertain.data.afterBlock,null);assert.equal(uncertain.data.consumedCount,null);
+  assert.deepEqual(calls,['dig','place','place']);
+});
+
 test('实际MCP目录的不可用描述与真实公开错误码一致', async t => {
   const f = await schemaFixture(t);
   const value = await f.call('query_rules', 'recipes', {}, true);
   const unsupported = f.tools.flatMap(tool => tool.inputSchema.oneOf).filter(branch => branch.description.includes('尚未实现'));
-  assert.equal(unsupported.length, 122 - requirements.initialSourceRelease.implementedIntents.length); assert.equal(value.error.code, 'UNSUPPORTED_CAPABILITY');
+  assert.equal(unsupported.length, 122 - requirements.initialSourceRelease.implementedIntents.length - requirements.unreleasedImplementedIntents.length); assert.equal(value.error.code, 'UNSUPPORTED_CAPABILITY');
   assert.ok(unsupported.every(branch => branch.description.includes(value.error.code)));
 });
 

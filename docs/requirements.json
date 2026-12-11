@@ -82,7 +82,7 @@
     {
       "id": "CB-ACTIONS",
       "implementation": "actionContext、operationScope、effectLedger、playerTools 与运动控制",
-      "acceptance_and_limits": "37 个意图有处理器，包括运动、装备、主动重生、箱体与工作站交互、关窗、3×3 工作台合成，以及熔炉、高炉与烟熏炉的烧炼和取回。专服核对了面包和木板的整批产量、配方重载与窗口隔离；三种炉另核对装料、烧炼、精确取回、选炉和中断。其余 85 个意图待接入，材料组件筛选、导航、其他专用工作站与完整感知继续实施",
+      "acceptance_and_limits": "39 个意图有处理器，包括运动、装备、主动重生、单次挖掘和放置、箱体与工作站交互、关窗、3×3 工作台合成，以及熔炉、高炉与烟熏炉的烧炼和取回。专服核对了同格泥土的挖除、自然拾取、放回和一件材料的扣除，也核对了面包和木板的整批产量、配方重载与窗口隔离；三种炉另核对装料、烧炼、精确取回、选炉和中断。其余 83 个意图待接入，材料组件筛选、导航、其他专用工作站与完整感知继续实施",
       "status": "partial",
       "owner": "unassigned",
       "evidence": [
@@ -115,7 +115,7 @@
     {
       "id": "CB-MCP",
       "implementation": "固定24工具/122意图目录、stdio 适配器、玩家 application 分发与有界结果投影",
-      "acceptance_and_limits": "37 个意图有处理器，其余 85 个明确不可用；availability 按处理器和角色状态计算，122个意图的 gameVerification 均为 unverified",
+      "acceptance_and_limits": "39 个意图有处理器，其余 83 个明确不可用；availability 按处理器和角色状态计算，122个意图的 gameVerification 均为 unverified",
       "status": "partial",
       "owner": "unassigned",
       "evidence": [
@@ -126,7 +126,7 @@
     {
       "id": "CB-WEB",
       "implementation": "HTTP 登录、按角色/Bot 授权、独立管理接口、原生 ESM 页面；本机管理事件 WS 与同一 worker 玩家应用的有界桥接",
-      "acceptance_and_limits": "HTTP 与合成客户端本机 WS 已覆盖身份、续接、快照恢复、限额和撤权回收。玩家调试表单支持运动、装备、工作台合成与炉类参数，呈现命中面、窗口引用、合成批次、余料、烧炼阶段和已存入背包的产物数，页面事件订阅已接入同一 worker。Viewer 的浏览器验证见 CB-VIEWER，辅助技术、远程 WSS、持续手动控制与完整游戏流程待验收",
+      "acceptance_and_limits": "HTTP 与合成客户端本机 WS 已覆盖身份、续接、快照恢复、限额和撤权回收。玩家调试表单支持运动、装备、挖掘、放置、工作台合成与炉类参数，呈现命中面、挖放前后方块、已扣材料、窗口引用、合成批次、余料、烧炼阶段和已存入背包的产物数，页面事件订阅已接入同一 worker。Viewer 的浏览器验证见 CB-VIEWER，辅助技术、远程 WSS、持续手动控制与完整游戏流程待验收",
       "status": "partial",
       "owner": "unassigned",
       "evidence": [
@@ -286,6 +286,10 @@
       "product-platform-and-game-acceptance"
     ]
   },
+  "unreleasedImplementedIntents": [
+    "operate_block.dig",
+    "operate_block.place"
+  ],
   "completeProductAcceptance": false,
   "version": "0.1.0"
 }

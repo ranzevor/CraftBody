@@ -48,6 +48,7 @@ function fixture(onChange) {
   }
   return { clock, movementRef, read: service.readPort, write: service.writePort, issue,
     get movementChecks() { return movementChecks; },
+    evidenceFor:/** @param {object} txn */txn=>{const sample=Object.freeze({});evidence.set(sample,txn);return sample;},
     revokeEvidence: /** @param {object} evidenceRef */ evidenceRef => evidence.delete(evidenceRef),
     setValidity: /** @param {object} txnRef @param {Validity} validity */ (txnRef, validity) => validations.set(txnRef, validity),
     updateDescription: /** @param {object} txnRef @param {Partial<WorkTransaction>} change */ (txnRef, change) => {
@@ -65,6 +66,38 @@ function fixture(onChange) {
 function duration(intervals) { return intervals.reduce((sum, interval) => sum + interval.endMonoMs - interval.startMonoMs, 0); }
 
 const flush = async () => { await new Promise(resolve => setImmediate(resolve)); };
+
+test('暂停的挖掘只凭同一事务的新观察续记；旧证据、目标变化、失效和期限均不能重新开启',()=>{
+  for(const reason of ['ended','invalidated','target','expired','valid']){
+    const f=fixture(),work=f.issue({hardDeadlineMonoMs:500});
+    assert.ok(f.write.beginActualWork(work.txnRef,work.evidenceRef).accepted);
+    f.clock.advanceTo(100);assert.equal(f.write.pauseActualWork(work.txnRef),true);
+    const next=f.evidenceFor(work.txnRef);
+    assert.equal(f.write.beginActualWork(work.txnRef,next).accepted,false);
+    assert.equal(f.write.resumeActualWork(work.txnRef,work.evidenceRef).accepted,false);
+    if(reason==='ended')f.write.endActualWork(work.txnRef);
+    if(reason==='invalidated')f.write.invalidate();
+    if(reason==='target')f.updateDescription(work.txnRef,{targetRevision:2});
+    f.clock.advanceTo(reason==='expired'?500:300);
+    assert.equal(f.write.resumeActualWork(work.txnRef,next).accepted,reason==='valid',reason);
+    f.clock.advanceTo(500);
+    assert.deepEqual(f.read.activeIntervals(f.movementRef),reason==='valid'?[{startMonoMs:0,endMonoMs:100},{startMonoMs:300,endMonoMs:500}]:[{startMonoMs:0,endMonoMs:100}]);
+  }
+});
+
+test('同一挖掘多次暂停后，每次续记仍需未使用过的真实观察',()=>{
+  const f=fixture(),work=f.issue(),second=f.evidenceFor(work.txnRef),third=f.evidenceFor(work.txnRef);
+  assert.ok(f.write.beginActualWork(work.txnRef,work.evidenceRef).accepted);
+  f.clock.advanceTo(50);assert.ok(f.write.pauseActualWork(work.txnRef));
+  f.clock.advanceTo(75);assert.ok(f.write.resumeActualWork(work.txnRef,second).accepted);
+  f.clock.advanceTo(100);assert.ok(f.write.pauseActualWork(work.txnRef));
+  f.clock.advanceTo(150);
+  assert.equal(f.write.resumeActualWork(work.txnRef,work.evidenceRef).accepted,false);
+  assert.equal(f.write.resumeActualWork(work.txnRef,second).accepted,false);
+  f.clock.advanceTo(180);assert.ok(f.write.resumeActualWork(work.txnRef,third).accepted);
+  f.clock.advanceTo(200);f.write.endActualWork(work.txnRef);
+  assert.deepEqual(f.read.activeIntervals(f.movementRef),[{startMonoMs:0,endMonoMs:50},{startMonoMs:75,endMonoMs:100},{startMonoMs:180,endMonoMs:200}]);
+});
 
 test('K14 只从可信实际证据与当前时刻开始，不把接受时刻或证据时间倒填为工作时间', () => {
   const f = fixture(); const work = f.issue({ evidenceRef: Object.freeze({ actualStartedMonoMs: 0 }) });

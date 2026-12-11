@@ -198,6 +198,7 @@ export function toolLabel(value) { return tools[value] ?? '玩家操作'; }
 const argumentLabels = /** @type {Record<string,string>} */ ({
   query: '物品名称', item: '物品名称', limit: '每页数量', includeFinished: '包含已结束操作', operationRef: '操作', acknowledgeTerminal: '确认已读结果',
   durationMs: '等待或持续时长（毫秒）', timeoutMs: '最长期限（毫秒）', slot: '背包位置', hotbarIndex: '快捷栏位置', equipmentSlot: '装备位置',
+  expectedState: '操作前方块状态', desiredState: '放置后的方块状态', face: '命中面',
   windowRef: '窗口引用', from: '来源槽位', to: '目标槽位', count: '数量', yaw: '偏航角（度）', pitch: '俯仰角（度）', x: '目标 X', y: '目标 Y', z: '目标 Z',
   forward: '前进', back: '后退', left: '左移', right: '右移', jump: '跳跃', sprint: '疾跑', sneak: '潜行',
   input: '原料 ID', fuel: '燃料 ID', itemCount: '物品件数', fuelCount: '燃料件数', workstation: '炉型', stage: '目标阶段', amountMode: '取回范围',
@@ -205,6 +206,21 @@ const argumentLabels = /** @type {Record<string,string>} */ ({
 });
 /** @param {string} name @param {boolean} crafting */
 export function argumentLabel(name, crafting) { return crafting && name === 'item' ? '目标产物 ID' : argumentLabels[name] ?? '操作条件'; }
+
+const blockWorkReasons = /** @type {Record<string,string>} */ ({
+  survivalModeRequired:'当前角色需要可建造的生存模式。', windowInUse:'请先关闭当前窗口。', playerUnavailable:'角色状态尚未同步。',
+  targetMismatch:'目标与要求的操作前状态不符。', targetChanged:'操作中的目标已变化。', targetOccupied:'目标格已有方块。',
+  targetIsAir:'目标格已经是空气。', blockUnbreakable:'目标方块无法破坏。', digRulesUnavailable:'当前不能判定该方块的挖掘规则。',
+  desiredStateMismatch:'当前材料或命中面无法产生期望的方块状态。', unsupportedMaterial:'当前还不能放置这种材料。',
+  materialUnavailable:'背包中没有可用的指定材料。', materialChanged:'放置期间主手材料发生了其他变化。', handChanged:'主手的物品或槽位已变化。',
+  equipmentUnavailable:'未能将指定材料备到主手。', equipmentChanged:'备料已经更换主手，请核对当前装备。', equipmentUnconfirmed:'选取主手材料的结果尚未确认，请查看当前装备。',
+  occupiedByPlayer:'放置格与当前角色重叠。', occupiedByEntity:'放置格内有实体。',
+  outOfReach:'目标超出触及距离。', occluded:'目标被遮挡。', unsupportedOutline:'该方块的轮廓尚未接入。', unavailableBlock:'目标所在区块尚未同步。',
+  entityCoverageUnavailable:'实体占位尚未确认。', outsideBorder:'目标超出世界边界。', fallingSupportUnavailable:'重力方块下方缺少已确认的支撑。'
+});
+const blockFaces = /** @type {Record<string,string>} */ ({down:'底面',up:'顶面',north:'北面',south:'南面',west:'西面',east:'东面'});
+/** @param {string} side */
+export function blockFaceLabel(side) { return blockFaces[side] ?? side; }
 
 const furnaceLabels = /** @type {Record<string,string>} */ ({
   furnace:'熔炉',blast_furnace:'高炉',smoker:'烟熏炉',load:'装料',start:'开始烧炼',until_output:'等待产物就绪',all:'当前全部',
@@ -215,7 +231,7 @@ export function furnaceLabel(value) { return furnaceLabels[value.replace(/^minec
 
 const gameNames = /** @type {Record<string,string>} */ ({
   'minecraft:crafting_table': '工作台', 'minecraft:chest': '箱子', 'minecraft:trapped_chest': '陷阱箱',
-  'minecraft:stone': '石头', 'minecraft:ender_pearl': '末影珍珠', 'minecraft:minecart': '矿车',
+  'minecraft:air': '空气', 'minecraft:dirt': '泥土', 'minecraft:stone': '石头', 'minecraft:ender_pearl': '末影珍珠', 'minecraft:minecart': '矿车',
   'minecraft:overworld': '主世界', 'minecraft:the_nether': '下界', 'minecraft:the_end': '末地'
 });
 /** @param {string} value */
@@ -365,11 +381,22 @@ function gameValue(value, key = '') {
     const state = value.closed === null ? '关闭状态未确认' : value.closed ? '窗口已关闭' : '窗口仍打开';
     return [state, '已发关窗包　' + gameValue(value.sentToServer), '已确认收回物品总数　' + value.restoredCount, value.message].filter(Boolean).join('\n');
   }
+  if (Object.hasOwn(value, 'dug') || Object.hasOwn(value, 'placed')) {
+    const placing = Object.hasOwn(value, 'placed');
+    const lines = ['目标位置　' + gameValue(value.position), '操作前方块　' + gameValue(value.beforeBlock),
+      '操作后方块　' + gameValue(value.afterBlock), '已发送　' + gameValue(value.sentToServer)];
+    if (value.face) lines.push((placing ? '支撑面　' : '命中面　') + blockFaceLabel(value.face));
+    if (value.hitPoint) lines.push('命中位置　' + gameValue(value.hitPoint));
+    if (placing) lines.push('放置材料　' + gameValue(value.item), '已确认放置　' + gameValue(value.placed),
+      '已扣材料　' + (value.consumedCount === null ? '尚未确认' : value.consumedCount));
+    else lines.push('已确认挖除　' + gameValue(value.dug));
+    if (value.reason) lines.push('原因　' + (blockWorkReasons[value.reason] ?? value.reason));
+    return lines.join('\n');
+  }
   if (Object.hasOwn(value, 'hitPoint') && Object.hasOwn(value, 'hand')) {
-    const faces = /** @type {Record<string,string>} */ ({ down:'底面', up:'顶面', north:'北面', south:'南面', west:'西面', east:'东面' });
     const lines = ['目标位置　' + gameValue(value.position), '已发交互包　' + gameValue(value.sentToServer)];
     if (value.block) lines.push('方块　' + gameName(value.block));
-    if (value.face) lines.push('命中面　' + faces[value.face]);
+    if (value.face) lines.push('命中面　' + blockFaceLabel(value.face));
     if (value.hitPoint) lines.push('命中位置　' + gameValue(value.hitPoint));
     if (value.windowRef) lines.push('窗口引用　' + value.windowRef);
     if (value.confirmation === 'targetBlockEventAndMenu') lines.push('已确认箱体事件和本角色的新菜单。');

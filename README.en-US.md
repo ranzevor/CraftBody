@@ -40,7 +40,7 @@ MCP stdio and the HTTP player endpoint share the [player application](src/applic
 
 - **`manage_inventory`** `equip`, `unequip`, `hotbar`, `transfer`, `split`, `swap`
 
-- **`operate_block`** `interact` for chests, trapped chests, crafting tables, furnaces, blast furnaces, and smokers
+- **`operate_block`** `interact` for chests, trapped chests, crafting tables, furnaces, blast furnaces, and smokers. The development branch also provides `dig` and `place` for one block at a specified position.
 
 - **`access_object`** `close`
 
@@ -66,7 +66,7 @@ MCP stdio and the HTTP player endpoint share the [player application](src/applic
 ### Roadmap
 
 - **Game actions** Upcoming work includes filtering ingredients by item component, navigating to a workstation, supporting other specialized workstations, online authentication, vehicles, more block interactions, and building.
-- **Full player capabilities** The remaining 85 intents include the public recipe query `query_rules.recipes`.
+- **Full player capabilities** The development branch has 83 remaining intents, including the public recipe query `query_rules.recipes`.
 - **Web and Viewer** Browser event subscriptions and first-person rendering are implemented. Viewer streams, asset importing, and multiple viewers are connected. Complete visual effects, manual controls, remote WSS, and cross-platform acceptance remain in development.
 
 Implementation proceeds through game synchronization, physics and interaction primitives, complete player actions, and Web and Viewer features. Each version defines its own scope and acceptance conditions. The full target remains in [product acceptance](docs/acceptance.md).

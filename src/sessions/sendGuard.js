@@ -24,7 +24,7 @@ function requireDataSpec(spec,fields) {
 }
 
 /** @typedef {import('../contracts/kernel.js').CleanupContext} CleanupContext */
-/** @typedef {{validateContext:(context:CleanupContext)=>Validity,validateClaim:(claim:object,context:CleanupContext)=>Validity,onSubmitted:(intent:EffectIntent,context:CleanupContext)=>unknown,onUncertainEffect:(intent:EffectIntent,context:CleanupContext)=>unknown}} CleanupPorts */
+/** @typedef {{validateContext:(context:CleanupContext)=>Validity,validateClaim:(claim:object,context:CleanupContext)=>Validity,allowDigAbort?:(claim:object,context:CleanupContext,target:string|null)=>boolean,onSubmitted:(intent:EffectIntent,context:CleanupContext)=>unknown,onUncertainEffect:(intent:EffectIntent,context:CleanupContext)=>unknown}} CleanupPorts */
 /** @param {{clock:import('../contracts/kernel.js').ClockPort,sessionRef:string,validateContext:(context:ActionContext)=>Validity,validateLease:(lease:object,context:ActionContext,resources:readonly string[])=>Validity,validateEffect:(intent:EffectIntent,context:ActionContext)=>Validity,checkMovement:(context:ActionContext,intent:EffectIntent)=>Validity,validateClaim:(claim:ConstructionClaim,context:ActionContext)=>Validity,writer:(intent:EffectIntent)=>unknown,onSubmitted?:(intent:EffectIntent,context:ActionContext)=>unknown,onUncertainEffect:(intent:EffectIntent,context:ActionContext)=>void,cleanup?:CleanupPorts}} options */
 export function createSendGuard({clock,sessionRef,validateContext,validateLease,validateEffect,checkMovement,validateClaim,writer,onSubmitted,onUncertainEffect,cleanup}) {
   /** @type {WeakMap<EffectIntent,{context:ActionContext,consumed:boolean}>} */
@@ -125,7 +125,8 @@ export function createSendGuard({clock,sessionRef,validateContext,validateLease,
   function issueCleanupIntent(spec, context, claim) {
     if (!cleanup || !cleanup.validateContext(context).valid || !cleanup.validateClaim(claim, context).valid) throw new Error('库存归还清理资格无效。');
     spec = requireDataSpec(spec, ['kind','targetRef','expectedRevision']);
-    if (spec.kind !== 'window' || typeof spec.targetRef !== 'string' || !spec.targetRef || spec.expectedRevision !== null) throw new TypeError('清理只接受已绑定的库存归还效果。');
+    const allowed=spec.kind==='window'||spec.kind==='dig'&&cleanup.allowDigAbort?.(claim,context,spec.targetRef)===true;
+    if (!allowed || typeof spec.targetRef !== 'string' || !spec.targetRef || spec.expectedRevision !== null) throw new TypeError('清理只接受已绑定的库存归还效果。');
     const intent = Object.freeze({ ...spec, intentRef: sessionRef + ':return:' + ++serial });
     cleanupIntents.set(intent, { context, claim, consumed: false });
     return intent;

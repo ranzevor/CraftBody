@@ -39,7 +39,9 @@ import { planEquipment, equipmentIndex, canWear, removalReason } from '../invent
 import { inventoryStackState, sameInventoryStackState } from '../inventory/inventoryItem.js';
 import { equipmentActionResult } from '../application/inventoryActions.js';
 import { createInventoryActionTransport } from './inventoryActionTransport.js';
-import { createBlockInteractionTransport } from './blockInteractionTransport.js';
+import { createBlockInteractionTransport, createBlockSequence } from './blockInteractionTransport.js';
+import { createBlockWorkTransport } from './blockWorkTransport.js';
+import { createBlockWorkControl } from './blockWorkControl.js';
 import { createFurnaceControl } from './furnaceControl.js';
 import { createCraftingControl } from './craftingControl.js';
 import { createBlockCollisionQuery } from '../physics/blockCollisionQuery.js';
@@ -119,8 +121,10 @@ export function createRuntimeBot({ configuration, onEvent = () => {}, onIssue = 
           createDomain: options => {
             ownedDomain = createMinecraftDomain({ ...options, clock, wireSources: source,
               createPlayer: createPlayerEntity, createInventory: createPlayerInventory, createWindowInventory,
-              itemDefaults: builtinItemDefaults, readItemName, onInventoryChange:()=>{inventoryTransactions.observe();blockInteraction.observeWindow(ownedDomain);craftingControl.observe();furnaceControl.observe();},
-              onBlockAck:sequence=>blockInteraction.acknowledge(ownedDomain,sequence),
+              itemDefaults: builtinItemDefaults, readItemName, onInventoryChange:()=>{inventoryTransactions.observe();blockInteraction.observeWindow(ownedDomain);blockWork.observeInventory(ownedDomain);craftingControl.observe();furnaceControl.observe();},
+              onBlockAck:sequence=>{blockInteraction.acknowledge(ownedDomain,sequence);blockWork.acknowledge(ownedDomain,sequence);},
+              onBlockChanges:(changes,sequence)=>blockWork.observeBlocks(ownedDomain,changes,sequence),
+              onBlockColumn:(x,z)=>blockWork.observeColumn(ownedDomain,x,z),
               onBlockEvent:(position,id,event,data)=>blockInteraction.blockEvent(ownedDomain,position,id,event,data),createWorld: createChunkWorld,
               blockStateCount: minecraftBlockRules.stateCount, blockRules: minecraftBlockRules,
               createFluidEnvironment: createFluidEnvironmentQuery, blockMotion: minecraftBlockMotion,
@@ -174,7 +178,7 @@ export function createRuntimeBot({ configuration, onEvent = () => {}, onIssue = 
     const evidence=inventoryEvidence.get(evidenceRef);return evidence?.effectRef===effectRef?evidence.change:null;
   } });
   const contexts = createContextFactory({ sessionRef, botRef: name, clock, getSnapshot: session.inspect,
-    permissions: ['observe','window','equipment','motion','view','interact'], cleanupTimeoutMs: config.scheduler.cleanupTimeoutMs,
+    permissions: ['observe','window','equipment','motion','view','interact','dig','place'], cleanupTimeoutMs: config.scheduler.cleanupTimeoutMs,
     advanceExecution: session.replaceExecution, settleExecution: async (operationRef, deadline) => {
       const result = ledger.readPort.settle(operationRef);
       return result.unknownEffects.length === 0 && clock.nowMonoMs() < deadline;
@@ -199,8 +203,20 @@ export function createRuntimeBot({ configuration, onEvent = () => {}, onIssue = 
       return {settled:result.status==='settled'&&clock.nowMonoMs()<deadline};
     },isolate:session.isolate,maxInputDurationMs:config.control.maxInputDurationMs,cleanupTimeoutMs:config.scheduler.cleanupTimeoutMs});
   /** @type {string|null} */ let windowBeingClosed = null;
-  const blockInteraction=createBlockInteractionTransport({
-    getDomain:()=>domain,getGame:()=>gameConnection?.gamePort??null,trig:minecraftEntityMath,
+  /** @type {Pick<Parameters<typeof createBlockInteractionTransport>[0],'getDomain'|'getGame'|'trig'|'viewReady'|'register'|'confirm'>&{nextSequence:ReturnType<typeof createBlockSequence>}} */
+  const blockPorts={getDomain:()=>domain,getGame:()=>gameConnection?.gamePort??null,trig:minecraftEntityMath,nextSequence:createBlockSequence(),
+    viewReady:(yaw,pitch)=>{
+      const player=domain?.playerPort.snapshot(),motion=motionSamples.inspect();
+      const view=player?.position.source==='correction'?player.position.position:motion.lastSent;
+      return !motion.uncertain&&view?.yaw!=null&&(view.yaw-yaw)%360===0&&view.pitch===pitch;
+    },
+    register:(intent,context,uncertain)=>ledger.trustedPort.register(context.operationRef,{kind:intent.kind,targetRef:intent.targetRef},uncertain?'uncertain':'accepted'),
+    confirm:(effect,objectRef,revision)=>{
+      const evidence=Object.freeze({});inventoryEvidence.set(evidence,{effectRef:effect,change:{objectRef,stateRevision:revision}});
+      return ledger.trustedPort.confirm(effect,evidence).status==='confirmed';
+    }
+  };
+  const blockInteraction=createBlockInteractionTransport({...blockPorts,
     validate:(context,lease,resources)=>contexts.validate(context).valid&&context.authorizationScope.permissions.includes('interact')&&
       controls.controlPort.validateLease(lease,context,resources).valid,
     canUseHand:()=>{
@@ -208,27 +224,32 @@ export function createRuntimeBot({ configuration, onEvent = () => {}, onIssue = 
       const hands=domain?.inventoryPort.equipment().slots;
       return hands?.main?.item.kind==='empty'&&hands.off.item.kind==='empty';
     },
-    viewReady:(yaw,pitch)=>{
-      const player=domain?.playerPort.snapshot(),motion=motionSamples.inspect();
-      const view=player?.position.source==='correction'?player.position.position:motion.lastSent;
-      return !motion.uncertain&&view?.yaw!=null&&(view.yaw-yaw)%360===0&&view.pitch===pitch;
-    },
-    register:(intent,context,uncertain)=>ledger.trustedPort.register(context.operationRef,{kind:intent.kind,targetRef:intent.targetRef},uncertain?'uncertain':'accepted'),
-    confirm:(effect,windowRef,revision)=>{
-      const evidence=Object.freeze({});inventoryEvidence.set(evidence,{effectRef:effect,change:{objectRef:windowRef,stateRevision:revision}});
-      return ledger.trustedPort.confirm(effect,evidence).status==='confirmed';
-    }
+  });
+  const workResources=Object.freeze(/** @type {import('../contracts/kernel.js').ControlResource[]} */(['view','hand','terrain','equipment','window']));
+  const blockWork=createBlockWorkTransport({...blockPorts,clock,
+    validate:(context,lease,kind)=>!closing&&contexts.validate(context).valid&&context.authorizationScope.permissions.includes(kind)&&
+      controls.controlPort.validateLease(lease,context,workResources).valid,
+    reserve:(context,lease)=>controls.recoveryPort.reserve(lease,context),release:controls.recoveryPort.release,
+    validateRecovery:(token,cleanup)=>contexts.validateCleanup(cleanup).valid?controls.recoveryPort.validate(token,cleanup):{valid:false,reason:'stale'},
+    sendAbort:async(ref,claim,cleanup)=>{await inventoryTransport.sendBlockAbort(ref,claim,cleanup);}
+  });
+  const blockWorkControl=createBlockWorkControl({getDomain:()=>domain,
+    equipMain:(item,context)=>changeEquipment('equip',{item,equipmentSlot:'main'},context),
+    withControls:(context,run)=>withWorkstationControls(context,run,workResources),
+    execute:(spec,context,lease)=>blockWork.execute(spec,context,lease,async(yaw,pitch)=>
+      (await orientMotion({yaw,pitch},context.signal,{context,lease})).outcome==='achieved')
   });
   /** @param {import('../contracts/kernel.js').ActionContext} context
-   * @param {(lease:import('../contracts/kernel.js').ControlLease)=>Promise<import('../contracts/action-result.js').ActionResult>} run */
-  async function withWorkstationControls(context,run){
-    const acquired=controls.controlPort.acquire(['view','hand','window'],context);
+   * @param {(lease:import('../contracts/kernel.js').ControlLease)=>Promise<import('../contracts/action-result.js').ActionResult>} run
+   * @param {readonly import('../contracts/kernel.js').ControlResource[]} [resources] */
+  async function withWorkstationControls(context,run,resources=['view','hand','window']){
+    const acquired=controls.controlPort.acquire(resources,context);
     if(acquired.status!=='granted')throw new ActionQueueError('actionUnavailable','当前角色的视角、主手或窗口正被占用。');
     const lease=acquired.lease;
     let finish=()=>{};const stopped=new Promise(/** @param {(value?:void)=>void} resolve */resolve=>{finish=resolve;});
     inventoryOwners.set(context.operationRef,context);
     try{
-      operations.register(context,async()=>{await stopped;});
+      operations.register(context,async cleanup=>{await stopped;if(resources===workResources)await blockWork.cleanup(context,cleanup);});
       return await run(lease);
     }finally{controls.controlPort.release(lease,context);inventoryOwners.delete(context.operationRef);finish();}
   }
@@ -243,7 +264,7 @@ export function createRuntimeBot({ configuration, onEvent = () => {}, onIssue = 
   }
   /** @param {import('../contracts/kernel.js').Position} target @param {import('../contracts/kernel.js').ActionContext} context */
   function interactBlock(target,context){return withWorkstationControls(context,lease=>interactWithLease(target,context,lease));}
-  const inventoryTransport=createInventoryActionTransport({clock,sessionRef,validateContext:contexts.validate,blockInteraction,
+  const inventoryTransport=createInventoryActionTransport({clock,sessionRef,validateContext:contexts.validate,blockInteraction,blockWork,
     validateLease:(lease,context,resources)=>controls.controlPort.validateLease(/** @type {import('../contracts/kernel.js').ControlLease} */(lease),context,/** @type {import('../contracts/kernel.js').ControlResource[]} */(resources)),
     getGamePort:()=>gameConnection?.gamePort??null,getHotbarSelection:()=>domain?.inventoryPort.selection??null,getWindowAccess:()=>domain?.inventoryPort??null,
     recovery:{snapshot:inventorySnapshot,validateCleanup:contexts.validateCleanup,reserveLease:controls.recoveryPort.reserve,
@@ -457,7 +478,7 @@ export function createRuntimeBot({ configuration, onEvent = () => {}, onIssue = 
     playerInput.invalidate();
     motionSamples.invalidate();
     for (const direct of [...directMotionControllers]) direct.abort(reason);
-    inventoryTransactions.invalidate(reason);controls.safetyPort.invalidate();contexts.invalidateAll(reason);craftingControl.observe();furnaceControl.observe();queue.invalidate(reason);
+    blockWork.invalidate(reason);inventoryTransactions.invalidate(reason);controls.safetyPort.invalidate();contexts.invalidateAll(reason);craftingControl.observe();furnaceControl.observe();queue.invalidate(reason);
   });
   clientTick=createRuntimeTick({clock,isCurrent:()=>!closing&&domain!==null&&session.inspect().state==='ready',
     tick:scheduledMonoMs=>{
@@ -475,6 +496,7 @@ export function createRuntimeBot({ configuration, onEvent = () => {}, onIssue = 
           sendPromise=port?port.send(tickResult.motionToken).catch(()=>Object.freeze({status:/** @type {const} */('dropped'),reason:'sendFailed'})):
             Promise.resolve(Object.freeze({status:/** @type {const} */('dropped'),reason:'notReady'}));
         }
+        blockWork.tick(current,tickResult.step?.status==='applied'?tickResult.step.onGround:null,tickResult.reason==='notDue');
         current.playerPort.tickEffects();
       } finally {physicsContexts.finishFrame(frame);}
       if(tickResult){
@@ -483,7 +505,7 @@ export function createRuntimeBot({ configuration, onEvent = () => {}, onIssue = 
       }
     },onFailure:()=>session.isolate('clientTickFailed')});
   const observations = createPlayerObservations({ domain: { inspect: () => domain?.inspect() ?? { disposed: closing, player: null, inventory: null, world: null } },readItemName });
-  const actionAuthorization = Object.freeze({ botRef: name, permissions: Object.freeze(['observe','window','equipment','motion','view','interact']) });
+  const actionAuthorization = Object.freeze({ botRef: name, permissions: Object.freeze(['observe','window','equipment','motion','view','interact','dig','place']) });
   const motionZeroKeys = Object.freeze({ forward: false, back: false, left: false, right: false, jump: false, sprint: false, sneak: false });
   const motionViewScope = Object.freeze({ botRef: name, permissions: Object.freeze(['view']) });
   /** @param {readonly ('motion'|'view')[]} resources */
@@ -803,7 +825,7 @@ export function createRuntimeBot({ configuration, onEvent = () => {}, onIssue = 
     requireLocalItemRules();
     return session.connect();
   }});
-  return Object.freeze({ name, username, session:gameSession, queue, observations, actionAuthorization, blockActions:Object.freeze({interact:interactBlock}),
+  return Object.freeze({ name, username, session:gameSession, queue, observations, actionAuthorization, blockActions:Object.freeze({interact:interactBlock,dig:blockWorkControl.dig,place:blockWorkControl.place}),
     workstationActions:Object.freeze({craft:/** @param {import('../contracts/player-application.js').CraftActionRequest} input @param {import('../contracts/kernel.js').ActionContext} context */
       (input,context)=>withWorkstationControls(context,lease=>craftingControl.craft(input,context,lease)),
       smelt:/** @param {import('../contracts/player-application.js').SmeltActionRequest} input @param {import('../contracts/kernel.js').ActionContext} context */

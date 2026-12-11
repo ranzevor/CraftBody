@@ -22,50 +22,62 @@ function samePosition(a,b){return a.x===b.x&&a.y===b.y&&a.z===b.z;}
 /** @param {Hit} hit */
 function cursor(hit){return {cursorX:Math.fround(hit.point.x-hit.position.x),cursorY:Math.fround(hit.point.y-hit.position.y),cursorZ:Math.fround(hit.point.z-hit.position.z)};}
 
-/** @param {{getDomain:()=>Domain|null,getGame:()=>Game|null,viewReady:(yaw:number,pitch:number)=>boolean,canUseHand?:()=>boolean,
+/** 每条连接的方块预测序号由所有使用/挖掘操作共享。 */
+export function createBlockSequence(){
+  /** @type {WeakMap<object,number>} */const issued=new WeakMap();
+  /** @param {object} issuer */
+  return issuer=>{const next=(issued.get(issuer)??0)+1;if(next>2147483647)return null;issued.set(issuer,next);return next;};
+}
+
+/** @param {Domain} domain @param {Position} target @param {Context} context @param {boolean} aim
+ * @param {import('../world/blockInteractionRay.js').Trig} trig @param {{menuOnly?:boolean,canUseHand?:()=>boolean,face?:import('../world/blockInteractionRay.js').Face,acceptHit?:(hit:Hit)=>string|null}} [options]
+ * @returns {{hit:Hit|null,yaw:number,pitch:number,reason:string|null,blockId:number,menuType:string|null,mode?:number}} */
+export function pickBlockTarget(domain,target,context,aim,trig,{menuOnly=false,canUseHand,face,acceptHit}={}){
+  const player=domain.playerPort.snapshot(),eye=player.body.eyePosition,pos=player.position.position;
+  const range=player.attributes.attributes.find(a=>a.key==='player.block_interaction_range')?.value;
+  if(!eye||!player.coverage.player||!player.position.replyCompleted||typeof pos.yaw!=='number'||typeof pos.pitch!=='number'||typeof range!=='number'||
+    !Number.isFinite(range)||range<=0||range>64)return {hit:null,yaw:0,pitch:0,reason:'playerUnavailable',blockId:-1,menuType:null};
+  const mode=player.abilities.gamemode;
+  if(![0,1,2,3].includes(mode))return {hit:null,yaw:0,pitch:0,reason:'playerModeUnavailable',blockId:-1,menuType:null};
+  if(mode!==3&&canUseHand?.()===false)return {hit:null,yaw:0,pitch:0,reason:'secondaryUse',blockId:-1,menuType:null};
+  if(!withinBlockReach(target,eye,range))return {hit:null,yaw:0,pitch:0,reason:'outOfReach',blockId:-1,menuType:null};
+  const border=domain.worldPort.readBorder(context).value?.bounds;
+  if(!border)return {hit:null,yaw:0,pitch:0,reason:'borderUnavailable',blockId:-1,menuType:null};
+  if(target.x+1<=border.minX||target.x>=border.maxX||target.z+1<=border.minZ||target.z>=border.maxZ)return {hit:null,yaw:0,pitch:0,reason:'outsideBorder',blockId:-1,menuType:null};
+  /** @type {Map<string,import('../contracts/world-state.js').WorldBlockValue|null>} */const cells=new Map();
+  /** @param {Position} cell */
+  const read=cell=>{
+    const key=cell.x+','+cell.y+','+cell.z;
+    if(!cells.has(key))cells.set(key,domain.worldPort.readBlock(cell,context).value);
+    return cells.get(key)??null;
+  };
+  const expected=read(target)?.rule,table=expected?.name==='minecraft:crafting_table';
+  if(!expected||(menuOnly&&!table&&!isFurnace(expected.name)&&!isChest(expected.name)))return {hit:null,yaw:0,pitch:0,reason:expected?'unsupportedTarget':'unavailableBlock',blockId:-1,menuType:null};
+  const menuType=!menuOnly?null:table?'minecraft:crafting':isFurnace(expected.name)?expected.name:
+    expected.properties.type==='single'?'minecraft:generic_9x3':'minecraft:generic_9x6';
+  let entityTest=null;
+  try{entityTest=createEntityPickTest(domain.entityPort.readSnapshot(context).value,domain.entityPort.readClientSnapshot(context).value,
+    player.identity.entityId,context,domain.entityPort.readPlayerMode);}catch{ /* 当前世界尚未提供可读的实体镜像。 */ }
+  if(!entityTest)return {hit:null,yaw:0,pitch:0,reason:'entityCoverageUnavailable',blockId:expected.blockId,menuType,mode};
+  const ray=aim?aimAtBlock(target,eye,range,read,trig,entityTest,face,acceptHit):
+    {...traceBlockView(eye,pos.yaw,pos.pitch,range,read,trig),yaw:pos.yaw,pitch:pos.pitch};
+  if(ray.hit&&!samePosition(ray.hit.position,target))return {...ray,hit:null,reason:'occluded',blockId:expected.blockId,menuType};
+  if(ray.hit&&face&&ray.hit.face!==face)return {...ray,hit:null,reason:'faceUnavailable',blockId:expected.blockId,menuType,mode};
+  const obstruction=!aim&&ray.hit?entityTest(eye,ray.hit.point):null;
+  return {...ray,...(obstruction?{hit:null,reason:obstruction}:{}),blockId:expected.blockId,menuType,mode};
+}
+
+/** @param {{getDomain:()=>Domain|null,getGame:()=>Game|null,viewReady:(yaw:number,pitch:number)=>boolean,canUseHand?:()=>boolean,nextSequence?:(issuer:object)=>number|null,
  * trig:import('../world/blockInteractionRay.js').Trig,validate:(context:Context,lease:Lease,resources:readonly import('../contracts/kernel.js').ControlResource[])=>boolean,
  * register:(intent:Intent,context:Context,uncertain:boolean)=>object,
  * confirm:(effect:object,ref:string,revision:number)=>boolean}} ports */
 export function createBlockInteractionTransport(ports){
   /** @type {WeakMap<Intent,Binding>} */const bindings=new WeakMap();
-  /** @type {WeakMap<object,number>} */const sequences=new WeakMap();
+  const nextSequence=ports.nextSequence??createBlockSequence();
   /** @type {Binding|null} */let pending=null;
 
-  /** @param {Domain} domain @param {Position} target @param {Context} context @param {boolean} aim
-   * @returns {{hit:Hit|null,yaw:number,pitch:number,reason:string|null,blockId:number,menuType:string|null,mode?:number}} */
-  function pick(domain,target,context,aim){
-    const player=domain.playerPort.snapshot(),eye=player.body.eyePosition,pos=player.position.position;
-    const range=player.attributes.attributes.find(a=>a.key==='player.block_interaction_range')?.value;
-    if(!eye||!player.coverage.player||!player.position.replyCompleted||typeof pos.yaw!=='number'||typeof pos.pitch!=='number'||typeof range!=='number'||
-      !Number.isFinite(range)||range<=0||range>64)return {hit:null,yaw:0,pitch:0,reason:'playerUnavailable',blockId:-1,menuType:null};
-    const mode=player.abilities.gamemode;
-    if(![0,1,2,3].includes(mode))return {hit:null,yaw:0,pitch:0,reason:'playerModeUnavailable',blockId:-1,menuType:null};
-    if(mode!==3&&ports.canUseHand?.()===false)return {hit:null,yaw:0,pitch:0,reason:'secondaryUse',blockId:-1,menuType:null};
-    if(!withinBlockReach(target,eye,range))return {hit:null,yaw:0,pitch:0,reason:'outOfReach',blockId:-1,menuType:null};
-    const border=domain.worldPort.readBorder(context).value?.bounds;
-    if(!border)return {hit:null,yaw:0,pitch:0,reason:'borderUnavailable',blockId:-1,menuType:null};
-    if(target.x+1<=border.minX||target.x>=border.maxX||target.z+1<=border.minZ||target.z>=border.maxZ)return {hit:null,yaw:0,pitch:0,reason:'outsideBorder',blockId:-1,menuType:null};
-    /** @type {Map<string,import('../contracts/world-state.js').WorldBlockValue|null>} */const cells=new Map();
-    /** @param {Position} cell */
-    const read=cell=>{
-      const key=cell.x+','+cell.y+','+cell.z;
-      if(!cells.has(key))cells.set(key,domain.worldPort.readBlock(cell,context).value);
-      return cells.get(key)??null;
-    };
-    const expected=read(target)?.rule,table=expected?.name==='minecraft:crafting_table';
-    if(!expected||(!table&&!isFurnace(expected.name)&&!isChest(expected.name)))return {hit:null,yaw:0,pitch:0,reason:expected?'unsupportedTarget':'unavailableBlock',blockId:-1,menuType:null};
-    const menuType=table?'minecraft:crafting':isFurnace(expected.name)?expected.name:
-      expected.properties.type==='single'?'minecraft:generic_9x3':'minecraft:generic_9x6';
-    let entityTest=null;
-    try{entityTest=createEntityPickTest(domain.entityPort.readSnapshot(context).value,domain.entityPort.readClientSnapshot(context).value,
-      player.identity.entityId,context,domain.entityPort.readPlayerMode);}catch{ /* 当前世界尚未提供可读的实体镜像。 */ }
-    if(!entityTest)return {hit:null,yaw:0,pitch:0,reason:'entityCoverageUnavailable',blockId:expected.blockId,menuType,mode};
-    const ray=aim?aimAtBlock(target,eye,range,read,ports.trig,entityTest):
-      {...traceBlockView(eye,pos.yaw,pos.pitch,range,read,ports.trig),yaw:pos.yaw,pitch:pos.pitch};
-    if(ray.hit&&!samePosition(ray.hit.position,target))return {...ray,hit:null,reason:'occluded',blockId:expected.blockId,menuType};
-    const obstruction=!aim&&ray.hit?entityTest(eye,ray.hit.point):null;
-    return {...ray,...(obstruction?{hit:null,reason:obstruction}:{}),blockId:expected.blockId,menuType,mode};
-  }
+  /** @param {Domain} domain @param {Position} target @param {Context} context @param {boolean} aim */
+  function pick(domain,target,context,aim){return pickBlockTarget(domain,target,context,aim,ports.trig,{menuOnly:true,canUseHand:ports.canUseHand});}
   /** @param {Binding} b */
   function sameEmptyWindow(b){
     const win=b.domain.inventoryPort.window();
@@ -155,8 +167,8 @@ export function createBlockInteractionTransport(ports){
       if(!hit||ray.mode===undefined||ray.mode!==plan.mode||!ray.menuType||!ports.viewReady(ray.yaw,ray.pitch)||hit.stateId!==plan.hit.stateId)return result(ray.reason??'targetChanged');
       const win=domain.inventoryPort.window();
       if(!win||win.scope!==initial.scope||win.generation!==initial.generation||win.window!==null)return result('windowInUse');
-      const sequence=(sequences.get(game.issuerPort)??0)+1;
-      if(sequence>2147483647)return result('sequenceExhausted');
+      const sequence=nextSequence(game.issuerPort);
+      if(sequence===null)return result('sequenceExhausted');
       const intent=game.issuerPort.issueIntent({kind:'interact',targetRef:'block:'+target.x+','+target.y+','+target.z,expectedRevision:null},context);
       const packet=Object.freeze({name:'block_place',params:Object.freeze({hand:0,location:Object.freeze({...target}),direction:hit.direction,
         ...cursor(hit),insideBlock:hit.inside,sequence})});
@@ -164,7 +176,7 @@ export function createBlockInteractionTransport(ports){
       binding={context,lease,domain,issuer:game.issuerPort,target,hit,blockId:ray.blockId,mode:ray.mode,refusal:null,windowGeneration:win.generation,scope:win.scope,menuType:ray.menuType,sequence,
         confirmation:ray.mode!==3&&isChest(hit.block)?'targetBlockEventAndMenu':'ownMenuAtValidTarget',
         packet,entered:false,sent:false,uncertain:false,ack:false,openedBlock:false,windowRef:null,windowRevision:0,effect:null,confirmed:false,finish};
-      sequences.set(game.issuerPort,sequence);bindings.set(intent,binding);pending=binding;
+      bindings.set(intent,binding);pending=binding;
       try {await game.send(intent,context,lease);}
       catch(error){binding.uncertain||=readOrderedWriteAttempt(error)===true;submitted(intent,context,true);return result(binding.uncertain?'unconfirmed':binding.refusal??'notSent');}
       if(!binding.sent)return result(binding.refusal??'notSent');
