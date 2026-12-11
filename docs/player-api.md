@@ -54,7 +54,7 @@ listTools 发布 inputSchema、outputSchema 和 _meta 中的 craftbody/toolContr
 
 ## 方块交互与关窗
 
-`operate_block.interact` 接受整数 `x`、`y`、`z` 和可选 `timeoutMs`。普通箱、陷阱箱、工作台及三种炉类均按实际眼位、触及距离、方块轮廓和视角选取命中面，写入前复核目标及窗口归属。开窗终态含 `face`、`hitPoint`、`windowRef` 和 `confirmation`。普通箱及陷阱箱在生存、创造和冒险模式下还需目标箱体事件，结果为 `targetBlockEventAndMenu`。工作台、炉类以及旁观者查看的箱体使用 `ownMenuAtValidTarget`，表示本次交互已确认、原目标仍可命中，且本角色收到相符的新菜单。
+`operate_block.interact` 接受整数 `x`、`y`、`z` 和可选 `timeoutMs`。普通箱、陷阱箱、工作台及三种炉类均按实际眼位、触及距离、方块轮廓和视角选取命中面，写入前复核目标及窗口归属。视线可以穿过上半砖或下半砖的空隙；双层半砖占满整格，含水状态沿用同一方块轮廓。开窗终态含 `face`、`hitPoint`、`windowRef` 和 `confirmation`。普通箱及陷阱箱在生存、创造和冒险模式下还需目标箱体事件，结果为 `targetBlockEventAndMenu`。工作台、炉类以及旁观者查看的箱体使用 `ownMenuAtValidTarget`，表示本次交互已确认、原目标仍可命中，且本角色收到相符的新菜单。
 
 `inspect_inventory.window` 返回当前窗口的 `windowRef`。`access_object.close` 可用该引用限定目标，省略时关闭当前窗口。关窗前会结算在途库存事务。普通窗口检查光标物品，工作台还要检查 1 至 9 号材料格。只有背包能够接收全部待归还物品才开始点击；空间不足时保留窗口和原有材料，可腾出空间后再关窗。`sentToServer` 记录关窗包是否已写出，`restoredCount` 是确认收回到背包的物品总件数，来源可为光标或工作台材料格。原版没有主动关窗的逐次 ACK。
 
