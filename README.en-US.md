@@ -16,7 +16,7 @@
   <a href="compatibility.json"><img src="https://img.shields.io/badge/Minecraft_target-Java_1.21.1-5C8D3C?style=flat-square" alt="Minecraft target: Java 1.21.1"></a>
   <a href="compatibility.json"><img src="https://img.shields.io/badge/Protocol-767-426B9D?style=flat-square" alt="Minecraft protocol target: 767"></a>
   <a href="docs/player-api.md"><img src="https://img.shields.io/badge/MCP-2025--06--18-7057A3?style=flat-square" alt="MCP protocol version: 2025-06-18"></a>
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg?style=flat-square" alt="Apache-2.0 license"></a>
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
 
 CraftBody is designed so that **the caller specifies a goal and the tools handle the physical actions**. Tools are intended to manage approach, positioning, orientation, equipment, interaction, and cleanup, while precise parameters constrain only explicitly selected dimensions. The full product scope includes **24 player tools, 122 finite intents, multiple Bots, a Web management/development interface, and a first-person Viewer**. The project is responsible for implementing navigation, control, and interaction.
 
-**v0.1.0 is the initial source release.** This source candidate implements **37 intents** and reports the remaining **85** as unavailable. See the [release scope](docs/release-v0.1.0.md) and the [coverage matrix](docs/coverage.md).
+**v0.1.0 is the initial source release.** This version implements **37 intents** and reports the remaining **85** as unavailable. For source archives, visit [GitHub Releases](https://github.com/ranzevor/CraftBody/releases). See the [release scope](docs/release-v0.1.0.md) and the [coverage matrix](docs/coverage.md).
 
 ## Current capabilities
 

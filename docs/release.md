@@ -1,10 +1,10 @@
 # 版本、安装与回退
 
-v0.1.0 为[初始源码开源版](release-v0.1.0.md)，交付当前实现、开发入口和完整后续路线。仓库名采用 CraftBody，npm 包标识为 craftbody。候选用冻结文件清单的 SHA-256 区分，版本、准备状态和实际发布分别记录。
+v0.1.0 为[初始源码开源版](release-v0.1.0.md)，交付当前实现、开发入口和完整后续路线。仓库名采用 CraftBody，npm 包标识为 craftbody。候选用冻结文件清单的 SHA-256 区分，版本、准备状态和实际发布分别记录。在 [GitHub Releases](https://github.com/ranzevor/CraftBody/releases) 中选择 `craftbody-0.1.0-source.tar.gz`。包内的 `SOURCE-MANIFEST.json` 列出各文件的大小、权限和 SHA-256。
 
 ## 安装与检查
 
-使用 compatibility.json 中锁定的 Node/npm，在独立目录执行 `npm ci --ignore-scripts`，按[物品规则](item-rules.md)从自备资源生成数据，再执行 `npm run check`。无网络缓存时可加 `--offline --no-audit --no-fund`。工具不会自动安装 JDK 或 Minecraft；官方观察需要自行提供已核版本的 JRE 21、支持 `--release 21` 的 javac、固定客户端/mappings 和清单中 30 个运行库。
+使用 compatibility.json 中锁定的 Node/npm，在独立目录执行 `npm ci --ignore-scripts`，按[物品规则](item-rules.md)从自备资源生成数据，再执行 `npm run check`。离线安装须先缓存锁文件对应的全部依赖，再执行 `npm ci --ignore-scripts --offline --no-audit --no-fund`。工具不会自动安装 JDK 或 Minecraft；官方观察需要自行提供已核版本的 JRE 21、支持 `--release 21` 的 javac、固定客户端/mappings 和清单中 30 个运行库。
 
 CLI、主服务、worker 监督、MCP stdio、HTTP 和离线 Web 已有实际入口，omit-dev 安装可启动两个隔离 Bot 进程；完整游戏操作与实际游戏验收仍未闭合。运行命令见[启动与运行](runtime.md)，离线页面夹具不构成生产游戏能力。开发依赖和参考探针不是运行期游戏依赖的正式准入。
 

@@ -16,7 +16,7 @@
   <a href="compatibility.json"><img src="https://img.shields.io/badge/Minecraft_target-Java_1.21.1-5C8D3C?style=flat-square" alt="Minecraft 目标版本：Java 1.21.1"></a>
   <a href="compatibility.json"><img src="https://img.shields.io/badge/Protocol-767-426B9D?style=flat-square" alt="Minecraft 协议目标：767"></a>
   <a href="docs/player-api.md"><img src="https://img.shields.io/badge/MCP-2025--06--18-7057A3?style=flat-square" alt="MCP 协议版本：2025-06-18"></a>
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg?style=flat-square" alt="Apache-2.0 许可证"></a>
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
 
 CraftBody 以“调用者给出目标，工具负责身体动作”为设计方向。工具应封装接近、站位、转向、选装、交互和收尾，精确参数只约束明确指定的维度。完整产品范围包括 **24 个玩家工具、122 个有限意图、多 Bot、Web 管理与开发界面、第一视角 Viewer**，导航、控制与交互由本项目负责实现。
 
-**v0.1.0 为初始源码开源版**。本版接入 **37 个意图**，其余 **85 个**返回不可用。发行范围见[版本说明](docs/release-v0.1.0.md)，开发进度见[覆盖矩阵](docs/coverage.md)。
+**v0.1.0 为初始源码开源版**。本版接入 **37 个意图**，其余 **85 个**返回不可用。源码包见[GitHub Releases](https://github.com/ranzevor/CraftBody/releases)，本版范围见[版本说明](docs/release-v0.1.0.md)，开发进度见[覆盖矩阵](docs/coverage.md)。
 
 ## 当前能力
 
