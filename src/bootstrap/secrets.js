@@ -8,6 +8,8 @@ import { createProcessDirectory } from './processDirectory.js';
 import { parseSecretReference } from '../contracts/secret-reference.js';
 import { createWebAuthorization } from '../management/webAuthorization.js';
 
+const windowsPrivateFileDiagnosticCodes = ['notPrivateOwner', 'notPrivateAcl', 'notPrivateRead'];
+
 export class SecretResolutionError extends Error {
   /** @param {string} code @param {string} principal */
   constructor(code, principal) {
@@ -101,7 +103,14 @@ async function readWindows(path, environment) {
     let value;
     try { value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); }
     finally { bytes.fill(0); }
-    if (value?.ok !== true) throw Error(['notPrivate', 'invalidSize', 'changed', 'closeFailed'].includes(value?.code) ? value.code : 'fileUnavailable');
+    if (value?.ok !== true) {
+      if (windowsPrivateFileDiagnosticCodes.includes(value?.code)) {
+        const error = Error('notPrivate');
+        Object.defineProperty(error, 'cause', { value: Error(value.code) });
+        throw error;
+      }
+      throw Error(['notPrivate', 'invalidSize', 'changed', 'closeFailed'].includes(value?.code) ? value.code : 'fileUnavailable');
+    }
     if (typeof value.base64 !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(value.base64) ||
         typeof value.identity !== 'string' || !/^[0-9a-f]{48}$/.test(value.identity)) throw Error('fileUnavailable');
     result = Buffer.from(value.base64, 'base64');
@@ -154,7 +163,12 @@ export async function createConfiguredWebAuthorization({ configuration, environm
       } catch (error) {
         raw?.fill(0);
         const code = error instanceof Error && ['notPrivate', 'missingOrAmbiguous', 'invalidSize', 'missing', 'changed', 'localFileRequired', 'permissionCheckUnavailable', 'loginCapacity', 'closeFailed'].includes(error.message) ? error.message : 'credentialUnavailable';
-        throw new SecretResolutionError(code, principal.name);
+        const failure = new SecretResolutionError(code, principal.name);
+        const cause = error instanceof Error ? Object.getOwnPropertyDescriptor(error, 'cause')?.value : undefined;
+        if (code === 'notPrivate' && cause instanceof Error && windowsPrivateFileDiagnosticCodes.includes(cause.message)) {
+          Object.defineProperty(failure, 'cause', { value: cause });
+        }
+        throw failure;
       }
     }
     return createWebAuthorization({ principals: configuration.authorization.principals, knownBotNames: configuration.bots.map((/** @type {any} */ bot) => bot.name),

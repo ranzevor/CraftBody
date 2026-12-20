@@ -49,14 +49,14 @@ try {
     $security = $stream.GetAccessControl()
     $ownerSid = $security.GetOwner([System.Security.Principal.SecurityIdentifier]).Value
     $allowedSids = @($currentSid, 'S-1-5-18', 'S-1-5-32-544')
-    $private = $ownerSid -eq $currentSid
+    if ($ownerSid -ne $currentSid) { throw 'notPrivateOwner' }
     $userRead = $false
     foreach ($rule in $security.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier])) {
       if ($rule.AccessControlType -ne [System.Security.AccessControl.AccessControlType]::Allow) { continue }
-      if ($allowedSids -notcontains $rule.IdentityReference.Value) { $private = $false }
+      if ($allowedSids -notcontains $rule.IdentityReference.Value) { throw 'notPrivateAcl' }
       if ($rule.IdentityReference.Value -eq $currentSid -and ($rule.FileSystemRights -band [System.Security.AccessControl.FileSystemRights]::ReadData) -ne 0) { $userRead = $true }
     }
-    if (-not $private -or -not $userRead) { throw 'notPrivate' }
+    if (-not $userRead) { throw 'notPrivateRead' }
   }
   Assert-PrivateFile
   if ($stream.Length -lt 32 -or $stream.Length -gt 4096) { throw 'invalidSize' }
@@ -85,7 +85,7 @@ try {
   $result = @{ ok = $true; base64 = [Convert]::ToBase64String($bytes); identity = $identity }
 } catch {
   $code = [string]$_.Exception.Message
-  if (@('notPrivate', 'invalidSize', 'changed') -notcontains $code) { $code = 'unavailable' }
+  if (@('notPrivateOwner', 'notPrivateAcl', 'notPrivateRead', 'invalidSize', 'changed') -notcontains $code) { $code = 'unavailable' }
   $result = @{ ok = $false; code = $code }
 } finally {
   if ($null -ne $bytes) { [Array]::Clear($bytes, 0, $bytes.Length) }

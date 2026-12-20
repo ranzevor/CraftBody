@@ -104,7 +104,7 @@ test('工作目录安装直接加载候选，拒绝回退父级依赖、改动�
     import { playerCatalog } from './src/contracts/player-catalog.js';
     import { localItemRulesPath } from './src/rules/localItemData.js';
     import installed from 'installed-only';
-    import { createConfiguredWebAuthorization } from './src/bootstrap/secrets.js';
+    import { createConfiguredWebAuthorization, SecretResolutionError } from './src/bootstrap/secrets.js';
     assert.equal(installed, 1);
     assert.equal(playerCatalog.tools.length, 24);
     assert.equal(resolve(localItemRulesPath), resolve('var/item-rules/1.21.1'));
@@ -112,12 +112,22 @@ test('工作目录安装直接加载候选，拒绝回退父级依赖、改动�
     await assert.rejects(import('transitive'), /安装模块解析越过生产依赖目录/);
     await assert.rejects(import('./src/bootstrap/read-private-secret.ps1'), {code:'ERR_MODULE_NOT_FOUND'});
     await assert.rejects(import(${JSON.stringify(new URL('../src/bootstrap/read-private-secret.ps1',import.meta.url).href)}), /安装模块解析越过生产依赖目录/);
-    const auth=await createConfiguredWebAuthorization({configuration:{
-      bots:[{name:'A'}],web:{enabled:true,maxBodyBytes:4096,auth:{
-        mode:'bearer',localPrincipal:null,sessionTtlMs:60000,idleTimeoutMs:60000}},
-      authorization:{principals:[{name:'tester',roles:['viewer'],botNames:['A'],auth:{
-        mode:'bearer',secretRef:'file:'+resolve('test-input')}}]}},
-      environment:{SystemRoot:process.env.SystemRoot},clock:{nowMonoMs:()=>0,scheduleAt:()=>()=>{}}});
+    let auth;
+    try {
+      auth=await createConfiguredWebAuthorization({configuration:{
+        bots:[{name:'A'}],web:{enabled:true,maxBodyBytes:4096,auth:{
+          mode:'bearer',localPrincipal:null,sessionTtlMs:60000,idleTimeoutMs:60000}},
+        authorization:{principals:[{name:'tester',roles:['viewer'],botNames:['A'],auth:{
+          mode:'bearer',secretRef:'file:'+resolve('test-input')}}]}},
+        environment:{SystemRoot:process.env.SystemRoot},clock:{nowMonoMs:()=>0,scheduleAt:()=>()=>{}}});
+    } catch (error) {
+      if (error instanceof SecretResolutionError && error.code === 'notPrivate') {
+        const cause = Object.getOwnPropertyDescriptor(error, 'cause')?.value;
+        const detail = cause instanceof Error && ['notPrivateOwner','notPrivateAcl','notPrivateRead'].includes(cause.message) ? cause.message : 'missing';
+        process.stderr.write('private-file-check=' + detail + String.fromCharCode(10));
+      }
+      throw error;
+    }
     try{
       const session=auth.exchangeBearer('workspace-only-test-'.repeat(2));
       assert.equal(auth.requireRole(session.identity,'viewer','A'),true);
