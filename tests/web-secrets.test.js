@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { normalizeConfigurationContract } from '../src/bootstrap/configuration.js';
 import { createConfiguredWebAuthorization, SecretResolutionError } from '../src/bootstrap/secrets.js';
 import { FakeClock } from './helpers/fakeClock.js';
-import { makeTestFilePrivate } from './helpers/privateFile.js';
+import { makeTestFilePrivate, makeTestFileReadableByEveryone } from './helpers/privateFile.js';
 /** @param {string} reference @param {any} [extra] */
 function configuration(reference, extra = {}) {
   return normalizeConfigurationContract({ schemaVersion: 1, bots: [{ name: 'A', username: 'APlayer' }],
@@ -63,6 +63,25 @@ test('真实私密文件按完整路径读取并核权限，不执行路径中�
   assert.ok(authorization); const accepted = authorization.exchangeBearer(token);
   assert.equal(accepted.principal, 'operator'); assert.equal(authorization.requireRole(accepted.identity, 'manager', 'A'), true);
   await authorization.dispose(); assert.equal(clock.pendingCount, 0);
+});
+
+test('Windows额外读取ACE保持公开notPrivate并保留固定ACL诊断', { skip: process.platform !== 'win32' }, async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'CraftBody-Secrets-')), path = join(directory, 'credential.txt');
+  t.after(async () => { await unlink(path); await rmdir(directory); });
+  const token = 'diagnostic-secret-'.repeat(3);
+  await writeFile(path, token, { flag: 'wx', mode: 0o600 });
+  await makeTestFilePrivate(path);
+  const preflight = await createConfiguredWebAuthorization({ configuration: configuration('file:' + path), environment: system, clock: new FakeClock() });
+  assert.ok(preflight); assert.equal(preflight.exchangeBearer(token).principal, 'operator'); await preflight.dispose();
+  await makeTestFileReadableByEveryone(path);
+  await assert.rejects(createConfiguredWebAuthorization({ configuration: configuration('file:' + path), environment: system, clock: new FakeClock() }),
+    error => {
+      if (!(error instanceof SecretResolutionError) || error.principal !== 'operator' || error.code !== 'notPrivate' ||
+        error.message.includes(path) || error.message.includes('diagnostic-secret-')) return false;
+      const cause = Object.getOwnPropertyDescriptor(error, 'cause');
+      return cause?.enumerable === false && cause.value instanceof Error && cause.value.message === 'notPrivateAcl' &&
+        !error.message.includes('notPrivateAcl');
+    });
 });
 
 test('真实文件的非法UTF8、长度和硬链接身份均拒绝，失败后可合法重试装配', async t => {

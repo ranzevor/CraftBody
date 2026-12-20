@@ -40,3 +40,21 @@ export async function makeTestFilePrivate(path) {
     throw new Error('无法为合成测试文件设置私有权限。');
   }
 }
+
+/** 为当前测试新建的临时文件添加一个应被真实 reader 拒绝的读取 ACE。
+ * @param {string} path */
+export async function makeTestFileReadableByEveryone(path) {
+  if (process.platform !== 'win32') return;
+  const resolvedPath = resolve(path);
+  const location = relative(resolve(tmpdir()), resolvedPath);
+  if (!location || location.startsWith('..') || isAbsolute(location) || !/^CraftBody-Secrets-[^\\/]+[\\/]/.test(location)) {
+    throw new Error('额外读取权限只允许用于本测试创建的临时文件。');
+  }
+  const root = process.env.SystemRoot ?? 'C:\\Windows';
+  const system32 = join(root, 'System32'), env = { SystemRoot: root, WINDIR: root, TEMP: tmpdir(), TMP: tmpdir() };
+  try {
+    await runWindowsCommand(join(system32, 'icacls.exe'), [resolvedPath, '/grant', '*S-1-1-0:(R)'], env, 15000);
+  } catch {
+    throw new Error('无法为合成测试文件添加额外读取权限。');
+  }
+}
