@@ -35,7 +35,9 @@ export async function makeTestFilePrivate(path) {
     try {
       await runWindowsCommand(join(system32, 'icacls.exe'), [resolvedPath, '/setowner', `*${userSid}`], env, 5000);
     } catch {}
-    await runWindowsCommand(join(system32, 'icacls.exe'), [resolvedPath, '/inheritance:r', '/grant:r', `*${userSid}:(F)`], env, 15000);
+    const icacls = join(system32, 'icacls.exe');
+    await runWindowsCommand(icacls, [resolvedPath, '/reset'], env, 15000);
+    await runWindowsCommand(icacls, [resolvedPath, '/inheritance:r', '/grant:r', `*${userSid}:(F)`], env, 15000);
   } catch (error) {
     throw new Error('无法为合成测试文件设置私有权限。');
   }
