@@ -66,7 +66,7 @@ async function readWindows(path, environment) {
     compiler = temporary;
     const bytes = await new Promise(/** @param {(value:Buffer)=>void} resolve */ (resolve, reject) => {
       const child = spawn(binary, ['-NoProfile', '-NonInteractive', '-File', helper], {
-        windowsHide: true, timeout: 15000, stdio: [file.fd, 'pipe', 'pipe'],
+        windowsHide: true, timeout: 60000, stdio: [file.fd, 'pipe', 'pipe'],
         env: { SystemRoot: root, WINDIR: root, ...temporary.environment }
       });
       /** @type {Buffer[]} */ const parts = [];
