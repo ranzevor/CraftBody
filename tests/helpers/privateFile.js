@@ -27,7 +27,7 @@ export async function makeTestFilePrivate(path) {
   const executable = join(root, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
   await new Promise(/** @param {(value?:void)=>void} resolve */ (resolve, reject) => {
     const child = spawn(executable, ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(windowsPermissions, 'utf16le').toString('base64')], {
-      windowsHide: true, timeout: 15000, stdio: ['pipe', 'ignore', 'ignore'],
+      windowsHide: true, timeout: 30000, stdio: ['pipe', 'ignore', 'ignore'],
       env: { SystemRoot: root, WINDIR: root, TEMP: tmpdir(), TMP: tmpdir() }
     });
     let failed = false;
