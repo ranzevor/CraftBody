@@ -96,3 +96,5 @@ try {
 }
 # 只有句柄清理结束后才能提交成功；错误不包含路径、SID 或材料。
 [Console]::Out.Write(($result | ConvertTo-Json -Compress))
+[Console]::Out.Flush()
+exit 0
