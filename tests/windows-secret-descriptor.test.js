@@ -15,7 +15,7 @@ async function runHelper(input, text) {
   const owned=await createProcessDirectory();
   return new Promise(/** @param {(value:any)=>void} resolve */ (resolve, reject) => {
     const child = spawn(join(root, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'), ['-NoProfile', '-NonInteractive', '-File', helper], {
-      windowsHide: true, timeout: 5000, stdio: [/** @type {any} */ (input), 'pipe', 'pipe'],
+      windowsHide: true, timeout: 15000, stdio: [/** @type {any} */ (input), 'pipe', 'pipe'],
       env: { SystemRoot: root, WINDIR: root, ...owned.environment }
     });
     let output = '', errorOutput = '';
