@@ -124,7 +124,7 @@ test('工作目录安装直接加载候选，拒绝回退父级依赖、改动�
     }finally{await auth.dispose();}
   `);
   const run = (entry = loader) => spawnSync(process.execPath, ['--import', entry, 'install-probe.mjs'],
-    { cwd:target, encoding:'utf8', timeout:process.platform === 'win32' ? 60000 : 15000, windowsHide:true });
+    { cwd:target, encoding:'utf8', timeout:process.platform === 'win32' ? 30000 : 15000, windowsHide:true });
   const valid = run();
   assert.ifError(valid.error); assert.equal(valid.status, 0, valid.stderr);
   const changed = run(loader.replace(runtimeSha256, '0'.repeat(64)));
