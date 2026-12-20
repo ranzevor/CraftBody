@@ -37,10 +37,10 @@ function fixture(options = {}, sourceClock) {
     maxInputDurationMs: options.maxInputDurationMs ?? 1000,
     cleanupTimeoutMs: options.cleanupTimeoutMs ?? 100,
   });
-  /** @param {string} operationRef @param {number} [deadlineMonoMs] @param {number} [operationDeadlineMonoMs] */
-  function context(operationRef, deadlineMonoMs = 5000, operationDeadlineMonoMs = deadlineMonoMs) {
+  /** @param {string} operationRef @param {number} [deadlineMonoMs] @param {number} [operationDeadlineMonoMs] @param {boolean} [itemUse] */
+  function context(operationRef, deadlineMonoMs = 5000, operationDeadlineMonoMs = deadlineMonoMs,itemUse=false) {
     const controller = new AbortController();
-    const value = Object.freeze(/** @type {ActionContext} */ ({ ...snapshot, contextRef: `context:${++contextSerial}`, operationRef, parentContextRef: null, authorizationScope: { botRef: 'bot', permissions: ['control'] }, clock, signal: controller.signal, deadlineMonoMs, operationDeadlineMonoMs }));
+    const value = Object.freeze(/** @type {ActionContext} */ ({ ...snapshot, contextRef: `context:${++contextSerial}`, operationRef, parentContextRef: null, authorizationScope: { botRef: 'bot', permissions: itemUse?['control','itemUse']:['control'] }, clock, signal: controller.signal, deadlineMonoMs, operationDeadlineMonoMs }));
     signed.add(value);
     return { value, controller };
   }
@@ -70,7 +70,17 @@ test('K07 固定资源全集合原子授予，冲突不取得半套资源', () =
   assert.deepEqual(f.arbiter.controlPort.acquire(['motion', 'hand'], b), { status: 'conflict', reason: 'resourceOwned' });
   leaseOf(f.arbiter.controlPort.acquire(['motion'], c));
   assert.equal(f.arbiter.inspect().leases.length, 2);
-  assert.deepEqual(CONTROL_RESOURCES, ['motion', 'view', 'hand', 'equipment', 'itemUse', 'window', 'terrain']);
+  assert.deepEqual(CONTROL_RESOURCES, ['motion', 'view', 'hand', 'equipment', 'itemUse', 'window', 'terrain', 'chat', 'wake', 'dismount']);
+  const chat=leaseOf(f.arbiter.controlPort.acquire(['chat'],b));
+  assert.deepEqual(chat.resources,['chat']);
+  assert.deepEqual(f.arbiter.controlPort.acquire(['chat','window'],f.context('reader').value),{status:'conflict',reason:'resourceOwned'});
+  leaseOf(f.arbiter.controlPort.acquire(['window'],f.context('local').value));
+  assert.equal(f.arbiter.inspect().leases.length,4);
+  leaseOf(f.arbiter.controlPort.acquire(['dismount'],f.context('passenger').value));
+  assert.deepEqual(f.arbiter.controlPort.acquire(['dismount','wake'],f.context('other').value),
+    {status:'conflict',reason:'resourceOwned'});
+  leaseOf(f.arbiter.controlPort.acquire(['wake'],f.context('sleep').value));
+  assert.equal(f.arbiter.inspect().leases.length,6);
   assert.equal(f.writes.length, 0);
   f.arbiter.dispose();
   assert.equal(f.clock.pendingCount, 0);
@@ -491,6 +501,44 @@ test('物理输入端口返回 thenable 为不确定写入，异步隔离拒绝�
   }
 });
 
+test('同维度校正仅为使用中的原手换发停止凭据，不续普通控制或清理时限',()=>{
+  const f=fixture(),original=f.context('use',1000,1000,true);
+  const lease=leaseOf(f.arbiter.controlPort.acquire(['itemUse','window','hand'],original.value));
+  const {recoveryPort:recovery,safetyPort:safety}=f.arbiter;
+  const previous=recovery.reserve(lease,original.value);
+  const cleanup={contextRef:'cleanup',sessionRef:'session',operationRef:'use',epoch:1,dimensionEpoch:1,
+    signal:new AbortController().signal,clock:f.clock,cleanupDeadlineMonoMs:500};
+  f.change({executionGeneration:2});
+  const next=safety.correctItemUse(previous);assert.ok(next);assert.notEqual(next,previous);
+  assert.equal(recovery.validateItemRelease(previous,cleanup).valid,false);
+  assert.equal(recovery.validateItemRelease(next,cleanup).valid,true);
+  assert.equal(recovery.validateItemRelease(next,{...cleanup,operationRef:'another'}).valid,false);
+  assert.equal(recovery.validate(next,cleanup).valid,false);
+  assert.equal(f.arbiter.controlPort.validateLease(lease,original.value,['hand']).valid,false);
+  assert.equal(f.arbiter.controlPort.acquire(['hand'],f.context('later').value).status,'conflict');
+  f.clock.advanceTo(80);f.change({executionGeneration:3});
+  const last=safety.correctItemUse(next);assert.ok(last);
+  assert.equal(recovery.validateItemRelease(next,cleanup).valid,false);
+  assert.equal(recovery.validateItemRelease(last,cleanup).valid,true);
+  f.clock.advanceTo(100);
+  assert.equal(recovery.validateItemRelease(last,cleanup).valid,false);
+  assert.deepEqual(f.isolations,['inventoryRecoveryFailed']);
+  f.arbiter.dispose();assert.equal(f.clock.pendingCount,0);
+});
+
+test('普通库存、无使用授权、跳代、换连接或维度均不能取得校正后的停止凭据',()=>{
+  for(const failure of ['inventory','permission','skipped','connection','dimension','isolated','foreign']){
+    const f=fixture(),original=f.context('item',1000,1000,failure!=='permission');
+    const lease=leaseOf(f.arbiter.controlPort.acquire(failure==='inventory'?['window','hand']:['window','hand','itemUse'],original.value));
+    const token=f.arbiter.recoveryPort.reserve(lease,original.value);
+    f.change({executionGeneration:failure==='skipped'?3:2,epoch:failure==='connection'?2:1,
+      dimensionEpoch:failure==='dimension'?2:1,isolated:failure==='isolated'});
+    assert.equal(f.arbiter.safetyPort.correctItemUse(failure==='foreign'?{}:token),null);
+    assert.equal(lease.state,'released');
+    f.arbiter.dispose();assert.equal(f.clock.pendingCount,0);
+  }
+});
+
 test('库存恢复保留原租约资源，取消后仅清理可用且完成后释放排他权',()=>{
   const f=fixture(),original=f.context('inventory'),lease=leaseOf(f.arbiter.controlPort.acquire(['window','hand'],original.value));
   const reservation=f.arbiter.recoveryPort.reserve(lease,original.value);
@@ -500,6 +548,7 @@ test('库存恢复保留原租约资源，取消后仅清理可用且完成后�
   assert.equal(f.arbiter.controlPort.validateLease(lease,original.value,['window','hand']).valid,false);
   assert.equal(f.arbiter.recoveryPort.validate(reservation,cleanup).valid,true);
   assert.equal(f.arbiter.recoveryPort.validate(Object.freeze({}),cleanup).valid,false);
+  assert.equal(f.arbiter.recoveryPort.validateItemRelease(reservation,cleanup).valid,false);
   const next=f.context('next').value;
   assert.equal(f.arbiter.controlPort.acquire(['hand'],next).status,'conflict');
   leaseOf(f.arbiter.controlPort.acquire(['motion'],next));

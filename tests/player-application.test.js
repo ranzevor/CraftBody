@@ -1,13 +1,25 @@
 import test from 'node:test';
+import { readFile } from 'node:fs/promises';
 import requirements from '../docs/requirements.json' with { type: 'json' };
 import assert from 'node:assert/strict';
-import { playerApplicationFixture } from './helpers/playerApplication.js';
+import { playerApplicationFixture,unavailableCapability } from './helpers/playerApplication.js';
 import { PlayerToolError } from '../src/application/playerTools.js';
 import { FakeClock } from './helpers/fakeClock.js';
 const signal = new AbortController().signal;
 const flush = async () => { for (let i = 0; i < 80; i++) await Promise.resolve(); };
 /** @param {string} code */
 const error = code => /** @param {unknown} value */ value => value instanceof PlayerToolError && value.code === code;
+
+test('玩家 API 的已接入工具表与版本矩阵逐项对应',async()=>{
+  const api=await readFile(new URL('../docs/player-api.md',import.meta.url),'utf8');
+  const section=api.split('| 已接入工具 | 意图 |')[1]?.split(/\r?\n\r?\n/u)[0];
+  assert.ok(section);
+  const documented=section.split(/\r?\n/u).flatMap(line=>{
+    const row=/^\| ([a-z_]+) \| ([a-z_、]+) \|$/u.exec(line);
+    return row?row[2].split('、').map(intent=>row[1]+'.'+intent):[];
+  });
+  assert.deepEqual(documented.sort(),[...requirements.initialSourceRelease.implementedIntents,...requirements.unreleasedImplementedIntents].sort());
+});
 
 test('玩家目录24/122，已实现分发与未实现错误分开；参数不能注入权限', async t => {
   const f = playerApplicationFixture(); t.after(f.close);
@@ -20,9 +32,16 @@ test('玩家目录24/122，已实现分发与未实现错误分开；参数不�
   const implemented = capabilities.data.tools.flatMap((/** @type {any} */ tool) => tool.intents
     .filter((/** @type {any} */ entry) => entry.implementation === 'implemented')
     .map((/** @type {any} */ entry) => tool.name + '.' + entry.intent));
+  assert.equal(requirements.initialSourceRelease.implementedIntents.length,37);
+  assert.ok(requirements.initialSourceRelease.implementedIntents.includes('access_object.close'));
+  assert.ok(requirements.unreleasedImplementedIntents.includes('access_object.open'));
   assert.deepEqual(implemented.sort(), [...requirements.initialSourceRelease.implementedIntents, ...requirements.unreleasedImplementedIntents].sort());
   assert.equal(entries.filter(entry => entry.gameVerification === 'unverified').length, 122);
-  await assert.rejects(f.application.call('query_rules', { intent: 'recipes' }, { requestKey: 'unsupported', signal }), error('capabilityUnavailable'));
+  const missing=unavailableCapability();
+  await assert.rejects(f.application.call(missing.name,{intent:missing.intent},{requestKey:'unsupported',signal}),error('capabilityUnavailable'));
+  await assert.rejects(f.application.call('write_content',{intent:'edit'},{requestKey:'incomplete-book',signal}),error('invalidParameters'));
+  await assert.rejects(f.application.call('query_rules', {intent:'materials'}, {requestKey:'missing-recipe',signal}),error('invalidParameters'));
+  await assert.rejects(f.application.call('query_rules', {intent:'recipes'}, {requestKey:'unsynced',signal}),error('observationUnavailable'));
   for (const args of [{ intent: 'survival', authorizationScope: { permissions: ['all'] } }, { intent: 'survival', roleRef: null }, { intent: 'item', slot: 46 }]) {
     const name = args.intent === 'item' ? 'inspect_inventory' : 'get_game_context';
     await assert.rejects(f.application.call(name, args, { requestKey: 'bad', signal }), error('invalidParameters'));
@@ -41,6 +60,35 @@ test('真实玩家归约和库存模型只输出游戏字段；角色白名单�
   assert.equal(/** @type {any} */ (inventory.data.inventory).slots.length, 46);
   const json = JSON.stringify({ roles, survival, inventory });
   for (const field of ['private-A', 'sessionRef', 'epoch', 'configurationEpoch', 'source', 'sequence', 'stateId', 'entityRevision', 'authorizationScope']) assert.equal(json.includes(field), false, field);
+});
+
+test('分类结果必须吻合窗口、物品和槽位，数量不可重算或遗漏',async t=>{
+  const f=playerApplicationFixture(),bot=f.bots[0];t.after(f.close);
+  const group={item:'minecraft:bread',count:3,likeSlot:9,stacks:[{slot:9,count:1},{slot:45,count:2}],
+    maxStackSize:64,food:true,stackable:true,durable:false,container:false};
+  const all={status:'complete',reason:null,windowRef:null,groups:[group],unknownSlots:[],
+    emptySlots:Array.from({length:35},(_,i)=>10+i)};
+  let result=/** @type {object} */(all);
+  Object.assign(bot,{observations:{...bot.observations,classify:()=>result}});
+  /** @param {object} [selection] */
+  const read=(selection={})=>f.application.call('inspect_inventory',{intent:'classify',...selection},{requestKey:'items',signal});
+  assert.deepEqual(await read(),{kind:'result',outcome:'achieved',data:all});
+  await assert.rejects(read({item:'apple'}),error('invalidResult'));
+  await assert.rejects(read({windowRef:'chest'}),error('invalidResult'));
+  for(const row of [
+    {count:4},{likeSlot:45},{likeSlot:10},{stacks:[{slot:9,count:1},{slot:9,count:2}]},
+    {stacks:[{slot:9,count:1},{slot:10,count:2}]},{stacks:[{slot:9,count:1},{slot:8,count:2}]}
+  ]){
+    result={...all,groups:[{...group,...row}]};
+    await assert.rejects(read({item:'bread'}),error('invalidResult'));
+  }
+  result={...all,emptySlots:[]};
+  await assert.rejects(read(),error('invalidResult'));
+  assert.deepEqual(await read({item:'bread'}),{kind:'result',outcome:'achieved',data:result});
+  result={...all,windowRef:'chest',emptySlots:Array.from({length:89},(_,i)=>i+46)};
+  await assert.rejects(read({windowRef:'chest'}),error('invalidResult'));
+  result={...all,status:'partial',reason:'itemStackUnavailable',unknownSlots:[10]};
+  await assert.rejects(read(),error('invalidResult'));
 });
 
 test('真实动作队列受理、往返查询、同请求复用与跨Bot拒绝', async t => {

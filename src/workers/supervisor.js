@@ -38,6 +38,7 @@ export function createWorkerSupervisor({ clock, environment, maxBots, startupTim
     /** @type {any} */ let acknowledgement = null;
     const shutdownOwner = Object.freeze({});
     let sequence = 0;
+    let unexpectedExit=false;
     let started = false, stopping = false, exited = false, forced = false, timedOut = false, fault = false, fatalCode = 'workerUnavailable', stderrBytes = 0, bufferedBytes = 0, sending = false;
     /** @type {{value:any,bytes:number,guard:()=>boolean,onSend:()=>void,onDrop:()=>void}[]} */ const outgoing = [];
     /** @type {Set<()=>void>} */ const timers = new Set();
@@ -169,6 +170,7 @@ export function createWorkerSupervisor({ clock, environment, maxBots, startupTim
     child.once('error', () => { terminate('workerProcessError'); });
     child.stderr?.on('data', (/** @type {Buffer} */ bytes) => { stderrBytes += bytes.length; if (stderrBytes > 65536) terminate('workerDiagnosticCapacity'); });
     child.once('close', () => {
+      unexpectedExit=started&&!closing&&!stopping&&!forced&&!timedOut&&!fault&&!acknowledgement;
       exited = true; stopping = true; bufferedBytes = 0; outgoing.length = 0;
       if (!acknowledgement) { fault = true; fatalCode = 'workerExited'; }
       rejectReady(new WorkerChannelError(fatalCode)); rejectPending(fatalCode);
@@ -220,7 +222,7 @@ export function createWorkerSupervisor({ clock, environment, maxBots, startupTim
     }
     function startupAbort() { terminate('workerStartupCancelled'); }
     const client = Object.freeze({ workerRef: workerId, name, username: configuration.bot.username, done, invoke,
-      inspect: () => Object.freeze({ workerRef: workerId, pid: child.pid ?? null, started, stopping, exited, forced, fault, pendingRequests: pending.size, pendingTimers: timers.size, bufferedBytes, stderrBytes, state }),
+      inspect: () => Object.freeze({ workerRef: workerId, pid: child.pid ?? null, started, stopping, exited, unexpectedExit, forced, fault, pendingRequests: pending.size, pendingTimers: timers.size, bufferedBytes, stderrBytes, state }),
       /** 首期限固定；到期不以kill调用当退出确认。 @param {number} [deadlineMonoMs] */
       dispose(deadlineMonoMs) {
         if (closingResult) return closingResult;

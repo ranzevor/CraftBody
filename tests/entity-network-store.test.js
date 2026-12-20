@@ -57,8 +57,55 @@ test('原始元数据和属性保真复制，重复条目按线序保留最后�
   assert.equal(/** @type {any} */(f.store.snapshot().entities[0].attributeInput)[0].value,2);
   const before=f.store.snapshot(),bad={};Object.defineProperty(bad,'x',{get(){assert.fail('getter invoked');},enumerable:true});
   assert.throws(()=>f.store.apply({kind:'metadata',sequence:4,entityId:55,metadata:[{key:0,type:'byte',value:2},{key:19,type:'compound_tag',value:bad}]}),EntityNetworkError);
-  assert.deepEqual(f.store.snapshot(),before);
+  assert.equal(f.store.snapshot(),before);
   const cycle=/** @type {any} */({});cycle.self=cycle;assert.throws(()=>f.store.apply({kind:'attributes',sequence:4,entityId:55,properties:cycle}),EntityNetworkError);
+});
+test('同修订复用冻结的网络快照，重新采样时间和资格，未跟踪实体的有效包也更新线序',t=>{
+  const f=fixture();t.after(()=>{f.store.dispose();});
+  const empty=f.store.snapshot();
+  assert.equal(f.store.snapshot(),empty);
+  f.store.apply(spawn());
+  const first=f.store.snapshot(),read=f.store.readSnapshot(f.context);
+  assert.notEqual(first,empty);assert.equal(read.value,first);
+  assert.ok(Object.isFrozen(first)&&Object.isFrozen(first.entities)&&Object.isFrozen(first.entities[0]));
+  f.clock.advanceTo(12);
+  const next=f.store.readSnapshot(f.context);
+  assert.notEqual(next,read);assert.equal(next.value,first);
+  assert.equal(next.sampledMonoMs,12);assert.equal(read.sampledMonoMs,0);
+  f.issued.delete(f.context);assert.equal(f.store.readSnapshot(f.context).value,null);
+  f.issued.add(f.context);assert.equal(f.store.readSnapshot(f.context).value,first);
+  assert.throws(()=>f.store.apply(spawn(55,1)),EntityNetworkError);
+  assert.equal(f.store.snapshot(),first);
+  const receipt=f.store.apply(entityNetworkPacketInput('entity_velocity',{entityId:999,velocity:{x:0,y:0,z:0}},2));
+  assert.equal(receipt.changed,false);
+  const second=f.store.snapshot();
+  assert.notEqual(second,first);assert.equal(second.revision,first.revision+1);
+  assert.equal(second.lastSequence,2);assert.equal(first.lastSequence,1);
+  assert.deepEqual(second.entities,first.entities);
+  f.store.apply({kind:'remove',sequence:3,entityIds:[55]});
+  assert.equal(second.entities.length,1);assert.equal(f.store.snapshot().entities.length,0);
+  f.invalidate();
+  assert.throws(()=>f.store.snapshot(),EntityNetworkError);
+  assert.equal(f.store.readSnapshot(f.context).value,null);
+});
+
+test('网络快照命中时仍复核世界，末次校验中的新修订不能被旧快照覆盖',()=>{
+  let checks=0,armed=false;
+  const f=fixture({isCurrent:()=>{
+    if(armed&&++checks===2){armed=false;f.store.apply(spawn(66,2));}
+    return true;
+  }});
+  f.store.apply(spawn());
+  const first=f.store.snapshot();
+  armed=true;
+  f.store.snapshot();
+  assert.equal(checks,2);
+  const next=f.store.snapshot();
+  assert.notEqual(next,first);assert.equal(next.entities.length,2);
+  assert.equal(f.store.readSnapshot(f.context).value,next);
+  assert.equal(f.store.dispose(),true);
+  assert.throws(()=>f.store.snapshot(),EntityNetworkError);
+  assert.equal(f.store.readSnapshot(f.context).value,null);
 });
 test('乘客原始输入、经验球、未跟踪更新和编号复用保持来源差异',()=>{
   const f=fixture();f.store.apply(spawn());
@@ -87,7 +134,10 @@ test('读取核验签发、取消、期限和实例范围，资格回调使数�
   const changed=fixture();changed.invalidate();assert.equal(changed.store.readSnapshot(changed.context).reason,'stale');assert.throws(()=>changed.store.apply(spawn()),EntityNetworkError);
   let checks=0;
   const late=fixture({validateRead:()=>{if(++checks===2)late.store.apply(spawn(66,2));return true;}});late.store.apply(spawn());
+  const prior=late.store.snapshot();
   assert.equal(late.store.readSnapshot(late.context).reason,'stale');
+  const latest=late.store.readSnapshot(late.context);
+  assert.notEqual(latest.value,prior);assert.equal(latest.value?.lastSequence,2);
   assert.equal(f.store.dispose(),true);assert.equal(f.store.dispose(),false);assert.equal(f.store.readSnapshot(f.context).reason,'stale');
 });
 test('两Bot独立持有网络镜像，Proxy、访问器和输入版本错误拒绝执行',()=>{

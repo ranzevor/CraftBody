@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { snapshotBoundedJson } from '../contracts/bounded-json.js';
-import { WorkerChannelError } from '../contracts/worker-channel.js';
+import { currentWorker,WorkerChannelError } from '../contracts/worker-channel.js';
 import { ManagementOperationError, managementOperationSpecs, parseManagementOperation, projectManagementConfiguration, projectManagementBot } from './application.js';
 
 /** @typedef {import('../contracts/worker-channel.js').WorkerBotClient} Worker */
@@ -8,7 +8,7 @@ import { ManagementOperationError, managementOperationSpecs, parseManagementOper
 /** @typedef {{identity:object,principalRef:string,lifetime:AbortController,bindings:Map<Worker,Binding>,release:()=>void,closing:Promise<Readonly<{status:'closed'|'failed'}>>|null}} Scope */
 
 /** 管理身份只在主进程核证；子进程另核私有授权、角色和Bot归属，不接收登录凭据。
- * @param {{workers:readonly Worker[],authorization:ReturnType<typeof import('./webAuthorization.js').createWebAuthorization>,configuration:any,cleanupTimeoutMs?:number}} options */
+ * @param {{workers:readonly import('../contracts/worker-channel.js').WorkerRoute[],authorization:ReturnType<typeof import('./webAuthorization.js').createWebAuthorization>,configuration:any,cleanupTimeoutMs?:number}} options */
 export function createWorkerManagementApplication({ workers, authorization, configuration, cleanupTimeoutMs = 5000 }) {
   const known = new Map(workers.map(worker => [worker.name, worker])), stable = projectManagementConfiguration(configuration);
   if (known.size !== workers.length || !Number.isSafeInteger(cleanupTimeoutMs) || cleanupTimeoutMs < 1 || cleanupTimeoutMs > 120000) throw new TypeError('管理worker配置或关闭期限无效。');
@@ -119,9 +119,10 @@ export function createWorkerManagementApplication({ workers, authorization, conf
       if (scope.closing || stopped || scope.lifetime.signal.aborted || request.signal?.aborted || controller.signal.aborted) throw new ManagementOperationError('cancelled', '管理请求已经取消。', submitted);
       if (request.deadlineNanos !== undefined && process.hrtime.bigint() >= request.deadlineNanos) throw new ManagementOperationError('requestTimeout', submitted ? '调用已到期，请查询角色状态。' : '调用接纳期限已过，未开始新的管理操作。', submitted);
     }
-    /** @param {Worker} worker @param {string} operation */
-    async function invoke(worker, operation) {
+    /** @param {import('../contracts/worker-channel.js').WorkerRoute} route @param {string} operation */
+    async function invoke(route, operation) {
       current();
+      const worker=currentWorker(route);
       if (worker.inspect().exited && operation === 'bot.status') {
         const state = worker.inspect().state?.session;
         if (!state) throw new ManagementOperationError('botUnavailable', '没有可用的角色状态。');
@@ -137,7 +138,7 @@ export function createWorkerManagementApplication({ workers, authorization, conf
       current(); const permitted = authorization.describe(identity).botNames;
       let result;
       if (name === 'configuration.read') result = { configuration: stable,
-        bots: permitted.map(botName => known.get(botName)).filter(/** @returns {worker is Worker} */ worker => worker !== undefined).map(worker => ({ name: worker.name, username: worker.username })) };
+        bots: permitted.map(botName => known.get(botName)).filter(worker=>worker!==undefined).map(worker => ({ name: worker.name, username: worker.username })) };
       else if (name === 'bots.list') {
         const bots = [];
         for (const botName of permitted) { const worker = known.get(botName); if (worker) bots.push(await invoke(worker, 'bot.status')); }

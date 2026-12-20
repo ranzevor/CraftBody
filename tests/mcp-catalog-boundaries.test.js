@@ -12,7 +12,7 @@ function fixture(t, limit, transform = tools => tools) {
   /** @type {any[]} */ const messages = [];
   /** @type {number[]} */ const sizes = [];
   const output = new Writable({ write(bytes, _encoding, done) { sizes.push(bytes.length); messages.push(JSON.parse(bytes.toString('utf8'))); done(); } });
-  const server = createMcpStdioServer({ application: { ...game.application, listTools: () => /** @type {readonly unknown[]} */ (transform(game.application.listTools())) },
+  const server = createMcpStdioServer({ application: { ...game.application, listTools: options => /** @type {readonly unknown[]} */ (transform(game.application.listTools(options))) },
     clock, input, output, maxMessageBytes: limit, onClose: game.close });
   t.after(async () => { await server.dispose(); input.destroy(); output.destroy(); });
   /** @param {any} value */ const send = value => input.write(Buffer.from(JSON.stringify(value) + '\n'));
@@ -45,8 +45,50 @@ test('真实目录页与最长512字节编码ID同帧仍在16384限额，跨MCP�
     assert.equal(page.error, undefined); tools.push(...page.result.tools); cursor = page.result.nextCursor;
   }
   assert.equal(cursor, undefined);
-  assert.deepEqual(tools, a.game.application.listTools());
+  assert.deepEqual(tools, a.game.application.listTools({maxBytes:16384-640}));
+  const full=a.game.application.listTools();
+  assert.deepEqual(tools.map(tool=>tool.name),full.map(tool=>tool.name));
+  for(const [index,tool] of tools.entries()){
+    const original=/** @type {any} */(full[index]);
+    const size=(/** @type {any} */ entry)=>Buffer.byteLength(JSON.stringify({tools:[entry],...(index+1<full.length?{nextCursor:'0'.repeat(36)}:{})}));
+    if(size(original)<=16384-640)assert.deepEqual(tool,full[index]);
+    else{
+      // 只有原单项连同游标确实超限的工具可以改写输入表示，其余字段逐一保持原样。
+      assert.ok(size(tool)<=16384-640,tool.name);
+      assert.deepEqual({...tool,inputSchema:original.inputSchema},full[index]);
+      assert.notDeepEqual(tool.inputSchema,original.inputSchema);
+      const ajv=new Ajv2020({strict:true});
+      const compact=ajv.compile(tool.inputSchema),canonical=ajv.compile(original.inputSchema);
+      for(const {properties} of original.inputSchema.oneOf){
+        const intent=properties.intent.const;
+        for(const extra of [{},{roleRef:'A'},{roleRef:''},{unsupported:true},{roleRef:'a'.repeat(201)}]){
+          const params={intent,...extra};
+          assert.equal(compact(params),canonical(params),tool.name+'.'+intent);
+        }
+      }
+    }
+  }
   assert.ok(a.sizes.every(size => size <= 16384));
+});
+
+test('完整帧逐项保留应用原目录，读取小帧目录不会修改原条目',async t=>{
+  const a=fixture(t,131072);
+  await a.initialize();
+  const before=a.game.application.listTools();
+  a.game.application.listTools({maxBytes:15744});
+  const tools=[];
+  let cursor;
+  for(let index=0;index<24;index++){
+    const page=await a.request({jsonrpc:'2.0',id:'full'+index,method:'tools/list',params:cursor?{cursor}:{}});
+    assert.equal(page.error,undefined);
+    tools.push(...page.result.tools);
+    cursor=page.result.nextCursor;
+    if(!cursor)break;
+  }
+  assert.equal(cursor,undefined);
+  assert.deepEqual(tools,before);
+  assert.deepEqual(tools, a.game.application.listTools());
+  assert.ok(a.sizes.every(size=>size<=131072));
 });
 
 test('库存工具发布的联合Schema接受共用句柄及每类终态，拒绝错误状态和其他工具的结果', async t => {

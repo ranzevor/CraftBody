@@ -9,8 +9,9 @@
 /** @typedef {Readonly<{position:Position,typeId:number,nbt:NbtData|null}>} WorldBlockEntityInput */
 /** @typedef {Readonly<{x:number,z:number,sections:readonly WorldSectionInput[],heightmaps:NbtData,blockEntities:readonly WorldBlockEntityInput[],light:WorldLightInput}>} WorldColumnInput */
 /** @typedef {Readonly<{position:Position,stateId:number}>} WorldBlockChange */
+/** @typedef {(changes:readonly WorldBlockChange[])=>void} WorldBlockChangeObserver */
 /** @typedef {Readonly<{x:number,z:number,biomes:readonly Uint32Array[]}>} WorldBiomeColumnInput */
-/** @typedef {Readonly<{position:Position,stateId:number,rule:import('./block-rules.js').BlockStateRule|null,biomeId:number,biomeRef:string,skyLight:number|null,blockLight:number|null,blockEntityInput:WorldBlockEntityInput|null,blockEntityInputCoverage:'received'|'notListed'|'invalidated'}>} WorldBlockValue */
+/** @typedef {Readonly<{position:Position,stateId:number,rule:import('./block-rules.js').BlockStateRule|null,biomeId:number,biomeRef:string,skyLight:number|null,blockLight:number|null,blockLightStale?:true,blockEntityInput:WorldBlockEntityInput|null,blockEntityInputCoverage:'received'|'notListed'|'invalidated'}>} WorldBlockValue */
 /** @typedef {Readonly<{binding:WorldBinding,dimension:WorldDimension,revision:number,columnCount:number,storedBytes:number,border:import('./world-border.js').WorldBorderSnapshot|null,disposed:boolean}>} WorldStateSnapshot */
 /** @typedef {Readonly<{x:number,y:number,z:number,revision:number,blockStates:readonly number[],biomeIds?:readonly number[],skyLight:readonly number[]|null,blockLight:readonly number[]|null}>} WorldSectionSnapshot */
 /** @typedef {Readonly<{x:number,y:number,z:number,revision:number,biomeIds:readonly number[]}>} WorldBiomeSectionSnapshot */
@@ -19,12 +20,12 @@
 /** @typedef {Readonly<{sequence:number,accepted:boolean,reason:null|'unloaded',revision:number}>} WorldUpdateReceipt */
 /** @typedef {WorldUpdateReceipt & Readonly<{appliedCount:number,unloadedCount:number}>} WorldBlockChangeReceipt */
 /** @typedef {WorldUpdateReceipt & Readonly<{appliedCount:number,unloadedCount:number}>} WorldBiomeUpdateReceipt */
-/** @typedef {Readonly<{readBorder:(context:WorldReadContext)=>import('./kernel.js').Observation<import('./world-border.js').WorldBorderSnapshot,unknown>,readDimension:(context:WorldReadContext)=>import('./kernel.js').Observation<WorldDimension,unknown>,readBlock:(position:Position,context:WorldReadContext)=>import('./kernel.js').Observation<WorldBlockValue,unknown>,hasColumn:(x:number,z:number)=>boolean}>} ChunkWorldReadPort */
+/** @typedef {Readonly<{readBorder:(context:WorldReadContext)=>import('./kernel.js').Observation<import('./world-border.js').WorldBorderSnapshot,unknown>,readDimension:(context:WorldReadContext)=>import('./kernel.js').Observation<WorldDimension,unknown>,readBlock:(position:Position,context:WorldReadContext)=>import('./kernel.js').Observation<WorldBlockValue,unknown>,blockColumnRevision:(x:number,z:number,light?:boolean)=>number|null,hasColumn:(x:number,z:number)=>boolean}>} ChunkWorldReadPort */
 /** @typedef {Readonly<{
  * binding:WorldBinding,
  * replaceColumn:(input:WorldColumnInput,sequence:number)=>WorldUpdateReceipt,
  * updateLight:(x:number,z:number,input:WorldLightInput,sequence:number)=>WorldUpdateReceipt,
- * changeBlocks:(input:readonly WorldBlockChange[],sequence:number)=>WorldBlockChangeReceipt,
+ * changeBlocks:(input:readonly WorldBlockChange[],sequence:number,onChangedBlocks?:WorldBlockChangeObserver)=>WorldBlockChangeReceipt,
  * updateBiomes:(input:readonly WorldBiomeColumnInput[],sequence:number)=>WorldBiomeUpdateReceipt,
  * updateBlockEntity:(input:WorldBlockEntityInput,sequence:number)=>WorldUpdateReceipt,
  * unloadColumn:(x:number,z:number,sequence:number)=>WorldUpdateReceipt,

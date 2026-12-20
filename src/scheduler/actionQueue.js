@@ -9,12 +9,19 @@ import {readActionResult,settleActionResult} from '../contracts/action-result.js
 /** @typedef {import('../contracts/operation.js').OperationCleanupResult} Cleanup */
 /** @typedef {'queued'|'running'|'settling'|'succeeded'|'failed'|'cancelled'|'timedOut'|'uncertain'|'isolated'} Status */
 /** @typedef {Readonly<{requestRef:string,operationRef:string|null,status:Status,outcome:import('../contracts/action-result.js').ActionOutcome|null,stopRequested:boolean,submittedMonoMs:number,deadlineMonoMs:number,startedMonoMs:number|null,finishedMonoMs:number|null,result:unknown,errorCode:string|null,cleanup:Cleanup|null}>} Snapshot */
-/** @typedef {{requestRef:string,fingerprint:string,scope:AuthorizationScope,execute:((context:ActionContext)=>unknown|Promise<unknown>)|null,context:ActionContext|null,eventSession:Readonly<{sessionRef:string,epoch:number}>|null,snapshot:Snapshot,done:Promise<Snapshot>,resolve:(result:Snapshot)=>void,cancelTimer:()=>void,stopReason:string|null,terminal:boolean,installing:boolean,proposed:Readonly<{status:Status,result:unknown,errorCode:string|null,cleanup:Cleanup|null,outcome:import('../contracts/action-result.js').ActionOutcome|null}>|null}} Job */
+/** @typedef {import('../contracts/action-result.js').ActionResult} ActionResult */
+/** 由本次已发送的交互申请，旧作用域收尾后只能读取新事实。没有新控制权。
+ * @typedef {Readonly<{context:ActionContext,effect:object,pearl?:Readonly<{targetRef:string,close:()=>void,listen:(notify:()=>void)=>()=>void,commit:(result:ActionResult)=>boolean}>,onHandoff?:(signal:AbortSignal)=>void,sameBed?:()=>boolean,leavingBed?:()=>boolean,poll:(initial:ActionResult)=>ActionResult|Readonly<{pending:ActionResult}>|null}>} PositionObservation */
+/** 跨维度同步只保留已经到达门内的原请求。新世界的第一次绝对校正只能用来确认出口。
+ * @typedef {Readonly<{context:ActionContext,entered:ActionResult,arrival:()=>boolean,poll:()=>ActionResult|null,
+ * listen:(wake:()=>void)=>()=>void,commit:(candidate:ActionResult)=>boolean}>} PortalObservation */
+/** @typedef {import('../contracts/player-queue.js').Replacement} Replacement */
+/** @typedef {{requestRef:string,fingerprint:string,scope:AuthorizationScope,replaces?:Job,observation?:{plan:PositionObservation|PortalObservation,reason:'positionCorrection'|'dimensionChange',controller:AbortController,exitSeen:boolean,bedSeen:boolean},execute:((context:ActionContext)=>unknown|Promise<unknown>)|null,context:ActionContext|null,eventSession:Readonly<{sessionRef:string,epoch:number}>|null,snapshot:Snapshot,done:Promise<Snapshot>,resolve:(result:Snapshot)=>void,cancelTimer:()=>void,stopReason:string|null,terminal:boolean,installing:boolean,proposed:Readonly<{status:Status,result:unknown,errorCode:string|null,cleanup:Cleanup|null,outcome:import('../contracts/action-result.js').ActionOutcome|null}>|null}} Job */
 
 export { ActionQueueError };
 /** 每Bot串行执行；清理完成前不移交下一任务。未知效果保留在终态中，重复请求不再次执行。
- * @param {{clock:import('../contracts/kernel.js').ClockPort,contexts:import('../contracts/operation.js').ContextValidationPort,operations:import('../contracts/operation.js').OperationScopePort,maxQueued:number,maxRetained:number,defaultTimeoutMs:number,onTerminal?:(snapshot:Snapshot)=>unknown,isolate:(reason:string)=>unknown}} options */
-export function createActionQueue({clock,contexts,operations,maxQueued,maxRetained,defaultTimeoutMs,onTerminal=()=>{},isolate}){
+ * @param {{clock:import('../contracts/kernel.js').ClockPort,contexts:import('../contracts/operation.js').ContextValidationPort,operations:import('../contracts/operation.js').OperationScopePort,maxQueued:number,maxRetained:number,defaultTimeoutMs:number,observePortal?:(context:ActionContext)=>PortalObservation|null,onTerminal?:(snapshot:Snapshot)=>unknown,isolate:(reason:string)=>unknown}} options */
+export function createActionQueue({clock,contexts,operations,maxQueued,maxRetained,defaultTimeoutMs,observePortal,onTerminal=()=>{},isolate}){
  if(!Number.isInteger(maxQueued)||maxQueued<1||!Number.isInteger(maxRetained)||maxRetained<maxQueued+1||!Number.isFinite(defaultTimeoutMs)||defaultTimeoutMs<=0)throw new TypeError('队列容量或默认期限无效。');
  /** @type {Map<string,Job>} */const jobs=new Map();
  /** @type {Job[]} */const pending=[];
@@ -54,7 +61,9 @@ export function createActionQueue({clock,contexts,operations,maxQueued,maxRetain
   if(job.installing){job.proposed??=Object.freeze({status,result,errorCode,cleanup,outcome});return job.snapshot;}
   job.terminal=true;
   let timerFailed=false;try{job.cancelTimer();}catch{timerFailed=true;}
-  job.cancelTimer=()=>{};job.execute=null;job.context=null;
+  const plan=job.observation?.plan;
+  if(plan&&'pearl' in plan)plan.pearl?.close();
+  job.cancelTimer=()=>{};job.execute=null;job.context=null;delete job.observation;delete job.replaces;
   let finishedMonoMs=/** @type {number|null} */(null);
   try{finishedMonoMs=now();}catch{clockFailed=true;}
   if(clockFailed)faultReason='invalidClock';else if(timerFailed)faultReason??='timerReleaseFailed';
@@ -86,6 +95,7 @@ export function createActionQueue({clock,contexts,operations,maxQueued,maxRetain
  function stop(job,reason){
   if(job.terminal||job.stopReason!==null)return false;
   requestStop(job,reason);
+  job.observation?.controller.abort(reason);
   if(job.context){contexts.cancel(job.context.operationRef,reason);return true;}
   if(active===job)return true;
   const index=pending.indexOf(job);if(index>=0)pending.splice(index,1);
@@ -98,6 +108,14 @@ export function createActionQueue({clock,contexts,operations,maxQueued,maxRetain
   try {
    const remaining=job.snapshot.deadlineMonoMs-now();
    if(remaining<=0){requestStop(job,'deadline');finish(job,'timedOut',null,'deadline',null);return;}
+   // 原记录即使已被确认释放，交接仍只依据当时绑定的那一次执行和它的终态。
+   if(job.replaces){
+    const prior=job.replaces.snapshot;delete job.replaces;
+    if(prior.status!=='cancelled'||prior.errorCode!=='replaced'||prior.outcome==='unknown'||
+       prior.cleanup?.status!=='settled'||prior.cleanup.unknownEffects?.length!==0){
+     requestStop(job,'replacementUnconfirmed');finish(job,'cancelled',null,'replacementUnconfirmed',null);return;
+    }
+   }
    const context=operations.begin(job.scope,remaining,job.snapshot.deadlineMonoMs);job.context=context;job.eventSession=Object.freeze({sessionRef:context.sessionRef,epoch:context.epoch});job.cancelTimer();
    if(job.stopReason||context.signal.aborted||now()>=job.snapshot.deadlineMonoMs){
     requestStop(job,'deadline');update(job,{status:'settling',operationRef:context.operationRef});
@@ -113,7 +131,10 @@ export function createActionQueue({clock,contexts,operations,maxQueued,maxRetain
    operations.register(context,()=>workSettled);
    /** @type {()=>void} */let cancelled=()=>{};
    const interruption=new Promise(/** @param {(value?:void)=>void} resolve */resolve=>{cancelled=resolve;});
-   const abort=()=>{requestStop(job,context.signal.reason==='deadline'?'deadline':'cancelled');cancelled();};
+   const abort=()=>{
+    if(!job.observation||context.signal.reason!==job.observation.reason)requestStop(job,context.signal.reason==='deadline'?'deadline':'cancelled');
+    cancelled();
+   };
    context.signal.addEventListener('abort',abort,{once:true});
    const execute=job.execute;
    const work=Promise.resolve().then(async()=>{
@@ -128,14 +149,14 @@ export function createActionQueue({clock,contexts,operations,maxQueued,maxRetain
     if(outcome?.ok===false)throw outcome.error;
     value=outcome?.ok?outcome.value:null;
     if(context.signal.aborted)abort();
-    if(!job.stopReason){
+    if(!job.stopReason&&!job.observation){
      const after=contexts.validate(context);if(!after.valid)throw new ActionQueueError(after.reason,'动作完成时上下文已经失效。');
      try{value=snapshotBoundedJson(value??null);}catch{throw new ActionQueueError('invalidActionResult','动作结果不符合有界JSON契约。');}
     }
    }catch(error){failed=true;errorCode=error instanceof ActionQueueError&&typeof error.code==='string'&&/^[A-Za-z][A-Za-z0-9]{0,79}$/.test(error.code)?error.code:'actionFailed';}
    finally{context.signal.removeEventListener('abort',abort);}
    if(job.stopReason===null&&now()>=job.snapshot.deadlineMonoMs)requestStop(job,'deadline');
-   update(job,{status:'settling'});
+   if(!job.observation)update(job,{status:'settling'});
    cleanup=await operations.settle(context);
    let target=/** @type {import('../contracts/action-result.js').ActionResult|null} */(targetResult);
    let resultProjectionFailed=false;
@@ -145,6 +166,47 @@ export function createActionQueue({clock,contexts,operations,maxQueued,maxRetain
    }
    if(target)value=target.data;
    if(cleanup.status!=='settled'){blocked=true;for(const waiting of [...pending])stop(waiting,'isolated');finish(job,'isolated',target?value:null,'cleanupIncomplete',cleanup,target?'unknown':null);return;}
+   const observation=job.observation;
+   if(observation&&!job.stopReason&&!resultProjectionFailed&&!cleanup.unknownEffects?.length){
+    const {plan,controller}=observation;
+    const verified='entered' in plan?observation.reason==='dimensionChange'&&cleanup.unknownEffects?.length===0&&
+      target===plan.entered&&target.outcome==='partial':
+      observation.reason==='positionCorrection'&&cleanup.confirmedChanges?.some(fact=>fact.effectRef===plan.effect&&(plan.pearl?
+        fact.description.kind==='itemUse'&&fact.description.targetRef===plan.pearl.targetRef:fact.description.kind==='interact'));
+    if(!verified||!target||failed||context.signal.reason!==observation.reason)requestStop(job,observation.reason);
+    else {
+     // 保留运行中的同一请求及原绝对期限。旧上下文、租约和写权限已全部收回。
+     try{
+      while(!job.stopReason){
+       if(now()>=job.snapshot.deadlineMonoMs){requestStop(job,'deadline');break;}
+       const observed='entered' in plan?plan.poll():plan.poll(target);
+       if(now()>=job.snapshot.deadlineMonoMs)requestStop(job,'deadline');
+       if(job.stopReason)break;
+       if(observed!==null){
+        const waiting='pending' in observed;
+        const checked=readActionResult(waiting?observed.pending:observed);
+        if(!checked||waiting&&checked.outcome!=='partial')throw new TypeError('观察结果未签发。');
+        if('entered' in plan&&(!observation.exitSeen||checked.outcome!=='achieved'||!plan.commit(checked)))
+          throw new Error('出口位置未由本次传送确认。');
+        if('pearl' in plan&&plan.pearl&&!waiting&&!plan.pearl.commit(checked))throw new Error('末影珍珠的落点归属未确认。');
+        target=checked;value=checked.data;
+        if(!waiting)break;
+       }
+       const until=Math.min(job.snapshot.deadlineMonoMs,now()+50);
+       const listen='entered' in plan?plan.listen:plan.pearl?.listen;
+       if(listen){
+        const ready=new AbortController(),off=listen(()=>ready.abort());
+        try{await clock.waitUntil(until,AbortSignal.any([ready.signal,controller.signal]));}
+        catch(error){if(!ready.signal.aborted)throw error;}
+        finally{off();}
+       }else await clock.waitUntil(until,controller.signal);
+      }
+     }catch{
+      if(!job.stopReason&&now()>=job.snapshot.deadlineMonoMs)requestStop(job,'deadline');
+      if(!job.stopReason)resultProjectionFailed=true;
+     }
+    }
+   }
    if(job.stopReason){finish(job,job.stopReason==='deadline'?'timedOut':'cancelled',target?value:null,job.stopReason,cleanup,target?(resultProjectionFailed||cleanup.unknownEffects?.length?'unknown':target.outcome):null);return;}
    if(resultProjectionFailed){finish(job,'uncertain',value,'invalidActionResult',cleanup,'unknown');return;}
    if(cleanup.unknownEffects?.length){finish(job,'uncertain',target?value:null,'unknownEffects',cleanup,target?'unknown':null);return;}
@@ -168,8 +230,16 @@ export function createActionQueue({clock,contexts,operations,maxQueued,maxRetain
   active=job;
   try{await run(job);}finally{active=null;schedule();}
  }
- /** @param {{requestRef?:string,fingerprint:string,scope:AuthorizationScope,budgetMs?:number,execute:(context:ActionContext)=>unknown|Promise<unknown>}} options */
- function enqueue({requestRef=randomUUID(),fingerprint,scope,budgetMs=defaultTimeoutMs,execute}){
+ /** @param {Job|null} target @param {Replacement} replace @param {AuthorizationScope} scope @param {number} time */
+ function matchesReplacement(target,replace,scope,time){
+  return !!target&&target===active&&target.requestRef===replace.requestRef&&target.context!==null&&
+   target.context.operationRef===replace.operationRef&&target.snapshot.status==='running'&&
+   !target.terminal&&!target.stopReason&&!target.context.signal.aborted&&time<target.snapshot.deadlineMonoMs&&
+   target.scope.botRef===scope.botRef&&target.scope.permissions.length===scope.permissions.length&&
+   scope.permissions.every(permission=>target.scope.permissions.includes(permission));
+ }
+ /** @param {{requestRef?:string,fingerprint:string,scope:AuthorizationScope,replace?:Replacement,budgetMs?:number,execute:(context:ActionContext)=>unknown|Promise<unknown>}} options */
+ function enqueue({requestRef=randomUUID(),fingerprint,scope,replace,budgetMs=defaultTimeoutMs,execute}){
   if(typeof requestRef!=='string'||requestRef.length<1||requestRef.length>200||/[\u0000-\u001f]/.test(requestRef)||typeof fingerprint!=='string'||!/^[a-f0-9]{64}$/.test(fingerprint)||typeof execute!=='function')throw new TypeError('动作请求标识、摘要或执行入口无效。');
   if(!scope||typeof scope.botRef!=='string'||!scope.botRef||scope.botRef.length>200||!Array.isArray(scope.permissions)||scope.permissions.length===0||scope.permissions.length>64||new Set(scope.permissions).size!==scope.permissions.length||scope.permissions.some(value=>typeof value!=='string'||value.length===0||value.length>128))throw new TypeError('动作授权范围无效。');
   const stableScope=Object.freeze({botRef:scope.botRef,permissions:Object.freeze([...scope.permissions])});
@@ -192,6 +262,9 @@ export function createActionQueue({clock,contexts,operations,maxQueued,maxRetain
   if(disposed||blocked)throw new ActionQueueError(disposed?'disposed':'isolated','动作队列已经关闭或隔离。','rejected');
   if(jobs.size>=maxRetained)throw new ActionQueueError('historyCapacity','操作记录容量已满，请确认终态后释放记录。','rejected');
   if(pending.length>=maxQueued)throw new ActionQueueError('queueCapacity','等待队列已满。','rejected');
+  const target=replace?active:null;
+  if(replace&&(!target||!matchesReplacement(target,replace,stableScope,submittedMonoMs)))
+   throw new ActionQueueError('operationNotRunning','原行为已经停止或发生变化。','rejected');
   /** @type {(snapshot:Snapshot)=>void} */let resolve=()=>{};
   const done=new Promise(/** @param {(snapshot:Snapshot)=>void} finish */finish=>{resolve=finish;});
   /** @type {Job} */const job={requestRef,fingerprint,scope:stableScope,execute,context:null,
@@ -225,12 +298,63 @@ export function createActionQueue({clock,contexts,operations,maxQueued,maxRetain
   }
   job.installing=false;
   if(job.proposed){const proposed=job.proposed;job.proposed=null;finish(job,proposed.status,proposed.result,proposed.errorCode,proposed.cleanup,proposed.outcome);}
+  // 容量、幂等、权限和计时器全部接纳后才能停止旧行为。安装计时器期间的重入不能改变替换目标。
+  if(replace&&target&&!job.terminal){
+   try{
+    const allowed=replace.permitted(),time=now();
+    if(time>=deadlineMonoMs)stop(job,'deadline');
+    else if(!allowed||!replace.permitted()||job.terminal||job.stopReason||blocked||disposed||!matchesReplacement(target,replace,stableScope,time))
+     stop(job,'replacementStale');
+    else{
+     job.replaces=target;
+     if(!stop(target,'replaced'))stop(job,'replacementStale');
+    }
+   }catch{stop(job,'replacementUnconfirmed');}
+  }
   schedule();return Object.freeze({requestRef,done,snapshot:()=>job.snapshot});
  }
  /** @param {string} requestRef @param {string} [reason] */
  function cancel(requestRef,reason='cancelled'){const job=jobs.get(requestRef);return job?stop(job,reason):false;}
- /** @param {string} reason */
- function invalidate(reason){for(const job of [...jobs.values()])if(!job.terminal)stop(job,reason);}
+ /** @param {string} reason @param {PositionObservation|null} [next] */
+ function invalidate(reason,next=null){
+  const current=active;
+  const context=current?.context;
+  /** @type {PositionObservation|PortalObservation|null} */let handoff=null;
+  if(current&&context&&current.snapshot.status==='running'&&!current.observation&&!current.stopReason&&!context.signal.aborted){
+   if(reason==='positionCorrection'&&next&&current.context===next.context&&!('entered' in next)&&
+      (next.pearl?context.authorizationScope.permissions.includes('itemUse')&&context.authorizationScope.permissions.includes('motion'):
+        context.authorizationScope.permissions.includes('interact'))&&typeof next.poll==='function')handoff=next;
+   if(reason==='dimensionChange'&&!next&&observePortal&&context.authorizationScope.permissions.includes('motion')){
+    try{
+     const plan=observePortal(context);
+     if(plan?.context===context&&readActionResult(plan.entered)?.outcome==='partial'&&
+        typeof plan.arrival==='function'&&typeof plan.poll==='function'&&typeof plan.listen==='function'&&
+        typeof plan.commit==='function')handoff=plan;
+    }catch{}
+   }
+  }
+  if(handoff&&current){
+   const controller=new AbortController();
+   current.observation={plan:handoff,reason:'entered' in handoff?'dimensionChange':'positionCorrection',controller,exitSeen:false,bedSeen:false};
+   try{if(!('entered' in handoff))handoff.onHandoff?.(controller.signal);}catch{stop(current,reason);}
+  }
+  let expected=false;
+  const watch=current?.observation;
+  if(!handoff&&reason==='positionCorrection'&&watch&&!watch.exitSeen&&!watch.controller.signal.aborted){
+   const {plan}=watch;
+   try{
+    if(!('entered' in plan)&&plan.sameBed?.()===true){
+     // 入床元数据之后可再收到一次同床的绝对坐标。它不消耗离床资格，也不授予控制。
+     expected=!watch.bedSeen;
+     watch.bedSeen=true;
+    }else{
+     watch.exitSeen=true;
+     expected='entered' in plan?plan.arrival()===true:plan.leavingBed?.()===true;
+    }
+   }catch{expected=false;}
+  }
+  for(const job of [...jobs.values()])if(!job.terminal&&(!(handoff||expected)||job!==current))stop(job,reason);
+ }
  /** 只有调用方确认终态后才能释放；有未知效果的记录必须继续保留以防重复副作用。
   * @param {string} requestRef */
  function acknowledge(requestRef){

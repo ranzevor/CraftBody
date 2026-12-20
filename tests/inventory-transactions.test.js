@@ -4,8 +4,9 @@ import { planEquipment, naturalEquipmentSlot, canWear, removalReason } from '../
 import { createInventoryTransactions, predictInventoryPickup } from '../src/inventory/inventoryTransactions.js';
 import { inventoryStackState, sameInventoryItem } from '../src/inventory/inventoryItem.js';
 import { playerWindowLayout, menuWindowLayout } from '../src/inventory/windowLayout.js';
-import { closeWithEmptyCursor } from '../src/inventory/windowClosing.js';
+import { closeWithEmptyCursor, hasEmptyWindowInputs } from '../src/inventory/windowClosing.js';
 import { inventoryTransactionSnapshot } from '../src/inventory/inventoryTransactionSnapshot.js';
+import { classifyInventory } from '../src/inventory/classification.js';
 import { FakeClock } from './helpers/fakeClock.js';
 
 /** @typedef {import('../src/contracts/inventory-transaction.js').InventoryStack} Stack */
@@ -25,6 +26,26 @@ function slot(value, index, sequence = 1, windowId = 0) {
   return Object.freeze({ kind: value ? 'resolved' : 'empty', value: value ?? Object.freeze({ kind: 'empty' }), reason: null,
     source: Object.freeze({ sequence, kind: 'setSlot', windowId, stateId: sequence, slot: index }) });
 }
+test('信标支付槽必须有本窗的空槽回包，关窗前再次核实，不动任何支付物',async()=>{
+  const view={...state(),windowId:3,layout:menuWindowLayout('minecraft:beacon'),lastSequence:2,
+    slots:Array.from({length:37},(_,i)=>slot(null,i,2,3))};
+  for(const phase of ['occupied','earlier','other','missing','replaced','empty']){
+    let reads=0;
+    const impossible=async()=>assert.fail('不可代支付或处理物品');
+    const result=await closeWithEmptyCursor({current:()=>true,snapshot:()=>{
+      reads++;
+      if(phase==='empty'||phase==='replaced'&&reads===1)return view;
+      const first=phase==='missing'?null:phase==='earlier'?slot(null,0,1,3):
+        phase==='other'?slot(null,0,2,4):slot(stack(1),0,2,3);
+      return {...view,slots:[first,...view.slots.slice(1)]};
+    },click:impossible,takeInput:impossible,confirm:()=>{},send:async()=>{
+      assert.equal(phase,'empty');return {closed:true,sent:true,uncertain:false};
+    }});
+    assert.equal(result.outcome,phase==='empty'?'achieved':'unmet');
+    if(phase!=='empty')assert.match(result.data.message??'',/信标支付槽/);
+  }
+});
+
 test('光标上的收纳袋可用左键整体放入空玩家槽，右键保留专用语义', async () => {
   const f = fixture({auto: true, state: state(null, stack(1, 'minecraft:bundle', 1))});
   assert.throws(() => predictInventoryPickup(f.read(), 9, 1), /收纳袋/);
@@ -65,6 +86,132 @@ test('关窗先把光标存入玩家已有堆和空格，容量不足不会触�
     assert.equal(closed,fullBag?0:1);assert.equal(confirmed,fullBag?0:2);
     assert.deepEqual(f.sent.map(c=>c.slot),fullBag?[]:[9,10]);
     if(!fullBag){assert.equal(inventoryStackState(f.read().slots[9]).count,64);assert.equal(inventoryStackState(f.read().slots[10]).count,2);}
+  }
+});
+
+test('切石机关窗只归还原料，预览不算产物，满包、旧窗口或来源未同步时不点击',async()=>{
+  const layout=menuWindowLayout('minecraft:stonecutter');
+  for(const phase of ['return','empty','full','wrong','early']){
+    const id=3,material=stack(1),preview=stack(2,'minecraft:stone_slab');
+    const slots=Array.from({length:38},(_,index)=>slot(index===0?(phase==='empty'?null:material):
+      index===1?preview:phase==='full'?stack(64,'minecraft:dirt'):null,index,2,id));
+    if(phase==='wrong')slots[0]=slot(material,0,2,4);
+    if(phase==='early')slots[0]=slot(material,0,1,3);
+    let closes=0,confirmations=0;
+    /** @type {(change:(current:Snapshot)=>Snapshot)=>void} */let update=()=>assert.fail();
+    const f=fixture({state:{...state(),layout,slots,cursor:slot(null,-1,2,id),windowRef:'cut',windowId:id,generation:2,lastSequence:2},
+      send:async(command,fence)=>{
+        assert.equal(phase,'return');assert.equal(command.button,0);assert.ok([0,2].includes(command.slot));
+        assert.ok(fence.beforeSend());
+        update(view=>{
+          const next=[...view.slots],seq=view.lastSequence+1;
+          next[command.slot]=slot(command.slot===0?null:material,command.slot,seq,id);
+          return {...view,slots:next,cursor:slot(command.slot===0?material:null,-1,seq,id),lastSequence:seq,stateId:seq};
+        });
+        return {status:'sent'};
+      }});
+    update=f.set;
+    const receipt=await closeWithEmptyCursor({current:()=>true,snapshot:f.read,
+      click:(index,before)=>f.service.click({slot:index,button:0},f.context,f.lease,before),
+      takeInput:(index,before,valid)=>f.service.takeCraftingInput(index,f.context,f.lease,before,valid),
+      confirm:()=>{confirmations++;},send:async()=>{closes++;return {closed:true,sent:true,uncertain:false};}});
+    const closed=['empty','return'].includes(phase);
+    assert.equal(receipt.outcome,closed?'achieved':'unmet',phase);
+    assert.equal(receipt.data.restoredCount,Number(phase==='return'));
+    assert.equal(closes,Number(closed));assert.equal(confirmations,phase==='return'?2:0);
+    assert.deepEqual(f.sent.map(row=>row.slot),phase==='return'?[0,2]:[]);
+    assert.equal(f.read().slots[1],slots[1]);
+  }
+});
+
+/** @param {Stack|null} [first] @param {Stack|null} [second] @param {Stack|null} [cursor] @returns {Snapshot} */
+function merchantState(first=null,second=null,cursor=null){
+  const layout=menuWindowLayout('minecraft:merchant'),windowId=3;
+  const items=[first,second,stack(3,'minecraft:bread'),stack(63,'minecraft:emerald'),stack(62,'minecraft:wheat'),null];
+  const slots=Array.from({length:layout.slotCount},(_,i)=>slot(i<items.length?items[i]:stack(64),i,2,windowId));
+  return {...state(),windowId,windowRef:'merchant',generation:2,stateId:2,lastSequence:2,layout,slots,cursor:slot(cursor,-1,2,windowId)};
+}
+
+test('交易关窗先收光标，再按回包归还两格支付物，绝不领取 2 号预览',async()=>{
+  const emerald=stack(3,'minecraft:emerald'),wheat=stack(2,'minecraft:wheat');
+  const before=merchantState(emerald,wheat,stack(1,emerald.id)),f=fixture({state:before});
+  let closes=0,confirmed=0;
+  assert.equal(hasEmptyWindowInputs(before),false);
+  const closing=closeWithEmptyCursor({current:()=>true,snapshot:f.read,
+    takeInput:(i,view,canTake)=>f.service.takeCraftingInput(i,f.context,f.lease,view,canTake),
+    click:(i,view)=>f.service.click({slot:i,button:0},f.context,f.lease,view),
+    confirm:()=>{confirmed++;},send:async()=>{
+      closes++;assert.equal(hasEmptyWindowInputs(f.read()),true);assert.equal(f.read().cursor?.kind,'empty');
+      return {closed:true,sent:true,uncertain:false};
+    }});
+  /** @type {readonly [number,Stack|null,Stack|null][]} */
+  const changes=[[3,stack(64,emerald.id),null],[0,null,emerald],[5,emerald,null],[1,null,wheat],[4,stack(64,wheat.id),null]];
+  for(const [index,[position,item,carried]] of changes.entries()){
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(f.sent.length,index+1);assert.equal(closes,0);
+    assert.deepEqual([f.sent[index].slot,f.sent[index].button],[position,0]);
+    f.set(view=>{
+      const sequence=view.lastSequence+1,slots=[...view.slots];
+      slots[position]=slot(item,position,sequence,view.windowId);
+      return {...view,slots,cursor:slot(carried,-1,sequence,-1),lastSequence:sequence,stateId:sequence};
+    });
+  }
+  const result=await closing;
+  assert.deepEqual([result.outcome,result.data.restoredCount,confirmed,closes],['achieved',6,5,1]);
+  assert.equal(f.read().slots[2],before.slots[2]);
+  assert.deepEqual([3,4,5].map(i=>inventoryStackState(f.read().slots[i]).count),[64,64,3]);
+});
+
+test('交易支付槽需要本窗完整来源，关窗前重核代次、引用和两个空槽',async()=>{
+  const empty=merchantState(),impossible=async()=>assert.fail('空槽或来源未确认时不能点击');
+  const base=slot(null,1,2,empty.windowId);
+  /** @type {(Slot|null)[]} */
+  const invalid=[null,slot(null,1,2,4),slot(null,0,2,3),slot(null,1,1,3),
+    {...base,kind:'unresolved',value:null,reason:'itemStackUnavailable'}];
+  for(const second of invalid){
+    const view={...empty,slots:[empty.slots[0],second,...empty.slots.slice(2)]};
+    assert.equal(hasEmptyWindowInputs(view),false);
+    const result=await closeWithEmptyCursor({current:()=>true,snapshot:()=>view,
+      takeInput:impossible,click:impossible,confirm:()=>assert.fail(),send:impossible});
+    assert.equal(result.outcome,'unmet');
+  }
+  for(const last of [empty,{...empty,generation:3},{...empty,windowRef:'other'},{...empty,stateId:null},
+    {...empty,lastFullSequence:null},{...empty,slots:empty.slots.slice(0,-1)},merchantState(stack(1)),merchantState(null,stack(1))]){
+    let reads=0,closed=false;
+    const result=await closeWithEmptyCursor({current:()=>true,snapshot:()=>++reads===1?empty:last,
+      takeInput:impossible,click:impossible,confirm:()=>assert.fail(),
+      send:async()=>{closed=true;return {closed:true,sent:true,uncertain:false};}});
+    assert.equal(closed,last===empty);
+    assert.equal(result.outcome,closed?'achieved':'unmet');
+  }
+});
+
+test('交易支付物与光标不能复用同一空位，取回前容量变化或取回未确认均不发关窗',async()=>{
+  const blocked=merchantState(stack(1,'minecraft:emerald'),stack(1,'minecraft:apple'),stack(1,'minecraft:bread'));
+  const impossible=async()=>assert.fail('容量不足或效果未决时不能继续操作');
+  const full=await closeWithEmptyCursor({current:()=>true,snapshot:()=>blocked,
+    takeInput:impossible,click:impossible,confirm:()=>assert.fail(),send:impossible});
+  assert.deepEqual([full.outcome,full.data.restoredCount],['unmet',0]);
+  for(const mode of ['capacity','unknown']){
+    const f=fixture({state:merchantState(null,stack(1,'minecraft:apple'))});
+    const pending=closeWithEmptyCursor({current:()=>true,snapshot:f.read,click:impossible,confirm:()=>assert.fail(),send:impossible,
+      takeInput:(i,view,canTake)=>{
+        assert.equal(i,1);assert.ok(canTake());
+        if(mode==='capacity'){
+          f.set(current=>({...current,stateId:3,lastSequence:3,slots:current.slots.map((old,index)=>index===5?slot(stack(64),5,3,3):old)}));
+          assert.equal(canTake(),false);
+        }
+        return f.service.takeCraftingInput(i,f.context,f.lease,view,canTake);
+      }});
+    if(mode==='unknown'){
+      await new Promise(resolve=>setImmediate(resolve));
+      assert.deepEqual(f.sent.map(command=>command.slot),[1]);
+      f.controller.abort();
+    }
+    const result=await pending;
+    assert.deepEqual([result.outcome,result.data.sentToServer,result.data.restoredCount],
+      [mode==='capacity'?'unmet':'unknown',false,0]);
+    assert.equal(f.sent.length,mode==='capacity'?0:1);
   }
 });
 
@@ -271,6 +418,46 @@ test('有效组件比较忽略差量与组件顺序，保留数值宽度、负�
   assert.equal(sameInventoryItem(enchanted(levels), enchanted([...levels].reverse())), true);
 });
 
+test('分类不把单边回执当成已确认的库存，换窗不继承原窗口的未决点击',async()=>{
+  for(const first of ['slot','cursor','timeout']){
+    const value=fixture();
+    function classify(generation=0){
+      const snapshot=value.read();
+      const player={...snapshot,revision:1,externalWindowId:null,selected:0,lastSelectedInput:null,complete:true,unresolvedSlots:[],cursorResolved:true};
+      return classifyInventory({},player,{scope,generation,revision:1,lastSequence:snapshot.lastSequence,window:null},
+        value.service.hasUnconfirmedClick);
+    }
+    assert.equal(classify().groups?.[0].count,8);
+    const pending=value.service.click({slot:9,button:0},value.context,value.lease);
+    await Promise.resolve();
+    assert.equal(classify().status,'unavailable');
+    assert.equal(classify(1).status,'complete');
+    if(first==='timeout')value.clock.advanceTo(1000);
+    assert.equal(classify().reason,'inventoryBusy');
+    function source(){
+      value.set(current=>{
+        const slots=[...current.slots],sequence=current.lastSequence+1;
+        slots[9]=slot(null,9,sequence);
+        return {...current,slots,lastSequence:sequence};
+      });
+    }
+    function cursor(){
+      value.set(current=>({...current,cursor:slot(stack(8),-1,current.lastSequence+1),lastSequence:current.lastSequence+1}));
+    }
+    if(first==='slot')source();else cursor();
+    assert.equal(classify().groups,null);
+    assert.equal(classify().emptySlots,null);
+    if(first==='slot')cursor();else source();
+    const result=await pending;
+    assert.equal(result.status,first==='timeout'?'unknown':'confirmed');
+    assert.equal(classify().status,'complete');
+    assert.deepEqual(classify().groups,[]);
+    assert.ok(classify().emptySlots?.includes(9));
+    assert.equal(value.sent.length,1);
+    assert.equal(value.clock.pendingCount,0);
+  }
+});
+
 test('发送成功后等待槽位与光标真实更新，单侧回执不会提前成功', async () => {
   const value = fixture(), pending = value.service.click({ slot: 9, button: 0 }, value.context, value.lease);
   await Promise.resolve(); let ended = false; void pending.then(() => { ended = true; });
@@ -288,6 +475,7 @@ test('排队期间槽位改变使最终发送资格失效，并保持实际状�
   const value = fixture({ send: (_command, guard) => { fence.value = guard; return new Promise(resolve => { done = resolve; }); } });
   const pending = value.service.click({ slot: 9, button: 0 }, value.context, value.lease);
   value.set(current => { const slots = [...current.slots]; slots[9] = slot(stack(4), 9, 2); return { ...current, slots, lastSequence: 2, stateId: 2 }; });
+  assert.equal(value.service.hasUnconfirmedClick(value.read()),false);
   assert.ok(fence.value); assert.equal(fence.value.beforeSend(), false);
   done({ status: 'notSent' });
   const result = await pending;

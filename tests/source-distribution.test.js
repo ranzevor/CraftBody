@@ -10,6 +10,9 @@ import { delimiter, dirname, join } from 'node:path';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { buildSourceArchive, extractSourceArchive, sourceTarByteLength, verifySourceArchive } from '../tools/lib/source-distribution.mjs';
 import { assertPublicItemContent } from '../tools/lib/local-item-materials.mjs';
+import { assertInstalledPackages, prepareWorkspaceInstall } from '../tools/lib/workspace-install.mjs';
+import { temporaryDirectory } from './helpers/temporaryDirectory.js';
+import { makeTestFilePrivate } from './helpers/privateFile.js';
 
 /** @param {import('node:test').TestContext} t */
 async function fixture(t) {
@@ -37,6 +40,98 @@ test('实际 CLI 的 shebang 字节以 LF 结束', async () => {
   const cli = await readFile(new URL('../bin/craftbody.js', import.meta.url));
   const line = Buffer.from('#!/usr/bin/env node\n', 'ascii');
   assert.deepEqual(cli.subarray(0, cli.indexOf(10) + 1), line);
+});
+
+test('生产安装按完整路径核对作用域和嵌套包，拒绝根级、包内和子模块旁的额外依赖', async t => {
+  const target = await temporaryDirectory(t, 'CraftBody-Closure-');
+  const root = 'node_modules/parent', nested = root + '/node_modules/@test/child';
+  const expected = [root, nested];
+  await mkdir(join(target, 'node_modules/.bin'), { recursive:true });
+  await writeFile(join(target, 'node_modules/.package-lock.json'), '{}');
+  for (const path of expected) {
+    await mkdir(join(target, path), { recursive:true });
+    await writeFile(join(target, path, 'package.json'), '{}');
+  }
+  assertInstalledPackages(target, expected);
+  assert.throws(() => assertInstalledPackages(target, [...expected, 'node_modules/missing']), /缺少生产依赖/);
+  for (const path of ['node_modules/extra', root + '/node_modules/@test/extra', root + '/lib/node_modules/extra']) {
+    const extra = join(target, path);
+    await mkdir(extra, { recursive:true });
+    await writeFile(join(extra, 'package.json'), '{}');
+    assert.throws(() => assertInstalledPackages(target, expected), /生产闭包外/);
+    await fs.unlink(join(extra, 'package.json'));
+    await fs.rmdir(extra);
+  }
+  assertInstalledPackages(target, expected);
+});
+
+test('生产安装拒绝包目录跳转及包内硬链接', async t => {
+  const target = await temporaryDirectory(t, 'CraftBody-Closure-'), path = 'node_modules/dep';
+  const source = join(target, 'other'), installed = join(target, path);
+  await mkdir(source); await mkdir(join(target, 'node_modules'));
+  await writeFile(join(source, 'package.json'), '{}');
+  await symlink(source, installed, process.platform === 'win32' ? 'junction' : 'dir');
+  assert.throws(() => assertInstalledPackages(target, [path]), /链接/);
+  await fs.unlink(installed);
+  await mkdir(installed);
+  await fs.link(join(source, 'package.json'), join(installed, 'package.json'));
+  assert.throws(() => assertInstalledPackages(target, [path]), /链接/);
+});
+
+test('工作目录安装直接加载候选，拒绝回退父级依赖、改动的安装输入和其他候选', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'CraftBody-Secrets-Install-'));
+  t.after(() => rm(directory, { recursive:true, force:true }));
+  const target = join(directory, '独立 安装');
+  const { loader, runtimeSha256 } = await prepareWorkspaceInstall(target);
+  for (const path of ['bin/craftbody.js', 'src/contracts/player-tool-catalog.json', 'src/rules/localItemData.js', 'src/bootstrap/read-private-secret.ps1', 'var/item-rules']) {
+    await assert.rejects(access(join(target, path)), { code:'ENOENT' });
+  }
+  for (const [base, name, body] of [
+    [directory, 'outer-only', 'module.exports = 2;'],
+    [target, 'installed-only', 'module.exports = 1;'],
+    [target, 'transitive', 'module.exports = require("outer-only");']
+  ]) {
+    const folder = join(base, 'node_modules', name);
+    await mkdir(folder, { recursive:true });
+    await writeFile(join(folder, 'index.js'), body);
+  }
+  const material=join(target,'test-input');
+  await writeFile(material,'workspace-only-test-'.repeat(2),{mode:0o600,flag:'wx'});
+  await makeTestFilePrivate(material);
+  await writeFile(join(target, 'install-probe.mjs'), `
+    import assert from 'node:assert/strict';
+    import { resolve } from 'node:path';
+    import { playerCatalog } from './src/contracts/player-catalog.js';
+    import { localItemRulesPath } from './src/rules/localItemData.js';
+    import installed from 'installed-only';
+    import { createConfiguredWebAuthorization } from './src/bootstrap/secrets.js';
+    assert.equal(installed, 1);
+    assert.equal(playerCatalog.tools.length, 24);
+    assert.equal(resolve(localItemRulesPath), resolve('var/item-rules/1.21.1'));
+    await assert.rejects(import('outer-only'), /安装模块解析越过生产依赖目录/);
+    await assert.rejects(import('transitive'), /安装模块解析越过生产依赖目录/);
+    await assert.rejects(import('./src/bootstrap/read-private-secret.ps1'), {code:'ERR_MODULE_NOT_FOUND'});
+    await assert.rejects(import(${JSON.stringify(new URL('../src/bootstrap/read-private-secret.ps1',import.meta.url).href)}), /安装模块解析越过生产依赖目录/);
+    const auth=await createConfiguredWebAuthorization({configuration:{
+      bots:[{name:'A'}],web:{enabled:true,maxBodyBytes:4096,auth:{
+        mode:'bearer',localPrincipal:null,sessionTtlMs:60000,idleTimeoutMs:60000}},
+      authorization:{principals:[{name:'tester',roles:['viewer'],botNames:['A'],auth:{
+        mode:'bearer',secretRef:'file:'+resolve('test-input')}}]}},
+      environment:{SystemRoot:process.env.SystemRoot},clock:{nowMonoMs:()=>0,scheduleAt:()=>()=>{}}});
+    try{
+      const session=auth.exchangeBearer('workspace-only-test-'.repeat(2));
+      assert.equal(auth.requireRole(session.identity,'viewer','A'),true);
+    }finally{await auth.dispose();}
+  `);
+  const run = (entry = loader) => spawnSync(process.execPath, ['--import', entry, 'install-probe.mjs'],
+    { cwd:target, encoding:'utf8', timeout:15000, windowsHide:true });
+  const valid = run();
+  assert.ifError(valid.error); assert.equal(valid.status, 0, valid.stderr);
+  const changed = run(loader.replace(runtimeSha256, '0'.repeat(64)));
+  assert.equal(changed.status, 1); assert.match(changed.stderr, /安装期间运行源码发生变化/);
+  await writeFile(join(target, 'package-lock.json'), '{}');
+  const stale = run();
+  assert.equal(stale.status, 1); assert.match(stale.stderr, /安装输入与运行源码不一致/);
 });
 
 test('POSIX 从已校验解包目录直接执行正式 CLI 版本参数', { skip: process.platform === 'win32' }, async t => {

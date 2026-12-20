@@ -4,7 +4,7 @@ import { constants } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
-import { tmpdir } from 'node:os';
+import { createProcessDirectory } from './processDirectory.js';
 import { parseSecretReference } from '../contracts/secret-reference.js';
 import { createWebAuthorization } from '../management/webAuthorization.js';
 
@@ -51,6 +51,7 @@ async function readWindows(path, environment) {
   if (canonical.toLowerCase() !== resolve(path).toLowerCase() || !privateName(named)) throw Error('notPrivate');
   const file = await open(path, constants.O_RDONLY);
   /** @type {Buffer|null} */ let result = null;
+  /** @type {Awaited<ReturnType<typeof createProcessDirectory>>|null} */let compiler=null;
   try {
     const before = await file.stat({ bigint: true });
     // Windows lstat 可能返回 dev=0；真正的内容句柄始终保留到辅助进程关闭后。
@@ -61,11 +62,12 @@ async function readWindows(path, environment) {
     const helper = fileURLToPath(new URL('./read-private-secret.ps1', import.meta.url));
     const root = environment.SystemRoot ?? environment.SYSTEMROOT ?? 'C:\\Windows';
     const binary = join(root, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
-    const temporary = tmpdir();
+    const temporary = await createProcessDirectory();
+    compiler = temporary;
     const bytes = await new Promise(/** @param {(value:Buffer)=>void} resolve */ (resolve, reject) => {
       const child = spawn(binary, ['-NoProfile', '-NonInteractive', '-File', helper], {
         windowsHide: true, timeout: 5000, stdio: [file.fd, 'pipe', 'pipe'],
-        env: { SystemRoot: root, WINDIR: root, TEMP: temporary, TMP: temporary }
+        env: { SystemRoot: root, WINDIR: root, ...temporary.environment }
       });
       /** @type {Buffer[]} */ const parts = [];
       let length = 0, failed = false, killRequested = false, closed = false;
@@ -112,6 +114,9 @@ async function readWindows(path, environment) {
   } catch (error) { result?.fill(0); throw error; }
   finally {
     try { await file.close(); } catch { result?.fill(0); throw Error('closeFailed'); }
+    finally {
+      try { await compiler?.release(); } catch { result?.fill(0); throw Error('closeFailed'); }
+    }
   }
 }
 /** @param {unknown} value */

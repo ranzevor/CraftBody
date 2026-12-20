@@ -14,7 +14,9 @@ export function menuWindowLayout(type) {
   const name=type.slice(10);
   if(!Object.hasOwn(menuSlots,name))throw new TypeError('菜单类型未注册。');
   const count=menuSlots[/** @type {keyof typeof menuSlots} */(name)],hasPlayer=name!=='lectern';
-  return Object.freeze({kind:'menu',type,slotCount:count+(hasPlayer?36:0),containerSlots:count,playerSlotOffset:hasPlayer?count:null});
+  // 自动合成器把只读预览放在玩家的 36 格之后。
+  const preview=name==='crafter_3x3'?1:0;
+  return Object.freeze({kind:'menu',type,slotCount:count+(hasPlayer?36:0)+preview,containerSlots:count,playerSlotOffset:hasPlayer?count:null});
 }
 
 /** 原生马匹包携带inventoryColumns，前两槽为鞍与身体装备，其后每列三槽。
@@ -25,7 +27,20 @@ export function horseWindowLayout(columns) {
   return Object.freeze({kind:'horse',type:'minecraft:horse',slotCount:count+36,containerSlots:count,playerSlotOffset:count});
 }
 
-/** 窗口内背包与快捷栏按原生末尾36槽映射到玩家9至44槽。
+/** 原版菜单点击可依次发回槽位和 -1 光标，两包各占一个状态号。仅接受同窗槽位之后的连续编号。
+ * @param {{stateId:number|null,lastFullSequence:number|null,slots:readonly (import('../contracts/player-inventory.js').InventorySlot|null)[]}} before
+ * @param {number} windowId @param {number} sequence @param {number} next */
+export function menuStateAfterCursor(before,windowId,sequence,next){
+  const id=before.stateId;
+  if(id===null||id<0||id>32767||before.lastFullSequence===null||next!==((id+1)&32767))return id;
+  const paired=before.slots.some(slot=>{
+    const source=slot?.source;
+    return source?.kind==='setSlot'&&source.sequence===sequence&&source.windowId===windowId&&source.stateId===id;
+  });
+  return paired?next:id;
+}
+
+/** 按窗口布局将背包与快捷栏的 36 槽映射到玩家 9 至 44 槽。
  * @param {Layout} layout @param {number} slot @returns {number|null} */
 export function windowPlayerSlot(layout,slot) {
   if(!Number.isInteger(slot)||slot<0||slot>=layout.slotCount)throw new TypeError('窗口槽位超出范围。');

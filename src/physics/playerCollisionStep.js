@@ -1,5 +1,6 @@
 import { readDataRecord } from '../contracts/data-record.js';
 import { types } from 'node:util';
+import { horizontalAxisBlocked } from '../contracts/movement-collision.js';
 import { PlayerStateError } from '../contracts/player-state.js';
 
 /** @typedef {import('../contracts/player-entity.js').PlayerEntitySnapshot} Player */
@@ -100,7 +101,9 @@ export function createPlayerCollisionStep({clock,player,movement,readDynamics,fi
       const result=movement.query({bounds:body.boundingBox,position:{x:/** @type {number} */(pos.x),y:/** @type {number} */(pos.y),z:/** @type {number} */(pos.z)},
         movement:requested,stepHeight,onGround:onGround===true},context,collisionContext);
       if(result.status!=='calculated'||!result.movement)return unknown('worldUnknown');
-      const clipped=Object.freeze({x:requested.x===result.movement.x?nextVelocity.x:0,y:requested.y===result.movement.y?nextVelocity.y:0,z:requested.z===result.movement.z?nextVelocity.z:0});
+      const clipped=Object.freeze({x:horizontalAxisBlocked(requested.x,result.movement.x)?0:nextVelocity.x,
+        y:requested.y===result.movement.y?nextVelocity.y:0,
+        z:horizontalAxisBlocked(requested.z,result.movement.z)?0:nextVelocity.z});
       const velocity=finishDynamics?vector(finishDynamics(prepared,context,clipped,result)):clipped;
       const last=readPlayer();
       if(!last||!eligible(context,last)||!sameScope(last.scope,prepared.scope)||last.position.revision!==prepared.position.revision

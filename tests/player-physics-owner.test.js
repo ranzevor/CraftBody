@@ -32,8 +32,9 @@ function stateId(name, props = {}) {
   throw new Error('找不到测试方块状态：' + full);
 }
 
-/** @param {{flatY?:number,columns?:readonly [number,number][]}} [options] */
-function fixture({ flatY = 63, columns = [[0, 0]] } = {}) {
+/** @param {{flatY?:number,columns?:readonly [number,number][],
+ * seat?:()=>import('../src/contracts/kernel.js').Position|null|undefined}} [options] */
+function fixture({ flatY = 63, columns = [[0, 0]], seat } = {}) {
   const clock = new FakeClock();
   clock.advanceTo(50);
   /** @type {import('../src/contracts/kernel.js').SessionSnapshot} */
@@ -101,7 +102,7 @@ function fixture({ flatY = 63, columns = [[0, 0]] } = {}) {
 
   const blocks = createBlockCollisionQuery({ world: world.readPort, rules: minecraftBlockRules, clock });
   const movement = createWorldMovementQuery({ world: envWorld, blocks, resolver: createVoxelMovementResolver(), clock, readEntities: entityCollisionQuery.query });
-  const environment = createPlayerEnvironment({ world: envWorld, physics: minecraftBlockMotion, rules: minecraftBlockRules, clock, validateRead: context => physicsContexts.validate(context).valid });
+  const environment = { ...createPlayerEnvironment({ world: envWorld, physics: minecraftBlockMotion, rules: minecraftBlockRules, clock, validateRead: context => physicsContexts.validate(context).valid }) };
   const playerInput = createPlayerControlInput({ clock, maxInputDurationMs: 250, validateLease: (lease, context, resources) => controls.controlPort.validateLease(lease, context, resources) });
   const controls = createControlArbiter({ clock, getSnapshot: () => session, validateContext: contexts.validate, writeFrame: playerInput.write, settleOwner: async () => ({ settled: true }), isolate: () => {}, maxInputDurationMs: 250, cleanupTimeoutMs: 200 });
   const motionSamples = createPlayerMotionSamples({ clock, getSession: () => session, getPlayer: player.snapshot, validateRead: physicsContexts.validate });
@@ -118,7 +119,7 @@ function fixture({ flatY = 63, columns = [[0, 0]] } = {}) {
         feet: { slot: 8, item: leatherBoots ? { ...emptySlot, kind: /** @type {const} */ ('resolved'), value: { id: 'minecraft:leather_boots', count: 1 } } : emptySlot, resolved: true }
       })
     }),
-    controlInput: playerInput, motionIssuer: motionSamples.issuerPort, validateControl: context => physicsContexts.validate(context).valid
+    controlInput: playerInput, motionIssuer: motionSamples.issuerPort,seat, validateControl: context => physicsContexts.validate(context).valid
   });
 
   /** @type {any[]} */ const sent = [];
@@ -157,7 +158,7 @@ function fixture({ flatY = 63, columns = [[0, 0]] } = {}) {
   }
 
   return {
-    clock, player, world, controls, contexts, playerInput, motionSamples, owner, sent, teleport, setBlock, captureTick, stepTick, settleGround,
+    clock, player, world, controls, contexts, playerInput, motionSamples, environment, owner, sent, teleport, setBlock, captureTick, stepTick, settleGround,
     /** @param {Partial<import('../src/contracts/kernel.js').ControlKeys>} keyInput @param {number} [durationMs] @param {import('../src/contracts/kernel.js').ControlView|null} [view] */
     withControl(keyInput, durationMs = 250, view = null) {
       const resources = /** @type {import('../src/contracts/kernel.js').ControlResource[]} */ ([]);
@@ -181,6 +182,44 @@ function fixture({ flatY = 63, columns = [[0, 0]] } = {}) {
     }
   };
 }
+
+test('上车校正先到且跨物理刻，乘坐确认后解除支撑内的临时低姿态，不能发出步行位移',t=>{
+  const feet={x:8.5,y:63.65,z:8.5};
+  /** @type {typeof feet|null|undefined} */let location=null;
+  const f=fixture({seat:()=>location});t.after(f.close);
+  f.teleport(feet.x,feet.y,feet.z);
+  f.stepTick();
+  assert.equal(f.player.snapshot().body.pose,3);
+  const count=f.sent.length;
+  location=undefined;
+  assert.equal(f.stepTick().pose,3);
+  location=feet;
+  const tick=f.stepTick();
+  assert.equal(tick.reason,'riding');assert.equal(tick.pose,0);
+  const rider=f.player.snapshot();
+  assert.equal(rider.position.position.y,feet.y);
+  assert.equal(rider.body.pose,0);
+  assert.ok(rider.body.eyePosition&&rider.body.eyePosition.y>65);
+  assert.equal(f.sent.length,count);
+  location=null;
+  f.stepTick();
+  assert.equal(f.player.snapshot().body.pose,3);
+});
+
+test('支撑查询缺失时不继承前帧支撑坐标，恢复后重新报告本帧接触', t=>{
+  const f=fixture();t.after(f.close);
+  f.teleport(8.5,64,8.5);
+  assert.equal(f.settleGround().step?.onGround,true);
+  const support={x:8,y:63,z:8};
+  assert.deepEqual(f.owner.inspect().supportingBlockPos,support);
+  const missing=t.mock.method(f.environment,'querySupport',()=>({status:'unknown',reason:'unloaded',value:null}));
+  assert.equal(f.stepTick().step?.onGround,true);
+  assert.equal(missing.mock.callCount(),1);
+  assert.equal(f.owner.inspect().supportingBlockPos,null);
+  missing.mock.restore();
+  assert.equal(f.stepTick().step?.onGround,true);
+  assert.deepEqual(f.owner.inspect().supportingBlockPos,support);
+});
 
 test('真实调度目标允许相邻帧的毫秒抖动，重复目标、过期槽及未到时独立步进均丢弃', t => {
   const f = fixture(); t.after(f.close);

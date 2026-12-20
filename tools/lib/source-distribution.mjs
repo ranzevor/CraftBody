@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
-import { lstat, mkdir, open, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
-import { dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
+import { lstat, mkdir, open, readFile, readdir, writeFile } from 'node:fs/promises';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { gzipSync, gunzipSync } from 'node:zlib';
+import { directoryChain } from './output-directory.mjs';
 import { isLocalArtifact } from './delivery-content-checks.mjs';
 import { assertPublicItemContent, assertPublicItemPath } from './local-item-materials.mjs';
 
@@ -205,31 +206,6 @@ export async function verifySourceArchive(archive, { sourceRoot } = {}) {
     if (JSON.stringify(current.manifest) !== JSON.stringify(manifest)) fail('源码归档与当前候选不同。');
   }
   return { manifest, archiveSha256: digest(bytes), entries };
-}
-
-/** @param {string} directory */
-async function actualDirectory(directory) {
-  const stat = await lstat(directory), canonical = await realpath(directory);
-  const key = (/** @type {string} */ value) => process.platform === 'win32' ? value.toLowerCase() : value;
-  if (!stat.isDirectory() || stat.isSymbolicLink() || key(canonical) !== key(resolve(directory))) fail('发行输出目录不能通过链接跳转。');
-}
-
-/** 创建前逐级核对已有父目录，避免 recursive mkdir 先穿过链接写入其他目录。
- * @param {string} directory @param {boolean} [create] */
-async function directoryChain(directory, create = false) {
-  const target = resolve(directory), base = parse(target).root;
-  let current = base;
-  await actualDirectory(current);
-  for (const segment of relative(base, target).split(sep).filter(Boolean)) {
-    current = join(current, segment);
-    try { await actualDirectory(current); }
-    catch (error) {
-      if (!create || /** @type {NodeJS.ErrnoException} */ (error).code !== 'ENOENT') throw error;
-      try { await mkdir(current); }
-      catch (creationError) { if (/** @type {NodeJS.ErrnoException} */ (creationError).code !== 'EEXIST') throw creationError; }
-      await actualDirectory(current);
-    }
-  }
 }
 
 /** @param {string} sourceRoot @param {string} outputRoot */

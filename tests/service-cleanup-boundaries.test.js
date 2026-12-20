@@ -2,17 +2,40 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createWorkerEnvironment } from '../src/bootstrap/configuration.js';
+import { buildWeb } from '../tools/build-web.mjs';
+import { createProcessDirectory } from '../src/bootstrap/processDirectory.js';
+import { lstat, mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+test('父进程回收子进程退出后遗留的编译文件与嵌套资源，重复释放只执行一次',async t=>{
+  const owned=await createProcessDirectory();
+  t.after(owned.release);
+  for(const key of /** @type {const} */(['TEMP','TMP','TMPDIR']))assert.equal(owned.environment[key],owned.directory);
+  await mkdir(join(owned.directory,'web'));
+  await writeFile(join(owned.directory,'web','app.js'),'');
+  await writeFile(join(owned.directory,'compiler.tmp'),'');
+  const first=owned.release();
+  assert.equal(first,owned.release());
+  await first;
+  await assert.rejects(lstat(owned.directory),{code:'ENOENT'});
+});
 
 /** @param {import('node:test').TestContext} t @param {string} mode */
 async function probe(t, mode) {
-  const child = spawn(process.execPath, ['tests/helpers/serviceCleanupProbe.js', mode], { cwd: process.cwd(),
-    env: createWorkerEnvironment(process.env, process.platform), stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+  const owned=await createProcessDirectory();
+  let stop=async()=>{};
+  t.after(async()=>{try{await stop();}finally{await owned.release();}});
+  const args=['tests/helpers/serviceCleanupProbe.js',mode];
+  // 子进程只验证服务启动与停止。构建资源由父进程持有，子进程强制结束也不会遗留构建文件。
+  if(mode==='startup')args.push(process.env.CRAFTBODY_TEST_WEB_DIRECTORY??(await buildWeb({outputDirectory:owned.directory})).directory);
+  const child = spawn(process.execPath, args, { cwd: process.cwd(),
+    env: {...createWorkerEnvironment(process.env, process.platform),...owned.environment}, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
   let stdout = '', stderr = '';
   const closed = new Promise(resolve => child.once('close', resolve));
-  t.after(async () => {
+  stop=async () => {
     const timer = setTimeout(() => child.kill(), 3000);
     child.stdin.end(); await closed; clearTimeout(timer);
-  });
+  };
   return await new Promise(/** @param {(value:any)=>void} resolve */ (resolve, reject) => {
     const timer = setTimeout(() => { child.kill(); reject(new Error('真实关闭探针超时。')); }, 15000);
     child.once('error', error => { clearTimeout(timer); reject(error); });

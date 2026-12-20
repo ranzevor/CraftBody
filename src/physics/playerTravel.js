@@ -102,6 +102,19 @@ function glide(initial, input, gravity) {
   return scale(velocity, f(0.99), f(0.98));
 }
 
+/** 水中运动和涉水路线使用同一组加速度与阻尼，保留原版的 float 舍入顺序。
+ * @param {Pick<Input,'sprinting'|'onGround'|'waterEfficiency'|'speed'|'dolphinsGrace'>} input */
+export function waterTravelFactors(input){
+  let drag = input.sprinting ? f(0.9) : f(0.8), acceleration = f(0.02);
+  const efficiency = input.onGround ? f(input.waterEfficiency) : f(f(input.waterEfficiency) * f(0.5));
+  if (efficiency > 0) {
+    drag = f(drag + f(f(f(0.54600006) - drag) * efficiency));
+    acceleration = f(acceleration + f(f(f(input.speed) - acceleration) * efficiency));
+  }
+  if (input.dolphinsGrace) drag = f(0.96);
+  return {drag,acceleration};
+}
+
 /** LivingEntity与Player.travel的碰撞前阶段。碰撞和方块响应由世界移动端口执行。
  * @param {Input} raw @returns {Plan} */
 export function preparePlayerTravel(raw) {
@@ -122,13 +135,7 @@ export function preparePlayerTravel(raw) {
   const phase = !input.flying && input.medium !== 'air' ? input.medium : input.gliding ? 'gliding' : 'air';
   let drag = f(0.91), acceleration;
   if (phase === 'water') {
-    drag = input.sprinting ? f(0.9) : f(0.8); acceleration = f(0.02);
-    const efficiency = input.onGround ? f(input.waterEfficiency) : f(f(input.waterEfficiency) * f(0.5));
-    if (efficiency > 0) {
-      drag = f(drag + f(f(f(0.54600006) - drag) * efficiency));
-      acceleration = f(acceleration + f(f(f(input.speed) - acceleration) * efficiency));
-    }
-    if (input.dolphinsGrace) drag = f(0.96);
+    ({ drag, acceleration } = waterTravelFactors(input));
   } else if (phase === 'lava') acceleration = f(0.02);
   else if (phase === 'gliding') velocity = glide(velocity, input, gravity);
   else {

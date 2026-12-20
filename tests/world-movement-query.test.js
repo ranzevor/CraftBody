@@ -69,6 +69,56 @@ test('真实方块与Voxel组合计算落地，仅产生计算结果且不更改
   assert.deepEqual(clear.movement,{x:0,y:0.25,z:0});assert.equal(clear.onGround,false);assert.equal(clear.verticalCollision,false);
 });
 
+test('双精度水平分量差按原版 float 阈值判碰，竖向触地仍保留精确截断',()=>{
+  const limit=Math.fround(1e-5);
+  for(const axis of ['x','z'])for(const sign of [1,-1]){
+    const f=ready();f.block({x:3,y:0,z:3},state('stone'));
+    f.block({x:3,y:1,z:3,[axis]:3+sign},state('stone'));
+    const lower=sign>0?3.4:3,upper=sign>0?4:3.6;
+    const bounds=axis==='x'?{...frame.bounds,minX:lower,maxX:upper}:{...frame.bounds,minZ:lower,maxZ:upper};
+    const position={...frame.position,[axis]:(lower+upper)/2};
+    for(const amount of [limit/2,limit-Number.EPSILON,limit,limit+Number.EPSILON]){
+      const result=f.service().query({bounds,position,movement:{x:0,y:-limit/2,z:0,[axis]:sign*amount},
+        stepHeight:0,onGround:true},f.context,f.collisionContext);
+      assert.equal(result.status,'calculated');
+      assert.deepEqual(result.movement,{x:0,y:0,z:0});
+      assert.equal(result.verticalCollision,true);assert.equal(result.onGround,true);
+      assert.equal(result.horizontalCollision,amount>=limit,axis+' '+sign*amount);
+    }
+  }
+});
+
+test('涉水正西微调的侧向三角残差被体素归零时，不能当作撞墙并触发出水抬升',()=>{
+  const f=ready();f.block({x:3,y:0,z:3},state('stone'));
+  const identity=playerLogin({scope:{sessionRef:f.binding.sessionRef,epoch:1,configurationEpoch:1,dimensionEpoch:1,entityRevision:1}});
+  const player=createPlayerEntity({identityInput:identity,clock:f.clock,isCurrent:()=>true,onPositionInvalidation:()=>true,onDeath:()=>true});
+  const plan=preparePlayerTravel({velocity:{x:0,y:-0.005,z:0},input:{x:0,y:0,z:Math.fround(0.294)},yaw:90,pitch:0,
+    medium:'water',onGround:true,sprinting:false,flying:false,passenger:false,swimming:false,gliding:false,
+    slowFalling:false,dolphinsGrace:false,climbing:false,scaffolding:false,shiftDown:true,jumping:false,
+    powderSnowWalkable:false,fluidAbove:false,discardFriction:false,noGravity:false,gravity:0.08,speed:0.1,
+    flyingSpeed:0.05,blockFriction:0.6,waterEfficiency:0,fluidHeight:Math.fround(8/9),eyeHeight:1.27,levitation:null});
+  assert.ok(plan.movement.x<0&&plan.movement.z!==0&&Math.abs(plan.movement.z)<1e-7);
+  let attempts=0;
+  const step=createPlayerCollisionStep({clock:f.clock,player,movement:f.service(),validateControl:()=>true,
+    readDynamics:()=>({movement:plan.movement,nextVelocity:plan.movement}),
+    finishDynamics:(_current,_context,velocity,result)=>{
+      assert.equal(result.movement?.z,0);
+      return finishPlayerTravel(plan,{velocity,horizontalCollision:result.horizontalCollision===true,
+        climbing:false,powderSnowWalkable:false,previousY:1,positionY:1,minY:0,chunkLoaded:true,
+        canStepOut:()=>{attempts++;return true;}});
+    }});
+  try{
+    player.applyAbilities({sequence:2,flags:0,flyingSpeed:Math.fround(.05),walkingSpeed:Math.fround(.1)});
+    player.applyHealth({sequence:3,health:20,food:20,saturation:5});
+    player.applyPosition({sequence:4,teleportId:1,flags:0,x:3.5,y:1,z:3.5,yaw:0,pitch:0}).complete();
+    const result=step.step(f.context,f.collisionContext);
+    assert.ok(result.velocity);assert.equal(result.position?.y,1);
+    assert.equal(result.velocity.y,-0.005);
+    assert.equal(result.velocity.z,plan.movement.z*Math.fround(0.8));
+    assert.equal(attempts,0);
+  }finally{step.dispose();player.dispose();}
+});
+
 test('半砖台阶、独立顶板与下落后的台阶基准组合保持真实几何',()=>{
   const f=ready();f.block({x:3,y:0,z:3},state('stone'));f.block({x:4,y:1,z:3},state('smooth_stone_slab',{type:'bottom',waterlogged:'false'}));
   const request={...frame,movement:{x:1,y:0,z:0}};

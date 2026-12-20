@@ -10,7 +10,7 @@ import { createWorldBorder } from './worldBorder.js';
 /** @typedef {import('../contracts/world-state.js').WorldLightInput} LightInput */
 /** @typedef {import('../contracts/world-state.js').WorldBlockEntityInput} BlockEntity */
 /** @typedef {import('../contracts/kernel.js').Position} Position */
-/** @typedef {{sections:{blockStates:Uint32Array,biomes:Uint32Array}[],heightmaps:import('../contracts/nbt-data.js').NbtData,entities:Map<string,BlockEntity>,entityBytes:Map<string,number>,unknownEntities:Set<string>,sky:(Uint8Array|null|undefined)[],block:(Uint8Array|null|undefined)[],bytes:number}} Column */
+/** @typedef {{blockRevision:number,lightRevision:number,staleBlockLight:bigint,sections:{blockStates:Uint32Array,biomes:Uint32Array}[],heightmaps:import('../contracts/nbt-data.js').NbtData,entities:Map<string,BlockEntity>,entityBytes:Map<string,number>,unknownEntities:Set<string>,sky:(Uint8Array|null|undefined)[],block:(Uint8Array|null|undefined)[],bytes:number}} Column */
 
 export const chunkWorldLimits=Object.freeze({maxColumns:4096,maxBytes:536870912});
 /** @param {string} code @param {string} message @returns {never} */
@@ -125,7 +125,17 @@ export function createChunkWorld(options) {
   /** @param {Column} column @param {ReturnType<typeof light>} update */
   function applyLight(column,update) {
     for(const key of /** @type {const} */(['sky','block']))for(const item of update[key]) {
-      column.bytes-=column[key][item.sectionIndex]?.byteLength??0;
+      const previous=column[key][item.sectionIndex],next=item.data;
+      if(key==='block'&&column.staleBlockLight){
+        const bit=1n<<BigInt(item.sectionIndex);
+        if(column.staleBlockLight&bit){
+          column.staleBlockLight&=~bit;
+          column.lightRevision=revision+1;
+        }
+      }
+      if(previous!==next&&(!previous||!next||previous.length!==next.length||previous.some((value,index)=>value!==next[index])))
+        column.lightRevision=revision+1;
+      column.bytes-=previous?.byteLength??0;
       column[key][item.sectionIndex]=item.data;column.bytes+=item.data?.byteLength??0;
     }
   }
@@ -135,6 +145,50 @@ export function createChunkWorld(options) {
   }
   /** @param {number} x @param {number} z */
   function coordinates(x,z){integer(x,-2097152,2097151);integer(z,-2097152,2097151);}
+  // 光源或遮挡变化不保证同批收到新区段光照。保留上次原始值，分析时只用再次确认过的区段。
+  // 方块光最大 15，每格至少衰减 1。范围取整至区段，不读取相邻区段的隐藏方块。
+  /** @param {Map<string,bigint>} stale @param {Position} low */
+  function invalidateLight(stale,low){
+    const first=Math.max(0,Math.floor((low.y-minY-14)/16))+1;
+    const last=Math.min(sectionCount-1,Math.floor((low.y-minY+14)/16))+1;
+    const mask=(1n<<BigInt(last+1))-(1n<<BigInt(first));
+    for(let i=Math.floor((low.x-14)/16);i<=Math.floor((low.x+14)/16);i++)
+      for(let j=Math.floor((low.z-14)/16);j<=Math.floor((low.z+14)/16);j++){
+        const key=columnKey(i,j);
+        if(columns.has(key))stale.set(key,(stale.get(key)??0n)|mask);
+      }
+  }
+  /** @param {Map<string,bigint>} stale */
+  function applyInvalidations(stale){
+    for(const [key,bits] of stale){
+      const column=columns.get(key);
+      if(!column||!(bits&~column.staleBlockLight))continue;
+      column.staleBlockLight|=bits;
+      column.lightRevision=revision+1;
+    }
+  }
+  /** 已知列被整体替换时，只按实际改变的格子界定相邻区段。新列随包携带的光照仍有效。
+   * @param {number} x @param {number} z @param {Column} previous @param {Column} next */
+  function adjacentLight(x,z,previous,next){
+    /** @type {Map<string,bigint>} */const stale=new Map();
+    // 每轴 0–1、2–13、14–15 三段各自覆盖相同的邻区段。逐点合并，不能用分散改动的外接长方体。
+    /** @param {number} offset */
+    const band=offset=>offset<2?0:offset<14?1:2;
+    for(let n=0;n<sectionCount;n++){
+      const before=previous.sections[n].blockStates,after=next.sections[n].blockStates;
+      let covered=0;
+      for(let i=0;i<after.length;i++){
+        if(before[i]===after[i])continue;
+        const u=i&15,v=i>>8,w=(i>>4)&15;
+        const bit=1<<(band(u)+3*band(v)+9*band(w));
+        if(covered&bit)continue;
+        invalidateLight(stale,{x:x*16+u,y:minY+n*16+v,z:z*16+w});
+        covered|=bit;
+      }
+    }
+    stale.delete(columnKey(x,z));
+    applyInvalidations(stale);
+  }
   /** @param {ColumnInput} raw @param {number} sequence */
   function replaceColumn(raw,sequence) {
     begin(sequence);const input=readDataRecord(raw,['x','z','sections','heightmaps','blockEntities','light']);
@@ -157,8 +211,9 @@ export function createChunkWorld(options) {
     }
     const lights=light(input.light);
     const bytes=copied.reduce((n,section)=>n+section.blockStates.byteLength+section.biomes.byteLength,usage.bytes+entities.size*64);
-    /** @type {Column} */const candidate={sections:copied,heightmaps,entities,entityBytes,unknownEntities:new Set(),sky:Array(sectionCount+2),block:Array(sectionCount+2),bytes};
+    /** @type {Column} */const candidate={blockRevision:revision+1,lightRevision:revision+1,staleBlockLight:0n,sections:copied,heightmaps,entities,entityBytes,unknownEntities:new Set(),sky:Array(sectionCount+2),block:Array(sectionCount+2),bytes};
     applyLight(candidate,lights);budget(candidate.bytes,previous?.bytes??0);requireCurrent();
+    if(previous)adjacentLight(x,z,previous,candidate);
     columns.set(key,candidate);storedBytes+=candidate.bytes-(previous?.bytes??0);return finish(sequence);
   }
   /** @param {number} x @param {number} z @param {LightInput} raw @param {number} sequence */
@@ -190,8 +245,9 @@ export function createChunkWorld(options) {
     for(const [key,column] of replacements)columns.set(key,column);
     return Object.freeze({...finish(sequence,unloadedCount?'unloaded':null),appliedCount,unloadedCount});
   }
-  /** @param {readonly import('../contracts/world-state.js').WorldBlockChange[]} raw @param {number} sequence */
-  function changeBlocks(raw,sequence) {
+  /** @param {readonly import('../contracts/world-state.js').WorldBlockChange[]} raw @param {number} sequence
+   * @param {import('../contracts/world-state.js').WorldBlockChangeObserver} [onChangedBlocks] */
+  function changeBlocks(raw,sequence,onChangedBlocks) {
     begin(sequence);
     const changes=dataArray(raw,4096).map(raw=>{
       const value=readDataRecord(raw,['position','stateId']),position=checkedPosition(/** @type {Position} */(value.position));
@@ -201,8 +257,12 @@ export function createChunkWorld(options) {
     let appliedCount=0,unloadedCount=0;
     /** @type {Map<string,Column>} */const replacements=new Map();
     /** @type {Map<string,Set<number>>} */const copiedSections=new Map();
+    /** @type {Map<string,import('../contracts/world-state.js').WorldBlockChange>|null} */
+    const changed=onChangedBlocks?new Map():null;
+    /** @type {Map<string,bigint>} */const stale=new Map();
     for(const {position,stateId} of changes) {
-      const key=columnKey(Math.floor(position.x/16),Math.floor(position.z/16)),original=columns.get(key);if(!original){unloadedCount++;continue;}
+      const key=columnKey(Math.floor(position.x/16),Math.floor(position.z/16)),original=columns.get(key);
+      if(!original){invalidateLight(stale,position);unloadedCount++;continue;}
       appliedCount++;
       let candidate=replacements.get(key);
       if(!candidate){candidate={...original,sections:original.sections.slice(),entities:new Map(original.entities),entityBytes:new Map(original.entityBytes),unknownEntities:new Set(original.unknownEntities)};replacements.set(key,candidate);copiedSections.set(key,new Set());}
@@ -210,9 +270,16 @@ export function createChunkWorld(options) {
       if(!cloned?.has(index.section)){candidate.sections[index.section]={...candidate.sections[index.section],blockStates:candidate.sections[index.section].blockStates.slice()};cloned?.add(index.section);}
       const states=candidate.sections[index.section].blockStates;
       if(states[index.block]!==stateId){
+        candidate.blockRevision=revision+1;
+        invalidateLight(stale,position);
         const entityKey=positionKey(position);candidate.bytes-=candidate.entityBytes.get(entityKey)??0;
         candidate.entities.delete(entityKey);candidate.entityBytes.delete(entityKey);
         if(!candidate.unknownEntities.has(entityKey)){candidate.unknownEntities.add(entityKey);candidate.bytes+=64;}
+        // 同一位置的中间变化仍撤销旧方块实体，通知只比较本批初值和终值。
+        if(changed){
+          if(original.sections[index.section].blockStates[index.block]===stateId)changed.delete(entityKey);
+          else changed.set(entityKey,Object.freeze({position,stateId}));
+        }
       }
       states[index.block]=stateId;
     }
@@ -220,8 +287,11 @@ export function createChunkWorld(options) {
     for(const [key,candidate] of replacements)difference+=candidate.bytes-(columns.get(key)?.bytes??0);
     budget(difference,0);requireCurrent();
     for(const [key,candidate] of replacements)columns.set(key,candidate);
+    applyInvalidations(stale);
     storedBytes+=difference;
-    return Object.freeze({...finish(sequence,unloadedCount?'unloaded':null),appliedCount,unloadedCount});
+    const receipt=Object.freeze({...finish(sequence,unloadedCount?'unloaded':null),appliedCount,unloadedCount});
+    if(changed?.size)onChangedBlocks?.(Object.freeze([...changed.values()]));
+    return receipt;
   }
   /** @param {BlockEntity} raw @param {number} sequence */
   function updateBlockEntity(raw,sequence) {
@@ -265,6 +335,8 @@ export function createChunkWorld(options) {
     const stateId=section.blockStates[index.block],rule=blockRules?.stateById(stateId)??null;
     if(!current()||context.signal.aborted||time()>=context.deadlineMonoMs||validateRead(context)!==true||!current()||context.signal.aborted||time()>=context.deadlineMonoMs||revision!==captured)return result(null,'stale');
     const value=Object.freeze({position,stateId,rule,biomeId,biomeRef:biomeRefs[biomeId],
+      ...(column.staleBlockLight&&(column.staleBlockLight&(1n<<BigInt(index.section+1)))?
+        {blockLightStale:/** @type {const} */(true)}:{}),
       skyLight:level(column.sky),blockLight:level(column.block),blockEntityInput:column.entities.get(key)??null,blockEntityInputCoverage:/** @type {'received'|'notListed'|'invalidated'} */(column.unknownEntities.has(key)?'invalidated':column.entities.has(key)?'received':'notListed')});
     return result(value,null,Object.freeze({dimensionRef:dimension.dimensionRef,blockRulesKnown:rule!==null,skyLightKnown:value.skyLight!==null,blockLightKnown:value.blockLight!==null}));
   }
@@ -344,5 +416,10 @@ export function createChunkWorld(options) {
   }
   function dispose(){if(!disposed){disposed=true;border.dispose();columns.clear();capturedSections.clear();storedBytes=0;revision++;}return true;}
   return Object.freeze({binding,replaceColumn,updateLight,updateBiomes,changeBlocks,updateBlockEntity,unloadColumn,applyBorder,tickBorder,captureSections,readPort:Object.freeze({readBlock,readDimension,readBorder,
+    blockColumnRevision:/** @param {number} x @param {number} z @param {boolean} [light] */(x,z,light=false)=>{
+      requireCurrent();coordinates(x,z);
+      const column=columns.get(columnKey(x,z));
+      return !column?null:light?Math.max(column.blockRevision,column.lightRevision):column.blockRevision;
+    },
     hasColumn:/** @param {number} x @param {number} z */(x,z)=>{requireCurrent();coordinates(x,z);return columns.has(columnKey(x,z));}}),snapshot,dispose});
 }

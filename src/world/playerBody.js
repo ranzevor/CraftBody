@@ -14,6 +14,14 @@ function sized(pose,scale){
   return base.fixed||scale===1?base:dimensions(base.width*scale,base.height*scale,base.eyeHeight*scale);
 }
 export { sized as playerPoseDimensions };
+
+/** 上车校正早于乘客包时，步行防夹可能暂时压低身体。仅物理推导且无服务端潜行或游泳标志时，下一乘客刻会恢复站姿。
+ * @param {Pick<import('../contracts/player-entity.js').PlayerEntitySnapshot,'body'|'metadataFlags'>} actor */
+export function restoringPassengerPose(actor){
+  const {pose,source}=actor.body;
+  return (pose===3||pose===5)&&(source==='physicsPose'||source==='physicsScale')&&
+    !actor.metadataFlags.shared.swimming&&!actor.metadataFlags.shared.crouching;
+}
 /** @param {unknown} input @returns {Scope} */
 function bindScope(input) {
   const data=playerStateRecord(input,['sessionRef','epoch','configurationEpoch','dimensionEpoch','entityRevision']);

@@ -42,7 +42,7 @@ async function fixture(t) {
 
 test('实际MCP query_rules/items在未连接游戏时查询固定注册物品事实', async t => {
   const f = await fixture(t), response = await f.query('items', { intent: 'items', query: 'crossbow', limit: 10 });
-  assert.equal(response.result.isError, false);
+  assert.equal(response.result.isError, false, response.result.structuredContent?.error?.code);
   const data = response.result.structuredContent.data;
   assert.equal(data.scope, 'builtin_defaults'); assert.equal(data.gameVersion, '1.21.1'); assert.equal(data.serverOverrides, 'unobserved');
   assert.equal(data.total, 1333); assert.equal(data.matched, 1); assert.equal(data.items.length, 1); assert.equal(data.nextCursor, null);
@@ -67,6 +67,20 @@ async function readRules(application, args) {
   assert.equal(result.kind, 'result'); return /** @type {any} */ (result).data;
 }
 let requestId = 0;
+test('物品短名增加默认命名空间后仍能按原请求返回未找到',async t=>{
+  const f=await fixture(t);
+  let index=0;
+  for(const item of ['a'.repeat(190),'b'.repeat(191),'c'.repeat(200),':'+'d'.repeat(199),'x:'+'e'.repeat(198)]){
+    const response=await f.query('long-'+index++,{intent:'item',item});
+    assert.equal(response.result.isError,false,item.length.toString());
+    const {status,requested,item:value}=response.result.structuredContent.data;
+    assert.equal(status,'not_found');assert.equal(value,null);
+    assert.equal(requested,item.indexOf(':')>0?item:'minecraft:'+item.replace(/^:/,''));
+  }
+  const tooLong=await f.query('too-long',{intent:'item',item:'a'.repeat(201)});
+  assert.equal(tooLong.error.code,-32602);assert.equal(Object.hasOwn(tooLong,'result'),false);
+});
+
 test('1333个官方原型逐个通过玩家结果契约，含30种默认组件和配方剩余物', async t => {
   const { readFile } = await import('node:fs/promises');
   const official = JSON.parse(await readFile(new URL('../var/item-rules/1.21.1/item-defaults-java-1.21.1.json', import.meta.url), 'utf8'));

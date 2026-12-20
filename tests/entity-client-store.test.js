@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createEntityClientStore } from '../src/physics/entityClientStore.js';
 import { createAttributeSet } from '../src/world/playerAttributes.js';
+import { entityTarget,entityVisibility } from '../src/world/entityVisibility.js';
+import { createEntityPickTest, createEntitySightTest } from '../src/world/entityPickRay.js';
+import { minecraftBlockRules } from '../src/adapters/minecraft/blockRulesData.js';
 import { minecraftEntityTypes } from '../src/adapters/minecraft/entityTypeData.js';
 import { minecraftShulkerSupplier,minecraftEntityMath,minecraftSinTableSha256 } from '../src/adapters/minecraft/entityCollisionData.js';
 import { interpolateEntityStep,nextShulkerPeek,shulkerBounds,shulkerPhysicalPeek,snapShulkerPosition,boxCollisionShape } from '../src/physics/entityCollisionGeometry.js';
@@ -51,6 +54,478 @@ test('远端玩家的选取身体按三帧插值、姿态和缩放更新，并�
   f.send('entity_metadata',{entityId:id,metadata:[{key:6,type:'pose',value:5}]});assert.equal(f.row(id).bounds?.maxY,1.5);
   f.send('entity_update_attributes',{entityId:id,properties:[{key:'generic.scale',value:2,modifiers:[]}]});f.client.tick();assert.equal(f.row(id).bounds?.maxY,3);
   f.spawn(11,'boat');f.send('set_passengers',{entityId:11,passengers:[id]});assert.equal(f.row(id).bounds,null);f.store.dispose();
+});
+
+test('玩家缩放和三帧插值同时到达时保留两端占用，身体刷新后才收缩，乘车不沿用原位置',t=>{
+  const f=fixture(),entityId=91;
+  t.after(()=>f.store.dispose());
+  f.spawn(entityId,'player',{x:1.5,y:64,z:0.5});
+  const row=()=>f.row(entityId);
+  /** @param {number} value */
+  const scale=value=>f.send('entity_update_attributes',{entityId,properties:[{key:'generic.scale',value,modifiers:[]}]});
+  const before=row(),half=Math.fround(0.6),height=2*Math.fround(1.8);
+  scale(2);
+  const pending=row();
+  assert.equal(pending.bounds,before.bounds);
+  assert.equal(pending.possiblePickBounds?.minX,1.5-half);
+  assert.equal(pending.possiblePickBounds?.maxY,64+height);
+  assert.ok(Object.isFrozen(pending.possiblePickBounds));
+  f.send('entity_teleport',{entityId,x:4.5,y:67,z:-2.5,yaw:0,pitch:0,onGround:true});
+  assert.deepEqual(row().possiblePickBounds,box([1.5-half,64,-2.5-half,4.5+half,67+height,0.5+half]));
+  f.client.tick();
+  assert.equal(row().bounds?.minX,2.5-half);
+  scale(0.5);
+  assert.deepEqual(row().possiblePickBounds,box([2.5-half,65,-2.5-half,4.5+half,67+height,-0.5+half]));
+  f.client.tick();
+  assert.equal(row().possiblePickBounds?.maxX,4.5+half/4);
+  f.client.tick();
+  assert.deepEqual(row().possiblePickBounds,row().bounds);
+  assert.equal(pending.possiblePickBounds?.minX,1.5-half);
+  assert.deepEqual(f.query.query(f.bounds,f.context).shapes,[]);
+  f.spawn(11,'minecart');
+  f.send('set_passengers',{entityId:11,passengers:[entityId]});
+  assert.equal(row().possiblePickBounds,null);
+  f.send('set_passengers',{entityId:11,passengers:[]});
+  assert.equal(row().possiblePickBounds,null);
+});
+
+test('按玩家实际姿势计算待刷新范围，睡眠与死亡尺寸固定，退出姿态后采用有效缩放',t=>{
+  for(const [pose,width,height] of [[0,1.2,3.6],[5,1.2,3],[3,1.2,1.2],[2,0.2,0.2],[7,0.2,0.2]]){
+    const f=fixture(),entityId=68;
+    t.after(()=>f.store.dispose());
+    f.spawn(entityId,'player');
+    f.send('entity_metadata',{entityId,metadata:[{key:6,type:'pose',value:pose}]});
+    const old=f.row(entityId).bounds;
+    f.send('entity_update_attributes',{entityId,properties:[{key:'generic.scale',value:2,modifiers:[]}]});
+    const pending=f.row(entityId);
+    assert.equal(pending.bounds,old);
+    assert.equal(pending.possiblePickBounds?.minX,1.5-Math.fround(width)/2);
+    assert.equal(pending.possiblePickBounds?.maxY,64+Math.fround(height));
+    f.client.tick();
+    assert.deepEqual(f.row(entityId).bounds,pending.possiblePickBounds);
+    f.send('entity_metadata',{entityId,metadata:[{key:6,type:'pose',value:0}]});
+    assert.equal(f.row(entityId).possiblePickBounds?.maxY,64+Math.fround(3.6));
+  }
+});
+
+test('小型盔甲架待应用的缩放仍保留小型尺寸，标记不产生选取范围',t=>{
+  const f=fixture(),entityId=61;
+  t.after(()=>f.store.dispose());
+  f.spawn(entityId,'armor_stand');
+  const flags=/** @param {number} value */value=>f.send('entity_metadata',{entityId,metadata:[{key:15,type:'byte',value}]});
+  const full=f.row(entityId).bounds;
+  flags(1);
+  const small=f.row(entityId).bounds;
+  assert.notDeepEqual(small,full);
+  f.send('entity_update_attributes',{entityId,properties:[{key:'generic.scale',value:2,modifiers:[]}]});
+  assert.equal(f.row(entityId).bounds,small);assert.deepEqual(f.row(entityId).possiblePickBounds,full);
+  f.client.tick();assert.deepEqual(f.row(entityId).bounds,full);
+  flags(16);assert.equal(f.row(entityId).possiblePickBounds,null);
+  assert.deepEqual(f.query.query(f.bounds,f.context).shapes,[]);
+});
+
+test('船和矿车的待插值区间只供占道判断，尚未驶入的格子不提前产生硬碰撞',t=>{
+  for(const type of ['boat','chest_boat','minecart']){
+    const f=fixture(),entityId=55;
+    t.after(()=>f.store.dispose());
+    f.spawn(entityId,type);
+    const at=f.row(entityId).bounds;assert.ok(at);
+    const target={...f.bounds,minX:6,maxX:7};
+    f.send('entity_teleport',{entityId,x:6.5,y:64,z:0.5,yaw:0,pitch:0,onGround:false});
+    const swept=f.row(entityId).possiblePickBounds;
+    assert.equal(swept?.minX,at.minX);assert.equal(swept?.maxX,at.maxX+5);
+    assert.deepEqual(f.query.query(target,f.context).shapes,[]);
+    for(let remaining=f.row(entityId).lerpSteps;remaining>0;remaining--)f.client.tick();
+    assert.deepEqual(f.row(entityId).possiblePickBounds,f.row(entityId).bounds);
+    assert.equal(f.query.query(target,f.context).shapes?.length,type==='minecart'?0:1);
+  }
+});
+
+test('潜影贝待刷新缩放和开合沿真实附着面展开，当前硬碰撞保留到物理刻',t=>{
+  const f=fixture(),entityId=88;
+  t.after(()=>f.store.dispose());
+  f.spawn(entityId,'shulker');
+  f.send('entity_metadata',{entityId,metadata:[{key:16,type:'direction',value:5},{key:17,type:'byte',value:100}]});
+  const before=f.row(entityId).bounds;assert.ok(before);
+  f.send('entity_update_attributes',{entityId,properties:[{key:'generic.scale',value:2,modifiers:[]}]});
+  const region=f.row(entityId).possiblePickBounds;
+  assert.ok(region&&region.minX<0.5&&region.maxX===2.5&&region.maxY===66);
+  assert.equal(f.row(entityId).bounds,before);
+  const outer={...f.bounds,minX:0.6,maxX:0.8};
+  assert.deepEqual(f.query.query(outer,f.context).shapes,[]);
+  f.client.tick();
+  assert.deepEqual(f.row(entityId).bounds,region);
+  assert.equal(f.query.query(outer,f.context).shapes?.length,1);
+});
+
+test('玩家的待刷新范围只阻止不确定的交互，视觉采用当前盒，精确命中、主体和旁观过滤各自生效',t=>{
+  const f=fixture(),entityId=91;
+  t.after(()=>f.store.dispose());
+  f.spawn(entityId,'player',{x:1,y:64,z:2.5});
+  const eye={x:0.5,y:65,z:0.5},point={...eye,z:4.5};
+  const pick=(mode=0)=>createEntityPickTest(f.store.snapshot(),f.client.snapshot(),7,f.context,()=>mode)??assert.fail();
+  const sight=()=>createEntitySightTest(f.store.snapshot(),f.client.snapshot(),7,f.context,()=>0)??assert.fail();
+  assert.equal(pick()(eye,point),null);
+  f.send('entity_update_attributes',{entityId,properties:[{key:'generic.scale',value:2,modifiers:[]}]});
+  assert.equal(pick()(eye,point),'entityCoverageUnavailable');
+  assert.equal(pick()({...eye,x:1},{...point,x:1}),'entityOccluded');
+  assert.equal(pick()({...eye,x:0.25},{...point,x:0.25}),null);
+  assert.equal(pick()(eye,point,entityId),null);
+  assert.equal(pick(3)(eye,point),null);
+  assert.equal(sight()(eye,point),null);
+  assert.equal(sight().obstruction(box=>box.minX<eye.x&&box.maxX>eye.x),null);
+  f.client.tick();
+  assert.equal(pick()(eye,point),'entityOccluded');
+  assert.equal(sight()(eye,point),'entityOccluded');
+  f.send('entity_metadata',{entityId,metadata:[{key:0,type:'byte',value:32}]});
+  f.send('entity_update_attributes',{entityId,properties:[{key:'generic.scale',value:1,modifiers:[]}]});
+  assert.equal(pick()(eye,point),'entityOccluded');
+  assert.equal(sight()(eye,point),null);
+  f.client.tick();
+  assert.equal(pick()(eye,point),null);
+});
+
+test('玩家横穿视线时只把实际身体判作遮挡，插值走过的范围不再阻止交互',t=>{
+  const f=fixture(),entityId=90;
+  t.after(()=>f.store.dispose());
+  f.spawn(entityId,'player',{x:-0.5,y:64,z:2.5});
+  const eye={x:0.5,y:65,z:0.5},point={...eye,z:4.5};
+  f.send('entity_teleport',{entityId,x:2.5,y:64,z:2.5,yaw:0,pitch:0,onGround:true});
+  for(const result of ['entityCoverageUnavailable','entityOccluded',null,null]){
+    const client=f.client.snapshot(),network=f.store.snapshot();
+    const pick=createEntityPickTest(network,client,7,f.context,()=>0);
+    const sight=createEntitySightTest(network,client,7,f.context,()=>0);
+    assert.ok(pick&&sight);
+    assert.equal(pick(eye,point),result);
+    assert.equal(sight(eye,point),result==='entityOccluded'?result:null);
+    f.client.tick();
+  }
+});
+
+test('潜影贝预测盒在归约时生成，读取快照不能重入步进并缓存旧版本',t=>{
+  /** @type {()=>void} */let onSin=()=>{};
+  const f=fixture({math:{sin(value){onSin();return minecraftEntityMath.sin(value);}}});
+  t.after(()=>f.store.dispose());
+  f.spawn(88,'shulker');
+  f.send('entity_metadata',{entityId:88,metadata:[{key:17,type:'byte',value:100}]});
+  onSin=()=>{onSin=()=>{};f.client.tick();};
+  const snapshot=f.client.snapshot();
+  assert.ok(f.client.isRevisionCurrent(snapshot.revision));
+  assert.equal(f.client.snapshot(),snapshot);
+  onSin=()=>{};
+  f.client.tick();
+  assert.notEqual(f.client.snapshot(),snapshot);
+});
+
+test('村民和流浪商人只提供选取范围，缩放跨帧保留较大尺寸，幼体和睡眠不产生硬碰撞',t=>{
+  for(const type of ['villager','wandering_trader']){
+    const f=fixture(),entityId=21;
+    t.after(()=>{f.store.dispose();});
+    f.spawn(entityId,type);
+    const body=()=>f.row(entityId),half=Math.fround(0.6)/2,height=Math.fround(1.95);
+    const adult=box([1.5-half,64,0.5-half,1.5+half,64+height,0.5+half]);
+    assert.equal(body().bounds,null);assert.equal(body().collisionEligible,false);
+    assert.deepEqual(body().possiblePickBounds,adult);
+    if(type==='villager')f.send('entity_metadata',{entityId,metadata:[{key:16,type:'boolean',value:true}]});
+    f.send('entity_update_attributes',{entityId,properties:[{key:'generic.scale',value:0.0625,modifiers:[]}]});
+    assert.deepEqual(body().possiblePickBounds,adult);
+    f.client.tick();
+    f.send('entity_metadata',{entityId,metadata:[{key:6,type:'pose',value:2},
+      {key:14,type:'optional_block_pos',value:{x:2,y:64,z:4}}]});
+    const size=Math.fround(0.2);
+    assert.deepEqual(body().possiblePickBounds,box([2.5-size/2,64.6875,4.5-size/2,2.5+size/2,64.6875+size,4.5+size/2]));
+    f.send('entity_update_attributes',{entityId,properties:[{key:'generic.scale',value:2,modifiers:[]}]});
+    assert.equal(body().possiblePickBounds?.minX,2.5-2*half);
+    assert.equal(body().possiblePickBounds?.maxY,64.6875+2*height);
+    assert.equal(body().bounds,null);
+  }
+});
+
+test('普通生物给出保守选取范围和无遮挡脚位，不把范围当作精确身体或硬碰撞',t=>{
+  const f=fixture(),id=81;
+  t.after(()=>{f.store.dispose();});
+  const air=minecraftBlockRules.stateByName?.('air'),stone=minecraftBlockRules.stateByName?.('stone');
+  assert.ok(air&&stone);
+  const eye=point([1.5,65.5,-3.5]);
+  const species=[
+    'cat','wolf','rabbit','goat','ocelot','fox','panda','armadillo','parrot','bee','turtle','frog','sniffer',
+    'horse','donkey','mule','skeleton_horse','zombie_horse','llama','trader_llama','camel','strider',
+    'axolotl','tadpole','cod','salmon','tropical_fish','pufferfish','dolphin','guardian','elder_guardian',
+    'iron_golem','snow_golem','allay','evoker','vindicator','illusioner','pillager','ravager','witch','vex',
+    'spider','cave_spider','silverfish','endermite','enderman','giant','piglin','piglin_brute','hoglin','zoglin',
+    'blaze','breeze','ghast','wither','slime','magma_cube','phantom','warden'
+  ];
+  for(const speciesName of species){
+    f.spawn(id,speciesName);
+    const body=f.row(id),network=f.store.snapshot(),row=network.entities[0],at=body.position;
+    assert.ok(at,speciesName);
+    const half=row.type.width/2;
+    assert.deepEqual(body.possiblePickBounds,box([at.x-half,at.y,at.z-half,at.x+half,at.y+row.type.height,at.z+half]),speciesName);
+    assert.equal(body.bounds,null);assert.equal(body.collisionEligible,false);
+    assert.deepEqual(f.query.query(f.bounds,f.context).shapes,[]);
+    const target=entityTarget(row,body,null);assert.ok(target);
+    assert.equal(target.exact,false);assert.equal(target.facts?.category,'mob');
+    assert.equal(target.facts?.species,'minecraft:'+speciesName);
+    const sight=createEntitySightTest(network,f.client.snapshot(),7,f.context,()=>null);assert.ok(sight);
+    assert.equal(entityVisibility(eye,target,()=>({stateId:air.stateId,rule:air}),sight),null,speciesName);
+    /** @type {import('../src/world/blockInteractionRay.js').ReadBlock} */
+    const wall=p=>p.z===-3?{stateId:stone.stateId,rule:stone}:{stateId:air.stateId,rule:air};
+    assert.equal(entityVisibility(eye,target,wall,sight),'not_visible',speciesName);
+    assert.equal(entityVisibility(eye,target,()=>null,sight),'not_loaded',speciesName);
+  }
+});
+
+test('猫、狼、兔和山羊在三帧插值和幼体缩放期间包住目标，不能穿过未确定的身体',t=>{
+  const f=fixture(),entityId=81;
+  t.after(()=>{f.store.dispose();});
+  for(const [name,width,height] of /** @type {const} */([['cat',0.6,0.7],['wolf',0.6,0.85],['rabbit',0.4,0.5],['goat',0.9,1.3]])){
+    f.spawn(entityId,name);
+    f.send('entity_metadata',{entityId,metadata:[{key:16,type:'boolean',value:true}]});
+    f.send('entity_update_attributes',{entityId,properties:[{key:'generic.scale',value:2,modifiers:[]}]});
+    f.send('entity_teleport',{entityId,x:4.5,y:64,z:0.5,yaw:0,pitch:0,onGround:true});
+    const half=Math.fround(width),high=64+Math.fround(height)*2;
+    for(const [step,x] of [1.5,2.5,3.5,4.5].entries()){
+      if(step)f.client.tick();
+      const body=f.row(entityId);
+      assert.equal(body.position?.x,x);assert.equal(body.lerpSteps,3-step);
+      assert.deepEqual(body.possiblePickBounds,box([x-half,64,0.5-half,4.5+half,high,0.5+half]));
+      const sight=createEntitySightTest(f.store.snapshot(),f.client.snapshot(),7,f.context,()=>null);assert.ok(sight);
+      assert.equal(sight(point([4.5,64.1,-2]),point([4.5,64.1,2])),'entityCoverageUnavailable');
+      assert.equal(sight(point([4.5,high+0.01,-2]),point([4.5,high+0.01,2])),null);
+    }
+    f.send('entity_update_attributes',{entityId,properties:[{key:'generic.scale',value:1,modifiers:[]}]});
+    assert.equal(f.row(entityId).possiblePickBounds?.maxY,high);
+    f.client.tick();
+    assert.equal(f.row(entityId).possiblePickBounds?.maxY,64+Math.fround(height));
+  }
+});
+
+test('史莱姆、岩浆怪与幻翼按大小和属性顺序缩放，三帧内只用包围盒排除遮挡',t=>{
+  const f=fixture(),entityId=81;
+  t.after(()=>f.store.dispose());
+  for(const name of ['slime','magma_cube','phantom']){
+    const phantom=name==='phantom',size=phantom?13:7;
+    const width=phantom?3.4514999389648438:4.73199987411499,height=phantom?1.9175000190734863:4.73199987411499;
+    f.spawn(entityId,name);
+    f.send('entity_update_attributes',{entityId,properties:[{key:'generic.scale',value:1.3,modifiers:[]}]});
+    f.send('entity_metadata',{entityId,metadata:[{key:16,type:'int',value:size}]});
+    f.send('entity_teleport',{entityId,x:4.5,y:64,z:0.5,yaw:0,pitch:0,onGround:true});
+    for(const [step,x] of [1.5,2.5,3.5,4.5].entries()){
+      if(step)f.client.tick();
+      const row=f.row(entityId);
+      assert.equal(row.position?.x,x,name);assert.equal(row.lerpSteps,3-step);
+      assert.equal(row.bounds,null);assert.equal(row.collisionEligible,false);
+      assert.deepEqual(row.possiblePickBounds,box([x-width/2,64,0.5-width/2,4.5+width/2,64+height,0.5+width/2]),name);
+      const sight=createEntitySightTest(f.store.snapshot(),f.client.snapshot(),7,f.context,()=>null);assert.ok(sight);
+      assert.equal(sight(point([4.5,64+height-0.01,-4]),point([4.5,64+height-0.01,4])),'entityCoverageUnavailable');
+      assert.equal(sight(point([4.5,64+height+0.01,-4]),point([4.5,64+height+0.01,4])),null);
+    }
+    f.send('entity_update_attributes',{entityId,properties:[{key:'generic.scale',value:1,modifiers:[]}]});
+    assert.equal(f.row(entityId).possiblePickBounds?.maxY,64+height);
+    f.client.tick();
+    assert.equal(f.row(entityId).possiblePickBounds?.maxY,64+(phantom?1.475000023841858:3.6399998664855957));
+    f.send('entity_metadata',{entityId,metadata:[{key:16,type:'int',value:phantom?64:127}]});
+    assert.equal(f.row(entityId).possiblePickBounds?.maxY,64+(phantom?5.300000190734863:66.04000091552734));
+    f.send('entity_metadata',{entityId,metadata:[{key:16,type:'int',value:phantom?0:1}]});
+    assert.equal(f.row(entityId).possiblePickBounds?.maxY,64+Math.fround(phantom?0.5:0.52));
+  }
+});
+
+test('动态尺寸字段越界或类型不符时既不报告物种也不排除遮挡，只有正确的字段能恢复',t=>{
+  const f=fixture(),entityId=81;
+  t.after(()=>f.store.dispose());
+  for(const name of ['slime','magma_cube','phantom','polar_bear','warden']){
+    f.spawn(entityId,name);
+    const target=()=>entityTarget(f.store.snapshot().entities[0],f.row(entityId),null);
+    const bear=name==='polar_bear',key=bear?17:16,type=bear?'boolean':'int';
+    const invalid=name==='phantom'?[-1,65,1.5]:name==='warden'?[1.5]:bear?[1]:[0,128,1.5];
+    for(const entry of [{key,type:'byte',value:1},...invalid.map(value=>({key,type,value}))]){
+      f.send('entity_metadata',{entityId,metadata:[entry]});
+      f.send('entity_metadata',{entityId,metadata:[{key:6,type:'pose',value:0}]});
+      f.client.tick();
+      assert.equal(f.row(entityId).possiblePickBounds,null,name);assert.equal(target()?.facts,null,name);
+      const sight=createEntitySightTest(f.store.snapshot(),f.client.snapshot(),7,f.context,()=>null);assert.ok(sight);
+      assert.equal(sight(point([20,64,-3]),point([20,64,3])),'entityCoverageUnavailable');
+      f.send('entity_metadata',{entityId,metadata:[{key,type,value:bear?false:1}]});
+      assert.equal(target()?.facts?.species,'minecraft:'+name);
+    }
+  }
+});
+
+test('动态尺寸回包夹在两次缩放之间仍保留刷新过的较大范围，换代不能继承旧尺寸',t=>{
+  const f=fixture(),entityId=81;
+  t.after(()=>f.store.dispose());
+  /** @param {number} value */
+  const scale=value=>f.send('entity_update_attributes',{entityId,properties:[{key:'generic.scale',value,modifiers:[]}]});
+  for(const name of ['slime','magma_cube','phantom']){
+    const tall=name==='phantom'?1.475000023841858:3.6399998664855957;
+    f.spawn(entityId,name);scale(3);
+    f.send('entity_metadata',{entityId,metadata:[{key:16,type:'int',value:name==='phantom'?13:7}]});
+    scale(1);
+    assert.equal(f.row(entityId).possiblePickBounds?.maxY,64+Math.fround(tall*3));
+    f.client.tick();assert.equal(f.row(entityId).possiblePickBounds?.maxY,64+tall);
+    f.spawn(entityId,name);
+    assert.equal(f.row(entityId).possiblePickBounds?.maxY,64+Math.fround(name==='phantom'?0.5:0.52));
+  }
+  f.spawn(entityId,'polar_bear');
+  f.send('entity_metadata',{entityId,metadata:[{key:16,type:'int',value:1}]});
+  f.send('entity_metadata',{entityId,metadata:[{key:17,type:'boolean',value:true}]});
+  assert.equal(f.row(entityId).possiblePickBounds,null);
+  f.send('entity_metadata',{entityId,metadata:[{key:16,type:'boolean',value:false}]});
+  assert.equal(f.row(entityId).possiblePickBounds?.maxY,64+Math.fround(2.8));
+});
+
+test('北极熊起立和回落保留两倍身高，监守者怒气不改变外形，特殊姿态与骑乘不确认身份',t=>{
+  const f=fixture(),entityId=81;
+  t.after(()=>f.store.dispose());
+  const target=()=>entityTarget(f.store.snapshot().entities.find(row=>row.entityId===entityId)??assert.fail(),f.row(entityId),null);
+  f.spawn(entityId,'polar_bear');
+  const width=Math.fround(1.4);
+  for(const value of [false,true,false]){
+    f.send('entity_metadata',{entityId,metadata:[{key:16,type:'boolean',value:true},{key:17,type:'boolean',value}]});
+    f.client.tick();
+    assert.deepEqual(f.row(entityId).possiblePickBounds,box([1.5-width/2,64,0.5-width/2,1.5+width/2,64+width*2,0.5+width/2]));
+    assert.equal(target()?.facts?.species,'minecraft:polar_bear');
+    const sight=createEntitySightTest(f.store.snapshot(),f.client.snapshot(),7,f.context,()=>null);assert.ok(sight);
+    assert.equal(sight(point([1.5,66,-2]),point([1.5,66,2])),'entityCoverageUnavailable');
+  }
+  f.spawn(entityId,'warden');
+  f.send('entity_metadata',{entityId,metadata:[{key:16,type:'int',value:150}]});
+  assert.equal(f.row(entityId).possiblePickBounds?.maxY,64+Math.fround(2.9));
+  for(const pose of [13,14]){
+    f.send('entity_metadata',{entityId,metadata:[{key:6,type:'pose',value:pose}]});
+    assert.equal(target()?.facts,null);assert.ok(f.row(entityId).possiblePickBounds);
+  }
+  f.spawn(82,'boat');
+  for(const name of ['slime','magma_cube','phantom','polar_bear','warden']){
+    f.spawn(entityId,name);
+    f.send('entity_metadata',{entityId,metadata:[{key:6,type:'pose',value:2}]});
+    assert.equal(target()?.facts,null);
+    f.send('entity_metadata',{entityId,metadata:[{key:6,type:'pose',value:0}]});
+    assert.equal(target()?.facts?.species,'minecraft:'+name);
+    f.send('set_passengers',{entityId:82,passengers:[entityId]});
+    assert.equal(target()?.facts,null);assert.equal(f.row(entityId).possiblePickBounds,null);
+    f.send('set_passengers',{entityId:82,passengers:[]});
+    assert.equal(target()?.facts,null);
+  }
+});
+
+test('独立客户端运动、多部件和未还原的骑乘或特殊姿态不能提供可见实体事实',t=>{
+  const f=fixture(),entityId=81;
+  t.after(()=>{f.store.dispose();});
+  const target=()=>entityTarget(f.store.snapshot().entities[0],f.row(entityId),null);
+  for(const name of ['bat','squid','glow_squid','ender_dragon']){
+    f.spawn(entityId,name);
+    assert.equal(f.row(entityId).possiblePickBounds,null,name);
+    assert.equal(target()?.facts,null,name);
+  }
+  f.send('spawn_entity',{entityId,objectUUID:uuid,type:minecraftEntityTypes.typeCount,x:1.5,y:64,z:0.5,
+    yaw:0,pitch:0,headPitch:0,objectData:0,velocity:{x:0,y:0,z:0}});
+  assert.equal(f.row(entityId).type,'minecraft:pig');
+  assert.equal(f.row(entityId).possiblePickBounds,null);assert.equal(target()?.facts,null);
+  f.spawn(entityId,'pig');assert.equal(target()?.facts?.species,'minecraft:pig');
+  for(const [name,pose] of /** @type {const} */([['goat',6],['camel',10]])){
+    f.spawn(entityId,name);
+    f.send('entity_metadata',{entityId,metadata:[{key:6,type:'pose',value:pose}]});
+    assert.ok(f.row(entityId).possiblePickBounds);assert.equal(target()?.facts,null);
+    f.send('entity_metadata',{entityId,metadata:[{key:6,type:'pose',value:0}]});
+    assert.equal(target()?.facts?.species,'minecraft:'+name);
+  }
+  f.spawn(entityId,'horse');
+  f.send('set_passengers',{entityId,passengers:[7]});
+  assert.equal(f.row(entityId).possiblePickBounds,null);assert.equal(target()?.facts,null);
+  f.send('set_passengers',{entityId,passengers:[]});
+  assert.equal(target()?.facts,null);
+  f.spawn(entityId,'horse');assert.equal(target()?.facts?.species,'minecraft:horse');
+});
+
+test('普通马按原实例累计移速与缩放，只有成年、健康且已驯服装鞍的标准站姿具备精确命中盒',()=>{
+  const f=fixture(),entityId=72;
+  f.spawn(entityId,'horse');
+  const body=()=>f.row(entityId);
+  const target=()=>entityTarget(f.store.snapshot().entities.find(row=>row.entityId===entityId)??assert.fail(),body(),null);
+  /** @param {number} key @param {string} type @param {unknown} value */
+  const metadata=(key,type,value)=>f.send('entity_metadata',{entityId,metadata:[{key,type,value}]});
+  assert.equal(body().horse?.speed,null);
+  assert.equal(body().horse?.eligible,false);
+  assert.equal(target()?.exact,false);
+  metadata(9,'float',20);metadata(17,'byte',6);
+  const horse=body().horse;assert.ok(horse?.eligible);
+  assert.equal(horse.width,1.396484375);assert.equal(horse.height,Math.fround(1.6));
+  assert.equal(horse.gravity,0.08);assert.equal(horse.stepHeight,1);
+  assert.equal(target()?.exact,true);
+  assert.equal(target()?.facts?.category,'mob');
+  assert.equal(target()?.box?.maxY,64+Math.fround(1.6));
+  f.send('entity_update_attributes',{entityId,properties:[{key:'generic.movement_speed',value:0.2,
+    modifiers:[{uuid:'test:bonus',amount:0.25,operation:2}]}]});
+  assert.equal(body().horse?.speed,0.25);
+  f.send('entity_update_attributes',{entityId,properties:[{key:'generic.gravity',value:0.12,modifiers:[]},
+    {key:'generic.scale',value:2,modifiers:[]}]});
+  assert.equal(body().horse?.speed,0.25);assert.equal(body().horse?.gravity,0.12);
+  assert.equal(body().horse?.scale,null);assert.equal(target()?.exact,false);
+  f.client.tick();assert.equal(body().horse?.scale,2);assert.equal(body().horse?.eligible,false);
+  f.send('entity_update_attributes',{entityId,properties:[{key:'generic.scale',value:1,modifiers:[]}]});
+  assert.equal(body().horse?.scale,null);f.client.tick();
+  assert.equal(target()?.exact,true);
+  f.send('entity_teleport',{entityId,x:3.5,y:64,z:0.5,yaw:0,pitch:0,onGround:true});
+  assert.equal(target()?.exact,false);
+  for(let i=0;i<3;i++)f.client.tick();
+  assert.equal(target()?.exact,true);
+  for(const [key,type,value,restore] of /** @type {const} */([
+    [0,'byte',32,0],[6,'pose',5,0],[9,'float',0,20],[16,'boolean',true,false],
+    [17,'byte',2,6],[17,'byte',4,6],[17,'byte',22,6],[17,'byte',38,6]
+  ])){
+    metadata(key,type,value);
+    assert.equal(body().horse?.eligible,false);
+    assert.ok(!target()?.exact);
+    metadata(key,type,restore);
+    assert.equal(target()?.exact,true);
+  }
+  metadata(17,'int',6);assert.equal(body().horse?.eligible,false);
+  metadata(17,'byte',14);assert.equal(body().horse?.eligible,true);
+  metadata(16,'int',0);assert.equal(body().horse?.adult,false);
+  f.spawn(entityId,'horse');
+  assert.equal(body().horse?.speed,null);assert.equal(body().horse?.tamed,false);
+});
+
+test('乘马后保留有效属性，卸鞍、隐形、乘客换代或重新上马都不能恢复旧驾驶凭据',()=>{
+  const f=fixture(),entityId=73;
+  f.spawn(entityId,'horse');
+  /** @param {number[]} passengers */
+  const seat=passengers=>f.send('set_passengers',{entityId,passengers});
+  /** @param {number} key @param {number} value */
+  const flags=(key,value)=>f.send('entity_metadata',{entityId,metadata:[{key,type:'byte',value}]});
+  const control=f.client.horseControl;
+  f.send('entity_metadata',{entityId,metadata:[{key:9,type:'float',value:10},{key:17,type:'byte',value:6}]});
+  f.send('entity_update_attributes',{entityId,properties:[{key:'generic.movement_speed',value:0.25,modifiers:[]}]});
+  seat([7]);
+  const first=control(),ride=f.client.passenger().ride;assert.ok(first&&ride);
+  assert.equal(first.sequence,ride.sequence);assert.equal(first.afterDeparture,undefined);
+  assert.equal(f.client.boatControl(),null);
+  assert.equal(f.row(entityId).locallyControlled,true);
+  assert.equal(f.row(entityId).bounds,null);assert.equal(f.row(entityId).position,null);
+  assert.equal(f.row(entityId).horse?.eligible,true);assert.equal(f.row(entityId).horse?.speed,0.25);
+  f.client.tick();seat([7]);assert.equal(control(),first);
+  for(const [lose,restore] of [
+    [()=>flags(17,2),()=>flags(17,6)],[()=>flags(0,32),()=>flags(0,0)],
+    [()=>seat([7,777]),()=>seat([7])],[()=>seat([777,7]),()=>seat([7])]
+  ]){
+    const old=control();assert.ok(old);
+    lose();assert.equal(control(),null);assert.equal(f.client.passenger().ride,ride);
+    restore();assert.ok(control());assert.notEqual(control(),old);
+    assert.equal(control()?.afterDeparture,undefined);
+  }
+  const old=control();
+  f.send('entity_update_attributes',{entityId,properties:[{key:'generic.movement_speed',value:0.28,modifiers:[]}]});
+  assert.notEqual(control(),old);assert.equal(f.row(entityId).horse?.speed,0.28);
+  const previous=control();
+  seat([]);assert.equal(control(),null);
+  const departure=f.client.passenger().sequence;
+  seat([7]);assert.ok(control());assert.notEqual(control(),previous);
+  assert.equal(control()?.afterDeparture,departure);
+  assert.equal(control()?.sequence,f.client.passenger().ride?.sequence);
+  f.spawn(entityId,'horse');assert.equal(control(),null);
+  seat([7]);assert.equal(control(),null);
 });
 
 test('官方插值、signed byte开合、六向缩放身体及网格吸附逐项一致',()=>{
@@ -106,6 +581,90 @@ test('实体属性复用注册计算，supplier限定、逐项替换与分组运
   const copy=attributes.fork();copy.apply({sequence:3,properties:[{key:'generic.scale',value:NaN,modifiers:[]}]});assert.equal(copy.read('generic.scale').value,0.0625);assert.equal(attributes.read('generic.scale').value,6.75);
   assert.throws(()=>attributes.read('player.block_interaction_range'));
 });
+test('下车证据绑定本人、原载具和原次乘坐，移除或复用编号不能代替乘客列表',()=>{
+  const f=fixture();f.spawn(55);f.spawn(66);f.spawn(77,'pig');
+  const read=f.client.passenger;
+  assert.deepEqual(read(),{ride:null,departed:null,sequence:0});
+  f.send('set_passengers',{entityId:55,passengers:[7]});
+  const first=read().ride;assert.ok(first);assert.equal(first.incarnation,f.row(55).incarnation);
+  f.send('set_passengers',{entityId:55,passengers:[77,7]});
+  f.send('set_passengers',{entityId:66,passengers:[]});
+  assert.equal(read().ride,first);
+  f.send('set_passengers',{entityId:55,passengers:[77]});
+  assert.equal(read().departed,first);assert.equal(read().ride,null);assert.ok(read().sequence>first.sequence);
+  const departure=read().sequence;
+  f.send('set_passengers',{entityId:55,passengers:[7]});
+  const second=read().ride;assert.ok(second);assert.notEqual(second,first);assert.equal(read().departed,null);
+  assert.equal(second.afterDeparture,departure);
+  f.send('set_passengers',{entityId:66,passengers:[7]});
+  assert.equal(read().ride?.entityId,66);assert.equal(read().departed,null);
+  assert.equal(read().ride?.afterDeparture,read().sequence);
+  f.send('entity_destroy',{entityIds:[66]});
+  assert.equal(read().ride,null);assert.equal(read().departed,null);
+  f.send('set_passengers',{entityId:55,passengers:[7]});f.spawn(55);
+  assert.equal(read().ride,null);assert.equal(read().departed,null);
+  f.store.dispose();assert.throws(read);
+});
+
+test('单人驾驶凭据与乘坐凭据分离，同船换座、多人、未知乘客和重复编号都不能复活旧驾驶',()=>{
+  const f=fixture();f.spawn(55);f.spawn(66);f.spawn(77,'pig');
+  const read=f.client.boatControl;
+  /** @param {number[]} passengers */
+  const list=passengers=>f.send('set_passengers',{entityId:55,passengers});
+  assert.equal(read(),null);
+  list([7]);
+  const ride=f.client.passenger().ride,first=read();
+  assert.ok(ride&&first&&Object.isFrozen(first));
+  assert.deepEqual(first,ride);
+  assert.equal(f.row(55).position,null);
+  f.client.tick();list([7]);f.send('set_passengers',{entityId:66,passengers:[]});
+  assert.equal(read(),first);
+  let previous=first;
+  for(const roster of [[77,7],[7,77],[99,7],[7,99],[7,7]]){
+    list(roster);
+    assert.equal(read(),null);
+    assert.equal(f.client.passenger().ride,ride);
+    f.client.tick();assert.equal(read(),null);
+    list([7]);
+    const next=read();
+    assert.ok(next&&Object.isFrozen(next));
+    assert.notEqual(next,previous);assert.ok(next.sequence>previous.sequence);
+    assert.equal(next.entityId,ride.entityId);assert.equal(next.incarnation,ride.incarnation);
+    assert.equal(f.client.passenger().ride,ride);
+    assert.equal(f.row(55).position,null);
+    previous=next;
+  }
+  f.send('set_passengers',{entityId:66,passengers:[55]});
+  assert.equal(read(),null);
+  f.send('set_passengers',{entityId:66,passengers:[]});
+  assert.equal(read(),null);
+  list([7]);
+  const independent=read();assert.ok(independent&&independent!==previous);
+  f.spawn(55);assert.equal(read(),null);
+  list([7]);const replaced=read();assert.ok(replaced&&replaced.incarnation!==independent.incarnation);
+  f.send('entity_destroy',{entityIds:[55]});assert.equal(read(),null);
+  f.store.dispose();assert.throws(read);
+});
+
+test('运输船只认独占座位，额外乘客使旧资格失效，换成矿车或生物也不给驾驶权限',()=>{
+  const f=fixture();
+  f.spawn(55,'chest_boat');f.send('set_passengers',{entityId:55,passengers:[7]});
+  const first=f.client.boatControl();assert.ok(first);
+  assert.equal(first.entityId,55);
+  assert.equal(f.client.passenger().ride?.incarnation,first.incarnation);
+  f.send('set_passengers',{entityId:55,passengers:[7,999]});
+  assert.equal(f.client.boatControl(),null);
+  f.send('set_passengers',{entityId:55,passengers:[7]});
+  const later=f.client.boatControl();assert.ok(later&&later!==first);
+  assert.equal(f.client.snapshot().vehicleUpdates?.control,later);
+  for(const type of ['chest_minecart','minecart','pig']){
+    f.spawn(55,type);f.send('set_passengers',{entityId:55,passengers:[7]});
+    assert.equal(f.client.passenger().ride?.entityId,55);
+    assert.equal(f.client.boatControl(),null);
+  }
+  f.store.dispose();
+});
+
 test('骑乘按逐包顺序建立，缺失乘客不迟到挂接，重复和循环不改变有效关系',()=>{
   const f=fixture();f.spawn(55);f.spawn(66);f.spawn(77,'pig');
   f.send('set_passengers',{entityId:55,passengers:[77,77,66,999]});assert.deepEqual(f.row(55).passengers,[77,66]);assert.equal(f.row(66).rootVehicleId,55);
@@ -116,6 +675,21 @@ test('骑乘按逐包顺序建立，缺失乘客不迟到挂接，重复和循�
   f.send('entity_destroy',{entityIds:[66]});assert.deepEqual(f.query.query(f.bounds,f.context).shapes,[]);
   f.send('set_passengers',{entityId:55,passengers:[]});assert.equal(f.query.query(f.bounds,f.context).shapes,null);
 });
+test('下船后恢复已同步的碰撞查询，乘客的独立身体也要等脱离后的绝对位置收敛',()=>{
+  const f=fixture();f.spawn(55);f.spawn(66,'pig');
+  f.send('set_passengers',{entityId:55,passengers:[7,66]});
+  f.send('set_passengers',{entityId:55,passengers:[]});
+  const move=(/** @type {number} */ entityId)=>f.send('entity_teleport',{entityId,x:2.5,y:64,z:1.5,yaw:0,pitch:0,onGround:true});
+  move(55);move(66);
+  f.client.tick();f.client.tick();assert.equal(f.row(66).position,null);
+  f.client.tick();assert.equal(f.row(66).position?.x,2.5);
+  for(let i=0;i<6;i++)f.client.tick();
+  assert.equal(f.query.query(f.bounds,f.context).shapes,null);
+  f.client.tick();assert.equal(f.query.query(f.bounds,f.context).shapes?.length,1);
+  assert.equal(f.row(55).bounds?.maxX,2.5+Math.fround(1.375)/2);
+  f.store.dispose();
+});
+
 test('玩家作为载具建立同根排除，编号复用移除原乘客与属性',()=>{
   const f=fixture();f.spawn(55);f.spawn(88,'shulker');
   f.send('set_passengers',{entityId:7,passengers:[55]});assert.equal(f.row(55).rootVehicleId,7);
@@ -126,8 +700,73 @@ test('玩家作为载具建立同根排除，编号复用移除原乘客与属�
 test('metadata与非生物属性错误不发布网络或客户端前缀',()=>{
   const f=fixture();f.spawn(88,'shulker');const before=f.client.snapshot(),network=f.store.snapshot();
   assert.throws(()=>f.send('entity_metadata',{entityId:88,metadata:[{key:17,type:'byte',value:100},{key:16,type:'byte',value:0}]}),EntityClientError);
-  assert.deepEqual(f.client.snapshot(),before);assert.deepEqual(f.store.snapshot(),network);
+  assert.equal(f.client.snapshot(),before);assert.equal(f.store.snapshot(),network);
   f.spawn(55);const selected=f.store.snapshot();assert.throws(()=>f.send('entity_update_attributes',{entityId:55,properties:[]}),EntityClientError);assert.deepEqual(f.store.snapshot(),selected);
+});
+test('客户端和网络分别按修订复用冻结快照，插值帧只替换客户端，空命中的新包同时更新两端',t=>{
+  const f=fixture();t.after(()=>{f.store.dispose();});
+  f.spawn(55);f.spawn(77,'pig');
+  f.send('set_passengers',{entityId:55,passengers:[77]});
+  f.send('entity_teleport',{entityId:55,x:11.5,y:64,z:0.5,yaw:64,pitch:0,onGround:false});
+  const client=f.client.snapshot(),network=f.store.snapshot(),read=f.client.readSnapshot(f.context);
+  const boat=client.entities[0];
+  assert.equal(f.client.snapshot(),client);assert.equal(read.value,client);
+  assert.ok(Object.isFrozen(client)&&Object.isFrozen(client.entities)&&Object.isFrozen(boat));
+  assert.ok(Object.isFrozen(boat.passengers)&&Object.isFrozen(boat.position)&&Object.isFrozen(boat.bounds));
+  assert.equal(boat.position?.x,1.5);assert.deepEqual(boat.passengers,[77]);
+  f.clock.advanceTo(15);
+  const repeated=f.client.readSnapshot(f.context);
+  assert.equal(repeated.value,client);assert.notEqual(repeated,read);
+  assert.equal(repeated.sampledMonoMs,15);assert.equal(read.sampledMonoMs,0);
+  f.client.tick();
+  const stepped=f.client.snapshot();
+  assert.notEqual(stepped,client);assert.equal(stepped.ticks,client.ticks+1);
+  assert.equal(stepped.lastSequence,client.lastSequence);assert.equal(stepped.entities[0].position?.x,2.5);
+  assert.equal(f.client.readSnapshot(f.context).value,stepped);
+  assert.equal(f.store.snapshot(),network);
+  f.send('entity_velocity',{entityId:999,velocity:{x:0,y:0,z:0}});
+  const updated=f.client.snapshot();
+  assert.notEqual(updated,stepped);assert.equal(updated.lastSequence,stepped.lastSequence+1);
+  assert.equal(updated.ticks,stepped.ticks);assert.notEqual(f.store.snapshot(),network);
+  f.send('set_passengers',{entityId:55,passengers:[]});
+  assert.deepEqual(f.row(55).passengers,[]);
+  assert.deepEqual(boat.passengers,[77]);assert.equal(boat.position?.x,1.5);
+});
+test('复用客户端快照时归约仍不能重入，末次资格检查中的步进、关闭和超时不得发布旧观测',()=>{
+  let checking=false;
+  const f=fixture({isCurrent:()=>{
+    if(checking){
+      checking=false;
+      assert.throws(()=>f.client.snapshot(),e=>e instanceof EntityClientError&&e.code==='concurrentClientRead');
+      assert.throws(()=>f.client.tick(),e=>e instanceof EntityClientError&&e.code==='concurrentClientUpdate');
+    }
+    return true;
+  }});
+  f.spawn(55);
+  const prior=f.client.snapshot();
+  checking=true;f.client.tick();
+  assert.equal(checking,false);assert.notEqual(f.client.snapshot(),prior);
+  f.store.dispose();
+  for(const phase of ['tick','dispose','deadline']){
+    let checks=0;
+    const g=fixture({validateRead:()=>{
+      if(++checks===4){
+        if(phase==='tick')g.client.tick();
+        if(phase==='dispose')g.store.dispose();
+        if(phase==='deadline')g.clock.advanceTo(g.context.deadlineMonoMs);
+      }
+      return true;
+    }});
+    g.spawn(55);
+    const first=g.client.snapshot();
+    assert.equal(g.client.readSnapshot(g.context).reason,'stale',phase);
+    if(phase==='tick'){
+      const current=g.client.readSnapshot(g.context);
+      assert.notEqual(current.value,first);assert.equal(current.value?.ticks,first.ticks+1);
+    }
+    if(phase==='dispose')assert.throws(()=>g.client.snapshot(),EntityClientError);
+    g.store.dispose();
+  }
 });
 test('硬碰撞筛选、deflate边界与真实Voxel位移匹配，移除释放阻挡',()=>{
   const f=fixture();f.spawn(55);f.spawn(88,'pig');f.spawn(99,'minecart');

@@ -81,8 +81,16 @@ function strictBoundary(state, direction) {
 }
 
 test('公开根入口、固定包版本和 Java 1.21.1 数据一致', async t => {
-  const protocolManifest = JSON.parse(await readFile(new URL('../node_modules/minecraft-protocol/package.json', import.meta.url), 'utf8'));
-  const dataManifest = JSON.parse(await readFile(new URL('../node_modules/minecraft-data/package.json', import.meta.url), 'utf8'));
+  const protocolEntry = import.meta.resolve('minecraft-protocol');
+  const dataEntry = import.meta.resolve('minecraft-data');
+  const protocolFile = new URL('../package.json', protocolEntry);
+  const dataFile = new URL('./package.json', dataEntry);
+  const protocolManifest = JSON.parse(await readFile(protocolFile, 'utf8'));
+  const dataManifest = JSON.parse(await readFile(dataFile, 'utf8'));
+  assert.equal(protocolManifest.name, 'minecraft-protocol');
+  assert.equal(dataManifest.name, 'minecraft-data');
+  assert.equal(new URL(protocolManifest.main, protocolFile).href, protocolEntry);
+  assert.equal(new URL(dataManifest.main, dataFile).href, dataEntry);
   assert.equal(protocolManifest.version, '1.68.0');
   assert.equal(dataManifest.version, '3.117.0');
   assert.deepEqual(Object.keys(minecraftProtocol).sort(), ['Client', 'Server', 'createClient', 'createDeserializer', 'createSerializer', 'createServer', 'defaultVersion', 'ping', 'states', 'supportedVersions'].sort());

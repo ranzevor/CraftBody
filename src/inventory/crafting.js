@@ -1,3 +1,5 @@
+import { validCraftMaterials } from '../contracts/craft-materials.js';
+import { craftSamplesCurrent, filterCraftRecipe } from './craftMaterials.js';
 import { inventoryStackState, sameInventoryItem, sameInventoryStackState, inventoryMaxStackSize } from './inventoryItem.js';
 
 /** @typedef {import('../contracts/inventory-transaction.js').InventoryTransactionSnapshot} Snapshot */
@@ -10,8 +12,9 @@ import { inventoryStackState, sameInventoryItem, sameInventoryStackState, invent
 /** @typedef {import('../contracts/inventory-transaction.js').CraftRequest} Request */
 /** @typedef {import('../contracts/kernel.js').ActionContext} Context */
 /** @typedef {import('../contracts/recipes.js').Recipe} Recipe */
-/** @typedef {import('../contracts/recipes.js').RecipeIngredient} Ingredient */
-/** @typedef {{slot:number,source:number|null,ingredient:Ingredient}} Cell */
+/** @typedef {import('./craftMaterials.js').BoundIngredient} Ingredient */
+/** @typedef {{slot:number,stack:Stack,capacity:number,anchored:boolean,redistribute?:boolean}} Supply */
+/** @typedef {{slot:number,source:number|null,ingredient:Ingredient,redistribute?:boolean}} Cell */
 class CraftStop extends Error {}
 const gridSlots=Object.freeze([1,2,3,4,5,6,7,8,9]);
 const storageSlots=Object.freeze(Array.from({length:36},(_,i)=>i+10));
@@ -40,7 +43,8 @@ function at(state,slot){return inventoryStackState(state.slots[slot]);}
  * @param {Snapshot} state @param {number} slot */
 function storage(state,slot){const cell=state.slots[slot];return cell?.kind==='resolved'||cell?.kind==='empty'?inventoryStackState(cell):null;}
 /** @param {Ingredient} ingredient @param {Stack|null} stack */
-function accepts(ingredient,stack){return stack!==null&&ingredient.itemIds.includes(stack.id);}
+function accepts(ingredient,stack){return stack!==null&&ingredient.itemIds.includes(stack.id)&&
+  (!ingredient.sample||sameInventoryItem(ingredient.sample,stack));}
 /** @param {Snapshot} state @param {Stack} stack @param {Map<number,number>} [removed] */
 function availableSpace(state,stack,removed=new Map()){
   const max=Math.min(99,inventoryMaxStackSize(stack));let total=0;
@@ -55,15 +59,17 @@ const emptyState=Object.freeze({stack:null,count:0});
 function gridState(state,slot,planned){return planned?planned.get(slot)??emptyState:at(state,slot);}
 /** 每个需求只占一份；现有输入先留一份在原格，多余部分可拆到另一原料格。
  * @param {Ingredient[]} ingredients @param {Snapshot} state @param {number[]} grid @param {boolean} fixed
- * @param {ReadonlyMap<number,State>} [planned] */
-function assign(ingredients,state,grid,fixed,planned){
-  /** @type {{slot:number,stack:Stack,capacity:number,anchored:boolean}[]} */const sources=[];
+ * @param {ReadonlyMap<number,State>} [planned] @param {number} [batches] @param {boolean} [smallFirst] */
+function assign(ingredients,state,grid,fixed,planned,batches=1,smallFirst=false){
+  /** @type {Supply[]} */const sources=[];
   for(const slot of grid){
     const item=gridState(state,slot,planned);if(!item.stack)continue;
     sources.push({slot,stack:item.stack,capacity:1,anchored:true});
   }
   if(!planned){
+    const start=sources.length;
     for(const slot of storageSlots){const item=storage(state,slot);if(item?.stack)sources.push({slot,stack:item.stack,capacity:item.count,anchored:false});}
+    if(smallFirst)sources.push(...sources.splice(start).sort((a,b)=>a.capacity-b.capacity));
     for(const slot of grid){const item=at(state,slot);if(item.stack&&item.count>1)sources.push({slot,stack:item.stack,capacity:item.count-1,anchored:false});}
   }
   /** @type {number[][]} */const holders=sources.map(()=>[]);
@@ -92,15 +98,15 @@ function assign(ingredients,state,grid,fixed,planned){
   }
   for(let i=0;i<sources.length;i++)if(sources[i].anchored&&!bindGrid(i,new Set()))return null;
   for(let i=0;i<ingredients.length;i++)if(sourceFor[i]===-1&&!fill(i,new Set()))return null;
-  return sourceFor.map(index=>sources[index]);
+  return batches===1?sourceFor.map(index=>sources[index]):reserveBatches(sources,sourceFor,batches,matches,fixed);
 }
-/** @param {Recipe} recipe @param {Snapshot} state @param {ReadonlyMap<number,State>} [planned] @returns {Cell[]|null} */
-function placement(recipe,state,planned){
+/** @param {Recipe} recipe @param {Snapshot} state @param {ReadonlyMap<number,State>} [planned] @param {number} [batches] @param {boolean} [smallFirst] @returns {Cell[]|null} */
+function placement(recipe,state,planned,batches=1,smallFirst=false){
   const ingredients=recipe.ingredients;
   if(!ingredients||ingredients.length===0||ingredients.length>9)return null;
   if(recipe.kind==='shapeless'){
     if(ingredients.some(i=>!i.itemIds.length))return null;
-    const chosen=assign([...ingredients],state,[...gridSlots],false,planned);if(!chosen)return null;
+    const chosen=assign([...ingredients],state,[...gridSlots],false,planned,batches,smallFirst);if(!chosen)return null;
     const free=gridSlots.filter(slot=>!gridState(state,slot,planned).count);
     return ingredients.map((ingredient,i)=>{const s=chosen[i];
       return {slot:s.anchored?s.slot:/** @type {number} */(free.shift()),source:s.anchored?null:s.slot,ingredient};});
@@ -115,8 +121,8 @@ function placement(recipe,state,planned){
       if(ingredient.itemIds.length){needs.push(ingredient);slots.push(1+(dy+y)*3+dx+x);}
     }
     if(!needs.length||gridSlots.some(slot=>gridState(state,slot,planned).count&&!slots.includes(slot)))continue;
-    const chosen=assign(needs,state,slots,true,planned);if(!chosen)continue;
-    return needs.map((ingredient,i)=>({slot:slots[i],source:chosen[i].anchored?null:chosen[i].slot,ingredient}));
+    const chosen=assign(needs,state,slots,true,planned,batches,smallFirst);if(!chosen)continue;
+    return needs.map((ingredient,i)=>({slot:slots[i],source:chosen[i].anchored?null:chosen[i].slot,ingredient,redistribute:chosen[i].redistribute}));
   }
   return null;
 }
@@ -142,8 +148,9 @@ function defaultRemainder(value,id,baseline){
 function storedItemCount(state,id,baseline){return storageSlots.reduce((n,slot)=>{
   const value=storage(state,slot);return n+(value&&defaultRemainder(value,id,baseline)?value.count:0);},0);}
 
-/** @param {Snapshot} before @param {Cell[]} cells @param {Map<number,string|null>} returns @param {Stack} output @param {number|null} remainderSlot */
-function takeReceipt(before,cells,returns,output,remainderSlot){
+/** @param {Snapshot} before @param {Cell[]} cells @param {Map<number,string|null>} returns @param {Stack} output @param {number|null} remainderSlot
+ * @param {Map<number,State>} waiting */
+function takeReceipt(before,cells,returns,output,remainderSlot,waiting){
   const used=new Set(cells.map(c=>c.slot));
   /** @param {Snapshot} now @param {number} sequence */
   return (now,sequence)=>{
@@ -176,35 +183,66 @@ function takeReceipt(before,cells,returns,output,remainderSlot){
       if(!defaultRemainder(next,id,baseline(id))||!sameInventoryItem(prior.stack,next.stack)||next.count!==prior.count+n||
         storedItemCount(now,id,baseline(id))!==storedItemCount(before,id,baseline(id))+n)return null;
     }
+    // 在确认回调中绑定原格，不能等到下一轮异步点击时才采样。
+    for(const slot of used)if(returns.get(slot)&&at(before,slot).count===1)waiting.set(slot,at(now,slot));
     return true;
   };
 }
 
-/** @param {Recipe} recipe @param {Snapshot} state @param {number} count */
-function stockForBatches(recipe,state,count){
-  const needs=recipe.ingredients?.filter(i=>i.itemIds.length)??[],slots=[...gridSlots,...storageSlots];
-  const stock=slots.map(slot=>slot<10?at(state,slot):storage(state,slot)).filter(/** @returns {s is State} */ s=>!!s?.stack);
-  const total=needs.length*count;
-  if(!total||total>stock.reduce((n,s)=>n+s.count,0))return false;
-  const start=0,end=1+needs.length+stock.length;
+/** 在首批合法匹配的残量网络中为后续批次留料。原网格每个非空格仍须用于首批，
+ * 其余堆可以重分配。例如只有两份指定组件时，不能把第二份先用于首批的自由位置。
+ * @param {Supply[]} sources @param {number[]} choice @param {number} batches
+ * @param {(requirement:number,index:number)=>boolean} matches @param {boolean} fixed */
+function reserveBatches(sources,choice,batches,matches,fixed){
+  const size=choice.length;
+  if(!size||!Number.isSafeInteger(batches)||batches<1||
+     size*batches>sources.reduce((sum,s)=>sum+s.capacity,0))return null;
+  const first=1,stock=first+size*2,end=stock+sources.length;
   const cap=Array.from({length:end+1},()=>new Array(end+1).fill(0));
-  for(let i=0;i<needs.length;i++){
-    cap[start][1+i]=count;
-    for(let j=0;j<stock.length;j++)if(accepts(needs[i],stock[j].stack))cap[1+i][1+needs.length+j]=count;
+  for(let j=0;j<sources.length;j++)cap[stock+j][end]=sources[j].capacity;
+  for(let i=0;i<size;i++){
+    const row=first+i,later=row+size;
+    cap[0][later]=batches-1;
+    for(let j=0;j<sources.length;j++)if(matches(i,j)){
+      cap[row][stock+j]=1;
+      if(!sources[j].anchored)cap[later][stock+j]=batches-1;
+    }
+    const from=stock+choice[i];
+    cap[row][from]=0;cap[from][row]=1;cap[from][end]--;
   }
-  for(let j=0;j<stock.length;j++)cap[1+needs.length+j][end]=stock[j].count;
-  let filled=0;
-  while(filled<total){
-    const parent=new Array(end+1).fill(-1),queue=[start];parent[start]=start;
-    for(let i=0;i<queue.length&&parent[end]<0;i++)for(let j=0;j<=end;j++)
-      if(cap[queue[i]][j]>0&&parent[j]<0){parent[j]=queue[i];queue.push(j);}
-    if(parent[end]<0)return false;
-    let step=total-filled;
-    for(let j=end;j!==start;j=parent[j])step=Math.min(step,cap[parent[j]][j]);
-    for(let j=end;j!==start;j=parent[j]){cap[parent[j]][j]-=step;cap[j][parent[j]]+=step;}
-    filled+=step;
+  let left=size*(batches-1);
+  while(left){
+    const parent=new Array(end+1).fill(-1),queue=[0];parent[0]=0;
+    for(let i=0;i<queue.length&&parent[end]<0;i++)for(let j=1;j<=end;j++){
+      if(parent[j]<0&&cap[queue[i]][j]>0){parent[j]=queue[i];queue.push(j);}
+    }
+    if(parent[end]<0)return null;
+    let step=left;
+    for(let j=end;j>0;j=parent[j])step=Math.min(step,cap[parent[j]][j]);
+    for(let j=end;j>0;j=parent[j]){cap[parent[j]][j]-=step;cap[j][parent[j]]+=step;}
+    left-=step;
   }
-  return true;
+  const result=[];
+  for(let i=0;i<size;i++){
+    const source=sources.find((_,j)=>cap[stock+j][first+i]===1);
+    if(!source)return null;
+    result.push(source);
+  }
+  // 有形配方的余量留在原格时，不能自动供给其他原料位置。优先本批拆出，
+  // 将等量的背包供应推迟到后批。目标格已有材料时，把需重分配的余量先收回。
+  if(fixed)for(let j=0;j<sources.length;j++){
+    const surplus=sources[j];
+    if(surplus.slot>=10||surplus.anchored)continue;
+    const own=result.findIndex(source=>source.anchored&&source.slot===surplus.slot);
+    if(own<0)return null;
+    for(let i=0;i<size;i++){
+      if(i===own)continue;
+      let needed=cap[stock+j][first+size+i];
+      if(needed>0&&result[i].slot>=10){result[i]=surplus;needed--;}
+      if(needed>0)result[own]={...result[own],redistribute:true};
+    }
+  }
+  return result;
 }
 
 /** @param {Snapshot} state @param {Ports} ports @param {Map<number,number>} spent */
@@ -236,7 +274,7 @@ function batchSpace(recipe,cells,state,ports){
   let reason=/** @type {string|null} */(null);
   for(const cell of cells){
     const source=cell.source??cell.slot,input=at(state,source).stack;
-    if(!input){reason='materialsUnavailable';break;}
+    if(!input||!accepts(cell.ingredient,input)){reason='materialsUnavailable';break;}
     if(input.id==='minecraft:bundle'){reason='unsupportedCraftItem';break;}
     const rest=ports.remainder(input.id);if(rest===undefined){reason='remainderUnavailable';break;}
     returns.set(cell.slot,rest);
@@ -247,10 +285,28 @@ function batchSpace(recipe,cells,state,ports){
   const preferred=typeof selected==='number'&&Number.isInteger(selected)&&selected>=0&&selected<=8?37+selected:null;
   const held=preferred===null?null:storage(state,preferred),remaining=held&&preferred!==null?held.count-(spent.get(preferred)??0):0;
   let preferredRoom=held?.stack&&remaining>0&&held.stack.patch?.length===0?Math.min(99,inventoryMaxStackSize(held.stack))-remaining:0;
+  // 产物归还先合入已有堆叠。选中格也被预留给产物时，先把原料拆成单份，让余件留在网格。
+  const output=recipe.result;
+  if(preferredRoom>0&&preferred!==null&&output&&sameInventoryItem(held?.stack??null,output)){
+    const max=Math.min(99,inventoryMaxStackSize(output));
+    let needed=output.count;
+    for(const slot of storageSlots){
+      if(slot>=preferred||needed<=0)break;
+      const cell=storage(state,slot),count=(cell?.count??0)-(spent.get(slot)??0);
+      if(count>0&&sameInventoryItem(cell?.stack??null,output))needed-=Math.max(0,max-count);
+    }
+    if(needed>0)preferredRoom=0;
+  }
   /** @type {number|null} */let remainderSlot=null;
   for(const cell of cells){
-    const id=returns.get(cell.slot);if(!id)continue;
-    const item=at(state,cell.source??cell.slot),kept=cell.source===null?item.count-(spent.get(cell.slot)??0):1;
+    const id=returns.get(cell.slot);
+    const item=at(state,cell.source??cell.slot);
+    let kept=cell.source===null?item.count-(spent.get(cell.slot)??0):1;
+    if(cell.redistribute&&kept>1){
+      if(!item.stack||!reserve(item.stack.id,kept-1,item.stack)){reason??='noRemainderSpace';break;}
+      normalize.push(cell.slot);kept=1;
+    }
+    if(!id)continue;
     if(kept>1&&item.stack?.id===id&&item.stack.patch?.length===0)continue;
     if(kept>1){
       // Inventory.add 先合入已选手位，再尝试工作台菜单无法观察的副手。
@@ -263,7 +319,7 @@ function batchSpace(recipe,cells,state,ports){
     add(extra,id);
   }
   for(const [id,count] of extra)if(!reserve(id,count,null))reason??='noRemainderSpace';
-  const output=recipe.result;if(!output||!reserve(output.id,output.count,output))reason??='noOutputSpace';
+  if(!output||!reserve(output.id,output.count,output))reason??='noOutputSpace';
   return {groups,returns,normalize,remainderSlot,reason};
 }
 /** @param {Snapshot} state @param {Stack} held */
@@ -281,8 +337,24 @@ function ambiguous(recipe,recipes,cells,state){
     sameInventoryItem(output,other.result)&&placement(other,state,grid)!==null);
 }
 
+/** 空间不足时，在同一配方和材料条件内优先用完小堆。两次规划均在首击前完成。
+ * @param {Recipe} recipe @param {Snapshot} state @param {number} batches @param {Ports} ports */
+function planBatch(recipe,state,batches,ports){
+  const cells=placement(recipe,state,undefined,batches);
+  if(!cells)return null;
+  const plan=batchSpace(recipe,cells,state,ports);
+  if(plan.reason&&['noOutputSpace','noRemainderSpace','remainderDestinationUnavailable'].includes(plan.reason)){
+    const other=placement(recipe,state,undefined,batches,true);
+    if(other){
+      const alternative=batchSpace(recipe,other,state,ports);
+      if(!alternative.reason)return {cells:other,plan:alternative};
+    }
+  }
+  return {cells,plan};
+}
+
 /** @typedef {{snapshot:()=>Snapshot,click:(slot:number,button:0|1,before:Snapshot,access:Access)=>Promise<Click>,
- * wait:(probe:()=>boolean)=>Promise<boolean>}} Steps */
+ * watchGrid:(check:(slot:number|null)=>void)=>void,wait:(probe:()=>boolean)=>Promise<boolean>}} Steps */
 /** @param {Request} request @param {Context} context @param {Ports} ports @param {Steps} steps @returns {Promise<Result>} */
 export async function runCrafting(request,context,ports,steps){
   const initial=steps.snapshot();
@@ -291,6 +363,10 @@ export async function runCrafting(request,context,ports,steps){
   if(!request.item||request.craftBatches!==undefined&&(!Number.isSafeInteger(request.craftBatches)||request.craftBatches<1)||
     request.minOutputCount!==undefined&&(!Number.isSafeInteger(request.minOutputCount)||request.minOutputCount<1)||
     request.maxExtraOutput!==undefined&&(!Number.isSafeInteger(request.maxExtraOutput)||request.maxExtraOutput<0))return unavailableCraft(request,'invalidQuantity');
+  const {materials}=request,samples=ports.materialSamples;
+  if(materials&&(!validCraftMaterials(materials)||Object.values(materials).some(rule=>
+    rule.likeSlot!==undefined&&!samples?.has(rule.likeSlot))))return unavailableCraft(request,'materialSampleUnavailable');
+  if(samples&&!craftSamplesCurrent(initial,samples))return unavailableCraft(request,'materialsChanged');
   const book=ports.recipes();
   if(!book?.received||!book.complete||book.sessionEpoch!==initial.scope.epoch||book.configurationEpoch!==initial.scope.configurationEpoch)return unavailableCraft(request,'recipesUnavailable');
   if(initial.cursor?.kind!=='empty')return unavailableCraft(request,'cursorOccupied');
@@ -298,19 +374,21 @@ export async function runCrafting(request,context,ports,steps){
   const available=book.recipes.filter(r=>(r.kind==='shaped'||r.kind==='shapeless')&&r.result?.id===request.item&&
     (!request.recipeId||r.id===request.recipeId));
   let reason='recipeUnavailable',requestedBatches=0;
-  /** @type {Recipe|null} */let selected=null;
+  /** @type {{server:Recipe,filtered:Recipe}|null} */let selected=null;
   for(const recipe of available){
     if(context.signal.aborted||context.clock.nowMonoMs()>=context.deadlineMonoMs)return unavailableCraft(request,'expired');
     const batch=craftBatchCount(request,/** @type {Stack} */(recipe.result).count);
     if(!batch){reason='overproduction';continue;}
-    const planned=placement(recipe,initial);
-    if(!planned||!stockForBatches(recipe,initial,batch)){reason='materialsUnavailable';continue;}
-    if(request.recipeId&&ambiguous(recipe,book.recipes,planned,initial)){reason='ambiguousRecipe';continue;}
-    const space=batchSpace(recipe,planned,initial,ports);if(space.reason){reason=space.reason;continue;}
-    selected=recipe;requestedBatches=batch;break;
+    const filtered=filterCraftRecipe(recipe,materials,samples);
+    if(!filtered){if(reason==='recipeUnavailable')reason='materialMismatch';continue;}
+    const planned=planBatch(filtered,initial,batch,ports);
+    if(!planned){reason='materialsUnavailable';continue;}
+    if(request.recipeId&&ambiguous(recipe,book.recipes,planned.cells,initial)){reason='ambiguousRecipe';continue;}
+    if(planned.plan.reason){reason=planned.plan.reason;continue;}
+    selected={server:recipe,filtered};requestedBatches=batch;break;
   }
   if(!selected)return unavailableCraft(request,reason);
-  const recipe=selected,output=/** @type {Stack} */(recipe.result);
+  const {server:recipe,filtered}=selected,output=/** @type {Stack} */(recipe.result);
   /** @type {Click[]} */const clicks=[];
   /** @type {Map<string,number>} */const consumed=new Map(),remainders=new Map();
   let completedBatches=0,craftedCount=0,storedCount=0,changed=false,unknown=false;
@@ -318,6 +396,9 @@ export async function runCrafting(request,context,ports,steps){
   /** @param {Result['status']} status @param {string|null} why */
   const result=(status,why)=>Object.freeze({status,recipeId:reportedRecipeId,item:request.item,requestedBatches,completedBatches,craftedCount,
     storedCount,consumed:quantities(consumed),remainders:quantities(remainders),reason:why,clicks:Object.freeze(clicks)});
+  /** 已确认取出的产物始终完成入包。新的备料或取成品写入仍须满足父操作的剩余需求。
+   * @param {Snapshot} state */
+  const canProduce=state=>!ports.canProduce||ports.canProduce(state,storedCount);
   /** @param {Snapshot} state */
   function current(state){
     if(context.signal.aborted||context.clock.nowMonoMs()>=context.deadlineMonoMs||!ports.current()||!sameWindow(initial,state))return false;
@@ -326,13 +407,32 @@ export async function runCrafting(request,context,ports,steps){
   }
   /** @param {string} why @returns {never} */
   function stop(why){throw new CraftStop(why);}
+  /** @type {Map<number,State>} */const waiting=new Map();
+  let remainderChanged=false;
+  // 同值全量更新可以重签。只有本操作已写出的取回点击允许对应原格清空。
+  steps.watchGrid(slot=>{
+    if(!waiting.size||remainderChanged)return;
+    try{
+      const now=steps.snapshot();
+      if(!sameWindow(initial,now)||now.windowRef!==initial.windowRef){remainderChanged=true;return;}
+      for(const [index,expected] of waiting){
+        const actual=at(now,index);
+        if(sameInventoryStackState(actual,expected))continue;
+        if(index===slot&&!actual.count)waiting.set(index,emptyState);
+        else{remainderChanged=true;return;}
+      }
+    }catch{remainderChanged=true;}
+  });
   /** @param {number} slot @param {0|1} button @param {Snapshot} before
-   * @param {{prepare?:boolean,take?:Access['take'],ready?:(state:Snapshot)=>boolean,ambiguousOutput?:boolean}} [options] */
-  async function click(slot,button,before,{prepare=false,take,ready,ambiguousOutput=false}={}){
+   * @param {{prepare?:boolean,take?:Access['take'],batch?:Access['batch'],ready?:(state:Snapshot)=>boolean,ambiguousOutput?:boolean}} [options] */
+  async function click(slot,button,before,{prepare=false,take,batch,ready,ambiguousOutput=false}={}){
+    if(remainderChanged)stop('remainderChanged');
     if(!current(before))stop('craftingScopeChanged');
     const grid=gridSlots.map(index=>at(before,index));
-    const allowed=(/** @type {Snapshot} */ state)=>current(state)&&grid.every((s,i)=>sameInventoryStackState(s,at(state,i+1)))&&(!ready||ready(state));
-    let next=await steps.click(slot,button,before,{current:allowed,take});
+    const allowed=(/** @type {Snapshot} */ state)=>!remainderChanged&&current(state)&&
+      (!(take||prepare&&state.cursor?.kind==='empty')||canProduce(state))&&
+      grid.every((s,i)=>sameInventoryStackState(s,at(state,i+1)))&&(!ready||ready(state));
+    let next=await steps.click(slot,button,before,{current:allowed,take,batch});
     if(prepare&&slot>0&&!take&&next.status==='notSent'&&next.submission==='notSent'&&next.reason==='craftingPreviewChanged'&&next.before){
       const latest=steps.snapshot();
       if(onlyCraftingPreviewChanged(next.before,latest)&&allowed(latest)){
@@ -352,11 +452,12 @@ export async function runCrafting(request,context,ports,steps){
   try{
     for(let n=0;n<requestedBatches;n++){
       let before=steps.snapshot();
-      if(!current(before))stop('craftingScopeChanged');
+      if(!current(before)||!canProduce(before))stop('craftingScopeChanged');
       if(before.cursor?.kind!=='empty')stop('cursorOccupied');
-      const cells=placement(recipe,before);if(!cells)stop('materialsUnavailable');
+      const planned=planBatch(filtered,before,requestedBatches-n,ports);if(!planned)stop('materialsUnavailable');
+      const {cells,plan:space}=planned;
       if(request.recipeId&&ambiguous(recipe,book.recipes,cells,before))stop('ambiguousRecipe');
-      const {groups,returns,normalize,reason:spaceReason}=batchSpace(recipe,cells,before,ports);
+      const {groups,returns,normalize,reason:spaceReason}=space;
       if(spaceReason)stop(spaceReason);
       let lastGridWrite=-1;
       let expectedGrid=gridSlots.map(slot=>at(before,slot));
@@ -393,7 +494,7 @@ export async function runCrafting(request,context,ports,steps){
           const dest=destination(before,original.stack);if(dest===undefined)stop('noRemainderSpace');
           const placed=await click(dest,0,before,{prepare:true}),left=inventoryStackState(placed.cursor).count;if(left>=surplus)stop('sourceChanged');surplus=left;}
       }
-      const preview=()=>{const s=steps.snapshot();if(!current(s)||!gridCurrent(s))stop('craftingScopeChanged');
+      const preview=()=>{const s=steps.snapshot();if(!current(s)||!gridCurrent(s)||!canProduce(s))stop('craftingScopeChanged');
         if(s.cursor?.kind!=='empty')stop('cursorOccupied');
         if((s.slots[0]?.source.sequence??-1)<=lastGridWrite)return false;
         const actual=at(s,0);if(!sameInventoryStackState(actual,{stack:output,count:output.count}))stop('recipeOutputMismatch');return true;};
@@ -407,12 +508,17 @@ export async function runCrafting(request,context,ports,steps){
         return !actual.reason&&!actual.normalize.length&&actual.remainderSlot===remainderSlot&&
           (remainderSlot===null||now.slots[remainderSlot]===takeFrom.slots[remainderSlot]);
       };
-      const take=takeReceipt(before,cells,returns,output,remainderSlot);
+      const take=takeReceipt(before,cells,returns,output,remainderSlot,waiting);
       const ambiguousOutput=ambiguous(recipe,book.recipes,placedCells,before);
       if(ambiguousOutput&&request.recipeId)stop('ambiguousRecipe');
-      const after=await click(0,0,before,{take,ready,ambiguousOutput});
-      for(const cell of cells){add(consumed,/** @type {Stack} */(at(before,cell.slot).stack).id);const id=returns.get(cell.slot);if(id)add(remainders,id);}
-      completedBatches++;craftedCount+=inventoryStackState(after.cursor).count;
+      // 只有原网格、产物及余料均已确认时，前台或独立收尾才结算这一批。
+      const batch=(/** @type {Snapshot} */ receipt)=>{
+        for(const cell of cells){add(consumed,/** @type {Stack} */(at(takeFrom,cell.slot).stack).id);const id=returns.get(cell.slot);if(id)add(remainders,id);}
+        completedBatches++;craftedCount+=inventoryStackState(receipt.cursor).count;
+        return {completedBatches,craftedCount,consumed:quantities(consumed),remainders:quantities(remainders)};
+      };
+      const after=await click(0,0,before,{take,batch,ready,ambiguousOutput});
+      batch(after);
       let remaining=output.count;
       while(remaining){
         before=steps.snapshot();if(!current(before)||!sameInventoryStackState(inventoryStackState(before.cursor),{stack:output,count:remaining}))stop('outputCursorChanged');
@@ -424,23 +530,23 @@ export async function runCrafting(request,context,ports,steps){
         storedCount+=gained;remaining=left;
       }
       // 已确认本批的原料余件进入玩家库存后，才继续下一批。
-      for(const cell of cells){
-        const remainder=returns.get(cell.slot);
-        if(!remainder||at(takeFrom,cell.slot).count!==1)continue;
-        before=steps.snapshot();const rest=at(before,cell.slot);
-        if(rest.stack?.id!==remainder||rest.count!==1||at(after,cell.slot).stack?.id!==remainder)continue;
+      for(const [slot,rest] of waiting){
+        before=steps.snapshot();
+        if(remainderChanged||!rest.stack||rest.count!==1||!sameInventoryStackState(at(before,slot),rest))stop('remainderChanged');
         if(!current(before)||before.cursor?.kind!=='empty'||availableSpace(before,rest.stack)<rest.count)stop('noRemainderSpace');
-        await click(cell.slot,0,before);
+        await click(slot,0,before);
         before=steps.snapshot();const held=inventoryStackState(before.cursor);
         if(!sameInventoryStackState(held,rest))stop('remainderChanged');
         const dest=storageSlots.find(slot=>{const s=storage(before,slot);return s?.stack&&sameInventoryItem(s.stack,rest.stack)&&s.count+rest.count<=Math.min(99,inventoryMaxStackSize(s.stack));})??
           storageSlots.find(slot=>storage(before,slot)?.count===0);
         if(dest===undefined)stop('noRemainderSpace');
         await click(dest,0,before);
+        if(remainderChanged)stop('remainderChanged');
+        waiting.delete(slot);
       }
     }
     return result('completed',null);
   }catch(error){
-    return result(unknown?'unknown':changed?'partial':'notSent',error instanceof CraftStop?error.message:'craftingUnavailable');
+    return result(unknown?'unknown':changed?'partial':'notSent',remainderChanged?'remainderChanged':error instanceof CraftStop?error.message:'craftingUnavailable');
   }
 }

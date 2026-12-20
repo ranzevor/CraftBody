@@ -29,7 +29,7 @@ function opaqueRef(value) {
 /** @param {unknown} value */
 function description(value) {
   const data=dataFields(value,['kind','targetRef']);
-  if(!['motion','view','dig','place','equipment','itemUse','window','interact'].includes(/** @type {string} */(data.kind))||(data.targetRef!==null&&(typeof data.targetRef!=='string'||!data.targetRef)))throw new TypeError('效果描述无效。');
+  if(!['motion','view','dig','place','equipment','itemUse','window','interact','chat','wake','dismount'].includes(/** @type {string} */(data.kind))||(data.targetRef!==null&&(typeof data.targetRef!=='string'||!data.targetRef)))throw new TypeError('效果描述无效。');
   return Object.freeze({kind:/** @type {import('../sessions/sendGuard.js').EffectKind} */(data.kind),targetRef:/** @type {string|null} */(data.targetRef)});
 }
 /** @param {unknown} value @param {string} operationRef @returns {EffectSummary} */

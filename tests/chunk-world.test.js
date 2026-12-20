@@ -32,6 +32,22 @@ function column(x=-1,z=-2) {
 function error(code){return /** @param {unknown} value */value=>value instanceof WorldStateError&&value.code===code;}
 const target=Object.freeze({x:-1,y:-16,z:-17});
 
+test('列的方块修订过滤光照与原值回包，锁存同包改回和重新加载',()=>{
+  const {world}=fixture(),read=()=>world.readPort.blockColumnRevision(-1,-2);
+  assert.equal(read(),null);
+  world.replaceColumn(column(),1);
+  const initial=read();assert.ok(initial);
+  world.updateLight(-1,-2,{sky:[{sectionIndex:1,data:null}],block:[]},2);
+  world.replaceColumn(column(1,1),3);
+  world.changeBlocks([{position:target,stateId:1}],4);
+  assert.equal(read(),initial);
+  world.changeBlocks([{position:target,stateId:7},{position:target,stateId:1}],5);
+  const changed=read();assert.notEqual(changed,initial);
+  world.unloadColumn(-1,-2,6);assert.equal(read(),null);
+  world.replaceColumn(column(),7);assert.notEqual(read(),changed);
+  world.dispose();assert.throws(read,error('staleWorld'));
+});
+
 test('区段捕获有界且只复制读取页，区块和光照增量不改变既有捕获',()=>{
   const f=fixture();f.world.replaceColumn(column(),1);
   const capture=f.world.captureSections?.({x:-1,y:-16,z:-17},2);assert.ok(capture);
@@ -133,6 +149,30 @@ test('提交时复制状态、biome、光照及NBT；外部变更不污染会话
   assert.equal(f.world.readPort.readBlock(target,context).value?.skyLight,15);
   f.world.updateLight(-1,-2,{sky:[{sectionIndex:1,data:null}],block:[]},3);
   assert.equal(f.world.snapshot().storedBytes,first-2048);
+});
+
+test('一批变化只提交已加载位置的最终差异，原回执仍逐条计数',()=>{
+  const f=fixture(),{context}=f.issue();f.world.replaceColumn(column(),1);
+  const other={...target,y:0},unloaded={...target,x:32};
+  /** @type {(readonly import('../src/contracts/world-state.js').WorldBlockChange[])[]} */const received=[];
+  const result=f.world.changeBlocks([
+    {position:target,stateId:1},{position:target,stateId:2},{position:other,stateId:4},
+    {position:unloaded,stateId:2},{position:target,stateId:1},{position:other,stateId:7},{position:other,stateId:7}
+  ],2,changes=>{
+    assert.equal(f.world.readPort.readBlock(other,context).value?.stateId,7);
+    received.push(changes);
+  });
+  assert.deepEqual(result,{sequence:2,accepted:false,reason:'unloaded',revision:2,appliedCount:6,unloadedCount:1});
+  assert.deepEqual(received,[[{position:other,stateId:7}]]);
+  const [batch]=received;
+  assert.ok(Object.isFrozen(batch)&&Object.isFrozen(batch[0])&&Object.isFrozen(batch[0].position));
+  assert.notEqual(batch[0].position,other);
+  assert.equal(f.world.readPort.readBlock(target,context).value?.stateId,1);
+  assert.equal(f.world.readPort.readBlock(target,context).value?.blockEntityInputCoverage,'invalidated');
+  f.world.changeBlocks([{position:other,stateId:7},{position:unloaded,stateId:8}],3,()=>assert.fail());
+  assert.throws(()=>f.world.changeBlocks([{position:other,stateId:8},{position:target,stateId:26684}],4,
+    ()=>assert.fail()),error('invalidWorldInput'));
+  assert.equal(f.world.readPort.readBlock(other,context).value?.stateId,7);
 });
 
 test('部分批量变化分别报告应用与未加载数量；改变方块撤销原实体依据',()=>{

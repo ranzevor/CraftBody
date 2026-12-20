@@ -110,9 +110,27 @@ function lightPair(input,dimension) {
 }
 const lightFields=Object.freeze(['skyLightMask','blockLightMask','emptySkyLightMask','emptyBlockLightMask','skyLight','blockLight']);
 
-/** 固定1.21.1区块格式；动态生物群系序号数量由当前配置提供。 @param {{blockStateCount:number}} options */
-export function createChunkPacketInput({blockStateCount}) {
+/** 原版重载区段时可能把流体另计一次。替换熔岩后头部仍可保留重载时的流体计数，
+ * 因此按调色板重算非空气格，只允许头部多出至多一个区段的历史计数。
+ * @param {number} count @param {Uint32Array} states @param {import('../../contracts/block-rules.js').BlockRulesPort|undefined} rules
+ * @param {Uint8Array|null} kinds */
+function sectionOccupancy(count,states,rules,kinds){
+  if(!rules||!kinds)return integer(count,0,states.length);
+  let occupied=0;
+  for(let i=0;i<states.length;i++){
+    const id=states[i];
+    if(!kinds[id])kinds[id]=rules.stateById(id).isAir?1:2;
+    if(kinds[id]===2)occupied++;
+  }
+  if(count<occupied||count-occupied>states.length)reject('invalidWorldInput','区段计数与实际非空气格数不符。');
+  return occupied;
+}
+
+/** 固定1.21.1区块格式，动态生物群系序号数量由当前配置提供。
+ * @param {{blockStateCount:number,blockRules?:import('../../contracts/block-rules.js').BlockRulesPort}} options */
+export function createChunkPacketInput({blockStateCount,blockRules}) {
   integer(blockStateCount,1,2147483647);
+  const kinds=blockRules&&blockStateCount===blockRules.stateCount&&blockStateCount===26684?new Uint8Array(blockStateCount):null;
   /** @param {unknown} params @param {Dimension} dimension @param {number} biomeCount @returns {import('../../contracts/world-state.js').WorldColumnInput} */
   function column(params,dimension,biomeCount) {
     integer(biomeCount,1,131072);
@@ -121,8 +139,10 @@ export function createChunkPacketInput({blockStateCount}) {
     if(!Buffer.isBuffer(input.chunkData)||types.isProxy(input.chunkData))reject('invalidWorldInput','区块数据需要具名包中的Buffer。');
     const cursor=createWireCursor(input.chunkData);
     const sections=Array.from({length:count},()=>{
-      const nonAirBlockCount=integer(cursor.readInt16(),0,4096);
-      return Object.freeze({nonAirBlockCount,blockStates:palette(cursor,4096,blockStateCount,true),biomes:palette(cursor,64,biomeCount,false)});
+      const count=integer(cursor.readInt16(),0,8192);
+      const blockStates=palette(cursor,4096,blockStateCount,true);
+      const nonAirBlockCount=sectionOccupancy(count,blockStates,blockRules,kinds);
+      return Object.freeze({nonAirBlockCount,blockStates,biomes:palette(cursor,64,biomeCount,false)});
     });
     cursor.expectEnd();
     const blockEntities=array(input.blockEntities,262144).map(raw=>{

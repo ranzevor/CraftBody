@@ -45,7 +45,7 @@ function boundary(injected=false){
 }
 
 test('固定公开1.21.1来源表保持摘要及109项布局，官方名称由独立目录验证',()=>{
-  const bytes=readFileSync(new URL('../node_modules/minecraft-data/minecraft-data/data/pc/1.21.1/protocol.json',import.meta.url));
+  const bytes=readFileSync(new URL('minecraft-data/data/pc/1.21.1/protocol.json',import.meta.resolve('minecraft-data')));
   assert.equal(bytes.length,247587);assert.equal(createHash('sha256').update(bytes).digest('hex'),'1f5f23d1d1425a12d1b46d78dbc2b79038ea456cc1be11c942a79bebd8d3f43a');
   const read=createWirePreflight({types:data.protocol.types,root:'Particle',materialize:true}),write=createWireEncoder({types:data.protocol.types,root:'Particle'}),source=structuredClone(data.protocol);
   let units=0;assert.equal(names.length,109);assert.equal(payloadIds.size,11);

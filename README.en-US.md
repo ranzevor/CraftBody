@@ -32,41 +32,54 @@ CraftBody is designed so that **the caller specifies a goal and the tools handle
 
 ## Current capabilities
 
-MCP stdio and the HTTP player endpoint share the [player application](src/application/playerTools.js); management and development use separate contracts. The following intents are wired. Whether a call is currently available also depends on role permissions, connection, and synchronization state.
+MCP stdio and the HTTP player endpoint share the [player application](src/application/playerTools.js). Management and development use separate contracts. The development branch implements **122 of 122 intents**. Availability depends on role permissions, connection, and synchronization state. Clients can [subscribe to operation results for each role](docs/player-api.md#mcp-角色事件订阅).
 
 - **`get_game_context`**: `capabilities`, `roles`, `connection`, `player`, `world`, `survival`, `death`
 
-- **`inspect_inventory`** `inventory`, `equipment`, `item`, `window`
+- **`observe_world`** `resolve`, `danger`, `region`, `build_preview`, `lighting_preview`, `block`, `blocks`, `entities`, `entity`, `interaction`, `redstone`, `workstation`, and `route_preview` identify visible targets, assess current hazards, survey visible terrain, preview single-block placements and estimate torch needs from measured block light, inspect blocks and entities, check reach and line of sight, read visible workstation and redstone states, and preview routes on land, through water, along minecart tracks, by boat or on a horse, donkey, mule, skeleton horse or zombie horse.
 
-- **`manage_inventory`** `equip`, `unequip`, `hotbar`, `transfer`, `split`, `swap`
+- **`navigate`** `reach` can walk, wade ashore, swim against a gentle current through successive right-angle bends or either arm of a T-junction with equal inflows or straight source channels differing by one block in length, enter still water from a shallow shelf and swim across, ride a regular minecart over curves and slopes, steer a boat or a boat with chest around a solid block or turn it around in still water, or ride a saddled mount around obstacles on level ground. A mount can climb and descend one block at a time, stopping on each landing between steps. The route can include up to two right-angle turns on full-block landings, even when it switches between climbing and descending. Diving to a submerged destination requires enough time left on Water Breathing or Conduit Power. `follow` keeps track of one visible entity and approaches it on foot. `flee` puts distance between the player and visible targets. `patrol` walks a circuit inside a bounded area.
 
-- **`operate_block`** `interact` for chests, trapped chests, crafting tables, furnaces, blast furnaces, and smokers. The development branch also provides `dig` and `place` for one block at a specified position.
+- **`inspect_inventory`** `inventory`, `equipment`, `item`, `window`, [`classify`](docs/player-api.md#库存分类)
 
-- **`access_object`** `close`
+- **`manage_inventory`** `equip`, `unequip`, `hotbar`, [`drop`](docs/player-api.md#按槽丢弃), `transfer`, `split`, `swap`, [`arrange`](docs/player-api.md#库存排列)
 
-- **`operate_workstation`** `craft` for shaped and shapeless recipes at an open or immediately reachable 3×3 crafting table. `smelt` loads a furnace, confirms that cooking has started, or waits for the requested output. `collect` retrieves items already in the furnace output slot.
+- **`operate_block`** `interact` for chests, trapped chests, crafting tables, furnaces, blast furnaces, and smokers. The player walks closer to visible targets when needed unless `fixedPosition` is set. The development branch also provides `dig` and `place` for one block at a specified position. Use `plant` to sow a single crop on farmland or soul sand and `harvest` to break a mature crop. `redstone` switches mechanisms, configures repeaters and comparators, and triggers pulses. `treat` and `use_item.use` till soil, make a dirt path, or apply bone meal to a crop. `sleep` uses an existing bed and can wait for daylight. `wake` leaves the bed without waiting in the action queue. `spawn_point` sets a personal spawn point or charges a respawn anchor.
 
-- **`query_rules`**: `items`, `item`
+- **`build`** Use `blueprint` to place blocks at relative coordinates, `shelter` to build a small shelter, or `fence` to enclose a rectangular area. `illuminate` places torches and reports measured block light, remaining dark surfaces and unverified positions separately.
+
+- **`collect_resources`** [Collect dropped items or experience](docs/player-api.md#拾取掉落物与经验) by item count, stack count, orbs, points, or levels. [Gather resources](docs/player-api.md#批量采集) to reach a net gain or a final stock level, with a separate cap on blocks mined. [Get food](docs/player-api.md#获取食物) from available supplies, dropped items, or bread crafting.
+- **`interact_entity`** [`mount`](docs/player-api.md#乘坐载具) walks closer if needed and boards a visible boat or regular minecart. Specify `chest_boat` or the entity reference to board a boat with chest. It can also mount a tamed, saddled adult horse, donkey, mule, skeleton horse or zombie horse with an empty main hand. `dismount` leaves the current vehicle or mount directly.
+- **`combat`** [`attack` and `fight`](docs/player-api.md#单次攻击与持续近战) use an empty hand, ordinary sword or axe against one selected mob. Limit pursuit, attempts or health loss and check confirmed hits, death attribution and durability separately. [Ranged combat](docs/player-api.md#弓弩和三叉戟) supports loading a crossbow, holding a draw, releasing a shot and preparing a single shot with a bow, crossbow or trident.
+- **`use_item`** The development branch adds [`eat`](docs/player-api.md#进食). The player selects ordinary food from their inventory and eats a specified number of servings or until reaching a target food level. Each ordinary serving requires confirmation of both the inventory decrease and the change in food level. Explicit requests for mushroom stew, rabbit stew, or beetroot soup also verify the returned bowl. For a golden apple or an enchanted golden apple, specify the item explicitly. Each serving also requires confirmation of the new status effects. Set `allowWhenFull` to `true` to eat one specified golden apple at full hunger. The player verifies the inventory decrease and new effects without assuming a change in food level.
+
+- **`access_object`** `container` reads a chest or trapped chest and closes it. `content` retrieves one page from a book in a chest. `workstation` reads a beacon’s pyramid level and selected effects. `open` holds a window for a limited time. `close` releases it early.
+
+- **`operate_workstation`** `craft` handles shaped and shapeless recipes at a 3×3 crafting table. Each ingredient can be matched by item ID or by the components of a stack in the player's inventory. The player can walk to a visible table or furnace at specified coordinates. `smelt` loads a furnace, confirms that cooking has started, or waits for the requested output. `collect` retrieves items already in the furnace output slot.
+
+- **`query_rules`** `items`, `item`, `recipes`, `materials`, and `workstation`. Material counts use the current server's recipes. Workstation rules describe the fixed game version.
 
 - **`inspect_operations`**: `list`, `status`
 
 - **`control_session`** `connect`, `disconnect`, `respawn`
 
-- **`control_operations`** `cancel`, `interrupt`, `clear_pending`, `stop_motion`
+- **`control_operations`** `cancel`, `interrupt`, `clear_pending`, `stop_motion`, `stop_behavior`, `release_item`
+
+- **`send_chat`** `send` posts a public message and can wait for the player's own message to appear in chat.
 
 - **`control_motion`** `orient`, `input`, `jump`
 
-- **`wait_for`**: `duration`
+- **`wait_for`** `duration` and `condition` wait for a bounded time or a named game state.
 
 - **Connection and state** Dynamic registries, world and entity reducers, a 46-slot player inventory, and cursor synchronization are connected. The item CODEC supports 1,332 non-air default prototypes, 57 network component types, and 55 persistent component types. A dedicated 1.21.1 server has verified two Bots reaching ready state, item synchronization, dimension changes, and reconnection.
 - **Actions and recovery:** action contexts, resource arbitration, a queue, parent deadlines, cancellation, and inspection of unknown outcomes are implemented. Acceptance, actual sending, server changes, and goal achievement are distinct; unknown writes must not be replayed automatically.
-- **Multiple Bots:** the actual CLI and main service assemble one independent worker process per Bot, with supervision, private IPC, separate player/management authorization, and shutdown.
+- **Multiple Bots** Each role runs in its own worker with private IPC and separate player and management grants. Set `workers.restartOnCrash` to enable one automatic restart per role after an unexpected exit. The new process does not replay actions.
 - **Web:** Chinese-language pages, HTTP login, role/Bot authorization, request recovery, and seven management operations are implemented. The local management event WebSocket uses the same worker player application in the standard main service, with bounded replay and snapshot recovery. See the [Web guide](docs/web.md) and [player API](docs/player-api.md) for their detailed boundaries.
 
 ### Roadmap
 
-- **Game actions** Upcoming work includes filtering ingredients by item component, navigating to a workstation, supporting other specialized workstations, online authentication, vehicles, more block interactions, and building.
-- **Full player capabilities** The development branch has 83 remaining intents, including the public recipe query `query_rules.recipes`.
+- **Game actions** Upcoming work includes other specialized workstations, online authentication, vehicle controls, more block interactions, and building.
+- **Full player capabilities** The development branch has 4 remaining intents.
 - **Web and Viewer** Browser event subscriptions and first-person rendering are implemented. Viewer streams, asset importing, and multiple viewers are connected. Complete visual effects, manual controls, remote WSS, and cross-platform acceptance remain in development.
 
 Implementation proceeds through game synchronization, physics and interaction primitives, complete player actions, and Web and Viewer features. Each version defines its own scope and acceptance conditions. The full target remains in [product acceptance](docs/acceptance.md).

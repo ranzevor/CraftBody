@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPlayerInventory } from '../src/inventory/playerInventory.js';
+import { menuWindowLayout,playerWindowLayout } from '../src/inventory/windowLayout.js';
+import { bookSource } from '../src/inventory/bookWriting.js';
+import { playerSource } from '../src/inventory/pickup.js';
+import { createPlayerInventory, sameHotbarSelection } from '../src/inventory/playerInventory.js';
 import { PlayerStateError } from '../src/contracts/player-state.js';
 
 /** @param {Partial<Parameters<typeof createPlayerInventory>[0]>} [options] */
@@ -10,12 +13,64 @@ function fixture(options={}) {
   const inventory=createPlayerInventory({scope,isCurrent:()=>active,sequenceFloor:1,...options});
   return {inventory,scope,stop(){active=false;}};
 }
+test('持续使用接受当前槽的连续服务端确认，换槽再回、其他库存和无来源副本不继承手持',()=>{
+  const {inventory:inv}=fixture(),port=inv.selection;
+  const initial=port.read();
+  const start=port.record(initial,0,'sent');assert.ok(start);
+  inv.applyHeldItemSlot({sequence:2,slot:0});const first=port.read();
+  inv.applyHeldItemSlot({sequence:3,slot:0});const last=port.read();
+  assert.notEqual(first,last);assert.equal(last.lastServerInput?.sequence,3);
+  assert.equal(sameHotbarSelection(start,last),true);assert.equal(sameHotbarSelection(first,last),true);
+  assert.equal(sameHotbarSelection(initial,last),false);
+  assert.equal(sameHotbarSelection({...first},last),false);assert.equal(sameHotbarSelection(first,{...last}),false);
+  const other=fixture().inventory;other.applyHeldItemSlot({sequence:2,slot:0});
+  assert.equal(sameHotbarSelection(first,other.selection.read()),false);
+  inv.applyHeldItemSlot({sequence:4,slot:1});inv.applyHeldItemSlot({sequence:5,slot:0});
+  assert.equal(sameHotbarSelection(last,port.read()),false);
+  const again=port.read();port.record(again,0,'uncertain');inv.applyHeldItemSlot({sequence:6,slot:0});
+  assert.equal(sameHotbarSelection(again,port.read()),false);
+});
+
 const empty=()=>({itemCount:0});
 const unknown=()=>({itemCount:1,itemId:1,addedComponentCount:0,removedComponentCount:0,components:[],removeComponents:[]});
 /** @param {number} sequence @param {Record<string,unknown>} [change] */
 function full(sequence,change={}){return {sequence,windowId:0,stateId:32767,items:Array.from({length:46},empty),carriedItem:empty(),...change};}
 /** @param {string} code */
 function error(code){return /** @param {unknown} value */(value)=>value instanceof PlayerStateError&&value.code===code;}
+
+test('背包槽的连续光标回包推进玩家菜单状态号，不把外部窗口光标写入背包状态号',()=>{
+  const f=fixture();
+  f.inventory.applyWindowItems(full(2,{stateId:1}));
+  f.inventory.applySetSlot({sequence:3,windowId:0,stateId:2,slot:9,item:empty()});
+  f.inventory.applySetSlot({sequence:4,windowId:-1,stateId:3,slot:-1,item:empty()});
+  assert.equal(f.inventory.snapshot().stateId,3);
+  f.inventory.applySetSlot({sequence:5,windowId:-1,stateId:4,slot:-1,item:empty()});
+  assert.equal(f.inventory.snapshot().stateId,3);
+  f.inventory.applyWindowItems({sequence:6,windowId:8,stateId:3,items:[],carriedItem:empty()});
+  f.inventory.applySetSlot({sequence:7,windowId:-1,stateId:4,slot:-1,item:empty()});
+  assert.equal(f.inventory.snapshot().stateId,3);
+});
+
+test('玩家区投影只供关窗后准备原槽，不能跨实体、跨槽、冒充本次书籍保存回包',t=>{
+  const menu=menuWindowLayout('minecraft:generic_9x3');assert.ok(menu);
+  const {inventory}=fixture({windowLayout:id=>id===5?menu:null});
+  t.after(()=>inventory.dispose());
+  inventory.applyWindowItems(full(2));
+  const projected=inventory.applyWindowItems(full(3,{windowId:5,items:Array.from({length:63},empty)}));
+  const changed=inventory.applySetSlot({sequence:4,windowId:5,stateId:1,slot:54,item:empty()});
+  for(const snapshot of [projected,changed]){
+    const state={...snapshot,generation:3,layout:playerWindowLayout,windowId:0,windowRef:null};
+    assert.ok(bookSource(state,36));assert.equal(playerSource(state,36),false);
+    assert.equal(bookSource({...state,windowId:5,layout:menu},36),false);
+    assert.equal(bookSource({...state,scope:{...state.scope}},36),false);
+    const entry=state.slots[36];assert.ok(entry);assert.equal(entry.source.slot,54);
+    const slots=state.slots.slice();slots[35]=entry;slots[36]={...entry};
+    assert.equal(bookSource({...state,slots},35),false);assert.equal(bookSource({...state,slots},36),false);
+  }
+  const direct=inventory.applySetSlot({sequence:5,windowId:0,stateId:2,slot:36,item:empty()});
+  const state={...direct,generation:3,layout:playerWindowLayout,windowId:0,windowRef:null};
+  assert.ok(bookSource(state,36));assert.ok(playerSource(state,36));
+});
 
 test('重生或重连构建的新库存不能继承旧热栏提交或把默认零当作已发',t=>{
   const a=fixture();t.after(()=>a.inventory.dispose());

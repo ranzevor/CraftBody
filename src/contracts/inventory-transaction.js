@@ -2,14 +2,21 @@
 /** @typedef {import('./player-inventory.js').InventoryScope} InventoryScope */
 /** @typedef {import('./kernel.js').ActionContext} ActionContext */
 /** @typedef {import('./kernel.js').ControlLease} ControlLease */
+/** @typedef {{snapshot:()=>InventoryTransactionSnapshot,selection:()=>import('./player-inventory.js').HotbarSelection,
+ * changeEquipment:(kind:'equip'|'unequip',input:EquipmentRequest,context:ActionContext)=>Promise<import('./action-result.js').ActionResult>,
+ * selectHotbar:(index:number,context:ActionContext,canSelect:()=>boolean)=>Promise<import('./player-inventory.js').HotbarResult>}} HandPreparationPorts */
 /** @typedef {Readonly<{id:string,count:number,components:readonly import('./player-inventory.js').ItemComponent[],patch?:readonly unknown[]}>} InventoryStack */
 /** @typedef {Readonly<{stack:InventoryStack|null,count:number}>} InventoryStackState */
 /** @typedef {Readonly<{scope:InventoryScope,windowId:number,windowRef?:string|null,properties?:import('./inventory-window.js').WindowState['properties'],generation:number,stateId:number|null,lastSequence:number,lastFullSequence:number|null,layout:import('./inventory-window.js').WindowLayout,slots:readonly (InventorySlot|null)[],cursor:InventorySlot|null}>} InventoryTransactionSnapshot */
-/** @typedef {Readonly<{item:string,recipeId?:string,craftBatches?:number,minOutputCount?:number,maxExtraOutput?:number}>} CraftRequest */
+/** @typedef {Readonly<{item:string,recipeId?:string,materials?:import('./craft-materials.js').CraftMaterials,craftBatches?:number,minOutputCount?:number,maxExtraOutput?:number}>} CraftRequest */
 /** @typedef {Readonly<{item:string,count:number}>} CraftQuantity */
 /** @typedef {Readonly<{status:'completed'|'partial'|'notSent'|'unknown',recipeId:string|null,item:string,requestedBatches:number,completedBatches:number,craftedCount:number,storedCount:number,consumed:readonly CraftQuantity[],remainders:readonly CraftQuantity[],reason:string|null,clicks:readonly InventoryClickResult[]}>} CraftResult */
-/** @typedef {Readonly<{recipes:()=>import('./recipes.js').RecipeSnapshot,current:()=>boolean,remainder:(item:string)=>string|null|undefined,defaultMaxStackSize?:(item:string)=>number|undefined,selectedHotbar?:()=>number|null,confirm?:(click:InventoryClickResult)=>void}>} CraftPorts */
-/** @typedef {Readonly<{current:(snapshot:InventoryTransactionSnapshot)=>boolean,take?:(snapshot:InventoryTransactionSnapshot,sendSequence:number)=>boolean|null}>} CraftClickAccess */
+/** @typedef {Readonly<{recipes:()=>import('./recipes.js').RecipeSnapshot,canProduce?:(state:InventoryTransactionSnapshot,stored:number)=>boolean,materialSamples?:ReadonlyMap<number,InventoryStack>,current:()=>boolean,remainder:(item:string)=>string|null|undefined,defaultMaxStackSize?:(item:string)=>number|undefined,selectedHotbar?:()=>number|null,confirm?:(click:InventoryClickResult)=>void}>} CraftPorts */
+/** @typedef {(proof:object,context:ActionContext,lease:ControlLease)=>Promise<InventoryClickSubmission>} SendMenuChoice */
+/** @typedef {CraftPorts & {descriptionId:(id:string)=>string|undefined,sendChoice:SendMenuChoice,
+ * deferChoice?:(effect:object,read:()=>number|null)=>void,confirmChoice:(effect:object,revision:number)=>boolean}} CuttingPorts */
+/** @typedef {Readonly<{current:(snapshot:InventoryTransactionSnapshot)=>boolean,take?:(snapshot:InventoryTransactionSnapshot,sendSequence:number)=>boolean|null,
+ * batch?:(after:InventoryTransactionSnapshot)=>Pick<CraftResult,'completedBatches'|'craftedCount'|'consumed'|'remainders'>}>} CraftClickAccess */
 /** @typedef {Readonly<{windowRef:string,item:string,slot:'input'|'fuel',count:number,sourceStack?:InventoryStack,output?:string,outputStack?:InventoryStack,fuelRemainder?:string}>} FurnaceLoadRequest */
 /** @typedef {Readonly<{windowRef:string,item:string,count?:number}>} FurnaceCollectRequest */
 /** @typedef {Readonly<{current:()=>boolean,confirm?:(click:InventoryClickResult)=>void}>} FurnacePorts */
@@ -30,5 +37,12 @@
 /** @typedef {Readonly<{status:'prepared',claim:object}>|Readonly<{status:'notSent',result:InventoryMoveResult}>} InventoryRecoveryPreparation */
 /** @typedef {Readonly<{status:'prepared',claim:object}>|Readonly<{status:'notSent',result:InventorySwapResult}>} InventorySwapRecoveryPreparation */
 /** @typedef {InventoryRecoveryResult|Readonly<{status:'pending',reason:string,restored:false,clicks:readonly InventoryClickResult[]}>} InventoryRecoveryFinish */
-/** @typedef {{prepare:(from:number,context:ActionContext,lease:ControlLease,equipment?:EquipmentAccess)=>object,prepareSwap?:(from:number,to:number,context:ActionContext,lease:ControlLease,equipment?:EquipmentAccess)=>object,validate:(claim:object,cleanup:import('./kernel.js').CleanupContext)=>import('./kernel.js').ContextValidationResult,send:(claim:object,cleanup:import('./kernel.js').CleanupContext,fence:InventoryClickFence)=>Promise<InventoryClickSubmission>,release:(claim:object,settled:boolean)=>unknown}} InventoryRecoveryPorts */
-/** @typedef {Readonly<{snapshot:()=>InventoryTransactionSnapshot,validate:(context:ActionContext,lease:ControlLease)=>import('./kernel.js').ContextValidationResult,sendClick:(command:InventoryClickCommand,context:ActionContext,lease:ControlLease,fence:InventoryClickFence)=>Promise<InventoryClickSubmission>}>} InventoryTransactionPorts */
+/** @typedef {{prepare:(from:number,context:ActionContext,lease:ControlLease,equipment?:EquipmentAccess)=>object,
+ * prepareSwap?:(from:number,to:number,context:ActionContext,lease:ControlLease,equipment?:EquipmentAccess)=>object,
+ * prepareWorkstation?:(pickup:object,context:ActionContext,lease:ControlLease)=>object,
+ * validate:(claim:object,cleanup:import('./kernel.js').CleanupContext)=>import('./kernel.js').ContextValidationResult,
+ * send:(claim:object,cleanup:import('./kernel.js').CleanupContext,fence:InventoryClickFence)=>Promise<InventoryClickSubmission>,
+ * release:(claim:object,settled:boolean)=>unknown}} InventoryRecoveryPorts */
+/** @typedef {Readonly<{snapshot:()=>InventoryTransactionSnapshot,validate:(context:ActionContext,lease:ControlLease)=>import('./kernel.js').ContextValidationResult,
+ * validateLayout?:(context:ActionContext,current:InventoryTransactionSnapshot,slot:number,prediction:InventoryClickPrediction)=>boolean,
+ * sendClick:(command:InventoryClickCommand,context:ActionContext,lease:ControlLease,fence:InventoryClickFence)=>Promise<InventoryClickSubmission>}>} InventoryTransactionPorts */

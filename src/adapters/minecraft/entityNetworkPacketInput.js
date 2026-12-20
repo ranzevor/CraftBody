@@ -1,5 +1,19 @@
 import { readDataRecord } from '../../contracts/data-record.js';
 import { EntityNetworkError } from '../../contracts/entity-network.js';
+/** 伤害类型序号来自本连接本次配置。线上的可选实体编号以 0 表示缺失，其他值为原编号加一。
+ * @param {unknown} params @param {readonly string[]|null} types @param {number} sequence
+ * @returns {import('../../contracts/combat.js').DamageEvent|null} */
+export function damageEventInput(params,types,sequence){
+  const {entityId,sourceTypeId,sourceCauseId,sourceDirectId,sourcePosition}=readDataRecord(params,
+    ['entityId','sourceTypeId','sourceCauseId','sourceDirectId','sourcePosition']);
+  /** @param {unknown} n @returns {n is number} */
+  const int=n=>typeof n==='number'&&Number.isInteger(n)&&n>=-2147483648&&n<=2147483647;
+  if(!int(entityId)||!int(sourceTypeId)||!int(sourceCauseId)||!int(sourceDirectId)||!Number.isSafeInteger(sequence)||sequence<=0)return null;
+  return Object.freeze({entityId,sequence,kind:sourceTypeId>=0?types?.[sourceTypeId]??null:null,
+    cause:sourceCauseId===0?null:(sourceCauseId-1)|0,direct:sourceDirectId===0?null:(sourceDirectId-1)|0,
+    atPosition:sourcePosition!=null});
+}
+
 export const entityNetworkPacketNames=Object.freeze(['spawn_entity','spawn_entity_experience_orb','rel_entity_move','entity_move_look','entity_look','entity_head_rotation','entity_teleport','entity_velocity','entity_destroy','set_passengers','entity_update_attributes']);
 /** @param {string} name @param {unknown} params @param {number} sequence */
 export function entityNetworkPacketInput(name,params,sequence) {

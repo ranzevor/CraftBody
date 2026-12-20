@@ -3,6 +3,7 @@ import { createViewerWebSocket } from '../events/viewerWebSocket.js';
 import { resolveViewerRoute, viewerModelsResponse, viewerResourceResponse } from './viewerRoutes.js';
 import { maximumWebLoginBodyBytes } from '../../contracts/web-authentication.js';
 import { createServer } from 'node:http';
+import { randomUUID } from 'node:crypto';
 import { resolveReadRoute } from './readRoutes.js';
 import { createDeadlineLatch, awaitRequestDeadline } from './deadline.js';
 import { createHttpRequestPolicy, singleHeader, sessionCookie, HttpBoundaryError } from './requestPolicy.js';
@@ -12,7 +13,7 @@ import { ManagementOperationError } from '../../management/application.js';
 import { PlayerToolError } from '../../application/playerTools.js';
 import { snapshotBoundedJson } from '../../contracts/bounded-json.js';
 import { createToolCatalogPages } from '../../contracts/tool-catalog-pages.js';
-import { playerFailure } from '../../contracts/player-results.js';
+import { isStateRead, playerFailure } from '../../contracts/player-results.js';
 import { readAcceptedOperation } from '../../application/playerResults.js';
 /** @typedef {ReturnType<typeof import('../../management/webAuthorization.js').createWebAuthorization>} Authorization */
 /** @typedef {import('../../contracts/player-application.js').PlayerApplicationPort} PlayerApplication */
@@ -30,8 +31,9 @@ function record(value, keys) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(key => !keys.includes(key))) throw new HttpBoundaryError(400, 'invalidParameters', '请求字段无效。');
   return /** @type {Record<string,any>} */ (value);
 }
-/** @param {unknown} error @param {boolean} [submitted] @param {import('../../contracts/player-application.js').PlayerOperation|null} [operation] @returns {import('../../management/requestJournal.js').Response} */
-function failure(error, submitted = false, operation = null) {
+/** @param {unknown} error @param {boolean} [submitted] @param {import('../../contracts/player-application.js').PlayerOperation|null} [operation] @param {string} [tool] @returns {import('../../management/requestJournal.js').Response} */
+function failure(error, submitted = false, operation = null, tool = '') {
+  if(isStateRead(tool))operation=null;
   if (error instanceof WebAuthorizationError || error instanceof HttpBoundaryError && [401, 403].includes(error.status)) operation = null;
   let status = 503, code = 'serviceUnavailable', message = '服务暂不可用。', unconfirmed = true;
   if (error instanceof HttpBoundaryError) { status = error.status; code = error.code; message = error.message; unconfirmed = false; }
@@ -51,7 +53,7 @@ function failure(error, submitted = false, operation = null) {
     [status, message] = /** @type {[number,string]} */ (errors[error.code]); code = error.code; unconfirmed = false;
   } else if (error instanceof PlayerToolError) {
     status = ['invalidParameters', 'unknownTool', 'unknownIntent'].includes(error.code) ? 400 : error.code === 'requestConflict' ? 409 : 422;
-    return Object.freeze({ status, body: Object.freeze({ ok: false, result: playerFailure(error.code, error.message, error.uncertain, operation) }) });
+    return Object.freeze({ status, body: Object.freeze({ ok: false, result: playerFailure(error.code, error.message, error.uncertain, operation, tool) }) });
   } else if (error instanceof ManagementOperationError) {
     status = ['invalidParameters', 'unknownTool', 'unknownIntent', 'unknownOperation'].includes(error.code) ? 400 : error.code === 'requestConflict' ? 409 : 422;
     code = error.code; message = error.message; unconfirmed = error.uncertain;
@@ -191,9 +193,9 @@ export async function startHttpServer({ web, authorization, management, createPl
     };
     if (guard) commitResponse(response, publish); else publish();
   }
-  /** @param {Client} owner @param {string} key @param {string} fingerprint @param {number} deadline @param {()=>unknown|Promise<unknown>} execute @param {()=>void} admitted @param {boolean} control */
-  async function run(owner, key, fingerprint, deadline, execute, admitted, control) {
-    const ticket = owner.journal.begin(key, fingerprint, { control }); admitted();
+  /** @param {Client} owner @param {string} key @param {string} fingerprint @param {number} deadline @param {()=>unknown|Promise<unknown>} execute @param {()=>void} admitted @param {boolean} control @param {string} tool */
+  async function run(owner, key, fingerprint, deadline, execute, admitted, control, tool) {
+    const ticket = owner.journal.begin(key, fingerprint, { control, readOnly:isStateRead(tool) }); admitted();
     if (ticket.fresh) {
       /** @type {()=>void} */ let cancelTimer = () => {};
       const release = () => { const cancel = cancelTimer; cancelTimer = () => {}; try { cancel(); } catch { failed = true; ticket.unknown(); } };
@@ -215,7 +217,7 @@ export async function startHttpServer({ web, authorization, management, createPl
           } catch { ticket.unknown(); }
         }, error => {
           release();
-          try { if (sample() >= deadline || stopped || failed) ticket.unknown(); else ticket.complete(failure(error, false, readAcceptedOperation(owner.application, key))); }
+          try { if (sample() >= deadline || stopped || failed) ticket.unknown(); else ticket.complete(failure(error,false,isStateRead(tool)?null:readAcceptedOperation(owner.application,key),tool)); }
           catch { ticket.unknown(); }
         });
       } catch { release(); failed = true; ticket.unknown(); }
@@ -226,6 +228,7 @@ export async function startHttpServer({ web, authorization, management, createPl
   /** @param {import('node:http').IncomingMessage} request @param {import('node:http').ServerResponse} response */
   async function handle(request, response) {
     inFlight++; let submitted = false;
+    let playerTool='';
     /** @type {()=>import('../../contracts/player-application.js').PlayerOperation|null} */ let acceptedOperation = () => null;
     const abortResponse = () => {};
     response.on('error', abortResponse); response.once('close', () => response.off('error', abortResponse));
@@ -345,8 +348,12 @@ export async function startHttpServer({ web, authorization, management, createPl
       if (read) {
         const controller = new AbortController(), context = { signal: controller.signal, deadlineNanos: nativeDeadline(deadline) };
         try {
-          if (read.kind === 'player') authorization.requireRole(identity, 'player');
-          const pending = read.kind === 'player' ? client(identity).application.call(read.name, read.args, { ...context, requestKey: 'http-read' }) :
+          if (read.kind === 'player') {
+            authorization.requireRole(identity, 'player');
+            playerTool=read.name;
+          }
+          // GET 没有外部请求标识。冒号不在 POST 的标识字符集内，避免超时取消同名动作。
+          const pending = read.kind === 'player' ? client(identity).application.call(read.name, read.args, { ...context, requestKey: 'http-read:'+randomUUID() }) :
             management.call(identity, read.name, read.args, context);
           const result = await awaitRequestDeadline(Promise.resolve(pending), {
             clock, sample, onFault: () => { failed = true; }, deadline,
@@ -362,8 +369,9 @@ export async function startHttpServer({ web, authorization, management, createPl
         const player = target === '/api/player/call';
         if (player) authorization.requireRole(identity, 'player');
         else if (!management.listSpecs(identity).some(spec => spec.name === args.name)) throw new WebAuthorizationError('forbidden');
-        if (player) acceptedOperation = () => readAcceptedOperation(owner.application, args.requestId);
-        const control = player ? args.name === 'control_operations' && ['cancel', 'interrupt', 'clear_pending'].includes(args.arguments?.intent) ||
+        if(player)playerTool=args.name;
+        if (player&&!isStateRead(playerTool)) acceptedOperation = () => readAcceptedOperation(owner.application, args.requestId);
+        const control = player ? args.name === 'control_operations' && ['cancel', 'interrupt', 'clear_pending', 'stop_motion', 'release_item'].includes(args.arguments?.intent) ||
           args.name === 'control_session' && args.arguments?.intent === 'disconnect' : args.name === 'bot.disconnect';
         const pending = run(owner, args.requestId, fingerprint, deadline, () => {
           authorization.requireCsrf(identity, singleHeader(request, 'x-craftbody-csrf'));
@@ -372,7 +380,7 @@ export async function startHttpServer({ web, authorization, management, createPl
             return owner.application.call(args.name, args.arguments, { requestKey: args.requestId, signal: owner.journal.begin(args.requestId, fingerprint).signal, deadlineNanos: nativeDeadline(deadline) });
           }
           return management.call(identity, args.name, args.arguments, { signal: owner.journal.begin(args.requestId, fingerprint).signal, deadlineNanos: nativeDeadline(deadline) });
-        }, () => { submitted = true; }, control);
+        }, () => { submitted = true; }, control,playerTool);
         const outcome = await awaitRequestDeadline(pending, { clock, sample, onFault: () => { failed = true; }, deadline,
           timeout: () => new HttpBoundaryError(504, 'requestTimeout', '请求已到期；原请求仍可查询。') });
         authorization.describe(identity);
@@ -389,12 +397,12 @@ export async function startHttpServer({ web, authorization, management, createPl
       throw new HttpBoundaryError(404, 'notFound', '没有此入口。');
     } catch (error) {
       try {
-        let outcome = failure(error, submitted);
+        let outcome = failure(error, submitted,null,playerTool);
         const identity = responseIdentities.get(response);
         if (identity && !(error instanceof WebAuthorizationError) && !(error instanceof HttpBoundaryError && [401, 403].includes(error.status))) {
           try {
             authorization.describe(identity);
-            const recovered = failure(error, submitted, acceptedOperation());
+            const recovered = failure(error, submitted, acceptedOperation(),playerTool);
             // 接受记录读取也是外部端口；发送错误事实前再次核当前主体。
             authorization.describe(identity); outcome = recovered;
           } catch (authorizationError) {

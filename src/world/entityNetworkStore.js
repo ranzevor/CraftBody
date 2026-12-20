@@ -43,10 +43,16 @@ export function createEntityNetworkStore({binding:rawBinding,types,clock,isCurre
   integer(types.defaultTypeId,0,types.typeCount-1);integer(maxEntities,1,4096);integer(maxMetadataNodes,1,131072);integer(maxMetadataTextBytes,1,4194304);
   /** @type {Map<number,Entity>} */const entities=new Map();
   /** @type {Map<number,{nodes:number,text:number}>} */const usage=new Map();
+  /** @type {import('../contracts/entity-network.js').EntityNetworkSnapshot|null} */let cached=null;
   let disposed=false,busy=false,revision=0,lastSequence=0,incarnation=0,totalNodes=0,totalText=0;
   function available(){if(disposed)return false;const value=/** @type {unknown} */(isCurrent(binding));if(nativeTypes.isPromise(value)){void Promise.resolve(value).catch(()=>{});return false;}return value===true&&!disposed;}
   function current(){if(!available())invalid('staleEntityWorld','实体网络状态的世界范围已失效。');}
-  function snapshot(){current();const value=Object.freeze({binding,revision,lastSequence,entities:Object.freeze([...entities.values()])});current();return value;}
+  function snapshot(){
+    current();
+    // 只复用当前修订的不可变实体数据。世界资格与观测时间仍逐次核对。
+    const value=cached??=Object.freeze({binding,revision,lastSequence,entities:Object.freeze([...entities.values()])});
+    current();return value;
+  }
   /** @param {unknown} raw */
   function copy(raw,step=/** @param {number} _nodes @param {number} _text */(_nodes,_text)=>{}){
     let nodes=0,text=0;const active=new Set();
@@ -92,7 +98,7 @@ export function createEntityNetworkStore({binding:rawBinding,types,clock,isCurre
         const uuid=input.uuid;if(uuid!==null&&(typeof uuid!=='string'||!/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.test(uuid)))invalid('invalidEntityUuid','实体UUID需要完整网络标识。');
         const turn=input.rotation===null?null:readDataRecord(input.rotation,['yaw','pitch','headYaw']);
         next=Object.freeze({entityId:/** @type {number} */(id),incarnation:incarnation+1,wireTypeId,uuid:typeof uuid==='string'?uuid.toLowerCase():null,type,
-          targetPosition:coords,deltaBase:coords,rotation:turn?Object.freeze({...rotation({yaw:turn.yaw,pitch:turn.pitch}),headYaw:integer(turn.headYaw,-128,127)*360/256}):null,
+          positionSequence:sequence,rotationSequence:turn?sequence:null,targetPosition:coords,deltaBase:coords,rotation:turn?Object.freeze({...rotation({yaw:turn.yaw,pitch:turn.pitch}),headYaw:integer(turn.headYaw,-128,127)*360/256}):null,
           velocity:input.velocity===null?null:velocity(input.velocity),onGround:null,spawnData:input.spawnData===null?null:integer(input.spawnData,-2147483648,2147483647),
           experience:input.experience===null?null:integer(input.experience,-32768,32767),passengerInput:null,metadata:Object.freeze([]),attributeInput:null,lastSequence:sequence});
         nextUsage={nodes:0,text:0};changed=true;
@@ -105,7 +111,10 @@ export function createEntityNetworkStore({binding:rawBinding,types,clock,isCurre
           if(typeof input.onGround!=='boolean')invalid('invalidEntityGround','实体落地输入需要布尔值。');
           const coords=kind==='teleport'?position(input.position):input.delta===null?previous.deltaBase:decodeEntityDelta(previous.deltaBase,/** @type {import('../contracts/kernel.js').Position} */(input.delta));
           const turn=input.rotation===null?null:rotation(input.rotation);
-          change={targetPosition:kind==='move'&&input.delta===null?previous.targetPosition:coords,deltaBase:coords,onGround:input.onGround,
+          // 速度、头部转向或乘客更新只推进包线序，不能覆盖较新的载具校正。
+          const hasPosition=kind==='teleport'||input.delta!==null;
+          change={positionSequence:hasPosition?sequence:previous.positionSequence,rotationSequence:turn?sequence:previous.rotationSequence,
+            targetPosition:hasPosition?coords:previous.targetPosition,deltaBase:coords,onGround:input.onGround,
             rotation:turn?Object.freeze({...turn,headYaw:previous.rotation?.headYaw??null}):previous.rotation};
         }else if(kind==='head')change={rotation:Object.freeze({yaw:previous.rotation?.yaw??null,pitch:previous.rotation?.pitch??null,headYaw:integer(input.headYaw,-128,127)*360/256})};
         else if(kind==='velocity')change={velocity:velocity(input.velocity)};
@@ -130,7 +139,7 @@ export function createEntityNetworkStore({binding:rawBinding,types,clock,isCurre
       current();
       if(removed)for(const value of new Set(removed)){const held=usage.get(value);if(held){totalNodes-=held.nodes;totalText-=held.text;usage.delete(value);}entities.delete(value);}
       if(next&&id!==null){entities.set(id,next);if(kind==='spawn')incarnation++;if(nextUsage){totalNodes+=nextUsage.nodes-(oldUsage?.nodes??0);totalText+=nextUsage.text-(oldUsage?.text??0);usage.set(id,nextUsage);}}
-      lastSequence=sequence;revision++;publish?.();
+      lastSequence=sequence;revision++;cached=null;publish?.();
       return Object.freeze({sequence,changed,missingCount,revision});
     }finally{busy=false;}
   }
@@ -143,6 +152,6 @@ export function createEntityNetworkStore({binding:rawBinding,types,clock,isCurre
     if(read()){const candidate=snapshot();sampledMonoMs=clock.nowMonoMs();if(read()&&revision===selected)value=candidate;}
     return Object.freeze({value,reason:value?null:/** @type {const} */('stale'),coverage:value?binding:null,stateRevision:revision,sampledMonoMs,epoch:binding.epoch,dimensionEpoch:binding.dimensionEpoch});
   }
-  function dispose(){if(disposed)return false;disposed=true;entities.clear();usage.clear();totalNodes=0;totalText=0;return true;}
+  function dispose(){if(disposed)return false;disposed=true;cached=null;entities.clear();usage.clear();totalNodes=0;totalText=0;return true;}
   return Object.freeze({binding,apply,snapshot,readSnapshot,dispose});
 }

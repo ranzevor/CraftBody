@@ -60,6 +60,22 @@ test('事件客户端使用同源 WSS、单次订阅和角色快照，游标只�
   assert.equal(f.timers.size, 0); assert.ok(!socket.url.includes(csrfToken));
 });
 
+test('当前角色的可见通知按游标消费一次，角色不匹配或坐标缺失时拒绝显示',async t=>{
+  for(const mode of ['wrong','missing']){
+    const f=fixture();t.after(f.client.close);f.client.select('A');await flush();
+    const socket=f.sockets[0];socket.open();socket.message(snapshot());
+    const notice={watch:'blocks',name:'minecraft:dirt',position:{x:1,y:2,z:3},dimension:'minecraft:overworld'};
+    const data={role:{name:'A',roleRef:'role-A'},notice};
+    const event={schemaVersion:1,type:'event',event:{type:'WORLD_NOTICE',cursor:'notice-A',data}};
+    socket.message(event);socket.message(event);
+    assert.equal(f.events.length,1);assert.deepEqual(f.events[0].data, data);
+    const invalid=mode==='wrong'?{...data,role:{name:'B',roleRef:'role-B'}}:{...data,notice:{...notice,position:null}};
+    socket.message({...event,event:{...event.event,cursor:'notice-B',data:invalid}});
+    assert.equal(f.events.length,1);
+    assert.equal(f.states.at(-1),'recovering');
+  }
+});
+
 test('断线以最后已应用游标续接，重复消息不重复消费', async t => {
   const f = fixture(); t.after(f.client.close); f.client.select('A'); await flush();
   const first = f.sockets[0]; first.open(); first.message(snapshot()); first.message(action()); first.message(action());

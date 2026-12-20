@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createMovementWatchdog} from '../src/safety/movementWatchdog.js';
+import {createWorkActivity} from '../src/safety/workActivity.js';
 import {FakeClock} from './helpers/fakeClock.js';
 
 /** @param {import('../src/safety/movement.js').MovementPolicy} [policy] */
@@ -46,6 +47,33 @@ test('慢速阶段可选择短窗口和小阈值，不受其他阶段参数影�
   slow.watchdog.writePort.dispose();ordinary.watchdog.writePort.dispose();
 });
 
+test('小数毫秒起步的首个进度窗口按同一绝对时刻校验，错过回调也不能补进度',()=>{
+  const start=7321.012,deadline=start+1500;
+  for(const progress of [0.25,0.249]){
+    const f=fixture({windowMs:1500,minimumDisplacementBlocks:0.25});
+    f.sample(start,{x:0,y:0,z:0});
+    assert.equal(f.watchdog.writePort.start(f.context).valid,true);
+    assert.equal(f.sample(start+1000,{x:progress,y:0,z:0}).valid,true);
+    assert.equal(f.sample(deadline+0.001,{x:1,y:0,z:0}).valid,progress===0.25);
+    assert.deepEqual(f.failures,progress===0.25?[]:['insufficientDisplacement']);
+    f.watchdog.writePort.dispose();
+  }
+});
+
+test('滑动窗口的左端正好换样时，以新样本核对小数毫秒的净位移',()=>{
+  const start=7311,next=7361.012;
+  for(const progress of [0.5,0.499]){
+    const f=fixture({windowMs:1500,minimumDisplacementBlocks:0.25});
+    f.sample(start,{x:0,y:0,z:0});
+    f.watchdog.writePort.start(f.context);
+    assert.equal(f.sample(next,{x:0.25,y:0,z:0}).valid,true);
+    assert.equal(f.sample(start+1500,{x:progress,y:0,z:0}).valid,true);
+    assert.equal(f.sample(next+1500,{x:progress,y:0,z:0}).valid,progress===0.5);
+    assert.deepEqual(f.failures,progress===0.5?[]:['insufficientDisplacement']);
+    f.watchdog.writePort.dispose();
+  }
+});
+
 test('K12 窗口每次滑动，3100相对100立即失败',()=>{
   const f=fixture();f.watchdog.writePort.start(f.context);
   f.sample(100,{x:0,y:0,z:0},3000);
@@ -61,6 +89,46 @@ test('K13 重规划及短输入不建立第二宽限或清除失败',()=>{
   f.clock.advanceTo(3000);assert.equal(f.watchdog.readPort.check().valid,false);assert.equal(f.watchdog.writePort.start(f.context).valid,false);
   const ref=f.watchdog.readPort.getMovementRef();assert.ok(ref);assert.equal(f.watchdog.writePort.finish(ref),false);f.allowFinish();assert.equal(f.watchdog.writePort.finish(ref),true);
   f.watchdog.writePort.dispose();
+});
+
+test('K14 实际作业和看门狗分次读取单调时钟时，区间止于本次运动采样',()=>{
+  const start=7321.012,clock=new FakeClock(start);
+  clock.nowMonoMs=()=>{const now=clock.time;clock.time+=0.001;return now;};
+  const controller=new AbortController(),txnRef=Object.freeze({}),evidence=Object.freeze({});
+  /** @type {import('../src/contracts/kernel.js').ActionContext} */
+  const context={sessionRef:'body',epoch:1,dimensionEpoch:1,executionGeneration:1,contextRef:'ctx',
+    operationRef:'op',parentContextRef:null,authorizationScope:{botRef:'bot',permissions:['motion','dig']},
+    signal:controller.signal,clock,deadlineMonoMs:18000,operationDeadlineMonoMs:18000};
+  /** @type {import('../src/contracts/kernel.js').WorkTransaction} */
+  const transaction={txnRef,kind:'dig',context,lease:Object.freeze({}),targetRef:'block',targetRevision:1,
+    acceptedMonoMs:start,hardDeadlineMonoMs:17000};
+  /** @type {ReturnType<typeof createMovementWatchdog>} */ let watchdog;
+  let verified=true;
+  const work=createWorkActivity({clock,describeTransaction:ref=>ref===txnRef?transaction:null,
+    validateTransaction:ref=>ref===txnRef?{valid:true}:{valid:false,reason:'unknownTransaction'},
+    verifyActualEvidence:(ref,sample)=>verified&&ref===txnRef&&sample===evidence,
+    getMovementRef:()=>watchdog.readPort.getMovementRef(),checkMovement:()=>watchdog.readPort.check()});
+  /** @type {string[]} */ const failures=[];
+  watchdog=createMovementWatchdog({policy:{windowMs:1500,minimumDisplacementBlocks:0.25},clock,
+    getScope:()=>context,validateContext:()=>({valid:true}),workPort:work.readPort,canFinish:()=>true,
+    currentPosition:()=>({value:{x:0,y:0,z:0},reason:null,epoch:1,dimensionEpoch:1,stateRevision:1,sampledMonoMs:start,
+      coverage:{validFromMonoMs:start,validUntilMonoMs:9000,continuityRef:'physical'}}),
+    onFailure:reason=>failures.push(reason)});
+  assert.ok(watchdog.writePort.start(context).valid);
+  assert.deepEqual(work.writePort.beginActualWork(txnRef,evidence),{accepted:true});
+  clock.advanceTo(clock.time+5,{deferCallbacks:true});
+  assert.deepEqual(watchdog.readPort.check(),{valid:true});
+  clock.advanceTo(start+1501,{deferCallbacks:true});
+  assert.deepEqual(watchdog.readPort.check(),{valid:true});
+  assert.deepEqual(failures,[]);
+  // 核验时证据刚失效，活动在本轮采样之后转入历史，返回的区间仍必须截到采样时刻。
+  verified=false;
+  assert.deepEqual(watchdog.readPort.check(),{valid:true});
+  const ref=watchdog.readPort.getMovementRef();
+  assert.ok(ref);
+  assert.deepEqual(work.readPort.currentActivity(ref),{active:false,hardDeadlineMonoMs:null});
+  work.writePort.dispose();watchdog.writePort.dispose();
+  assert.equal(clock.pendingCount,0);
 });
 
 test('K14 实际作业只扣真实区间，4000时有效时间3000仍严格拒绝',()=>{
@@ -80,6 +148,20 @@ test('K15 重复与重叠实际区间按并集扣除，未来时间不构成豁�
   const f=fixture();f.watchdog.writePort.start(f.context);f.clock.advanceTo(2000,{deferCallbacks:true});
   f.setWork([{startMonoMs:1000,endMonoMs:2000},{startMonoMs:1000,endMonoMs:2000},{startMonoMs:1200,endMonoMs:1700}],false);
   assert.equal(f.sample(3999,{x:1.5,y:0,z:0}).valid,true);assert.equal(f.sample(4000,{x:1.5,y:0,z:0}).valid,false);f.watchdog.writePort.dispose();
+});
+
+test('K15 不遵守采样上界的端口哪怕多报 0.001 毫秒也须拒绝',()=>{
+  const f=fixture();
+  assert.ok(f.watchdog.writePort.start(f.context).valid);
+  f.clock.advanceTo(200);
+  // 此夹具只按端口自己较晚的时钟读数截断，故意忽略传入的采样时刻。
+  f.clock.nowMonoMs=()=>{const now=f.clock.time;f.clock.time+=0.001;return now;};
+  const result=f.setWork([{startMonoMs:100,endMonoMs:300}],true,300);
+  assert.deepEqual(result,{valid:false,reason:'movementObservationInvalid'});
+  assert.deepEqual(f.watchdog.readPort.check(),result);
+  assert.deepEqual(f.failures,['movementObservationInvalid']);
+  assert.equal(f.clock.pendingCount,0);
+  f.watchdog.writePort.dispose();
 });
 
 test('K15 已失败周期不能通过开始豁免或新路径恢复',()=>{

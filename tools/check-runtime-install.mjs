@@ -1,5 +1,5 @@
-import { mkdtemp, cp, readFile, writeFile, realpath, lstat, rm } from 'node:fs/promises';
-import { resolve, dirname, basename, join } from 'node:path';
+import { mkdtemp, rename, readFile, writeFile, realpath, lstat, rm } from 'node:fs/promises';
+import { resolve, dirname, basename, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -7,9 +7,16 @@ import { tmpdir } from 'node:os';
 import { buildWeb } from './build-web.mjs';
 import { managementWebSourceSha256 } from '../src/contracts/web-build.js';
 import { buildSourceArchive, extractSourceArchive } from './lib/source-distribution.mjs';
+import { assertRuntimeDependencyClosure } from './lib/project-checks.mjs';
+import { assertInstalledPackages, prepareWorkspaceInstall } from './lib/workspace-install.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const npmCli = process.env.npm_execpath ?? join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js');
 const inputs = process.argv.slice(2);
+const workspace = inputs[0] === '--workspace';
+if (workspace) {
+  inputs.shift();
+  if (inputs.length) throw new Error('工作目录安装只核验无本地物品表的运行环境。带原件的发行验收使用归档安装。');
+}
 const flags = new Set(['--java', '--javac', '--client', '--mappings', '--libraries', '--version', '--index', '--chinese']);
 const selected = new Set();
 for (let index = 0; index < inputs.length; index += 2) {
@@ -18,36 +25,64 @@ for (let index = 0; index < inputs.length; index += 2) {
   selected.add(flag); inputs[index + 1] = resolve(value);
 }
 if (inputs.length && (!selected.has('--client') || !selected.has('--chinese'))) throw new Error('完整安装验证需要 --client 和 --chinese。');
-const temporary = await mkdtemp(join(tmpdir(), 'craftbody-runtime-install-'));
+const base = workspace ? join(root, 'var') : tmpdir();
+const parent = await realpath(base);
+if (workspace && (relative(base, parent) || !(await lstat(base)).isDirectory())) throw new Error('工作目录安装需要实际的 var 目录。');
+const temporary = await mkdtemp(join(parent, 'craftbody-runtime-install-'));
+const identity = await lstat(temporary, { bigint:true });
 try {
-  const candidate = await buildSourceArchive(root, join(temporary, 'candidate'));
-  const { directory: target } = await extractSourceArchive(candidate.archive, join(temporary, 'installed'), { sourceRoot: root });
-  const web = await buildWeb({ sourceDirectory: join(target, 'web'), outputDirectory: join(temporary, 'web-build') });
-  if (web.sourceSha256 !== managementWebSourceSha256) throw new Error('解包的 Web 源码与启动器固定摘要不匹配。');
-  await cp(web.directory, resolve(target, 'web-dist'), { recursive: true, errorOnExist: true, force: false });
+  const target = join(temporary, 'installed');
+  const candidate = workspace ? await prepareWorkspaceInstall(target) : await buildSourceArchive(root, join(temporary, 'candidate'));
+  if ('archive' in candidate) await extractSourceArchive(candidate.archive, target, { sourceRoot: root });
+  const preload = 'loader' in candidate ? ['--import', candidate.loader] : [];
+  const web = await buildWeb({ sourceDirectory: join(workspace ? root : target, 'web'), outputDirectory: join(temporary, 'web-build') });
+  if (web.sourceSha256 !== managementWebSourceSha256) throw new Error('Web 源码与启动器固定摘要不匹配。');
+  await rename(web.directory, resolve(target, 'web-dist'));
+  const env = { ...process.env };
+  if (workspace) {
+    for (const key of Object.keys(env)) if (/^(?:NODE_OPTIONS|NODE_PATH|NODE_COMPILE_CACHE|npm_config_(?:cache|logs_dir|logs_max|update_notifier))$/i.test(key)) delete env[key];
+    Object.assign(env, { TMP:temporary, TEMP:temporary, TMPDIR:temporary, NODE_DISABLE_COMPILE_CACHE:'1',
+      npm_config_cache:join(temporary, 'npm-cache'), npm_config_logs_max:'0', npm_config_update_notifier:'false' });
+  }
   /** @param {string[]} args @param {string} stage @param {number} [timeout] @returns {Promise<string>} */
   async function execute(args, stage, timeout = 60000) {
     return await new Promise((done, reject) => {
-      const child = spawn(process.execPath, args, { cwd: target, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+      const child = spawn(process.execPath, args, { cwd: target, env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
       let output = '', bytes = 0, stopped = false;
-      const timer = setTimeout(() => { stopped = true; child.kill(); }, timeout);
+      /** @type {unknown} */ let failure;
+      function stop(){
+        if(stopped)return;
+        stopped=true;
+        try{child.kill();}catch(error){failure??=error;}
+      }
+      const timer = setTimeout(stop, timeout);
       /** @param {Buffer} data @param {boolean} error */
       function collect(data, error) {
         bytes += data.length;
-        if (bytes > 2097152) { stopped = true; child.kill(); return; }
+        if (bytes > 2097152) { stop(); return; }
         if (error) process.stderr.write(data);
         else output += data.toString('utf8');
       }
       child.stdout.on('data', data => collect(data, false)); child.stderr.on('data', data => collect(data, true));
-      child.once('error', error => { clearTimeout(timer); reject(error); });
+      // 进程报告错误时仍可能持有安装目录，等待 close 后再让调用方释放目录。
+      child.on('error', error => { failure ??= error; });
       child.once('close', (code, signal) => { clearTimeout(timer);
+        if(failure){reject(failure);return;}
         code === 0 && !stopped ? done(output) : reject(new Error('安装验证子进程失败：' + JSON.stringify({ stage, code, signal, stopped })));
       });
     });
   }
   const npmVersion = (await execute([npmCli, '--version'], 'npm-version')).trim();
   if (process.version !== 'v22.15.0' || npmVersion !== '10.9.2') throw new Error('运行复现基线不匹配。');
-  await execute([npmCli, 'ci', '--offline', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund'], 'production-install');
+  const lock = await readFile(join(target, 'package-lock.json'));
+  const required = assertRuntimeDependencyClosure(JSON.parse(await readFile(join(target, 'package.json'), 'utf8')), JSON.parse(lock.toString('utf8')));
+  async function verifyDependencies() {
+    if (!(await readFile(join(target, 'package-lock.json'))).equals(lock)) throw new Error('安装期间锁文件发生变化。');
+    assertInstalledPackages(target, required);
+  }
+  const install = workspace ? ['--prefix', target, '--replace-registry-host=never'] : ['--offline'];
+  await execute([npmCli, 'ci', ...install, '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund'], 'production-install');
+  await verifyDependencies();
   const probe = String.raw`
 import { loadConfiguration, normalizeConfigurationContract, createWorkerEnvironment } from './src/bootstrap/configuration.js';
 import { access, readFile } from 'node:fs/promises';
@@ -67,14 +102,20 @@ function requiresLocalItems(result) {
     result.error.message.includes('npm run rules:generate');
 }
 async function verifyInstalledCli() {
-  const child = spawn(process.execPath, ['bin/craftbody.js', '--config', resolve('cli-runtime.json')], { cwd: process.cwd(), env: createWorkerEnvironment(process.env, process.platform), stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+  const child = spawn(process.execPath, [...__PRELOAD__, 'bin/craftbody.js', '--config', resolve('cli-runtime.json')], { cwd: process.cwd(), env: createWorkerEnvironment(process.env, process.platform), stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
   const parts = [], errors = [];
   let pending = '', failure = null, receivedInitialize = false, receivedRoles = false, receivedItem = false, receivedItems = false, total = 0;
-  const fail = error => { failure ??= error; child.kill(); };
+  let killRequested = false;
+  const fail = error => {
+    failure ??= error;
+    if (killRequested) return;
+    killRequested = true;
+    try { child.kill(); } catch {}
+  };
   const timer = setTimeout(() => fail(new Error('安装CLI超时。')), 15000);
   child.stdin.on('error', fail);
   const closed = new Promise((resolve, reject) => {
-    child.once('error', error => { failure ??= error; });
+    child.on('error', error => { failure ??= error; });
     child.once('close', (code, signal) => {
       clearTimeout(timer);
       if (failure || code !== 0 || signal || errors.length || pending || !receivedInitialize || !receivedRoles || !receivedItem || !receivedItems) reject(failure ?? new Error('安装CLI未完成真实MCP往返。'));
@@ -126,7 +167,18 @@ async function verifyInstalledCli() {
 
 const loaded = await loadConfiguration({ argv: [], env: {}, cwd: process.cwd() });
 if (loaded.config.minecraft.gameVersion !== '1.21.1' || loaded.config.bots.length !== 0) throw Error('生产配置加载错误。');
-for (const name of ['typescript', 'acorn', '@types/node', 'minecraft-protocol', 'minecraft-data']) {
+const excluded = new Set(['typescript', 'acorn', '@types/node', 'minecraft-protocol', 'minecraft-data']);
+const locked = JSON.parse(await readFile('package-lock.json', 'utf8')).packages;
+for (const [path, spec] of Object.entries(locked)) {
+  if (!path) continue;
+  if (!path.startsWith('node_modules/') || path.includes('..') || path.includes('\\')) throw Error('生产依赖路径无效。');
+  if (spec.dev) excluded.add(path.slice('node_modules/'.length));
+  else {
+    const installed = JSON.parse(await readFile(path + '/package.json', 'utf8'));
+    if (installed.version !== spec.version || installed.name !== path.split('node_modules/').at(-1)) throw Error('生产依赖与锁文件不一致：' + path);
+  }
+}
+for (const name of excluded) {
   let exists = true;
   try { await access('node_modules/' + name); } catch (error) { if (error.code !== 'ENOENT') throw error; exists = false; }
   if (exists) throw Error('开发包进入生产安装：' + name);
@@ -147,7 +199,7 @@ const material = 'install-probe-'.repeat(4), input = new PassThrough(), output =
 let service, closed;
 try {
   const assets = await loadWebAssets(resolve('web-dist'), __SOURCE_SHA__);
-  service = await startCraftBodyService({ configuration, environment: { CRAFTBODY_INSTALL_PROBE_KEY: material }, input, output, webDirectory: resolve('web-dist') });
+  service = await startCraftBodyService({ configuration, environment: { ...createWorkerEnvironment(process.env, process.platform), CRAFTBODY_INSTALL_PROBE_KEY: material }, input, output, webDirectory: resolve('web-dist') });
   if (!service.webOrigin) throw Error('生产主服务Web未装配。');
   const server = { origin: service.webOrigin };
   const workers = service.bots.map(bot => bot.inspect());
@@ -195,26 +247,28 @@ try {
   if (service) await service.dispose();
   input.destroy(); output.destroy();
 }
-  `.replace('__SOURCE_SHA__', JSON.stringify(web.sourceSha256));
+  `.replace('__SOURCE_SHA__', JSON.stringify(web.sourceSha256)).replace('__PRELOAD__', () => JSON.stringify(preload));
 
   await writeFile(resolve(target, 'install-probe.mjs'), probe, { encoding: 'utf8', flag: 'wx' });
   await writeFile(join(target, 'cli-runtime.json'), JSON.stringify({ schemaVersion: 1,
     bots: [{ name: 'A', username: 'CraftBody_A' }, { name: 'B', username: 'CraftBody_B' }],
     mcp: { allowedBotNames: ['A', 'B'], defaultBotName: null }
   }), { flag: 'wx' });
-  const beforeGeneration = JSON.parse(await execute(['install-probe.mjs', 'source-only'], 'source-only'));
+  const beforeGeneration = JSON.parse(await execute([...preload, 'install-probe.mjs', 'source-only'], 'source-only'));
   let result = beforeGeneration;
   if (inputs.length) {
     await execute([npmCli, '--silent', 'run', 'rules:generate', '--', ...inputs], 'local-generation', 300000);
+    await verifyDependencies();
     result = JSON.parse(await execute(['install-probe.mjs', 'generated'], 'generated-runtime'));
   }
-  const lock = await readFile(resolve(target, 'package-lock.json'));
-  process.stdout.write(JSON.stringify({ node: process.version, npm: npmVersion, sourceSha256:candidate.sourceSha256,
-    archiveSha256:candidate.archiveSha256, generatedLocally:inputs.length > 0,
+  const binding = 'archive' in candidate ? { sourceSha256:candidate.sourceSha256, archiveSha256:candidate.archiveSha256 } :
+    { mode:'workspace', runtimeSha256:candidate.runtimeSha256 };
+  process.stdout.write(JSON.stringify({ node: process.version, npm: npmVersion, ...binding, generatedLocally:inputs.length > 0,
     lockSha256: createHash('sha256').update(lock).digest('hex'), webSourceSha256: web.sourceSha256,
     webManifestSha256: web.manifestSha256, beforeGeneration, result }, null, 2) + '\n');
 } finally {
-  const parent = await realpath(tmpdir()), actual = await realpath(temporary);
-  if (dirname(actual) !== parent || !/^craftbody-runtime-install-[A-Za-z0-9]+$/.test(basename(actual)) || (await lstat(temporary)).isSymbolicLink()) throw new Error('安装临时目录位置发生变化。');
+  const actual = await realpath(temporary), current = await lstat(temporary, { bigint:true });
+  if (relative(dirname(actual), parent) || basename(actual) !== basename(temporary) || !/^craftbody-runtime-install-[A-Za-z0-9]+$/.test(basename(actual)) ||
+      !current.isDirectory() || current.ino !== identity.ino || current.dev !== identity.dev || current.birthtimeNs !== identity.birthtimeNs) throw new Error('安装临时目录位置发生变化。');
   await rm(actual, { recursive: true, force: false, maxRetries:4, retryDelay:200 });
 }

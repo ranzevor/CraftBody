@@ -10,7 +10,7 @@
 /** @typedef {{effectRef:EffectRef,operationRef:string,description:EffectDescription,submission:SubmissionState,changes:Map<string,EffectChange>,confirmedEvidence:WeakMap<object,ConfirmationReceipt>}} EffectRecord */
 /** @typedef {{records:EffectRecord[],terminal:SettlementResult|null}} OperationRecord */
 
-const effectKinds = Object.freeze(/** @type {EffectKind[]} */ (['motion', 'view', 'dig', 'place', 'equipment', 'itemUse', 'window', 'interact']));
+const effectKinds = Object.freeze(/** @type {EffectKind[]} */ (['motion', 'view', 'dig', 'place', 'equipment', 'itemUse', 'window', 'interact', 'chat', 'wake', 'dismount']));
 
 /** @param {unknown} value @param {readonly string[]} fields @returns {Record<string,unknown>|null} */
 function readFiniteData(value, fields) {

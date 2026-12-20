@@ -11,6 +11,27 @@ function number(hex) {assert.match(hex,/^[0-9a-f]{16}$/);return Buffer.from(hex,
 /** @param {number} value */
 function bits(value) {const result=Buffer.alloc(8);result.writeDoubleBE(value);return result.toString('hex');}
 
+test('连续物理采样复用同一份只读属性，拒绝的更新、后续输入、分支和重生互不串线',()=>{
+  const state=createPlayerAttributes(),initial=state.snapshot();
+  assert.equal(state.snapshot(),initial);
+  assert.ok(Object.isFrozen(initial.attributes)&&initial.attributes.every(Object.isFrozen));
+  const change={key:'generic.movement_speed',value:0.25,modifiers:[]};
+  const next=state.apply({sequence:1,properties:[change]});
+  assert.notEqual(next,initial);assert.equal(next,state.snapshot());
+  assert.equal(next.attributes.find(item=>item.key===change.key)?.value,0.25);
+  assert.equal(initial.attributes.find(item=>item.key===change.key)?.value,Math.fround(0.1));
+  assert.throws(()=>state.apply({sequence:1,properties:[]}));
+  assert.equal(state.snapshot(),next);
+  const fork=state.fork(),respawn=state.respawn(true);
+  fork.apply({sequence:2,properties:[{...change,value:0.5}]});
+  assert.equal(state.snapshot(),next);assert.equal(state.read(change.key).value,0.25);
+  assert.equal(respawn.read(change.key).source.kind,'previousEntity');
+  assert.equal(fork.read(change.key).value,0.5);
+  const empty=state.apply({sequence:2,properties:[]});
+  assert.equal(empty.lastSequence,2);assert.notEqual(next,empty);assert.deepEqual(next.attributes,empty.attributes);
+  for(const port of [state,fork,respawn]){port.dispose();assert.throws(()=>port.snapshot());}
+});
+
 test('固定31项属性编号与包体名称一致，28项玩家默认值及同步标记保留官方定义',()=>{
   const state=createPlayerAttributes(),snapshot=state.snapshot();
   assert.equal(minecraft1211Attributes.length,31);assert.equal(snapshot.attributes.length,28);

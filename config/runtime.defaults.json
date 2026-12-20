@@ -13,6 +13,7 @@
   },
   "workers": {
     "maxBots": 4,
+    "restartOnCrash": false,
     "startupTimeoutMs": 15000,
     "shutdownTimeoutMs": 10000
   },

@@ -21,6 +21,18 @@ function full(inventory,sequence,stateId=0) {
     cursor:item(sequence,state.windowId,-1,'windowItems',stateId)});
 }
 
+test('信标首份全量之前的同号属性不能归给本次菜单，后续库存同步保留已取得的选择',()=>{
+  const inv=createWindowInventory({scope,isCurrent:()=>true});
+  open(inv,1,7,'minecraft:beacon');
+  for(const property of [0,1,2])inv.applyProperty({sequence:2+property,windowId:7,property,value:1});
+  assert.deepEqual(full(inv,5).window?.properties,[]);
+  inv.applyProperty({sequence:6,windowId:7,property:1,value:0});
+  assert.deepEqual(full(inv,7).window?.properties,[{property:1,value:0}]);
+  open(inv,8,7,'minecraft:furnace');
+  inv.applyProperty({sequence:9,windowId:7,property:0,value:200});
+  assert.deepEqual(full(inv,10).window?.properties,[{property:0,value:200}]);
+});
+
 test('本地关窗绑定一次开窗且仅在光标确认为空时生效，不消费网络序号',()=>{
   const inv=createWindowInventory({scope,isCurrent:()=>true});
   const first=open(inv,1).window;assert.ok(first);
@@ -35,17 +47,40 @@ test('本地关窗绑定一次开窗且仅在光标确认为空时生效，不�
 
 test('25种菜单和马匹布局保留玩家区域及独立讲台窗口',()=>{
   const values={generic_9x1:45,generic_9x2:54,generic_9x3:63,generic_9x4:72,generic_9x5:81,generic_9x6:90,
-    generic_3x3:45,crafter_3x3:45,anvil:39,beacon:37,blast_furnace:39,brewing_stand:41,crafting:46,
+    generic_3x3:45,crafter_3x3:46,anvil:39,beacon:37,blast_furnace:39,brewing_stand:41,crafting:46,
     enchantment:38,furnace:39,grindstone:39,hopper:41,lectern:1,loom:40,merchant:39,shulker_box:63,
     smithing:40,smoker:39,cartography_table:39,stonecutter:38};
   for(const [name,count] of Object.entries(values)) {
     const layout=menuWindowLayout('minecraft:'+name);assert.equal(layout.slotCount,count);
     if(name==='lectern')assert.equal(windowPlayerSlot(layout,0),null);
-    else {assert.equal(windowPlayerSlot(layout,layout.containerSlots),9);assert.equal(windowPlayerSlot(layout,count-1),44);}
+    else {
+      assert.equal(windowPlayerSlot(layout,layout.containerSlots),9);
+      assert.equal(windowPlayerSlot(layout,layout.containerSlots+35),44);
+      if(name==='crafter_3x3'){
+        assert.equal(layout.playerSlotOffset,9);
+        assert.equal(windowPlayerSlot(layout,45),null);
+      }else assert.equal(windowPlayerSlot(layout,count-1),44);
+    }
   }
   assert.equal(horseWindowLayout(0).slotCount,38);assert.equal(horseWindowLayout(5).slotCount,53);
   assert.equal(windowPlayerSlot(playerWindowLayout,9),9);assert.equal(windowPlayerSlot(playerWindowLayout,45),null);
   assert.throws(()=>menuWindowLayout('minecraft:unknown'));assert.throws(()=>horseWindowLayout(-1));
+});
+
+test('当前菜单槽位紧随的光标推进下一状态号，旧光标、异窗或无前序槽位不得改号',()=>{
+  for(const [from,to,expected] of [[2,3,3],[32767,0,0],[9,0,9],[7,10,7],[32767,32768,32767]]){
+    const inventory=createWindowInventory({scope,isCurrent:()=>true});
+    open(inventory,1,12,'minecraft:crafter_3x3');full(inventory,2,1);
+    inventory.applySlot({sequence:3,windowId:12,stateId:from,slot:9,item:item(3,12,9,'setSlot',from)});
+    const next=inventory.applySlot({sequence:4,windowId:-1,stateId:to,slot:-1,item:item(4,-1,-1,'setSlot',to)});
+    assert.equal(next.window?.stateId,expected);
+    assert.equal(next.window?.cursor?.source.windowId,-1);
+    assert.equal(next.window?.slots[9]?.source.stateId,from);
+  }
+  const other=createWindowInventory({scope,isCurrent:()=>true});
+  open(other,1);full(other,2,1);
+  other.applySlot({sequence:3,windowId:2,stateId:2,slot:0,item:item(3,2,0,'setSlot',2)});
+  assert.equal(other.applySlot({sequence:4,windowId:-1,stateId:2,slot:-1,item:item(4,-1,-1,'setSlot',2)}).window?.stateId,1);
 });
 
 test('窗口初始未知，完整同步后处理槽位、光标与属性更新',()=>{

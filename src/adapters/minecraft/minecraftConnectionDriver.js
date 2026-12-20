@@ -70,6 +70,7 @@ export function createMinecraftConnectionDriver(configuration) {
     const context=Object.freeze({...original,signal:controller.signal});
     /** @type {Map<string,Boundary>} */const boundaries=new Map();
     /** @type {Set<Promise<unknown>>} */const protocolWork=new Set();
+    const claimedMotion=new WeakSet();
     /** @type {unknown[]} */const closeIssues=[];
     /** @type {DomainPort|null} */let domain=null;
     /** @type {Lifecycle|null} */let lifecycle=null;
@@ -411,6 +412,10 @@ export function createMinecraftConnectionDriver(configuration) {
     }
     /** 物理移动与疾跑/潜行动作经同一连接FIFO顺序发送；普通移动无位置ACK，不记入效果账本。 @param {unknown} token */
     async function sendMotion(token) {
+      // 样本读取始终返回整帧，提交却逐包推进。首次读取前即独占令牌，排队失败或只发出前缀也不能从头重放。
+      if(!token||typeof token!=='object'||claimedMotion.has(token))
+        return Object.freeze({status:/** @type {const} */('dropped'),reason:'staleSample'});
+      claimedMotion.add(token);
       if(closing||correctionBarrier!==null||!motionSamples||!sender)return Object.freeze({status:/** @type {const} */('dropped'),reason:'notReady'});
       const protocol=lifecycle?.inspect(),session=sessionSnapshot();
       if(!protocol||session.state!=='ready'||protocol.incomingState!=='play'||protocol.outgoingState!=='play')return Object.freeze({status:/** @type {const} */('dropped'),reason:'notReady'});
@@ -419,16 +424,19 @@ export function createMinecraftConnectionDriver(configuration) {
       const revision=gameRevision,toServer=boundary('play','toServer'),activeSender=sender;
       const bodies=submission.packets.map(packet=>toServer.encode(packet));
       const packetNames = Object.freeze(submission.packets.map(packet => packet.name));
+      const verify=()=>{
+        requireCurrent();
+        const latest=lifecycle?.inspect();
+        if(correctionBarrier!==null||revision!==gameRevision||latest?.incomingState!=='play'||
+          latest.outgoingState!=='play'||motionSamples.read(token)!==submission)
+          throw new OrderedPacketSenderError('staleMotionSample','移动样本发送资格已失效。');
+      };
       let sent = 0;
       for (const body of bodies) {
         try {
+          verify();
           await activeSender.enqueue(body, { signal: submission.signal, deadlineMonoMs: submission.deadlineMonoMs, commit: writeNow => {
-            requireCurrent();
-            const latest = lifecycle?.inspect();
-            if (correctionBarrier !== null || revision !== gameRevision || latest?.incomingState !== 'play' ||
-                latest.outgoingState !== 'play' || !motionSamples.read(token)) {
-              throw new OrderedPacketSenderError('staleMotionSample', '移动样本发送资格已失效。');
-            }
+            verify();
             return motionSamples.commit(token, writeNow);
           } });
           sent++;

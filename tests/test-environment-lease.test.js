@@ -1,11 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import syncFs from 'node:fs';
 import { spawn } from 'node:child_process';
-import { once } from 'node:events';
+import { EventEmitter, once } from 'node:events';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { acquireTestEnvironmentLease, TestEnvironmentLeaseError } from '../tools/lib/test-environment-lease.mjs';
+import { createConnection,createServer } from 'node:net';
+import { loopback,ownProcess, withSurvivalLease, measureSurvivalDirectory } from './helpers/survivalServer.js';
+import { callSurvivalTool,observeConnection,receiveMcpMessages } from './helpers/survivalClient.js';
+import { PassThrough } from 'node:stream';
+import { survivalGame } from './helpers/survivalGame.js';
 
 /** @param {import('node:test').TestContext} t */
 async function fixture(t) {
@@ -28,6 +34,266 @@ async function exists(path) { try { await fs.lstat(path); return true; } catch (
 async function record(path) { return JSON.parse(await fs.readFile(path,'utf8')); }
 /** @param {()=>Promise<unknown>} run @param {string} code */
 async function rejected(run, code) { await assert.rejects(run, error => error instanceof TestEnvironmentLeaseError && error.code === code); }
+
+test('准备下一场时只选一次快捷栏，等服务器从旧槽切换后再核对客户端选择',async()=>{
+  for(const corrected of [false,true]){
+    let sent=0,reads=0;
+    const server={command:async(/** @type {string} */ request)=>request.endsWith(' SelectedItemSlot')?
+      'SelectedItemSlot: '+Number(++reads===1):'ok'};
+    const client={
+      async call(/** @type {string} */ name,/** @type {{intent:string}} */ input){
+        if(name==='get_game_context')return {data:{player:{position:{x:8.5,y:17,z:8.5}}}};
+        assert.equal(name,'inspect_inventory');
+        if(input.intent==='window')return {data:{window:null}};
+        assert.equal(input.intent,'inventory');
+        return {data:{inventory:{externalWindowActive:false,cursor:{status:'empty'},
+          slots:Array(46).fill({status:'empty'}),selectedHotbarSlot:sent&&!corrected?0:1}}};
+      },
+      async start(/** @type {string} */ name,/** @type {object} */ input){
+        assert.equal(name,'manage_inventory');assert.deepEqual(input,{intent:'hotbar',hotbarIndex:0});
+        assert.equal(++sent,1);return 'selection';
+      },
+      async done(/** @type {string} */ ref){
+        assert.equal(ref,'selection');
+        return {outcome:'achieved',data:{requestedHotbarSlot:0,selectedHotbarSlot:0,sentToServer:true,serverCorrectionSlot:null}};
+      }
+    };
+    const game=survivalGame(/** @type {Parameters<typeof survivalGame>[0]} */(/** @type {unknown} */(server)),
+      /** @type {Parameters<typeof survivalGame>[1]} */(/** @type {unknown} */(client)),[]);
+    if(corrected)await assert.rejects(game.reset(),{code:'ERR_ASSERTION'});
+    else await game.reset();
+    assert.ok(reads>=2);assert.equal(sent,1);
+  }
+});
+
+test('专服监测从角色就绪脚位起计，静止重报不算移动，首帧位移和回到原格都计入',async()=>{
+  const sink=createServer(socket=>socket.pipe(socket));
+  const port=await loopback(sink);
+  const origin={x:8.5,y:17,z:8.5};
+  try{
+    for(const first of [8.5,9.5]){
+      const relay=await observeConnection(port,false,false);
+      const client=createConnection({host:'127.0.0.1',port:relay.port});
+      try{
+        await once(client,'connect');
+        const write=async(/** @type {Buffer} */ bytes)=>{
+          client.write(bytes);
+          const chunks=[];
+          let size=0;
+          while(size<bytes.length){
+            if(!client.readableLength)await once(client,'readable');
+            const part=client.read();
+            assert.ok(Buffer.isBuffer(part));chunks.push(part);size+=part.length;
+          }
+          assert.deepEqual(Buffer.concat(chunks),bytes);
+        };
+        await write(Buffer.from([3,0,255,5]));
+        relay.begin(origin);
+        const point=(/** @type {number} */ x,look=false)=>{
+          const bytes=Buffer.alloc(look?35:27);
+          bytes[0]=bytes.length-1;bytes[1]=look?0x1b:0x1a;
+          bytes.writeDoubleBE(x,2);bytes.writeDoubleBE(origin.y,10);bytes.writeDoubleBE(origin.z,18);
+          return write(bytes);
+        };
+        await point(first);assert.equal(relay.movement.changes,first===origin.x?0:1);
+        await point(9.5,true);assert.equal(relay.movement.changes,1);
+        await point(origin.x);assert.equal(relay.movement.changes,2);
+        await point(origin.x,true);assert.equal(relay.movement.changes,2);
+      }finally{client.destroy();await relay.close();}
+    }
+  }finally{await new Promise(resolve=>sink.close(resolve));}
+});
+
+test('专服客户端只重查连续校正中未分派的无副作用读取，写请求、确认、未知和持久错误都不重发',async()=>{
+  const rejection={kind:'rejected',error:{code:'SESSION_CHANGED',retry:'safe'}};
+  const success={kind:'result',outcome:'achieved',data:{status:'observed'}};
+  let calls=0;
+  assert.deepEqual(await callSurvivalTool(async()=>({structuredContent:++calls<3?rejection:success}),
+    'inspect_inventory',{intent:'inventory'}),success);
+  assert.equal(calls,3);
+  for(const [name,args,key,response] of /** @type {[string,object,string?,object?][]} */([
+    ['use_item',{intent:'eat'}],['manage_inventory',{intent:'arrange'}],
+    ['inspect_operations',{intent:'status',acknowledgeTerminal:true}],['get_game_context',{intent:'player'},'known'],
+    ['inspect_inventory',{intent:'inventory'},undefined,{...rejection,kind:'result',outcome:'unknown'}],
+    ['inspect_inventory',{intent:'inventory'},undefined,{...rejection,error:{code:'SESSION_CHANGED',retry:'inspect_first'}}]
+  ])){
+    calls=0;
+    await assert.rejects(callSurvivalTool(async()=>{calls++;return {structuredContent:response??rejection};},name,args,key),/SESSION_CHANGED/);
+    assert.equal(calls,1);
+  }
+  calls=0;
+  await assert.rejects(callSurvivalTool(async()=>{calls++;return {structuredContent:rejection};},'inspect_operations',
+    {intent:'status',operationRef:'a'}),/SESSION_CHANGED/);
+  assert.equal(calls,4);
+});
+
+test('CLI 行协议异常沿 Promise 拒绝并释放专服租约，不能继续接纳后面的帧',async t=>{
+  const {workspace}=await fixture(t);
+  const line=JSON.stringify({jsonrpc:'2.0',id:'a',result:{}});
+  for(const invalid of ['unexpected output','null','{}','{"jsonrpc":"2.0","id":"bad"}']){
+    let received=0,failed=0;
+    await assert.rejects(withSurvivalLease(workspace,async()=>{
+      const input=new PassThrough();
+      await new Promise((resolve,reject)=>{
+        receiveMcpMessages(input,()=>{received++;},error=>{failed++;reject(error);});
+        input.end([line,invalid,line,invalid].join('\n')+'\n');
+        input.once('end',()=>resolve(null));
+      });
+    }),/无效 MCP 消息/);
+    assert.equal(received,1);assert.equal(failed,1);
+    assert.equal(await exists(join(workspace,'survival-lease')),false);
+  }
+});
+
+test('专服空间采样在文件轮换后整体重读，持续错误和根目录变化必须报告',async t=>{
+  const {workspace,lockRoot}=await fixture(t);
+  const identity=await fs.lstat(workspace,{bigint:true});
+  const path=join(lockRoot,'session.lock');
+  await fs.writeFile(path,'active');
+  await fs.writeFile(join(workspace,'server.properties'),'local');
+  assert.equal(measureSurvivalDirectory(workspace,identity),8192);
+  const original=syncFs.lstatSync;
+  for(const [code,success] of /** @type {[string,number][]} */([['ENOENT',2],['ENOENT',5],['ENOTDIR',2],['EBUSY',2],['EPERM',2],['EACCES',2]])){
+    let attempts=0,checks=0;
+    const failure=Object.assign(new Error('模拟采样失败'),{code});
+    const fault=t.mock.method(syncFs,'lstatSync',/** @param {string} file @param {any} options */(file,options)=>{
+      if(file===workspace)checks++;
+      if(file===path&&++attempts!==success)throw failure;
+      return original(file,options);
+    });
+    try{
+      assert.equal(measureSurvivalDirectory(workspace,identity),8192);
+      assert.equal(attempts,success);
+      assert.equal(checks,attempts);
+      assert.throws(()=>measureSurvivalDirectory(workspace,identity),error=>error===failure);
+      assert.equal(attempts,success+(code==='ENOENT'?6:2));
+      assert.equal(checks,attempts);
+    }finally{fault.mock.restore();}
+  }
+  assert.throws(()=>measureSurvivalDirectory(lockRoot,identity),/目录身份改变/);
+});
+
+test('本机专服租约获取中途失败只回收本次空目录，已有锁根不被接管',async t=>{
+  const {workspace}=await fixture(t);
+  const lock=join(workspace,'survival-lease');
+  for(const name of ['environments','accounts']){
+    const mkdir=fs.mkdir;
+    const fault=t.mock.method(fs,'mkdir',/** @param {string} path @param {any} options */async(path,options)=>{
+      if(path===join(lock,name))throw Object.assign(new Error('空间不足'),{code:'ENOSPC'});
+      return mkdir(path,options);
+    });
+    try{await rejected(()=>withSurvivalLease(workspace,async()=>assert.fail()),'invalidLockRoot');}
+    finally{fault.mock.restore();}
+    assert.equal(await exists(lock),false);
+  }
+  await withSurvivalLease(workspace,async()=>{
+    assert.equal(await exists(lock),true);
+    await assert.rejects(withSurvivalLease(workspace,async()=>assert.fail()),{code:'EEXIST'});
+    assert.equal(await exists(lock),true);
+  });
+  assert.equal(await exists(lock),false);
+});
+
+for(const phase of ['start','runtime','kill','throw','stdin','normal']){
+  test('专服进程等待 close 后才释放租约，保留首次错误 '+phase,async t=>{
+    const {workspace}=await fixture(t);
+    const root=join(workspace,'survival-lease'),events=new EventEmitter();
+    const first=new Error('进程首次异常'),later=new Error('后续异常');
+    const child=Object.assign(events,{stdin:new PassThrough(),stdout:new PassThrough(),stderr:new PassThrough(),
+      kill(){
+        if(phase==='throw')throw first;
+        events.emit('error',phase==='stdin'?later:first);
+        return false;
+      }});
+    if(phase==='stdin')t.mock.method(child.stdin,'end',()=>{throw first;});
+    const check=withSurvivalLease(workspace,async()=>{
+      const owner=ownProcess(/** @type {Parameters<typeof ownProcess>[0]} */(/** @type {unknown} */(child)));
+      if(phase==='start')child.emit('error',first);
+      const stop=owner.stop('stop\n');
+      assert.strictEqual(owner.stop(),stop);
+      let closed=false,stopped=false;
+      void owner.closed.then(()=>{closed=true;},()=>{closed=true;});
+      void stop.then(()=>{stopped=true;},()=>{stopped=true;});
+      try{
+        if(phase==='runtime')child.emit('error',first);
+        if(phase==='kill'||phase==='throw')owner.kill();
+        if(phase!=='normal')child.emit('error',later);
+        child.emit('exit',0,null);
+        await new Promise(resolve=>setImmediate(resolve));
+        assert.equal(closed,false);assert.equal(stopped,false);
+        assert.equal(await exists(lockPath(root,'environment','craftbody-survival-1.21.1')),true);
+      }finally{child.emit('close',0,null);}
+      await stop;
+    });
+    if(phase==='normal')await check;
+    else await assert.rejects(check,error=>error===first);
+    assert.equal(await exists(root),false);
+  });
+}
+
+for(const acquiring of [true,false])for(const persistent of [true,false]){
+  test('专服租约仅用原句柄重试释放，区分回滚与正常收尾 '+(acquiring?'acquire':'run')+(persistent?' retained':' retry'),async t=>{
+    const {workspace}=await fixture(t);
+    const root=join(workspace,'survival-lease');
+    const environment=lockPath(root,'environment','craftbody-survival-1.21.1');
+    const account=lockPath(root,'account','craftbody_test');
+    const open=fs.open,unlink=fs.unlink;
+    const primary=Object.assign(new Error('原始错误'),{code:'ENOSPC'});
+    let attempts=0;
+    const create=t.mock.method(fs,'open',/** @type {typeof fs.open} */(async(path,flags,mode)=>{
+      if(acquiring&&path===account)throw primary;
+      return open(path,flags,mode);
+    }));
+    const remove=t.mock.method(fs,'unlink',/** @type {typeof fs.unlink} */(async path=>{
+      if(path===(acquiring?environment:account)&&(++attempts===1||persistent))
+        throw Object.assign(new Error('锁暂时被占用'),{code:'EPERM'});
+      await unlink(path);
+    }));
+    /** @type {TestEnvironmentLeaseError|undefined} */let failure;
+    try{
+      const operation=withSurvivalLease(workspace,async()=>{
+        assert.equal(acquiring,false);
+        if(persistent)throw primary;
+      });
+      if(!acquiring&&!persistent)await operation;
+      else await assert.rejects(operation,error=>{
+        if(!(error instanceof TestEnvironmentLeaseError))return false;
+        failure=error;return true;
+      });
+    }finally{create.mock.restore();remove.mock.restore();}
+    assert.equal(attempts,2);
+    if(failure){
+      assert.equal(failure.code,acquiring?'acquisitionFailed':'releaseFailed');
+      assert.strictEqual(failure.cause,primary);
+    }
+    if(!persistent){
+      if(failure)assert.deepEqual(failure.cleanup,{status:'released',reason:null});
+      assert.equal(await exists(root),false);
+      return;
+    }
+    const owned=failure?.recoveryLease;
+    assert.ok(owned);
+    assert.deepEqual(failure?.cleanup,{status:'retained',reason:'releaseFailed'});
+    assert.equal(owned.inspect().complete,!acquiring);
+    assert.equal((await record(environment)).ownerToken,owned.ownerToken);
+    assert.equal(await exists(account),!acquiring);
+    await assert.rejects(withSurvivalLease(workspace,async()=>assert.fail()),{code:'EEXIST'});
+    assert.deepEqual(await owned.release(),{status:'released',reason:null});
+    assert.equal(await exists(environment),false);assert.equal(await exists(account),false);
+  });
+}
+
+test('专服回调抛出的其他租约异常不能用来释放外部锁',async t=>{
+  const {workspace,options}=await fixture(t);
+  const other=await acquireTestEnvironmentLease(options);
+  const error=new TestEnvironmentLeaseError('acquisitionFailed','其他环境失败。',null,
+    {status:'retained',reason:'releaseFailed'},other);
+  try{
+    await assert.rejects(withSurvivalLease(workspace,async()=>{throw error;}),cause=>cause===error);
+    assert.equal(other.inspect().status,'held');
+    assert.equal(await exists(join(workspace,'survival-lease')),false);
+  }finally{assert.equal((await other.release()).status,'released');}
+});
 
 const childProgram = `
   const {acquireTestEnvironmentLease}=await import(process.argv[1]);

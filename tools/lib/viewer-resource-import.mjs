@@ -1,5 +1,6 @@
-import { writeFile, mkdir, mkdtemp, rename, rm, realpath, lstat } from 'node:fs/promises';
-import { resolve, join, relative, sep, isAbsolute } from 'node:path';
+import fs, { writeFile, mkdtemp, rm, realpath, lstat } from 'node:fs/promises';
+import { setTimeout as delay } from 'node:timers/promises';
+import { resolve, join, relative, sep, isAbsolute, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { PNG } from 'pngjs';
@@ -9,6 +10,7 @@ import { minecraftBlockRender } from '../../src/adapters/minecraft/blockRenderDa
 import { validateViewerModel } from '../../src/viewer/sectionMesh.js';
 import { validateViewerAnimations } from '../../src/viewer/textureAnimation.js';
 import { readViewerResourceFile } from '../../src/viewer/resourceFile.js';
+import { directoryChain } from './output-directory.mjs';
 import { readViewerArchive } from './viewer-archive.mjs';
 import { createViewerModelBaker, selectViewerModels, ViewerAssetError } from './viewer-model-bake.mjs';
 
@@ -19,6 +21,45 @@ const entityRenderedBlocks = new Set(['minecraft:chest', 'minecraft:trapped_ches
 /** @param {Uint8Array|string} bytes */
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 /** @typedef {Readonly<{stateId:number,name:string,properties:Readonly<Record<string,string>>,isAir:boolean}>} BlockState */
+
+/** @param {string} root @param {string} temporary @param {import('node:fs').Stats} source */
+async function verifyTemporary(root,temporary,source){
+  const current=await lstat(temporary);
+  if(!current.isDirectory()||current.isSymbolicLink()||current.dev!==source.dev||current.ino!==source.ino||
+    dirname(temporary)!==root||relative(root,await realpath(root))!==''||
+    relative(temporary,await realpath(temporary))!=='')throw new Error('观看缓存临时目录已改变。');
+}
+
+/** @param {string} target */
+async function existingTarget(target){
+  try{await lstat(target);return true;}
+  catch(error){
+    if(/** @type {NodeJS.ErrnoException} */(error).code==='ENOENT')return false;
+    throw error;
+  }
+}
+
+/** 同一缓存根下原子改名。目标已存在时必须走完整内容校验。短暂占用且目标不存在时只重试原目录。
+ * @param {string} root @param {string} temporary @param {string} target @param {import('node:fs').Stats} source */
+async function publishCache(root,temporary,target,source){
+  const backoff=[25,50,100,200];
+  for(let attempt=0;;attempt++){
+    await verifyTemporary(root,temporary,source);
+    // POSIX 可以用 rename 替换已有的空目录。发布前和并发冲突后都检查目标。
+    if(await existingTarget(target))return false;
+    try{
+      await fs.rename(temporary,target);
+      return true;
+    }catch(error){
+      const code=/** @type {NodeJS.ErrnoException} */(error).code??'';
+      const busy=['EPERM','EACCES','EBUSY'].includes(code);
+      if(!busy&&code!=='EEXIST'&&code!=='ENOTEMPTY')throw error;
+      if(await existingTarget(target))return false;
+      if(!busy||attempt>=backoff.length)throw error;
+      await delay(backoff[attempt]);
+    }
+  }
+}
 
 /** 将合法持有的固定版本客户端素材烘焙到仓库外。未支持状态按具体资源记录，已读取的来源JSON保存在缓存中。
  * @param {{clientJar:string,outputDirectory:string,states?:readonly BlockState[]}} options */
@@ -200,17 +241,17 @@ export async function importViewerResources({ clientJar, outputDirectory, states
     coverage: { states: coverage.states, available: coverage.available, unavailable: coverage.unavailable, uniqueModels: coverage.uniqueModels },
     files: [...files].map(([file,bytes]) => ({ file, bytes: bytes.length, sha256: digest(bytes) })) };
   const revision = digest(JSON.stringify(base)), manifest = Buffer.from(JSON.stringify({ ...base, revision }, null, 2) + '\n');
-  await mkdir(output, { recursive: true });
-  if ((await realpath(output)).toLowerCase() !== output.toLowerCase()) throw new Error('观看缓存根目录不能经过路径链接。');
+  await directoryChain(output, true);
   const temporary = await mkdtemp(join(output, '.import-')), target = join(output, revision);
+  const source=await lstat(temporary);
+  let published=false;
   try {
     for (const [name,data] of files) await writeFile(join(temporary, name), data, { flag: 'wx' });
     await writeFile(join(temporary, 'manifest.json'), manifest, { flag: 'wx' });
-    try { await rename(temporary, target); }
-    catch (error) {
-      if (!['EEXIST','ENOTEMPTY','EPERM'].includes(/** @type {NodeJS.ErrnoException} */ (error).code ?? '')) throw error;
+    published=await publishCache(output,temporary,target,source);
+    if(!published){
       const existing = await lstat(target);
-      if (!existing.isDirectory() || existing.isSymbolicLink() || (await realpath(target)).toLowerCase() !== target.toLowerCase()) throw new Error('已有观看资源目录不能使用链接。');
+      if (!existing.isDirectory() || existing.isSymbolicLink() || relative(target, await realpath(target)) !== '') throw new Error('已有观看资源目录不能使用链接。');
       if (!(await readViewerResourceFile(join(target, 'manifest.json'), manifest.length)).equals(manifest)) throw new Error('已有同版本观看资源内容冲突。');
       for (const [name,data] of files) {
         const named = await lstat(join(target,name));
@@ -218,7 +259,10 @@ export async function importViewerResources({ clientJar, outputDirectory, states
       }
     }
   } finally {
-    if (resolve(temporary).startsWith(output + sep)) await rm(temporary, { recursive: true, force: true });
+    if(!published){
+      await verifyTemporary(output,temporary,source);
+      await rm(temporary,{recursive:true,force:true,maxRetries:3,retryDelay:50});
+    }
   }
   return Object.freeze({ directory: target, revision, ...coverage, pages: pageIndex + 1 });
 }

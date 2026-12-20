@@ -505,7 +505,7 @@ function decodeNetworkItemStackData(raw, sharedBudget, sources, token, defaults,
   for (const [type, value] of Object.entries(prototype.components)) {
     budget.step();
     budget.reserve(1, 0);
-    effective.set(type, component(type, materializeItemDefaultComponent(type, value, budget), budget));
+    effective.set(type, component(type, materializeItemDefaultComponent(type, value, budget, defaults), budget));
   }
   budget.reserve(effective.size + 1, 0);
   const baseline = new Map(effective);

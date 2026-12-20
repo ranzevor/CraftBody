@@ -1,15 +1,34 @@
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { PassThrough, Writable } from 'node:stream';
 import { createServer } from 'node:net';
-import { spawn, spawnSync } from 'node:child_process';
+import { ChildProcess, spawn, spawnSync } from 'node:child_process';
 import { writeFile, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { normalizeConfigurationContract, createWorkerEnvironment } from '../src/bootstrap/configuration.js';
 import { startCraftBodyService, ServiceStartError } from '../src/bootstrap/service.js';
 import { managementWebSourceSha256 } from '../src/contracts/web-build.js';
 import { buildWeb } from '../tools/build-web.mjs';
+import { loadWebAssets } from '../src/adapters/http/webAssets.js';
+import { createProcessDirectory } from '../src/bootstrap/processDirectory.js';
 import { temporaryDirectory } from './helpers/temporaryDirectory.js';
+
+// 两个真实服务只读同一份受信 Web 构建，进程、登录和关闭分别验证。
+/** @type {ReturnType<typeof createProcessDirectory>|undefined} */
+let assetDirectory;
+/** @type {ReturnType<typeof buildWeb>|undefined} */
+let serviceAssets;
+after(async () => { if (assetDirectory) await (await assetDirectory).release(); });
+async function serviceBuild() {
+  const directory=process.env.CRAFTBODY_TEST_WEB_DIRECTORY;
+  if(directory){
+    const {sourceSha256}=await loadWebAssets(directory,managementWebSourceSha256);
+    return {directory,sourceSha256};
+  }
+  assetDirectory ??= createProcessDirectory();
+  return serviceAssets ??= assetDirectory.then(owner => buildWeb({outputDirectory:owner.directory}));
+}
 
 /** @param {any} [raw] */
 function config(raw = {}) { return normalizeConfigurationContract({ schemaVersion: 1, ...raw }, process.cwd()); }
@@ -62,6 +81,8 @@ test('主服务装配两个真实Bot，角色隔离且未就绪操作明确拒�
   await until(() => io.messages.some(row => row.id === 'roles'));
   const roles = io.messages.find(row => row.id === 'roles').result.structuredContent.data.roles;
   assert.equal(roles.length, 2); assert.notEqual(roles[0].roleRef, roles[1].roleRef);
+  assert.deepEqual(service.bots.map(bot=>bot.name),['A','B']);
+  assert.deepEqual(roles.map(/** @param {{name:string}} entry */ entry=>entry.name),['A','B']);
   assert.notEqual(service.bots[0].inspect().state.session.sessionRef, service.bots[1].inspect().state.session.sessionRef);
   io.send({ jsonrpc: '2.0', id: 'unready', method: 'tools/call', params: { name: 'wait_for', arguments: { intent: 'duration', durationMs: 1, roleRef: roles[0].roleRef } } });
   await until(() => io.messages.some(row => row.id === 'unready'));
@@ -71,7 +92,7 @@ test('主服务装配两个真实Bot，角色隔离且未就绪操作明确拒�
 });
 
 test('生产Web构建绑定固定摘要，实际服务登录/玩家范围与关闭来自同一装配', { timeout: 15000 }, async t => {
-  const built = await buildWeb({ outputDirectory: await temporaryDirectory(t, 'craftbody-service-web-') }); assert.equal(built.sourceSha256, managementWebSourceSha256);
+  const built = await serviceBuild(); assert.equal(built.sourceSha256, managementWebSourceSha256);
   const io = streams(), key = 'runtime-service-fixture-'.repeat(3);
   const configuration = config({ bots: [{ name: 'A', username: 'CraftBody_A' }, { name: 'B', username: 'CraftBody_B' }],
     authorization: { principals: [{ name: 'tester', roles: ['manager', 'developer', 'player'], botNames: ['A'], auth: { mode: 'bearer', secretRef: 'env:CRAFTBODY_SERVICE_KEY' } }] },
@@ -124,8 +145,61 @@ test('启动制品失败回收已经创建的Bot与认证，预取消不启动�
     error => error instanceof ServiceStartError && error.cleanup.status === 'closed' && error.cleanup.bots === 0);
 });
 
+test('两个角色等待启动时取消，监督器确认同组进程均退出，不继续自动连接', {timeout:10000},async t=>{
+  const io=streams(),peer=await connectionProbe(),abort=new AbortController();
+  t.after(io.close);t.after(peer.close);
+  const configuration=config({minecraft:peer.minecraft,
+    bots:[{name:'A',username:'CraftBody_A',autoConnect:true},{name:'B',username:'CraftBody_B',autoConnect:true}],
+    mcp:{allowedBotNames:['A','B'],defaultBotName:null}});
+  const starting=startCraftBodyService({configuration,environment:{},signal:abort.signal,...io});
+  abort.abort();
+  await assert.rejects(starting,error=>error instanceof ServiceStartError&&error.code==='bots'&&
+    error.cleanup.status==='closed'&&error.cleanup.pendingResources===0&&error.cleanup.issues===0);
+  assert.deepEqual(io.messages,[]);assert.equal(peer.accepted,0);
+});
+
+test('同组仅一个角色就绪时进程异常退出，启动取消不能把收尾标为成功',{timeout:15000},async t=>{
+  const io=streams(),abort=new AbortController();
+  t.after(io.close);
+  const configuration=config({bots:[{name:'A',username:'CraftBody_A'},{name:'B',username:'CraftBody_B'}],
+    mcp:{allowedBotNames:['A','B'],defaultBotName:null}});
+  const emit=ChildProcess.prototype.emit,exited=new Set();
+  let ready=false,crashed=false;
+  // 只留住本组第二个就绪通知。第一个进程真实就绪并退出后，取消仍在等待的整组。
+  t.mock.method(ChildProcess.prototype,'emit',
+    /** @this {ChildProcess} @param {string|symbol} event @param {...any} rest */
+    function(event,...rest){
+      const packet=rest[0];
+      const worker=this.spawnargs.some(arg=>/[\\/]bootstrap[\\/]worker\.js$/u.test(arg));
+      if(worker&&event==='exit')exited.add(this.pid);
+      if(worker&&event==='message'&&packet?.kind==='ready'){
+        if(packet.botName==='B')return false;
+        if(packet.botName==='A'&&!ready){
+          ready=true;
+          setImmediate(()=>{
+            this.once('exit',()=>{crashed=true;abort.abort();});
+            this.kill();
+          });
+        }
+      }
+      return Reflect.apply(emit,this,[event,...rest]);
+    });
+  const start=startCraftBodyService({configuration,environment:{},signal:abort.signal,...io});
+  t.after(async()=>{abort.abort();await start.then(service=>service.dispose(),()=>{});});
+  await assert.rejects(start,error=>{
+    assert.ok(error instanceof ServiceStartError);
+    assert.equal(error.code,'bots');assert.equal(ready,true);assert.equal(crashed,true);
+    assert.equal(error.cleanup.status,'failed',JSON.stringify(error.cleanup));
+    // 进程确实退出，缺少正常关闭确认的监督器仍须作为一项未成功释放的资源报告。
+    assert.equal(exited.size,2);
+    assert.equal(error.cleanup.pendingResources,1);assert.equal(error.cleanup.issues,1);
+    return true;
+  });
+  assert.deepEqual(io.messages,[]);
+});
+
 test('本机登录交付期间取消会关闭真实Web，不继续创建MCP或自动连接', { timeout: 10000 }, async t => {
-  const built = await buildWeb({ outputDirectory: await temporaryDirectory(t, 'craftbody-service-web-') }), io = streams(), abort = new AbortController(), peer = await connectionProbe(); t.after(io.close); t.after(peer.close);
+  const built = await serviceBuild(), io = streams(), abort = new AbortController(), peer = await connectionProbe(); t.after(io.close); t.after(peer.close);
   let origin = '';
   const configuration = config({ minecraft: peer.minecraft, bots: [{ name: 'A', username: 'CraftBody_A', autoConnect: true }],
     authorization: { principals: [{ name: 'local', roles: ['manager'], botNames: ['A'], auth: { mode: 'localToken' } }] },
@@ -220,6 +294,52 @@ for (const failure of ['inputError', 'inputCapacity', 'invalidInputEncoding']) t
   const result = await closing;
   assert.equal(result.reason, failure); assert.equal(result.status, 'failed'); assert.equal(result.transportFailed, true);
   assert.equal(result.pendingResources, 0); assert.equal(result.issues, 0); assert.equal(service.inspect().mcp?.closed, true);
+});
+
+test('启用崩溃恢复后仅重建退出角色，旧订阅、旧授权和退出凭据不转给新进程',{timeout:40000},async t=>{
+  const io=streams();
+  /** @type {string[]} */const issues=[];
+  /** @type {(value:string)=>void} */let signal=()=>{};
+  const recovering=new Promise(/** @param {(value:string)=>void} resolve */resolve=>{signal=resolve;});
+  const service=await startCraftBodyService({configuration:config({
+    bots:[{name:'A',username:'CraftBody_A'},{name:'B',username:'CraftBody_B'}],
+    mcp:{allowedBotNames:['A','B'],defaultBotName:null},workers:{restartOnCrash:true}
+  }),environment:{...process.env,NODE_OPTIONS:'--not-a-valid-node-option',CRAFTBODY_PARENT_SECRET:'synthetic-parent-only'},
+    onIssue:issue=>{
+      issues.push(issue.botName+' '+issue.code);
+      if(['workerRestarted','workerRestartFailed'].includes(issue.code))signal(issue.code);
+    },...io});
+  t.after(async()=>{await service.dispose();io.close();});await initialize(io);
+  const [a,b]=service.bots,initial=a.inspect(),other=b.inspect();
+  const stream=await service.application.asyncEvents.open({botNames:['A']});
+  assert.ok(stream.subscription);
+  const roleRef=stream.snapshot.roles[0].roleRef;
+  const pending=assert.rejects(stream.subscription.next());
+  const grant=randomUUID();await a.invoke('player.open',{applicationRef:grant});
+  assert.ok(initial.pid&&initial.pid!==process.pid&&initial.pid!==other.pid&&!a.inspect().exited);
+  process.kill(initial.pid,'SIGKILL');
+  const exit=await a.done;await pending;
+  assert.equal(exit.status,'failed');assert.equal(exit.exited,true);assert.equal(a.inspect().unexpectedExit,true);
+  assert.equal(exit.pendingRequests,0);assert.equal(exit.pendingTimers,0);
+  assert.equal(await recovering,'workerRestarted',JSON.stringify(issues));
+  const [next,untouched]=service.bots;
+  assert.notEqual(a,next);assert.notEqual(a.workerRef,next.workerRef);assert.notEqual(initial.state.session.sessionRef,next.inspect().state.session.sessionRef);
+  assert.equal(untouched,b);assert.equal(b.inspect().pid,other.pid);assert.equal(b.inspect().exited,false);
+  assert.equal(next.inspect().state.session.state,'idle');
+  const inspect=await next.invoke('bot.inspect',{});
+  assert.equal(inspect.channel.applications,0);assert.equal(inspect.runtime.environmentKeys.includes('NODE_OPTIONS'),false);
+  assert.equal(inspect.runtime.environmentKeys.includes('CRAFTBODY_PARENT_SECRET'),false);
+  await assert.rejects(next.invoke('player.call',{name:'get_game_context',arguments:{intent:'connection'},requestKey:'old'},{grantRef:grant}));
+  io.send({jsonrpc:'2.0',id:'renewed',method:'tools/call',params:{name:'get_game_context',arguments:{intent:'connection',roleRef}}});
+  await until(()=>io.messages.some(row=>row.id==='renewed'));
+  const answer=io.messages.find(row=>row.id==='renewed').result.structuredContent;
+  assert.equal(answer.kind,'result',JSON.stringify(answer));assert.equal(answer.outcome,'achieved');
+  const reopened=await service.application.asyncEvents.open({botNames:['A']});
+  assert.equal(reopened.snapshot.roles[0].roleRef,roleRef);assert.ok(reopened.subscription);reopened.subscription.close();
+  assert.equal((await next.invoke('bot.inspect',{})).channel.applications,1);
+  assert.equal(issues.filter(code=>code==='A workerRestarted').length,1);
+  const closed=await service.dispose();assert.equal(closed.status,'closed',JSON.stringify(closed));assert.equal(closed.pendingResources,0);
+  assert.ok(service.bots.every(worker=>worker.inspect().exited));
 });
 
 test('主服务真实入口持有不同worker PID，单Bot崩溃仍可观察另一Bot', { timeout: 25000 }, async t => {

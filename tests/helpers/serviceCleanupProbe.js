@@ -1,14 +1,10 @@
 import { PassThrough, Writable } from 'node:stream';
 import { normalizeConfigurationContract } from '../../src/bootstrap/configuration.js';
 import { startCraftBodyService } from '../../src/bootstrap/service.js';
-import { buildWeb } from '../../tools/build-web.mjs';
 import { createMonotonicClock } from '../../src/sessions/clock.js';
 import { createWebAuthorization } from '../../src/management/webAuthorization.js';
 import { createPlayerApplication } from '../../src/application/playerTools.js';
 import { startHttpServer } from '../../src/adapters/http/server.js';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 
 let origin = '', report;
 /** @returns {Promise<boolean>} */
@@ -17,31 +13,30 @@ async function listening() {
   catch { return false; }
 }
 if (process.argv[2] === 'startup') {
-  const directory = await mkdtemp(join(tmpdir(), 'craftbody-cleanup-web-'));
+  const webDirectory=process.argv[3];
+  if(!webDirectory)throw new Error('缺少本次服务测试的 Web 构建。');
+  const abort = new AbortController(), input = new PassThrough(), output = new Writable({ write(_chunk, _encoding, done) { done(); } });
+  const configuration = normalizeConfigurationContract({ schemaVersion: 1, bots: [{ name: 'A', username: 'CraftBody_A' }],
+    workers: { shutdownTimeoutMs: 1000 },
+    authorization: { principals: [{ name: 'local', roles: ['developer'], botNames: ['A'], auth: { mode: 'localToken' } }] },
+    web: { enabled: true, port: 0, auth: { mode: 'localToken', localPrincipal: 'local' } }
+  }, process.cwd());
+  let token = '', cleanup = null;
   try {
-    const built = await buildWeb({ outputDirectory: directory }), abort = new AbortController(), input = new PassThrough(), output = new Writable({ write(_chunk, _encoding, done) { done(); } });
-    const configuration = normalizeConfigurationContract({ schemaVersion: 1, bots: [{ name: 'A', username: 'CraftBody_A' }],
-      workers: { shutdownTimeoutMs: 1000 },
-      authorization: { principals: [{ name: 'local', roles: ['developer'], botNames: ['A'], auth: { mode: 'localToken' } }] },
-      web: { enabled: true, port: 0, auth: { mode: 'localToken', localPrincipal: 'local' } }
-    }, process.cwd());
-    let token = '', cleanup = null;
-    try {
-      await startCraftBodyService({ configuration, environment: process.env, input, output, webDirectory: built.directory, signal: abort.signal,
-        onLocalLogin(login) { origin = login.origin; token = login.token; abort.abort(); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500); }
-      });
-    } catch (error) { cleanup = /** @type {import('../../src/bootstrap/service.js').ServiceStartError} */ (error).cleanup; }
-    const networkOpen = await listening(); let workerPid = null;
-    if (networkOpen) {
-      const response = await fetch(origin + '/api/session', { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'localToken', token }), signal: AbortSignal.timeout(1500) });
-      await response.arrayBuffer(); const cookie = response.headers.get('set-cookie')?.split(';')[0];
-      if (cookie) {
-        const response = await fetch(origin + '/api/management/bots/A/diagnostics', { headers: { cookie }, signal: AbortSignal.timeout(1500) });
-        const observed = await response.json(); workerPid = observed.result?.worker?.pid ?? null;
-      }
+    await startCraftBodyService({ configuration, environment: process.env, input, output, webDirectory, signal: abort.signal,
+      onLocalLogin(login) { origin = login.origin; token = login.token; abort.abort(); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500); }
+    });
+  } catch (error) { cleanup = /** @type {import('../../src/bootstrap/service.js').ServiceStartError} */ (error).cleanup; }
+  const networkOpen = await listening(); let workerPid = null;
+  if (networkOpen) {
+    const response = await fetch(origin + '/api/session', { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'localToken', token }), signal: AbortSignal.timeout(1500) });
+    await response.arrayBuffer(); const cookie = response.headers.get('set-cookie')?.split(';')[0];
+    if (cookie) {
+      const response = await fetch(origin + '/api/management/bots/A/diagnostics', { headers: { cookie }, signal: AbortSignal.timeout(1500) });
+      const observed = await response.json(); workerPid = observed.result?.worker?.pid ?? null;
     }
-    report = { mode: 'startup', cleanup, networkOpen, workerPid };
-  } finally { await rm(directory, { recursive: true, force: true }); }
+  }
+  report = { mode: 'startup', cleanup, networkOpen, workerPid };
 } else if (process.argv[2] === 'http') {
   const clock = createMonotonicClock(), configuration = normalizeConfigurationContract({ schemaVersion: 1,
     authorization: { principals: [{ name: 'local', roles: ['manager'], botNames: [], auth: { mode: 'localToken' } }] },

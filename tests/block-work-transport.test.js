@@ -39,14 +39,19 @@ function fixture(kind,step=.5,material='minecraft:oak_planks'){
   const map=new Map([[key(target),kind==='dig'?stone:air],[key(support),stone]]);
   const binding={sessionRef:'work',epoch:1,dimensionEpoch:1,configurationEpoch:1,worldRevision:1};
   const entities={entities:[],binding,lastSequence:0,localVehicleId:null};
-  let yaw=0,pitch=0,sequence=10,scope={},allowed=true,progressKnown=true;
+  const originalScope={sessionRef:'work',epoch:1,configurationEpoch:1,dimensionEpoch:1,entityRevision:1};
+  let yaw=0,pitch=0,sequence=10,scope=/** @type {object} */({...originalScope}),allowed=true,progressKnown=true;
+  let inventoryScope={...originalScope},offhand=0,variant=false;
   /** @param {number} n */const slot=n=>({source:{sequence,kind:/** @type {const} */('setSlot'),windowId:0,stateId:0,slot:36},
     kind:n===0?/** @type {const} */('empty'):/** @type {const} */('resolved'),value:n?{id:material,count:n,components:[],patch:[]}:null,reason:null});
   let item=slot(kind==='dig'?0:3);
   const domain=/** @type {import('../src/bootstrap/blockInteractionTransport.js').Domain} */(/** @type {unknown} */({
     playerPort:{snapshot:()=>({identity:{entityId:7},attributes:{attributes:[{key:'player.block_interaction_range',value:4.5}]},abilities:{gamemode:0},
       coverage:{player:true},body:{eyePosition:{x:.5,y:.5,z:-.5}},position:{replyCompleted:true,position:{yaw,pitch}}})},
-    inventoryPort:{window:()=>({scope,generation:0,window:null}),equipment:()=>({slots:{main:{slot:36,item}}})},
+    inventoryPort:{window:()=>({scope,generation:0,window:null}),equipment:()=>({slots:{main:{slot:36,item}}}),
+      snapshot:()=>({scope:inventoryScope,selected:0,lastFullSequence:1,lastSequence:sequence,stateId:0,cursor:{kind:'empty'},
+        slots:Array.from({length:46},(_,i)=>i===36?item:i===45&&offhand?{kind:'resolved',value:{id:material,count:offhand,
+          components:variant?[{type:'minecraft:repair_cost',value:1}]:[]}}:{kind:'empty'})})},
     entityPort:{readSnapshot:()=>({value:entities}),readClientSnapshot:()=>({value:entities}),readPlayerMode:()=>null},
     worldPort:{receiveSequence:()=>sequence,readBorder:()=>({value:{bounds:{minX:-16,minZ:-16,maxX:16,maxZ:16}}}),
       readBlock(/** @type {Position} */ position){const rule=map.get(key(position))??air;return {stateRevision:sequence,value:{position,rule,stateId:rule.stateId}};}}
@@ -89,12 +94,32 @@ function fixture(kind,step=.5,material='minecraft:oak_planks'){
     work.observeBlocks(domain,states.map(state=>({position:target,stateId:state.stateId})),++sequence);
   }
   return {domain,work,context,lease,cleanup,clock,controller,spec,change,changeMany,pauseEncoding,
+    rebindInventory(/** @type {number} */ epoch){inventoryScope={...originalScope,epoch};},
+    other(/** @type {number} */ count,/** @type {boolean} */ different){offhand=count;variant=different;sequence++;work.observeInventory(domain);},
     progressKnown:/** @param {boolean} value */value=>{progressKnown=value;},scopeChange:()=>{scope={};},stale:()=>{allowed=false;},
     tick:()=>{clock.advanceTo(clock.time+50);work.tick(domain,true);},stock:/** @param {number} n */n=>{sequence++;item=slot(n);work.observeInventory(domain);},
     packets:()=>socket.writes.map(bytes=>wire.decode(bytes).data),counts:()=>({registered,confirmed}),ack:/** @param {number} id */id=>work.acknowledge(domain,id),
     run:(custom=spec)=>work.execute(custom,context,lease,async(y,p)=>{yaw=y;pitch=p;return true;}),
     close:async()=>{controller.abort();controls.dispose();sender.stop();await sender.settle(1300);wire.dispose();}};
 }
+
+test('原值纠正后再消失不归功于本次收获，已确认后重新种植不改写确认时的方块',async t=>{
+  const wheat=minecraftBlockRules.stateById(rule('wheat').stateId+7);assert.ok(wheat);
+  assert.equal(wheat.properties.age,'7');
+  for(const corrected of [true,false]){
+    const f=fixture('dig',1);t.after(f.close);
+    f.change(target,wheat);
+    const task=f.run({...f.spec,crop:true});
+    await turn();assert.equal(f.packets().length,1);
+    if(corrected)f.change(target,wheat);
+    f.ack(1);f.change(target,air);
+    if(!corrected)f.change(target,wheat);
+    const settled=await task;
+    assert.equal(settled.outcome,corrected?'unknown':'achieved');
+    assert.equal(settled.afterBlock,corrected?'minecraft:wheat[age=7]':'minecraft:air');
+    assert.equal(f.counts().confirmed,corrected?0:1);
+  }
+});
 
 test('有限速度按真实客户端周期累计，START、STOP 和原目标更新共同确认，等待期间没有作业豁免',async t=>{
   const f=fixture('dig');t.after(f.close);const attempt=f.run();await turn();
@@ -184,6 +209,49 @@ test('放置记取原槽的实际扣料，后续拾取和同格多次变化不�
     assert.equal(result.consumedCount,expected?1:null,scenario);
     assert.equal(f.counts().confirmed,expected?1:0,scenario);
     assert.equal(f.packets().length,1);
+  }
+});
+
+test('种植扣料绑定对应玩家库存与窗口，原槽和同组件总数必须各少一件',async t=>{
+  for(const phase of ['complete','swap','otherComponent','wrongSession','replacement','afterDebit','staleBefore','cancelled']){
+    const f=fixture('place',.5,'minecraft:wheat_seeds');t.after(f.close);
+    if(phase==='wrongSession')f.rebindInventory(2);
+    const attempt=f.run({...f.spec,crop:true});
+    await turn();
+    if(phase==='cancelled')f.controller.abort();
+    if(phase==='replacement')f.rebindInventory(1);
+    if(phase==='staleBefore'){f.other(1,false);f.other(0,false);}
+    f.stock(2);
+    if(phase==='afterDebit'){f.stock(3);f.stock(2);}
+    if(phase==='swap'||phase==='otherComponent')f.other(1,phase==='otherComponent');
+    f.change(target,planks);f.ack(1);f.clock.advanceTo(1000);
+    const value=await attempt;
+    const ok=['complete','otherComponent'].includes(phase),wrote=phase!=='wrongSession';
+    assert.equal(value.outcome,ok?'achieved':wrote?'unknown':'unmet',phase);
+    assert.equal(value.consumedCount,ok?1:wrote?null:0,phase);
+    assert.equal(f.packets().length,wrote?1:0,phase);
+    assert.equal(f.counts().confirmed,ok?1:0,phase);
+  }
+});
+
+test('组合施工在实际写出时绑定地形与整包材料，不接受移到其他槽或修正后再变回',async t=>{
+  for(const mode of ['ok','blocked','transfer','revert','wrongHand','different']){
+    const f=fixture('place');t.after(f.close);
+    /** @type {number[]} */const floors=[];
+    const result=f.run({...f.spec,guard:{current:()=>true,begin:floor=>{floors.push(floor);return mode!=='blocked';}}});
+    await turn();
+    if(mode!=='blocked'){
+      if(mode==='wrongHand')f.stock(1);else f.stock(2);
+      if(mode==='transfer'||mode==='different')f.other(1,mode==='different');
+      if(mode==='revert')f.change(target,air);
+      f.change(target,planks);f.ack(1);
+    }
+    f.clock.advanceTo(1000);
+    const receipt=await result,ok=mode==='ok'||mode==='different',wrote=mode!=='blocked';
+    assert.deepEqual(floors,[10],mode);assert.equal(f.packets().length,wrote?1:0,mode);
+    assert.equal(receipt.outcome,ok?'achieved':wrote?'unknown':'unmet',mode);
+    assert.equal(receipt.consumedCount,ok?1:wrote?null:0,mode);
+    assert.equal(f.counts().confirmed,ok?1:0,mode);
   }
 });
 

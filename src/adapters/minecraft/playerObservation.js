@@ -5,7 +5,7 @@ import { requireCompleteComponentDomain } from './componentDomain.js';
 /** @typedef {import('../../contracts/player-application.js').PlayerData} Result */
 /** @typedef {import('./componentDomain.js').ComponentDomain} Component */
 /** @typedef {ReturnType<ReturnType<typeof import('./minecraftDomain.js').createMinecraftDomain>['inspect']>} DomainState */
-/** @typedef {Pick<DomainState,'disposed'|'player'|'inventory'|'world'> & Partial<Pick<DomainState,'window'>>} ObservationState */
+/** @typedef {Pick<DomainState,'disposed'|'player'|'inventory'|'world'> & Partial<Pick<DomainState,'window'|'gameStatus'>>} ObservationState */
 
 /** 只投影游戏可见文本，编译选择器、NBT路径、来源身份与回调不进入玩家结果。
  * @param {unknown} value @returns {unknown} */
@@ -84,7 +84,7 @@ function item(slot, names, readItemName) {
   return { status: 'resolved', item: projected };
 }
 
-/** @param {{domain:Readonly<{inspect:()=>ObservationState}>,readItemName?:(id:string)=>string|null}} options
+/** @param {{domain:Readonly<{inspect:()=>ObservationState,riding?:()=>boolean|null}>,readItemName?:(id:string)=>string|null}} options
  * @returns {import('../../contracts/player-application.js').PlayerObservationPort} */
 export function createPlayerObservations({ domain,readItemName }) {
   function current() {
@@ -101,6 +101,8 @@ export function createPlayerObservations({ domain,readItemName }) {
     return /** @type {Result} */ (snapshotBoundedJson({ status: state.coverage.player ? 'observed' : 'partial', player: {
       gameMode: ['survival', 'creative', 'adventure', 'spectator'][state.abilities.gamemode],
       dimension: state.identity.spawnInfo.dimensionRef,
+      pose:state.body.lastPoseInput!==null||state.position.source==='physics'?state.body.pose:null,
+      riding:state.deathObserved?null:domain.riding?.()??null,
       position: coordinatesKnown ? { x: position.x, y: position.y, z: position.z,
         yaw: rotationObserved ? position.yaw : null, pitch: rotationObserved ? position.pitch : null } : null,
       ...(coordinatesKnown ? {} : { positionReason: 'not_synced' }),
@@ -108,8 +110,10 @@ export function createPlayerObservations({ domain,readItemName }) {
     } }));
   }
   function survival() {
-    const state = current().player;
+    const observation=current(),state=observation.player;
     if (!state) return Object.freeze({ status: 'unobserved', survival: null });
+    const air=state.metadata.entries.find(row=>row.key===1&&row.name==='airSupply'&&row.type==='int');
+    const airSupply=air?.source.kind==='serverMetadata'&&typeof air.value==='number'&&Number.isInteger(air.value)?air.value:null;
     const healthObserved = state.vitals.client.healthSource.kind !== 'default', foodObserved = state.coverage.healthInput;
     const healthKnown = healthObserved && Number.isFinite(state.vitals.client.health);
     const saturationKnown = foodObserved && Number.isFinite(state.vitals.client.saturation);
@@ -121,7 +125,8 @@ export function createPlayerObservations({ domain,readItemName }) {
         ...(!foodObserved ? { foodReason: 'not_synced' } : {}),
         saturation: saturationKnown ? state.vitals.client.saturation : null,
         ...(!saturationKnown ? { saturationReason: foodObserved ? 'non_finite' : 'not_synced' } : {}),
-        healthObserved, foodObserved,
+        healthObserved, foodObserved, airSupply,experience:observation.gameStatus?.experience??null,
+        activeEffects:state.effects.effects.map(({effect,amplifier,durationTicks})=>({effect,amplifier,durationTicks})),
         dead: state.deathObserved, flying: state.abilities.client.flying, invulnerable: state.abilities.client.invulnerable
       }
     }));
@@ -137,11 +142,13 @@ export function createPlayerObservations({ domain,readItemName }) {
     }));
   }
   function world() {
-    const state = current().world;
+    const observation=current(),state=observation.world;
     if (!state) return Object.freeze({ status: 'unobserved', world: null });
     return /** @type {Result} */ (snapshotBoundedJson({
       status: 'observed', world: { dimension: state.dimension.dimensionRef, dimensionType: state.dimension.dimensionTypeRef,
-        minY: state.dimension.minY, height: state.dimension.worldHeight, loadedColumns: state.columnCount }
+        minY: state.dimension.minY, height: state.dimension.worldHeight, loadedColumns: state.columnCount,
+        time:observation.gameStatus?.time??null,
+        weather:observation.gameStatus?.weather??{raining:null,rainLevel:null,thunderLevel:null} }
     }));
   }
   function inventory() {

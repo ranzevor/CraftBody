@@ -18,6 +18,16 @@ export function workerGeneration(state) {
   if (!session || !workerRef(session.sessionRef) || ![session.epoch, session.dimensionEpoch, session.executionGeneration].every(value => Number.isSafeInteger(value) && value >= 0)) throw new TypeError('工作进程会话身份无效。');
   return [session.sessionRef, session.epoch, session.dimensionEpoch, session.executionGeneration].join(':');
 }
+/** 服务路由只在新请求和新订阅开始时解析一次。已发请求继续使用当时取得的物理进程。
+ * @typedef {WorkerBotClient|Readonly<{name:string,username:string,current:()=>WorkerBotClient}>} WorkerRoute */
+/** @param {WorkerRoute} route @returns {WorkerBotClient} */
+export function currentWorker(route){
+  if(!('current' in route))return route;
+  const worker=route.current();
+  if(worker.name!==route.name||worker.username!==route.username)throw new WorkerChannelError('workerIdentity');
+  return worker;
+}
+
 export class WorkerChannelError extends Error {
   /** @param {string} code @param {boolean} [uncertain] @param {string|null} [requestRef] @param {string} [message] */
   constructor(code, uncertain = false, requestRef = null, message = '角色执行通道当前不可用，请查询角色与操作状态。') { super(message); this.name = 'WorkerChannelError'; this.code = code; this.uncertain = uncertain; this.requestRef = requestRef; }

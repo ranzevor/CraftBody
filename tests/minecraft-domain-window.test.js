@@ -1,70 +1,228 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createMinecraftDomain } from '../src/adapters/minecraft/minecraftDomain.js';
-import { createNetworkItemSources } from '../src/adapters/minecraft/networkItemSources.js';
-import { createPacketBoundary } from '../src/adapters/minecraft/packetBoundary.js';
-import { createProtocolLifecycle, offlinePlayerUuid } from '../src/adapters/minecraft/protocolLifecycle.js';
-import { minecraftProtocolData } from '../src/adapters/minecraft/protocolData.js';
-import { synchronizedRegistryIds } from '../src/adapters/minecraft/configurationRegistry.js';
-import { createBotSession } from '../src/sessions/botSession.js';
-import { createPlayerEntity } from '../src/world/playerEntity.js';
-import { createPlayerInventory } from '../src/inventory/playerInventory.js';
-import { createWindowInventory } from '../src/inventory/windowInventory.js';
+import { connectedDomain as fixture } from './helpers/connectedDomain.js';
+import { chooseFood } from '../src/inventory/eating.js';
+import { defaultSoupBowl } from '../src/bootstrap/eatingControl.js';
+import { classifyInventory } from '../src/inventory/classification.js';
+import { planArrangement } from '../src/inventory/arrangement.js';
+import { inventoryStackState,sameInventoryItem } from '../src/inventory/inventoryItem.js';
+import { minecraftBuiltInRegistryCatalog as catalog } from '../src/adapters/minecraft/builtInRegistryData.js';
+import { createEatingSettlement } from '../src/inventory/eatingSettlement.js';
+import { inventoryTransactionSnapshot } from '../src/inventory/inventoryTransactionSnapshot.js';
 import { builtinItemDefaults, readBuiltinItemNames } from '../src/rules/itemRules.js';
-import { FakeClock } from './helpers/fakeClock.js';
 import { createPlayerObservations } from '../src/adapters/minecraft/playerObservation.js';
 import { createPlayerApplication } from '../src/application/playerTools.js';
 import { playerApplicationFixture } from './helpers/playerApplication.js';
-
-/** @param {import('node:test').TestContext} t */
-async function fixture(t) {
-  const clock=new FakeClock();
-  /** @type {ReturnType<typeof createMinecraftDomain>|null} */let domain=null;
-  /** @type {ReturnType<typeof createProtocolLifecycle>|null} */let protocol=null;
-  /** @type {Promise<void>|null} */let started=null;
-  const sources=createNetworkItemSources({getScope:()=>domain?.inventoryPort.scope()??null});
-  const boundary=createPacketBoundary({state:'play',direction:'toClient',data:minecraftProtocolData,slotSources:sources});
-  const session=createBotSession({sessionRef:'domain-window',clock,connectionKey:'test',connectTimeoutMs:10000,cleanupTimeoutMs:100,
-    driver:{createConnection(options){
-      const scope=options.sessionPort.read();assert.ok(scope);
-      const current=createMinecraftDomain({context:options.context,sessionEpoch:scope.epoch,clock,sessionPort:options.sessionPort,
-        createPlayer:createPlayerEntity,createInventory:createPlayerInventory,createWindowInventory,itemDefaults:builtinItemDefaults,wireSources:sources});
-      domain=current;
-      const lifecycle=createProtocolLifecycle({signal:options.context.signal,clock,isCurrent:()=>options.sessionPort.read()!==null,
-        endpoint:{host:'127.0.0.1',port:25565},username:'WindowDomain',
-        clientSettings:{locale:'zh_cn',viewDistance:8,chatFlags:0,chatColors:true,skinParts:127,mainHand:1,enableTextFiltering:false,enableServerListing:true},
-        sendPacket:(_packet,guard)=>{assert.equal(guard(),true);},setCompressionThreshold:()=>true,getChunkRate:()=>1,onError(){},
-        onConfiguration(event){assert.ok(options.sessionPort.beginConfiguration(event));current.beginConfiguration(event);},
-        onPacket:(packet,stamp)=>current.reduce(packet,stamp)});
-      protocol=lifecycle;
-      return {start:()=>{started=lifecycle.start();return started;},close:deadline=>{lifecycle.close();current.close(deadline);}};
-    }}});
-  t.after(async()=>{await session.dispose();boundary.dispose();sources.dispose();assert.equal(clock.pendingCount,0);});
-  session.connect();
-  await started;
-  const active=/** @type {unknown} */(protocol),current=/** @type {unknown} */(domain);
-  const lifecycle=/** @type {ReturnType<typeof createProtocolLifecycle>} */(active);
-  const selected=/** @type {ReturnType<typeof createMinecraftDomain>} */(current);
-  await lifecycle.receive({state:'login',direction:'toClient',data:{name:'success',params:{username:'WindowDomain',uuid:offlinePlayerUuid('WindowDomain'),properties:[]}}});
-  for(const id of synchronizedRegistryIds) {
-    const value=id==='minecraft:dimension_type'?{min_y:{type:'int',value:-64},height:{type:'int',value:384},logical_height:{type:'int',value:384}}:{};
-    await lifecycle.receive({state:'configuration',direction:'toClient',data:{name:'registry_data',params:{id,
-      entries:[{key:id==='minecraft:dimension_type'?'craftbody:geometry':'minecraft:entry',value:{type:'compound',value}}]}}});
-  }
-  await lifecycle.receive({state:'configuration',direction:'toClient',data:{name:'finish_configuration',params:{}}});
-  const worldState={dimension:0,name:'craftbody:world',hashedSeed:0n,gamemode:'survival',previousGamemode:-1,isDebug:false,isFlat:false,death:undefined,portalCooldown:0};
-  await lifecycle.receive({state:'play',direction:'toClient',data:{name:'login',params:{entityId:7,isHardcore:false,worldNames:['craftbody:world'],
-    maxPlayers:20,viewDistance:8,simulationDistance:8,reducedDebugInfo:false,enableRespawnScreen:true,doLimitedCrafting:false,worldState,enforcesSecureChat:false}}});
-  /** @param {string} name @param {Record<string,any>} params */
-  const receive=(name,params)=>lifecycle.receive(/** @type {import('../src/adapters/minecraft/protocolLifecycle.js').IncomingPacket} */(boundary.decode(boundary.encode({name,params}))));
-  return {domain:selected,receive,
-    respawn:()=>lifecycle.receive({state:'play',direction:'toClient',data:{name:'respawn',params:{worldState,copyMetadata:0}}})};
-}
 
 /** @param {number} [id] */
 function item(id) {
   return id===undefined?{itemCount:0}:{itemCount:1,itemId:id,addedComponentCount:0,removedComponentCount:0,components:[],removeComponents:[]};
 }
+
+test('使用完成只接收当前角色的事件 9，增减效果在归约完毕后逐包通知',async t=>{
+  /** @type {(number|undefined)[]} */const events=[];
+  const {domain,receive}=await fixture(t,undefined,seq=>events.push(seq));
+  const other={entityId:8,effectId:0,amplifier:0,duration:100,flags:14};
+  await receive('entity_status',{entityId:8,entityStatus:9});
+  await receive('entity_status',{entityId:7,entityStatus:2});
+  await receive('entity_effect',other);
+  await receive('remove_entity_effect',{entityId:8,effectId:0});
+  assert.deepEqual(events,[]);
+  await receive('entity_status',{entityId:7,entityStatus:9});
+  const sequence=domain.worldPort.receiveSequence();
+  assert.deepEqual(events,[sequence]);
+  await receive('entity_effect',{...other,entityId:7});
+  assert.equal(domain.playerPort.snapshot().effects.effects[0].sequence,sequence+1);
+  await receive('remove_entity_effect',{entityId:7,effectId:0});
+  assert.equal(domain.playerPort.snapshot().effects.effects.length,0);
+  assert.deepEqual(events,[sequence,undefined,undefined]);
+});
+
+test('死亡立即撤销外部窗口的公开读取与分类，重生请求写出后不复用旧引用',async t=>{
+  const {domain,receive,session,respawn}=await fixture(t);
+  const observations=createPlayerObservations({domain}),readWindow=observations.window;
+  assert.ok(readWindow);
+  const empty=Array.from({length:46},()=>item());
+  await receive('update_health',{health:20,food:20,foodSaturation:2});
+  await receive('window_items',{windowId:0,stateId:1,items:empty,carriedItem:item()});
+  async function open(){
+    await receive('open_window',{windowId:1,inventoryType:0,windowTitle:{type:'string',value:'箱子'}});
+    await receive('window_items',{windowId:1,stateId:2,items:Array.from({length:45},(_,i)=>i===0?{...item(855),itemCount:2}:item()),carriedItem:item()});
+    const entry=domain.inspect().window?.window;
+    assert.ok(entry);
+    assert.equal(readWindow?.(0,1).status,'observed');
+    return entry.windowRef;
+  }
+  /** @param {string} windowRef */
+  function classify(windowRef){
+    const view=domain.inspect();
+    return classifyInventory({windowRef},view.inventory,view.window);
+  }
+  const original=await open();
+  assert.equal(classify(original).groups?.[0].count,2);
+  await receive('update_health',{health:0,food:20,foodSaturation:2});
+  assert.equal(session.inspect().state,'waitingRespawn');
+  function unavailable(){
+    assert.equal(domain.inspect().player?.deathObserved,true);
+    assert.deepEqual(readWindow?.(0,1),{status:'closed',window:null});
+    assert.equal(classify(original).status,'unavailable');
+    assert.equal(classify(original).groups,null);
+    assert.equal(observations.inventory().inventory,null);
+  }
+  unavailable();
+  assert.equal(session.respawn().status,'accepted');
+  await Promise.resolve();
+  assert.equal(session.inspect().state,'synchronizing');
+  unavailable();
+  await respawn();
+  await receive('window_items',{windowId:0,stateId:1,items:empty,carriedItem:item()});
+  const next=await open();
+  assert.notEqual(next,original);
+  assert.equal(classify(original).reason,'windowChanged');
+  assert.equal(classify(next).groups?.[0].count,2);
+});
+
+/** @param {string} registry @param {string} key */
+function registryIndex(registry,key){
+  const id=catalog.entriesByRegistry('minecraft:'+registry)?.indexOf(key)??-1;
+  assert.ok(id>=0,key);
+  return id;
+}
+/** @param {number} id @param {string} type @param {unknown} data */
+function patched(id,type,data){return {...item(id),addedComponentCount:1,components:[{type,data}]};}
+/** @param {Record<string,any>} food */
+function foodFields(food){
+  return {nutrition:food.nutrition,saturationModifier:Math.fround(food.saturation),canAlwaysEat:food.can_always_eat??false,
+    secondsToEat:Math.fround(food.eat_seconds??1.6),usingConvertsTo:food.using_converts_to?
+      item(registryIndex('item',food.using_converts_to.id)):undefined,
+    effects:(food.effects??[]).map((/** @type {any} */ entry)=>{
+      const value=entry.effect;
+      return {effect:{id:registryIndex('mob_effect',value.id),details:{amplifier:value.amplifier??0,duration:value.duration,
+        ambient:value.ambient??false,showParticles:value.show_particles??true,showIcon:value.show_icon??value.show_particles??true,
+        hiddenEffect:undefined}},probability:Math.fround(entry.probability??1)};
+    })};
+}
+
+test('全部原版食物的省略默认值与显式 767 组件等价，保留完整有效数据与线包来源',async t=>{
+  const {domain,receive}=await fixture(t);
+  /** @type {{name:string,items:object[]}[]} */const pairs=[];
+  for(let id=0;id<1333;id++){
+    const prototype=builtinItemDefaults.read(id),food=prototype?.components['minecraft:food'];
+    if(food&&prototype)pairs.push({name:prototype.id,items:[item(id),patched(id,'food',foodFields(food))]});
+  }
+  assert.equal(pairs.length,41);
+  const mismatches=[];
+  for(let k=0;k<pairs.length;k+=16){
+    const batch=pairs.slice(k,k+16),wire=batch.flatMap(pair=>pair.items);
+    await receive('window_items',{windowId:0,stateId:k+1,items:Array.from({length:46},(_,i)=>wire[i-9]??item()),carriedItem:item()});
+    const {inventory,window}=domain.inspect();
+    assert.ok(inventory&&window);
+    for(const [index,pair] of batch.entries()){
+      /** @type {import('../src/contracts/inventory-transaction.js').InventoryStack|null} */ const first=inventoryStackState(inventory.slots[9+index*2]).stack;
+      /** @type {typeof first} */ const second=inventoryStackState(inventory.slots[10+index*2]).stack;
+      assert.ok(first&&second);
+      assert.equal(first.patch?.length,0);
+      assert.equal(second.patch?.length,1);
+      assert.equal(/** @type {import('../src/contracts/player-inventory.js').ItemComponentPatch} */(second.patch?.[0]).type,'minecraft:food');
+      assert.notEqual(inventory.slots[9+index*2]?.source,inventory.slots[10+index*2]?.source);
+      if(!sameInventoryItem(first,second))mismatches.push(pair.name);
+    }
+    const groups=classifyInventory({},inventory,window);
+    assert.equal(groups.status,'complete');
+    assert.deepEqual(groups.groups.map(group=>group.item),batch.map(pair=>pair.name));
+    assert.ok(groups.groups.every(group=>group.count===2));
+  }
+  assert.deepEqual(mismatches,[]);
+});
+
+test('相同默认食物允许排列与精确选食，不同耗时、满饥饿条件和转换物仍分开',async t=>{
+  const {domain,receive}=await fixture(t);
+  await receive('held_item_slot',{slot:0});
+  const base={nutrition:5,saturation:6},standard=foodFields(base);
+  const modified=(/** @type {object} */ fields)=>patched(855,'food',{...standard,...fields});
+  const bowl=registryIndex('item','minecraft:bowl');
+  const stew=foodFields({nutrition:6,saturation:7.2000003,using_converts_to:{id:'minecraft:bowl'}});
+  const wire=[item(855),modified({}),modified({secondsToEat:1.25}),modified({canAlwaysEat:true}),
+    item(849),patched(849,'food',{...stew,usingConvertsTo:{...item(bowl),itemCount:2}}),
+    patched(849,'food',{...stew,usingConvertsTo:patched(bowl,'repair_cost',1)})];
+  await receive('window_items',{windowId:0,stateId:1,items:Array.from({length:46},(_,i)=>wire[i-9]??item()),carriedItem:item()});
+  const {inventory,window}=domain.inspect();
+  assert.ok(inventory&&window);
+  const model=inventoryTransactionSnapshot(inventory,window);
+  const groups=classifyInventory({},inventory,window);
+  assert.equal(groups.status,'complete');
+  assert.deepEqual(groups.groups.map(g=>g.count),[2,1,1,1,1,1]);
+  const merge=(/** @type {number} */ other)=>planArrangement({layout:[{slot:9,item:'bread',count:2},{slot:other,count:0}]},model);
+  assert.equal(merge(10).ok,true);
+  assert.equal(merge(11).ok,false);
+  const soup={nutrition:6,saturation:7.2000003,using_converts_to:{id:'minecraft:bowl'}};
+  for(const from of [13,14,15]){
+    const input={from,item:'mushroom_stew',components:{'minecraft:food':soup}};
+    const result=chooseFood(input,model,domain.inventoryPort.selection.read(),12,undefined,defaultSoupBowl());
+    assert.equal(result.ok,from===13);
+    if(!result.ok)assert.equal(result.reason,'foodComponentsMismatch');
+    else assert.equal(result.choice.bowl?.id,'minecraft:bowl');
+  }
+  for(const from of [9,10,11,12]){
+    for(const match of [base,{...base,can_always_eat:false,eat_seconds:1.6,effects:[],using_converts_to:null}]){
+      const result=chooseFood({from,item:'bread',components:{'minecraft:food':match}},model,domain.inventoryPort.selection.read(),12);
+      assert.equal(result.ok,from<=10);
+      if(!result.ok)assert.equal(result.reason,'foodComponentsMismatch');
+    }
+  }
+});
+
+test('单一方块和显式单元素直接集合一致，标签与直接集合仍有区别',async t=>{
+  const {domain,receive}=await fixture(t);
+  const block=(/** @type {string} */ name)=>registryIndex('block','minecraft:'+name);
+  const data={rules:[{blocks:{ids:[block('cobweb')]},speed:15,correctDropForBlocks:true},
+    {blocks:{name:'minecraft:leaves'},speed:15,correctDropForBlocks:undefined},
+    {blocks:{name:'minecraft:wool'},speed:5,correctDropForBlocks:undefined},
+    {blocks:{ids:[block('vine'),block('glow_lichen')]},speed:2,correctDropForBlocks:undefined}],
+    defaultMiningSpeed:1,damagePerBlock:1};
+  const other={...data,rules:[{...data.rules[0],blocks:{name:'minecraft:cobweb'}},...data.rules.slice(1)]};
+  const wire=[item(983),patched(983,'tool',data),patched(983,'tool',other)];
+  await receive('window_items',{windowId:0,stateId:1,items:Array.from({length:46},(_,i)=>wire[i-9]??item()),carriedItem:item()});
+  const {inventory,window}=domain.inspect();
+  const groups=classifyInventory({},inventory,window);
+  assert.equal(groups.status,'complete');
+  assert.deepEqual(groups.groups.map(g=>g.count),[2,1]);
+});
+
+test('协议包归约后观察进食，原始副手槽与玩家窗口槽各自按全包线序结算',async t=>{
+  for(const hand of /** @type {const} */(['main','off'])){
+    let observe=()=>{};
+    const {domain,receive}=await fixture(t,()=>observe());
+    const slot=hand==='main'?36:45,inventory=domain.inventoryPort;
+    const sample=()=>({inventory:inventory.snapshot(),windows:inventory.window(),
+      health:domain.playerPort.snapshot().vitals.lastHealthInput,sequence:domain.worldPort.receiveSequence()});
+    assert.equal(sample().health,null);
+    await receive('held_item_slot',{slot:0});
+    const items=Array.from({length:46},(_,i)=>i===slot?{...item(855),itemCount:2}:item());
+    await receive('window_items',{windowId:0,stateId:1,items,carriedItem:item()});
+    await receive('update_health',{health:20,food:11,foodSaturation:0});
+    const before=sample();assert.ok(before.windows&&before.health);
+    const selection=chooseFood({item:'bread',hand},inventoryTransactionSnapshot(before.inventory,before.windows),
+      inventory.selection.read(),before.health.food);
+    assert.ok(selection.ok);assert.equal(selection.choice.nutrition,5);
+    const serving=createEatingSettlement(before,selection.choice);
+    /** @type {unknown[]} */const observations=[];
+    observe=()=>{
+      const view=sample(),facts=serving.observe(view),player=domain.playerPort.snapshot();
+      observations.push([view.sequence-before.sequence,player.metadataFlags.living.requestedHand,player.abilities.gamemode,
+        facts.inventoryConfirmed,facts.foodConfirmed]);
+    };
+    const stock=()=>receive('set_slot',{windowId:hand==='main'?0:-2,stateId:2,slot:hand==='main'?36:40,item:item(855)});
+    const health=()=>receive('update_health',{health:20,food:16,foodSaturation:6});
+    await receive('entity_metadata',{entityId:7,metadata:[{key:8,type:'byte',value:hand==='main'?1:3}]});
+    if(hand==='main'){await stock();await health();}else{await health();await stock();}
+    await receive('entity_metadata',{entityId:7,metadata:[{key:8,type:'byte',value:0}]});
+    await receive('game_state_change',{reason:'change_game_mode',gameMode:1});
+    assert.deepEqual(observations,[[1,hand,0,false,false],[2,hand,0,hand==='main',hand==='off'],
+      [3,hand,0,true,true],[4,null,0,true,true],[5,null,1,true,true]]);
+    assert.deepEqual(serving.snapshot(),{inventoryConfirmed:true,foodConfirmed:true,foodBefore:11,foodAfter:16,reason:null});
+  }
+});
 
 test('窗口事件从完整协议进入领域，与玩家槽位共同发布并在重生时失效',async t=>{
   const {domain,receive,respawn}=await fixture(t);

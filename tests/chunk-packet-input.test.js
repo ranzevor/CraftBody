@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createChunkPacketInput } from '../src/adapters/minecraft/chunkPacketInput.js';
 import { WorldStateError } from '../src/contracts/world-state.js';
+import { minecraftBlockRules } from '../src/adapters/minecraft/blockRulesData.js';
 import { WireReadError } from '../src/adapters/minecraft/wireCursor.js';
 import { createPacketBoundary } from '../src/adapters/minecraft/packetBoundary.js';
 import { minecraftProtocolData } from '../src/adapters/minecraft/protocolData.js';
@@ -35,6 +36,38 @@ test('单值区块使用真实维度；精确消费并拒绝不存在的方块�
   assert.throws(()=>decoder.column(packet(singleton(26684)),dimension,130),error('unknownWorldRegistryId'));
   assert.throws(()=>decoder.column(packet(singleton(1,130)),dimension,130),error('unknownWorldRegistryId'));
   const wrong=singleton();wrong[4]=1;assert.throws(()=>decoder.column(packet(wrong),dimension,130),error('invalidChunkStorage'));
+});
+
+test('重载后的下界区段依据当前格子计算占用，流体变化保留的旧计数仍有上界',()=>{
+  const lava=minecraftBlockRules.stateByName?.('minecraft:lava');
+  const air=minecraftBlockRules.stateByName?.('minecraft:cave_air');
+  assert.ok(lava?.fluid&&air?.isAir);
+  const real=createChunkPacketInput({blockStateCount:minecraftBlockRules.stateCount,blockRules:minecraftBlockRules});
+  /** @param {number} header @param {number} liquid @param {number} [empty] */
+  function input(header,liquid,empty=0){
+    const count=Buffer.alloc(2);count.writeInt16BE(header);
+    const ids=Array.from({length:4096},(_,i)=>i<liquid?1:i<liquid+empty?2:0);
+    return packet(Buffer.concat([count,container(4,ids,[1,liquidId,emptyId]),container(0,[0])]));
+  }
+  const liquidId=lava.stateId,emptyId=air.stateId;
+  const sample=input(6544,2448);
+  const full=real.column(sample,dimension,130).sections[0];
+  assert.equal(full.nonAirBlockCount,4096);assert.equal(full.blockStates[2447],liquidId);
+  assert.equal(full.blockStates[2448],1);
+  assert.equal(real.column(input(4097,2,1),dimension,130).sections[0].nonAirBlockCount,4095);
+  assert.equal(real.column(input(8192,4096),dimension,130).sections[0].nonAirBlockCount,4096);
+  assert.equal(real.column(input(4096,4096),dimension,130).sections[0].nonAirBlockCount,4096);
+  // 熔岩流动之后，原版已有的区段头可只包含部分流体计数。
+  assert.equal(real.column(input(3167,12,937),dimension,130).sections[0].nonAirBlockCount,3159);
+  assert.equal(real.column(input(6543,2448),dimension,130).sections[0].nonAirBlockCount,4096);
+  assert.throws(()=>decoder.column(sample,dimension,130),error('invalidWorldInput'));
+  // 回填岩浆池并没有清零历史流体计数，不能按剩余流体数拒绝合法区段。
+  assert.equal(real.column(input(4799,0),dimension,130).sections[0].nonAirBlockCount,4096);
+  assert.equal(real.column(input(4097,0,4095),dimension,130).sections[0].nonAirBlockCount,1);
+  assert.equal(real.column(input(4096,0,4096),dimension,130).sections[0].nonAirBlockCount,0);
+  for(const bad of [input(6543,0,1650),input(6545,2448,1648),input(4097,0,4096),input(4098,0,4095),
+    input(3158,12,937),input(8193,4096),input(-1,0)])
+    assert.throws(()=>real.column(bad,dimension,130),error('invalidWorldInput'));
 });
 
 test('局部4位非跨long索引与1–3位规范化；255按客户端全局策略解释',()=>{

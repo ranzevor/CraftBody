@@ -65,9 +65,14 @@ async function until(predicate) {
 
 for (const phase of ['expired', 'opening']) test('实际worker路由保留调用方接纳期限 ' + phase, { timeout: 20000 }, async t => {
   const f = fixture(), server = await connectionPeer();
+  /** @type {ReturnType<typeof createWorkerPlayerApplication>|undefined} */ let application;
+  // 子进程创建失败时，已监听的回环端口也必须随本次用例关闭。
+  t.after(async () => {
+    try { await application?.dispose(); }
+    finally { try { await f.close(); } finally { await server.close(); } }
+  });
   const worker = await f.supervisor.start(f.projection('A', server.minecraft));
-  const application = createWorkerPlayerApplication({ workers: [worker], allowedBotNames: ['A'], defaultBotName: 'A' });
-  t.after(async () => { await application.dispose(); await f.close(); await server.close(); });
+  application = createWorkerPlayerApplication({ workers: [worker], allowedBotNames: ['A'], defaultBotName: 'A' });
   const request = { requestKey: 'deadline', signal: new AbortController().signal, deadlineNanos: process.hrtime.bigint() + (phase === 'expired' ? -1n : 5000000n) };
   const pending = application.call('control_session', { intent: 'connect' }, request);
   if (phase === 'opening') Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30);
@@ -78,7 +83,10 @@ for (const phase of ['expired', 'opening']) test('实际worker路由保留调用
 });
 
 test('实际MCP往返传递私有接纳期限，工具结果仍由真实worker生成', { timeout: 20000 }, async t => {
-  const f = fixture(), worker = await f.supervisor.start(f.projection('A'));
+  const f = fixture();
+  /** @type {(()=>Promise<void>)|undefined} */let closeClient;
+  t.after(async()=>{try{await closeClient?.();}finally{await f.close();}});
+  const worker = await f.supervisor.start(f.projection('A'));
   const application = createWorkerPlayerApplication({ workers: [worker], allowedBotNames: ['A'], defaultBotName: 'A' });
   /** @type {any} */ let captured = null;
   const input = new PassThrough();
@@ -88,7 +96,10 @@ test('实际MCP往返传递私有接纳期限，工具结果仍由真实worker�
   function observe(name, args, request) { captured = request; return application.call(name, args, request); }
   const server = createMcpStdioServer({ application: { ...application, call: observe }, input, output, clock: f.clock, requestTimeoutMs: 5000,
     onClose: async () => { assert.equal((await application.dispose()).status, 'closed'); } });
-  t.after(async () => { await server.dispose(); await application.dispose(); await f.close(); input.destroy(); output.destroy(); });
+  closeClient=async()=>{
+    try{await server.dispose();await application.dispose();}
+    finally{input.destroy();output.destroy();}
+  };
   /** @param {unknown} value */ const send = value => input.write(JSON.stringify(value) + '\n');
   send({ jsonrpc: '2.0', id: 'init', method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'worker-deadline-client', version: '1' } } });
   send({ jsonrpc: '2.0', method: 'notifications/initialized' }); await until(() => messages.some(row => row.id === 'init'));

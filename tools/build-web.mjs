@@ -23,8 +23,8 @@ const routes = Object.freeze([
 /** @param {Uint8Array|string} bytes */ const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 /** @param {string} name */ const type = name => name.endsWith('.svg') ? 'image/svg+xml' : name.endsWith('.html') ? 'text/html; charset=utf-8' : name.endsWith('.js') ? 'text/javascript; charset=utf-8' : name.endsWith('.txt') ? 'text/plain; charset=utf-8' : 'text/css; charset=utf-8';
 /** 固定原生ESM闭包，不下载、转译或执行源码。
- * @param {{sourceDirectory?:string,outputDirectory?:string}} [options] */
-export async function buildWeb({ sourceDirectory = join(root, 'web'), outputDirectory = join(root, 'var', 'web-builds') } = {}) {
+ * @param {string} sourceDirectory */
+async function prepareWeb(sourceDirectory) {
   if (process.version !== 'v22.15.0') throw new Error('Web构建要求Node.js 22.15.0。');
   const present = await readdir(sourceDirectory);
   if (present.length !== inputs.length || present.some(name => !inputs.includes(name))) throw new Error('Web源码存在未登记输入。');
@@ -121,6 +121,17 @@ export async function buildWeb({ sourceDirectory = join(root, 'web'), outputDire
   reach('login.js'); reach('app.js');
   if (Object.keys(modules).some(name => !reachable.has(name))) throw new Error('Web存在未绑定入口的模块。');
   const sourceSha256 = sha256(JSON.stringify({ schemaVersion: 1, sources, modules, routes, node: '22.15.0', npm: '10.9.2', acorn: '8.19.0' }));
+  return {sourceSha256,sources,modules,files};
+}
+
+/** 按构建时相同的输入与模块检查计算候选摘要，无需先写出构建目录。 */
+export async function webSourceDigest(){
+  return (await prepareWeb(join(root,'web'))).sourceSha256;
+}
+
+/** @param {{sourceDirectory?:string,outputDirectory?:string}} [options] */
+export async function buildWeb({ sourceDirectory = join(root, 'web'), outputDirectory = join(root, 'var', 'web-builds') } = {}) {
+  const {sourceSha256,sources,modules,files}=await prepareWeb(sourceDirectory);
   if (resolve(sourceDirectory) === resolve(root, 'web') && sourceSha256 !== managementWebSourceSha256) throw new Error('Web源码与本版本启动器受信摘要不匹配。');
   const manifest = { schemaVersion: 1, project: 'CraftBody', kind: 'managementWeb', gameVersion: '1.21.1', protocol: 767, dataVersion: 3955,
     sourceSha256, sources, modules, toolchain: { node: '22.15.0', npm: '10.9.2', acorn: '8.19.0' },
