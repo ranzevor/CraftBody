@@ -1,6 +1,6 @@
 /** @typedef {import('./kernel.js').ActionContext} ActionContext */
 /** @typedef {import('./kernel.js').ContextValidationResult} Validity */
-/** @typedef {'motion'|'view'|'dig'|'place'|'equipment'|'itemUse'|'window'|'interact'} EffectKind */
+/** @typedef {'motion'|'view'|'dig'|'place'|'equipment'|'itemUse'|'window'|'interact'|'chat'|'wake'|'dismount'} EffectKind */
 /** @typedef {{kind:EffectKind,targetRef:string|null,expectedRevision:number|null}} EffectSpec */
 /** @typedef {Readonly<EffectSpec & {intentRef:string}>} EffectIntent */
 /** @typedef {Readonly<{commandRef:string,planGeneration:number,nodeRef:string,kind:'dig'|'place',targetRef:string,expectedRevision:number,deadlineMonoMs:number}>} ConstructionClaim */

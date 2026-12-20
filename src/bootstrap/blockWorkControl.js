@@ -1,5 +1,7 @@
 import { createActionResult, settleActionResult } from '../contracts/action-result.js';
-import { parseBlockState, matchesBlockState } from '../contracts/block-work.js';
+import { woodenFence } from '../contracts/build.js';
+import { cropForItem, harvestReason } from '../contracts/crops.js';
+import { parseBlockState, matchesBlockState, formatBlockState, placementCandidates } from '../contracts/block-work.js';
 import { minecraftBlockRules } from '../adapters/minecraft/blockRulesData.js';
 import { inventoryStackState } from '../inventory/inventoryItem.js';
 import { planEquipment } from '../inventory/equipment.js';
@@ -8,7 +10,7 @@ import { minecraftEntityMath } from '../adapters/minecraft/entityCollisionData.j
 import { pickBlockTarget } from './blockInteractionTransport.js';
 import { withinBlockReach } from '../world/blockInteractionRay.js';
 import { destroyProgress, digReason, fallsWhenUnsupported, knownSolidSupport, matchesDugBlock,
-  placeable, placementCandidates, placementState, targetAccepts } from '../rules/blockWorkRules.js';
+  placeable, placementState, targetAccepts } from '../rules/blockWorkRules.js';
 
 /** @typedef {import('../contracts/kernel.js').Position} Position */
 /** @typedef {import('../contracts/kernel.js').ActionContext} Context */
@@ -25,11 +27,14 @@ import { destroyProgress, digReason, fallsWhenUnsupported, knownSolidSupport, ma
 /** @typedef {import('../contracts/inventory-transaction.js').InventoryStackState} StackState */
 /** @typedef {import('../world/blockInteractionRay.js').Hit} Hit */
 /** @typedef {ReturnType<typeof import('../adapters/minecraft/minecraftDomain.js').createMinecraftDomain>} Domain */
+/** @typedef {Readonly<{current:()=>boolean,begin:(floor:number)=>boolean,jump?:(known:boolean)=>void}>} BlockWorkGuard */
 /** @typedef {Readonly<{kind:'dig'|'place',target:Position,candidates:readonly Readonly<{position:Position,face?:Face}>[],
- * hand:Readonly<{slot:number,before:StackState}>,preflight:(domain:Domain,hit:Hit)=>string|null,
+ * hand:Readonly<{slot:number,before:StackState}>,crop?:true,guard?:BlockWorkGuard,preflight:(domain:Domain,hit:Hit)=>string|null,
  * matchesBlock:(block:Block)=>boolean,progress?:(domain:Domain,hit:Hit,onGround:boolean|null)=>number|null}>} BlockWorkSpec */
-/** @typedef {{getDomain:()=>Domain|null,equipMain:(item:string,context:Context)=>Promise<Action>,
- * withControls:(context:Context,run:(lease:Lease)=>Promise<Action>)=>Promise<Action>,
+/** @typedef {{getDomain:()=>Domain|null,
+ * visible?:(position:Position,signal:AbortSignal)=>import('../contracts/block-observation.js').BlockObservation,
+ * equipMain:(item:string,context:Context)=>Promise<Action>,
+ * withControls:(context:Context,run:(lease:Lease)=>Promise<Action>,rise?:BlockWorkGuard)=>Promise<Action>,
  * execute:(spec:BlockWorkSpec,context:Context,lease:Lease)=>Promise<Result>}} Ports */
 
 const nonBlocking = new Set(['item','experience_orb','area_effect_cloud','lightning_bolt',
@@ -65,9 +70,9 @@ function intersects(a, b) {
 }
 
 /** BlockItem.canPlace 经 EntityGetter.isUnobstructed 检查占位，区别于实体移动的硬碰撞。
- * @param {Domain} domain @param {Context} context @param {Position} p @param {import('../rules/blockWorkRules.js').Occupancy} occupancy */
+ * @param {Domain} domain @param {Context} context @param {Position} p @param {import('../rules/blockWorkRules.js').Occupancy|'fence'} occupancy */
 function occupancyReason(domain, context, p, occupancy) {
-  const proposed = {minX:p.x,minY:p.y+(occupancy==='top'?0.5:0),minZ:p.z,maxX:p.x+1,maxY:p.y+(occupancy==='bottom'?0.5:1),maxZ:p.z+1};
+  const proposed = {minX:p.x,minY:p.y+(occupancy==='top'?0.5:0),minZ:p.z,maxX:p.x+1,maxY:p.y+(occupancy==='bottom'?0.5:occupancy==='fence'?1.5:1),maxZ:p.z+1};
   const own = domain.playerPort.snapshot().body.boundingBox;
   if (!own) return 'playerUnavailable';
   if (intersects(own,proposed)) return 'occupiedByPlayer';
@@ -111,10 +116,27 @@ function snowyAbove(domain, target, context) {
   return above && tag.value && tag.isCurrent() ? tag.value.memberIds.includes(above.blockId) : null;
 }
 
+/** 移走遮光方块后服务端可能仅同步方块变化。只在紧邻上格有满天光且直至世界顶全是已知空气时，
+ * 按原版直射天光规则判断目标空气格。不改写原始光照观测。
+ * @param {Domain} domain @param {Position} target @param {Context} context @param {number} revision */
+function directSky(domain,target,context,revision){
+  const size=domain.worldPort.readDimension(context);
+  if(!size.value||size.stateRevision!==revision)return false;
+  const top=size.value.minY+size.value.worldHeight;
+  if(target.y+1>=top)return false;
+  for(let y=target.y+1;y<top;y++){
+    const cell=domain.worldPort.readBlock({...target,y},context);
+    if(cell.stateRevision!==revision||!cell.value?.rule?.isAir||y===target.y+1&&cell.value.skyLight!==15)return false;
+  }
+  return true;
+}
+
 /** @param {Ports} ports */
 export function createBlockWorkControl(ports) {
-  /** @param {'dig'|'place'} kind @param {Dig|Place} input @param {Context} context */
-  async function perform(kind, input, context) {
+  /** @param {'dig'|'place'|'plant'|'harvest'} action @param {Dig|Place} input @param {Context} context @param {BlockWorkGuard} [guard] */
+  async function perform(action, input, context, guard) {
+    const planting=action==='plant',harvesting=action==='harvest';
+    const kind=action==='plant'||action==='place'?'place':'dig';
     const target = Object.freeze({x:input.x,y:input.y,z:input.z}), placing = kind === 'place';
     const request = /** @type {Place} */(input);
     const expected = input.expectedState === undefined ? null : parseBlockState(input.expectedState);
@@ -137,19 +159,53 @@ export function createBlockWorkControl(ports) {
         !context.signal.aborted && context.clock.nowMonoMs() < context.deadlineMonoMs;
       const ready = sourceReason(domain,target,context);
       if (ready) return result(ready);
+      const crop=planting?cropForItem(item):null;
+      if(planting&&!crop)return result('unsupportedSeed');
+      if(planting&&input.face!==undefined&&input.face!=='up')return result('faceUnavailable');
+      const seen=planting||harvesting?ports.visible?.(target,context.signal):null;
+      if((planting||harvesting)&&(!seen||seen.reason!==null||!seen.coverage.complete))return result('cropNotVisible');
       const observedBlock = domain.worldPort.readBlock(target,context).value?.rule;
       if (!observedBlock) return result('unavailableBlock');
       const start = observedBlock;
+      if(seen&&(!current()||seen.block!==formatBlockState(start)))return result('targetChanged');
       if (expected && !matchesBlockState(expected,start)) return result('targetMismatch');
-      const material = placing ? minecraftBlockRules.stateByName?.(item) ?? null : null;
+      const material = placing ? minecraftBlockRules.stateByName?.(crop?.block??item) ?? null : null;
+      const fence=!!guard&&placing&&woodenFence(item);
+      const lamp=!!guard&&placing&&item==='minecraft:torch';
+      if((fence||lamp)&&(!start.isAir||input.face!=='up'))return result('unsupportedPlacement');
       const merge = !!material?.slabType && start.name === item;
-      const candidates = placing ? placementCandidates(target,input.face,merge) : [{position:target,face:input.face}];
+      const candidates = placing ? placementCandidates(target,planting?'up':input.face,merge) : [{position:target,face:input.face}];
       /** @type {Filter|null} */ let predicted = null;
       /** @param {Domain} active @param {Hit} hit @param {import('../contracts/inventory-transaction.js').InventoryStack} held */
       function checkPlacement(active,hit,held) {
         if (!material) return 'materialUnavailable';
         const support = active.worldPort.readBlock(hit.position,context).value?.rule;
         if (!support || hit.stateId !== support.stateId) return 'targetChanged';
+        if(fence||lamp){
+          if(hit.face!=='up'||hit.position.x!==target.x||hit.position.z!==target.z||hit.position.y!==target.y-1||
+             !knownSolidSupport(support)||support.slabType||support.name==='minecraft:magma_block'||support.name==='minecraft:crafting_table')
+            return 'unsupportedPlacement';
+          const occupied=occupancyReason(active,context,target,fence?'fence':'full');
+          if(occupied)return occupied;
+          predicted={name:item,properties:fence?{waterlogged:'false'}:{}};
+          return desired&&!matchesBlockState(desired,predicted)?'desiredStateMismatch':null;
+        }
+        if(crop){
+          if(hit.position.x!==target.x||hit.position.z!==target.z||hit.position.y!==target.y-1||
+            hit.face!=='up'||support.name!==crop.soil)return 'wrongSoil';
+          if(held.id!==crop.item||held.components.some(entry=>entry.type==='minecraft:block_state'))return 'seedComponentsUnsupported';
+          if(crop.light){
+            const {value:cell,stateRevision}=active.worldPort.readBlock(target,context);
+            if(!cell||cell.stateId!==start.stateId)return 'targetChanged';
+            const {skyLight,blockLight}=cell;
+            if(![skyLight,blockLight].some(n=>Number.isInteger(n)&&n!==null&&n>=8&&n<=15)&&
+              !(skyLight!==null&&skyLight>=0&&skyLight<8&&cell.rule?.isAir&&directSky(active,target,context,stateRevision)))
+              return skyLight===null||blockLight===null?'cropLightUnavailable':'cropLightLow';
+          }
+          predicted=material;
+          return null;
+        }
+        if (!input.face && support.name === 'minecraft:magma_block') return 'unsupportedPlacement';
         const snow = item === 'minecraft:grass_block' ? snowyAbove(active,target,context) : false;
         const plan = placementState(material,start,support,hit.face,f(hit.point.y-hit.position.y),merge,snow,held);
         if (!plan) return 'unsupportedPlacement';
@@ -168,18 +224,19 @@ export function createBlockWorkControl(ports) {
         return null;
       }
       if (placing) {
-        if (!material || !placeable(material)) return result('unsupportedMaterial');
+        if (!material || !crop&&!fence&&!lamp&&!placeable(material)) return result('unsupportedMaterial');
         if (desired) {
-          const properties = minecraftBlockRules.propertiesByName?.(item);
-          if (desired.name !== item || !properties || Object.entries(desired.properties).some(([key,value]) =>
+          const properties = minecraftBlockRules.propertiesByName?.(material.name);
+          if (desired.name !== material.name || crop&&!matchesBlockState(desired,material) || !properties || Object.entries(desired.properties).some(([key,value]) =>
             !Object.hasOwn(properties,key) || !properties[key].includes(value))) return result('desiredStateMismatch');
         }
-        if (!targetAccepts(start,material)) return result('targetOccupied');
-        if (!material.slabType || merge) {
+        if (crop?!start.isAir:!targetAccepts(start,material)) return result('targetOccupied');
+        if (!crop&&(!material.slabType || merge)) {
           const occupied = occupancyReason(domain,context,target,'full');
           if (occupied) return result(occupied);
         }
         if (mainHand(domain)?.before.stack?.id !== item) {
+          if(guard)return result('handUnavailable');
           const window = domain.inventoryPort.window();
           if (!window) return result('windowInUse');
           const inventory = domain.inventoryPort.snapshot();
@@ -212,7 +269,7 @@ export function createBlockWorkControl(ports) {
           }
         }
       } else {
-        const refused = digReason(start);
+        const refused = harvesting?harvestReason(start):digReason(start);
         if (refused) return result(refused);
       }
       if (!current()) return result('stale');
@@ -228,10 +285,11 @@ export function createBlockWorkControl(ports) {
         const hand = mainHand(domain), held = hand?.before.stack;
         if (!hand || placing && (!held || held.id !== item)) return result('handUnavailable');
         /** @type {BlockWorkSpec} */
-        const spec = {kind,target,hand,candidates,
+        const spec = {kind,target,hand,candidates,...(guard?{guard}:{}),...(planting||harvesting?{crop:true}:{}),
           preflight(active,hit) {
             const failure = unchanged(active);
             if (failure) return failure;
+            if (guard&&!guard.current()) return 'targetChanged';
             if (!placing) return held?.id === 'minecraft:debug_stick' ? 'cannotDigWithItem' : null;
             return held ? checkPlacement(active,hit,held) : 'materialUnavailable';
           },
@@ -240,14 +298,19 @@ export function createBlockWorkControl(ports) {
           },
           ...(placing ? {} : {progress(/** @type {Domain} */ active, /** @type {Hit} */ _hit, /** @type {boolean|null} */ onGround) {
             return destroyProgress(start,hand.before.stack,active.playerPort.snapshot(),onGround,eyeInWater(active,context),
-              tagRef => active.worldPort.readTag({registryRef:'minecraft:block',tagRef},context));
+              tagRef => active.worldPort.readTag({registryRef:'minecraft:block',tagRef},context),harvesting);
           }})};
         entered = true;
         const observed = await ports.execute(spec,context,lease);
         return result(observed.reason,observed);
-      });
+      },placing&&guard?.jump?guard:undefined);
     } catch { return result(entered?'unconfirmed':'notReady',undefined,entered?'unknown':'unmet'); }
   }
-  return Object.freeze({dig:(/** @type {Dig} */ request,/** @type {Context} */ context) => perform('dig', request, context),
-    place:(/** @type {Place} */ request,/** @type {Context} */ context) => perform('place', request, context)});
+  /** @param {Dig} request @param {Context} context @param {BlockWorkGuard} [guard] */
+  const dig=(request,context,guard)=>perform('dig',request,context,guard);
+  return Object.freeze({dig,
+    /** @param {Place} request @param {Context} context @param {BlockWorkGuard} [guard] */
+    place:(request,context,guard) => perform('place',request,context,guard),
+    plant:(/** @type {Place} */ request,/** @type {Context} */ context) => perform('plant', request, context),
+    harvest:(/** @type {Dig} */ request,/** @type {Context} */ context) => perform('harvest', request, context)});
 }

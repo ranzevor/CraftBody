@@ -68,6 +68,7 @@ test('真实实体构造尚无位置时公开未知，合法服务端校正未�
   const f = playerApplicationFixture(); t.after(f.close);
   const initial = /** @type {any} */ (await f.application.call('get_game_context', { intent: 'player' }, { requestKey: 'initial-position', signal }));
   assert.equal(initial.kind, 'result'); assert.equal(initial.data.player.position, null);
+  assert.equal(initial.data.player.pose,null);
   assert.equal(initial.data.player.positionReason, 'not_synced'); assert.equal(initial.data.player.positionConfirmed, false);
   const reply = f.bots[0].player.applyPosition({ sequence: 4, teleportId: 1, flags: 0, x: 12, y: 70, z: -3, yaw: 45, pitch: -15 });
   const pending = /** @type {any} */ (await f.application.call('get_game_context', { intent: 'player' }, { requestKey: 'pending-position', signal }));
@@ -76,4 +77,12 @@ test('真实实体构造尚无位置时公开未知，合法服务端校正未�
   reply.complete();
   const complete = /** @type {any} */ (await f.application.call('get_game_context', { intent: 'player' }, { requestKey: 'complete-position', signal }));
   assert.equal(complete.data.player.positionConfirmed, true); assert.deepEqual(complete.data.player.position, pending.data.player.position);
+  const player=f.bots[0].player;
+  player.applyAbilities({sequence:5,flags:0,flyingSpeed:Math.fround(0.05),walkingSpeed:Math.fround(0.1)});
+  player.physicalPort.setPose(0);
+  player.physicalPort.update({position:player.snapshot().position.position,velocity:{x:0,y:0,z:0}});
+  const read=async()=>/** @type {any} */(await f.application.call('get_game_context',{intent:'player'},{requestKey:'stance',signal}));
+  assert.equal((await read()).data.player.pose,0);
+  player.physicalPort.setPose(5);
+  assert.equal((await read()).data.player.pose,5);
 });

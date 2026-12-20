@@ -150,17 +150,34 @@ test('来源尚在建立时撤权，迟到来源仍被关闭且不交付快照',
 });
 
 test('损坏帧与内部字段不会穿透观看协议，发送字节预算先于网络交付', { timeout: 10000 }, async t => {
+  // 同一真实监听器上依次重新订阅。每次从新的快照开始，前一条流必须先完成回收。
+  /** @type {any[]} */const frames=[];
+  const f=await fixture({frames,web:{wsMaxBufferedBytes:1024}});t.after(f.close);
+  const login=await f.login();
+  async function subscribe(){
+    const client=watch(f,login);t.after(()=>client.ws.terminate());
+    await client.opened;client.subscribe();return client;
+  }
+  async function released(){
+    await until(()=>f.server.inspect().viewer?.tasks===0&&f.server.inspect().viewer?.connections===0);
+    assert.equal(f.streams.at(-1)?.closes,1);
+  }
   for (const value of [frame('debug', 3, { sourcePath: 'private-source' }), frame('update', 4, { scope }),
     frame('update', 3, { scope, sourcePath: 'private-source' })]) {
-    const f = await fixture({ frames: [...initial(), value] }); t.after(f.close);
-    const client = watch(f, await f.login()); t.after(() => client.ws.terminate()); await client.opened; client.subscribe();
-    await client.next(); await client.next(); assert.equal((/** @type {any} */ (await client.closed)).code, 1011);
-    assert.equal(JSON.stringify(client.messages).includes('private-source'), false);
+    frames.splice(0,frames.length,...initial(),value);
+    const client=await subscribe();
+    const state=createViewerState();
+    assert.equal(state.accept(JSON.stringify(await client.next())).status,'staging');
+    assert.equal(state.accept(JSON.stringify(await client.next())).status,'snapshot');
+    assert.equal((/** @type {any} */ (await client.closed)).code,1011);
+    assert.equal(JSON.stringify(client.messages).includes('private-source'),false);
+    await released();
   }
   const section = { x: 0, y: 4, z: 0, revision: 1, blockStates: Array(4096).fill(0), skyLight: null, blockLight: null };
-  const f = await fixture({ frames: [initial()[0], frame('snapshotSection', 2, { snapshotRef: 'fixture-snapshot', section })], web: { wsMaxBufferedBytes: 1024 } }); t.after(f.close);
-  const client = watch(f, await f.login()); t.after(() => client.ws.terminate()); await client.opened; client.subscribe(); await client.next();
-  assert.equal((/** @type {any} */ (await client.closed)).code, 1009); assert.deepEqual(client.messages, []);
+  frames.splice(0,frames.length,initial()[0],frame('snapshotSection',2,{snapshotRef:'fixture-snapshot',section}));
+  const client=await subscribe();await client.next();
+  assert.equal((/** @type {any} */ (await client.closed)).code,1009);assert.deepEqual(client.messages,[]);
+  await released();assert.equal(f.streams.length,4);
 });
 
 test('两个观看者隔离读取，连接额度关闭后释放，完整服务关闭回收来源', { timeout: 10000 }, async t => {

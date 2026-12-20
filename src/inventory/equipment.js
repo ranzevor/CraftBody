@@ -22,6 +22,11 @@ export function naturalEquipmentSlot(id){return wearable.get(id)??'main';}
 export function equipmentIndex(name,selected){
   return name==='main'?(selected===null?null:36+selected):{off:45,head:5,torso:6,legs:7,feet:8}[name];
 }
+/** 主手所在快捷栏是普通库存槽，从副手换入时，专用装备访问权应绑定副手槽。
+ * @param {EquipmentPlan} plan @param {number} index */
+export function equipmentTransactionSlot(plan,index){
+  return plan.name==='main'&&plan.from===45?45:index;
+}
 /** @param {Name} name @param {Stack} stack */
 export function canWear(name,stack){return name==='main'||name==='off'||naturalEquipmentSlot(stack.id)===name;}
 /** @param {Name} name @param {Stack} stack @param {number} mode @param {(id:string)=>boolean|null} preventsArmorChange */

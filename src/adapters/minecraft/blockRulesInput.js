@@ -1,5 +1,6 @@
 import { types } from 'node:util';
 import { readDataRecord } from '../../contracts/data-record.js';
+import { hasTreatmentOutline } from '../../contracts/treatment.js';
 import { BlockRulesError } from '../../contracts/block-rules.js';
 import { resourceLocation } from '../../contracts/resource-location.js';
 import { minecraftBuiltInRegistryCatalog } from './builtInRegistryData.js';
@@ -92,6 +93,10 @@ const powderFall=boxes([[0,0,0,1,0.8999999761581421,1]]);
 const scaffoldingBottom=boxes([[0,0,0,1,0.125,1]]);
 const liquidSurface=boxes([[0,0,0,1,0.8888888888888888,1]]);
 const empty=Object.freeze(/** @type {Box[]} */([]));
+// 这些 1.21.1 设施的选取轮廓与静态碰撞形状相同。砂轮的两个入口也按同一朝向取形状。
+const stationShapes=new Set(['stonecutter','smithing_table','brewing_stand','crafter',
+  'anvil','chipped_anvil','damaged_anvil','grindstone','loom','beacon','cartography_table','enchanting_table']
+  .map(name=>'minecraft:'+name));
 const waterPlants=new Set(['minecraft:seagrass','minecraft:tall_seagrass','minecraft:kelp','minecraft:kelp_plant','minecraft:bubble_column']);
 
 /** 复制公开版本数据；库对象和可变原数据不进入世界核心。 @param {{version:unknown,blocks:unknown,collisionShapes:unknown}} source @returns {import('../../contracts/block-rules.js').BlockRulesPort} */
@@ -173,6 +178,8 @@ export function createMinecraftBlockRules(source) {
       (type === 'bottom' || type === 'top' || type === 'double') ? type : undefined;
     const value=Object.freeze({stateId,blockId:data.id,defaultStateId:data.defaultStateId,name:data.name,properties:Object.freeze(properties),isAir:['minecraft:air','minecraft:cave_air','minecraft:void_air'].includes(data.name),
       hardness:data.hardness,resistance:data.resistance,diggable:data.diggable,material:data.material,harvestTools:data.harvestTools,drops:data.drops,fluid,collisionFamily,
+      ...((stationShapes.has(data.name)||hasTreatmentOutline(data.name))&&blockNames?.[data.id]===data.name&&collisionFamily==='static'?
+        {observationShape:shape(data.shapeIds[stateId-data.minStateId])}:{}),
       ...(slabType === undefined ? {} : {slabType})});
     states.set(stateId,value);return value;
   }

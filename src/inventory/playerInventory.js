@@ -1,3 +1,4 @@
+import { menuStateAfterCursor } from './windowLayout.js';
 import { types } from 'node:util';
 import { playerStateRecord,playerInteger,playerStateSequence,rejectPlayerState } from '../world/playerStateData.js';
 
@@ -5,6 +6,25 @@ import { playerStateRecord,playerInteger,playerStateSequence,rejectPlayerState }
 /** @typedef {import('../contracts/player-inventory.js').InventorySlot} Slot */
 /** @typedef {import('../contracts/player-inventory.js').PlayerInventorySnapshot} Snapshot */
 /** @typedef {import('../contracts/player-inventory.js').ItemStackDecoder} Decoder */
+// 外窗尾部的玩家槽保留原始网络来源。关窗后只允许已由对应布局映射的同一槽用于准备下一次操作。
+/** @type {WeakMap<Slot,{scope:Scope,index:number}>} */
+const projected=new WeakMap();
+/** @typedef {import('../contracts/player-inventory.js').HotbarSelection} HotbarSelection */
+/** @type {WeakMap<HotbarSelection,object>} */const selections=new WeakMap();
+
+/** 同一槽连续收到服务端确认不改变手持。切槽再切回、写入不明或更换库存时不能沿用旧确认。
+ * @param {HotbarSelection} before @param {HotbarSelection} current */
+export function sameHotbarSelection(before,current){
+ return before===current||current.source==='server'&&before.scope===current.scope&&before.selected===current.selected&&
+   selections.has(before)&&selections.get(before)===selections.get(current);
+}
+
+/** @param {Slot} slot @param {Scope} scope @param {number} index */
+export function projectedPlayerSlot(slot,scope,index){
+ const origin=projected.get(slot);
+ return origin?.scope===scope&&origin.index===index;
+}
+
 const emptyItem=Object.freeze({kind:/** @type {const} */('empty')});
 
 /** @param {unknown} value @returns {Scope} */
@@ -139,10 +159,15 @@ export function createPlayerInventory({scope:rawScope,isCurrent,sequenceFloor=0,
     if(layout){
      const values=slotArray(data.items,layout.slotCount),slots=before.slots.slice();
      const normalized=values.map((value,index)=>materialize(value,Object.freeze({sequence,kind:'windowItems',windowId,stateId:id,slot:index}),decodeItem,itemOrigins));
-     if(layout.playerSlotOffset!==null)for(let index=0;index<36;index++)slots[index+9]=normalized[layout.playerSlotOffset+index];
+     if(layout.playerSlotOffset!==null)for(let index=0;index<36;index++){
+      const entry=normalized[layout.playerSlotOffset+index];
+      projected.set(entry,{scope,index:index+9});slots[index+9]=entry;
+     }
      const carried=materialize(data.carriedItem,Object.freeze({sequence,kind:'windowItems',windowId,stateId:id,slot:-1}),decodeItem,itemOrigins);
      return {slots:Object.freeze(slots),cursor:carried,externalWindowId:windowId};
     }
+    // 已装配窗口模型时，迟到的其他容器全量包不能替当前窗口确认光标。
+    if(windowLayout)return {};
     const carried=materialize(data.carriedItem,Object.freeze({sequence,kind:'windowItems',windowId,stateId:id,slot:-1}),decodeItem,itemOrigins);
     return {cursor:carried,externalWindowId:windowId};
    }
@@ -162,6 +187,7 @@ export function createPlayerInventory({scope:rawScope,isCurrent,sequenceFloor=0,
     const normalized=materialize(data.item,Object.freeze({sequence,kind:'setSlot',windowId,stateId:id,slot}),decodeItem,itemOrigins);
     const target=layout.playerSlotOffset!==null&&slot>=layout.playerSlotOffset&&slot<layout.playerSlotOffset+36?slot-layout.playerSlotOffset+9:null;
     if(target===null)return {externalWindowId:windowId};
+    projected.set(normalized,{scope,index:target});
     const slots=before.slots.slice();slots[target]=normalized;return {slots:Object.freeze(slots),externalWindowId:windowId};
    }
    let target=slot;
@@ -169,7 +195,8 @@ export function createPlayerInventory({scope:rawScope,isCurrent,sequenceFloor=0,
    else if(windowId===-2){if(slot<0||slot>40)rejectPlayerState('invalidRawInventorySlot','原始库存槽位超出0至40。');target=rawInventorySlot(slot);}
    else if(slot<0||slot>=46)rejectPlayerState('invalidPlayerSlot','玩家窗口槽位超出0至45。');
    const normalized=materialize(data.item,Object.freeze({sequence,kind:'setSlot',windowId,stateId:id,slot:target}),decodeItem,itemOrigins);
-   if(windowId===-1)return {cursor:normalized};
+   if(windowId===-1)return {cursor:normalized,stateId:before.externalWindowId===null?
+     menuStateAfterCursor(before,0,before.lastSequence,id):before.stateId};
    const slots=[...before.slots];slots[target]=normalized;
    return {slots:Object.freeze(slots),...(windowId===0?{stateId:id}:{})};
   });
@@ -180,7 +207,11 @@ export function createPlayerInventory({scope:rawScope,isCurrent,sequenceFloor=0,
    const rawSlot=playerInteger(data.slot,'选择槽位',-128,127),applied=rawSlot>=0&&rawSlot<=8;
    return {lastSelectedInput:Object.freeze({sequence,slot:rawSlot,applied}),...(applied?{selected:rawSlot}:{})};
   });
-  if(next.lastSelectedInput?.applied)selection=Object.freeze({scope,selected:next.selected,source:'server',lastServerInput:next.lastSelectedInput});
+  if(next.lastSelectedInput?.applied){
+   const previous=selection;
+   selection=Object.freeze({scope,selected:next.selected,source:'server',lastServerInput:next.lastSelectedInput});
+   selections.set(selection,previous.selected===selection.selected?selections.get(previous)??{}:{});
+  }
   return next;
  }
  /** @param {import('../contracts/player-inventory.js').HotbarSelection} before @param {number} index @param {'sent'|'uncertain'} status */
@@ -193,6 +224,7 @@ export function createPlayerInventory({scope:rawScope,isCurrent,sequenceFloor=0,
   const next=Object.freeze({...state,revision:state.revision+1,selected});
   const result=project(next);
   selection=Object.freeze({scope,selected,source:status,lastServerInput:before.lastServerInput});
+  if(status==='sent')selections.set(selection,{});
   state=next;published=result;return selection;
  }
  function dispose(){if(disposed)return false;disposed=true;state=Object.freeze({...state,slots:Object.freeze([]),cursor:null});published=project(state);return true;}

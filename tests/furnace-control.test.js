@@ -33,12 +33,14 @@ function fixture(name='furnace',open=true){
   const domain=/** @type {NonNullable<ReturnType<Ports['getDomain']>>} */(/** @type {unknown} */({
     recipePort:{snapshot:()=>({revision:epoch,configurationEpoch:1,recipes:rows,complete:true})},
     inventoryPort:{window:()=>({window:active?menu:null})},playerPort:{snapshot:()=>({abilities:{gamemode:mode},body:{eyePosition:{x:0.5,y:0.5,z:0.5}},attributes:{attributes:[{key:'player.block_interaction_range',value:4.5}]}})},
-    worldPort:{readBlock:(/** @type {{x:number,y:number,z:number}} */ p)=>({value:{rule:{name:!nearby||p.x===0&&p.y===0&&nearby.has(p.z)?menu.layout.type:'minecraft:air'}}}),readTag:(/** @type {{tagRef:string}} */ query)=>({stateRevision:epoch,
+    worldPort:{readBlock:(/** @type {{x:number,y:number,z:number}} */ p)=>({value:{rule:{name:!nearby||p.x===0&&p.y===0&&nearby.has(p.z)?menu.layout.type:'minecraft:air',properties:{}}}}),readTag:(/** @type {{tagRef:string}} */ query)=>({stateRevision:epoch,
       isCurrent:()=>true,value:{memberRefs:query.tagRef==='minecraft:logs'?['minecraft:oak_log']:[]}})}
   }));
   /** @param {number} n */
   const count=(n)=>Number(/** @type {any} */(menu.slots[n].value)?.count??0);
   const control=createFurnaceControl({getDomain:()=>domain,valid:()=>!signal.signal.aborted&&clock.nowMonoMs()<10000,
+    visible:position=>({position,dimension:'minecraft:overworld',block:menu.layout.type,face:'north',reason:null,
+      coverage:{strategy:'direct_line_of_sight',complete:true}}),
     open:async(p,_ctx,_lease,block)=>{calls.push('open');active=true;if(nearby)menu.slots[2]=slot('iron_ingot',nearby.get(p.z));return createActionResult('achieved',{block,windowRef:menu.windowRef});},
     close:async()=>{closed++;active=false;return /** @type {Awaited<ReturnType<Ports['close']>>} */(/** @type {unknown} */({outcome:'achieved',data:{closed:true}}));},confirm:()=>{},
     transactions:{furnaceLoad:async(request,_ctx,_lease,ports)=>{
@@ -119,6 +121,31 @@ test('等候产物要求相对原炉输出净增并对应新输入消耗，全�
   f.menu.slots[0]=slot('raw_iron',2);f.control.observe();await turn();assert.equal(done,false);
   f.menu.slots[0]=slot('raw_iron',1);f.control.observe();
   const result=await running;assert.equal(result.outcome,'achieved');assert.equal(data(result).stage,'output_ready');assert.equal(data(result).outputCount,5);
+});
+test('原料曾被同名异组件替换，恢复原值后进度和产物也不确认本批',async()=>{
+  for(const stage of /** @type {const} */(['start','until_output'])){
+    const f=fixture();f.property(0,600);
+    const pending=f.smelt({stage});await turn();
+    const original=f.menu.slots[0],stock=stack('raw_iron',1);
+    f.menu.slots[0]=/** @type {Slot} */(/** @type {unknown} */({...original,value:{...stock,
+      components:[...stock.components,{type:'minecraft:custom_name',value:'另一个原料'}]}}));
+    f.control.observe();
+    f.menu.slots[0]=original;f.property(2,2);
+    f.menu.slots[0]=slot(null);f.menu.slots[2]=slot('iron_ingot');f.control.observe();
+    const result=await pending;
+    assert.equal(result.outcome,'partial');assert.equal(data(result).reason,'furnaceContentsChanged');
+    assert.equal(data(result).stage,'loaded');assert.equal(data(result).loadedInput,1);
+    assert.equal(f.clock.pendingCount,0);
+  }
+});
+test('原料组件相同的正常数量回包与炉属性更新可继续确认本批',async()=>{
+  const f=fixture();f.property(0,600);
+  const pending=f.smelt({stage:'until_output',itemCount:2});await turn();
+  f.menu.slots[0]=slot('raw_iron',1);f.menu.slots[2]=slot('iron_ingot');f.property(2,1);
+  f.menu.slots[0]=slot(null);f.menu.slots[2]=slot('iron_ingot',2);f.control.observe();
+  const result=await pending;
+  assert.equal(result.outcome,'achieved');assert.equal(data(result).stage,'output_ready');
+  assert.equal(data(result).loadedInput,2);assert.equal(f.clock.pendingCount,0);
 });
 test('原版自定义配方结果复制后逐件增长，旧产物、同输入冲突和满格均独立判断',async()=>{
   const custom=fixture();custom.rows([recipe('raw_iron','iron_ingot','three',3)]);custom.property(0,600);

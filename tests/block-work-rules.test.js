@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { blockStatePattern, isPlainFullBlock, matchesBlockState, parseBlockState } from '../src/contracts/block-work.js';
+import { blockStatePattern, formatBlockState, isPlainFullBlock, matchesBlockState, parseBlockState, placementCandidates } from '../src/contracts/block-work.js';
 import { createActionResult, settleActionResult } from '../src/contracts/action-result.js';
 import { equipmentActionResult } from '../src/application/inventoryActions.js';
 import { minecraftBlockRules } from '../src/adapters/minecraft/blockRulesData.js';
@@ -14,7 +14,7 @@ import { createEntityClientStore } from '../src/physics/entityClientStore.js';
 import { pickBlockTarget } from '../src/bootstrap/blockInteractionTransport.js';
 import { createEntityPickTest } from '../src/world/entityPickRay.js';
 import { traceBlockView } from '../src/world/blockInteractionRay.js';
-import { destroyProgress, matchesDugBlock, placementCandidates, placementState } from '../src/rules/blockWorkRules.js';
+import { destroyProgress, matchesDugBlock, placementState } from '../src/rules/blockWorkRules.js';
 import { createBlockWorkControl } from '../src/bootstrap/blockWorkControl.js';
 
 /** @typedef {import('../src/contracts/kernel.js').Position} Position */
@@ -52,6 +52,25 @@ function tag(ids) {
   return /** @type {Tag} */(/** @type {unknown} */({value:ids===null?null:{memberIds:ids},isCurrent:()=>ids!==null}));
 }
 const noTag=()=>{throw new Error('该操作不应查标签');};
+
+test('方块状态只允许小写 ASCII、数字和各位置的合法符号，属性同尾不同键可以并存',()=>{
+  const published=new RegExp(blockStatePattern,'u');
+  for(const char of [...Array.from({length:128},(_,i)=>String.fromCharCode(i)),'é','石','Ａ','０','K','\u2028','\u2029','😀']){
+    for(const [text,ok] of /** @type {const} */([
+      [`a${char}b:c`,/^[a-z0-9_.-]$/.test(char)],
+      [`a:b${char}c`,/^[a-z0-9_./-]$/.test(char)],
+      [`a:b[k${char}=x]`,/^[a-z0-9_]$/.test(char)],
+      [`a:b[k=v${char}]`,/^[a-z0-9_]$/.test(char)]
+    ])){
+      assert.equal(published.test(text),ok,JSON.stringify(text));
+      assert.equal(Boolean(parseBlockState(text)),ok,JSON.stringify(text));
+    }
+  }
+  for(const key of ['a','_','0','x_2']){
+    assert.ok(published.test(`a[b${key}=0,${key}=1,${key}b=2]`));
+    assert.ok(!published.test(`a[${key}=0,b${key}=1,${key}=2]`));
+  }
+});
 
 test('方块名称与属性使用同一个语法，重复键、末尾换行、空键和错误分隔均拒绝',()=>{
   const pattern=new RegExp(blockStatePattern);
@@ -142,13 +161,14 @@ function controlFixture() {
   /** @type {Map<string,typeof dirt>} */const blocks=new Map([[key({...target,y:0}),stone]]);
   /** @type {Set<string>} */const missing=new Set();
   const hands=[stack('dirt',3),stack('iron_block',3)];
+  /** @type {{skyLight:number|null,blockLight:number|null,above?:number}} */const light={skyLight:15,blockLight:0};
   let selected=0, equipped=0, executions=0, reads=0;
   const win={scope,generation:1,window:null,lastSequence:2};
   const inventory=()=>({scope,selected,lastSequence:2,lastFullSequence:2,stateId:1,cursor:{kind:'empty'},
     slots:Array.from({length:46},(_,index)=>index>=36&&index<36+hands.length?{kind:'resolved',value:hands[index-36]}:{kind:'empty'})});
   /** @type {any} */const domain={
     worldPort:{readBlock:(/** @type {Position} */ p)=>{reads++;if(missing.has(key(p)))return {value:null,reason:'unloaded',stateRevision:1};
-      const value=blocks.get(key(p))??air;return {value:{rule:value,stateId:value.stateId},stateRevision:1};},
+      const value=blocks.get(key(p))??air;return {value:{rule:value,stateId:value.stateId,...light,skyLight:p.y===target.y+1&&light.above!==undefined?light.above:light.skyLight},stateRevision:1};},
       readDimension:()=>({value:{minY:0,worldHeight:128},stateRevision:1,sampledMonoMs:0,coverage:{dimensionRef:'world',binding}}),hasColumn:()=>true,
       readBorder:()=>({value:{bounds:{minX:-100,maxX:100,minZ:-100,maxZ:100}}}),readTag:noTag},
     playerPort:{snapshot:()=>actor},inventoryPort:{snapshot:inventory,window:()=>win,
@@ -161,8 +181,9 @@ function controlFixture() {
   const point={x:0.5,y:1,z:2.25};
   /** @type {(spec:Spec)=>Result} */
   let execute=spec=>{
+    const support=blocks.get(key({...target,y:0}))??air;
     const hit=spec.kind==='dig'?{position:target,face:/** @type {const} */('north'),direction:2,point,
-      block:dirt.name,stateId:dirt.stateId,inside:false}:{position:{...target,y:0},face:/** @type {const} */('up'),direction:1,point,block:stone.name,stateId:stone.stateId,inside:false};
+      block:dirt.name,stateId:dirt.stateId,inside:false}:{position:{...target,y:0},face:/** @type {const} */('up'),direction:1,point,block:support.name,stateId:support.stateId,inside:false};
     assert.equal(spec.preflight(domain,hit),null);
     const initial=spec.kind==='dig'?dirt:air,after=spec.kind==='dig'?air:rule(hands[selected].id);
     if(spec.kind==='dig')assert.equal(spec.progress?.(domain,hit,true),f(f(1/0.5)/30));
@@ -173,10 +194,15 @@ function controlFixture() {
   };
   /** @type {(item:string)=>import('../src/contracts/action-result.js').ActionResult} */
   let equip=id=>{selected=hands.findIndex(s=>s.id===id);return createActionResult(selected<0?'unmet':'achieved',{});};
-  const control=createBlockWorkControl({getDomain:()=>domain,execute:async spec=>{executions++;return execute(spec);},
+  const control=createBlockWorkControl({getDomain:()=>domain,
+    visible:position=>{
+      const rule=blocks.get(key(position))??air;
+      return {position,dimension:'world',reason:null,face:rule.isAir?null:'north',block:formatBlockState(rule),
+        coverage:{strategy:'direct_line_of_sight',complete:true}};
+    },execute:async spec=>{executions++;return execute(spec);},
     equipMain:async id=>{equipped++;return equip(id);},
     withControls:(_context, run)=>run(/** @type {any} */({}))});
-  return {actor,blocks,domain,controller,control,context,fluids,missing,counts:()=>({equipped,executions,reads}),
+  return {actor,blocks,domain,controller,control,context,fluids,missing,hands,light,counts:()=>({equipped,executions,reads}),
     onExecute:(/** @type {typeof execute} */ next)=>{execute=next;},onEquip:(/** @type {typeof equip} */ next)=>{equip=next;}};
 }
 
@@ -229,6 +255,106 @@ test('高层在同一槽已有三块泥土时直接工作，前后状态、命�
   assert.deepEqual(placed.data,{position:target,beforeBlock:'minecraft:air',afterBlock:'minecraft:dirt',hand:'main',face:'up',hitPoint:{x:0.5,y:1,z:2.25},sentToServer:true,reason:null,
     item:'minecraft:dirt',placed:true,consumedCount:1});
   assert.equal(fixture.counts().equipped,0);assert.equal(fixture.counts().executions,2);
+});
+
+test('已持材料时发包前再次判断自动参考面，不能点到刚换入的岩浆块',async()=>{
+  const fixture=controlFixture(),{control,context,blocks,domain}=fixture;
+  const position={...target,y:0},block=rule('magma_block');
+  fixture.onExecute(spec=>{
+    blocks.set(key(position),block);
+    const reason=spec.preflight(domain,{position,face:'up',direction:1,point:{x:0.5,y:1,z:2.25},
+      stateId:block.stateId,block:block.name,inside:false});
+    return {outcome:'unmet',beforeBlock:air.name,afterBlock:null,face:null,hitPoint:null,
+      consumedCount:0,sentToServer:false,reason};
+  });
+  const stopped=await control.place({...target,item:'dirt'},context);
+  assert.equal(stopped.outcome,'unmet');
+  assert.equal(/** @type {any} */(stopped.data).reason,'unsupportedPlacement');
+  assert.equal(/** @type {any} */(stopped.data).sentToServer,false);
+  assert.equal(/** @type {any} */(stopped.data).consumedCount,0);
+});
+
+test('金块与岩浆块能提供完整参考面，自动选面跳过岩浆块，两者都不扩大材料准入',async()=>{
+  const fixture=controlFixture(),{blocks,control,context}=fixture;
+  const request={...target,item:'dirt',expectedState:'air'};
+  blocks.set(key({...target,y:0}),rule('magma_block'));
+  const skip=await control.place({...request,item:'iron_block'},context);
+  assert.equal(skip.outcome,'unmet');
+  assert.equal(fixture.counts().executions,0);
+  assert.equal((await control.place({...request,face:'up'},context)).outcome,'achieved');
+  blocks.set(key({...target,y:0}),rule('gold_block'));
+  assert.equal((await control.place(request,context)).outcome,'achieved');
+  for(const id of ['gold_block','magma_block']){
+    const unsupported=await control.place({...request,item:id},context);
+    assert.equal(/** @type {any} */(unsupported.data).reason,'unsupportedMaterial');
+  }
+  assert.equal(fixture.counts().executions,2);assert.equal(fixture.counts().equipped,0);
+});
+
+test('播种前、朝向完成后均检查种植面、光照与有效材料，不能将光照未知当成零',async()=>{
+  const support={...target,y:0},farmland=rule('farmland');
+  const hit={position:support,face:/** @type {const} */('up'),direction:1,point:{x:.5,y:15/16,z:2.5},
+    block:farmland.name,stateId:farmland.stateId,inside:false};
+  for(const [sky,light,cause] of /** @type {const} */([[8,0,null],[null,8,null],[7,7,'cropLightLow'],
+    [null,7,'cropLightUnavailable'],[7,null,'cropLightUnavailable'],[null,null,'cropLightUnavailable']])){
+    const f=controlFixture();
+    f.blocks.set(key(support),farmland);f.hands[0]=stack('wheat_seeds',2);
+    f.light.skyLight=sky;f.light.blockLight=light;
+    f.onExecute(spec=>{
+      assert.equal(spec.crop,true);
+      assert.deepEqual(spec.candidates,[{position:support,face:'up'}]);
+      const reason=spec.preflight(f.domain,hit);
+      if(!cause){
+        assert.equal(reason,null);
+        const wheat=rule('wheat');
+        assert.ok(spec.matchesBlock(/** @type {Block} */({rule:wheat})));
+        assert.equal(spec.matchesBlock(/** @type {Block} */({rule:rule('beetroots')})),false);
+        f.light.skyLight=7;f.light.blockLight=0;
+        assert.equal(spec.preflight(f.domain,hit),'cropLightLow');
+        f.light.skyLight=0;f.light.above=15;
+        assert.equal(spec.preflight(f.domain,hit),null);
+        const roof=key({...target,y:127});
+        f.blocks.set(roof,stone);
+        assert.equal(spec.preflight(f.domain,hit),'cropLightLow');
+        f.blocks.delete(roof);f.missing.add(roof);
+        assert.equal(spec.preflight(f.domain,hit),'cropLightLow');
+        f.missing.delete(roof);f.light.above=14;
+        assert.equal(spec.preflight(f.domain,hit),'cropLightLow');
+        f.light.above=15;f.light.skyLight=null;
+        assert.equal(spec.preflight(f.domain,hit),'cropLightUnavailable');
+        f.light.skyLight=15;
+        f.blocks.set(key(support),stone);
+        assert.equal(spec.preflight(f.domain,hit),'targetChanged');
+      }
+      return {outcome:'unmet',beforeBlock:null,afterBlock:null,face:null,hitPoint:null,sentToServer:false,consumedCount:0,reason:reason??'targetChanged'};
+    });
+    const result=await f.control.plant({...target,item:'wheat_seeds'},f.context);
+    assert.equal(/** @type {any} */(result.data).reason,cause??'targetChanged');
+  }
+});
+
+test('幼苗状态、错误土壤和不支持的材料在自动换装前拒绝，未成熟作物不进入挖收',async()=>{
+  const f=controlFixture(),support=key({...target,y:0});
+  const sow={...target,item:'wheat_seeds'};
+  f.hands[1]=stack('wheat_seeds',1);
+  /** @param {typeof sow} input @param {string} reason */
+  async function refused(input,reason){
+    const result=await f.control.plant(input,f.context);
+    assert.equal(/** @type {any} */(result.data).reason,reason);
+    assert.equal(f.counts().equipped,0);assert.equal(f.counts().executions,0);
+  }
+  await refused(sow,'wrongSoil');
+  await refused({...sow,item:'apple'},'unsupportedSeed');
+  f.blocks.set(support,rule('farmland'));
+  const other={...sow,desiredState:'wheat[age=1]'};
+  await refused(other,'desiredStateMismatch');
+  f.hands[1]=stack('wheat_seeds',1,[{type:'minecraft:block_state',value:{age:'7'}}]);
+  await refused(sow,'seedComponentsUnsupported');
+  f.blocks.set(key(target),rule('wheat'));
+  await refused(sow,'targetOccupied');
+  const early=await f.control.harvest(target,f.context);
+  assert.equal(/** @type {any} */(early.data).reason,'cropImmature');
+  assert.equal(f.counts().executions,0);
 });
 
 test('范围与模式先于世界读取，未见目标不披露方块名，目标占用及期望错误不触发装备或地形发送',async()=>{
@@ -355,18 +481,28 @@ test('普通架在视线正前会被选中；同位置 marker 的选取和占位
   assert.equal((await fixture.control.place({...target,item:'iron_block',face:'up'},fixture.context)).outcome,'achieved');
 });
 
-test('放置占位包括自身所乘的船；矿车、点燃TNT、下落方块以及末地水晶缺少真实身体时拒绝发送',async t=>{
+test('自身所乘的船和七类矿车占用放置格，其他未建模实体缺少真实身体时拒绝发送',async t=>{
   const own=controlFixture(),scene=entityScene(own);t.after(scene.dispose);
   scene.spawn('boat',6,{x:1.65,y:1,z:2.7});scene.spawn('item',7,{x:1.65,y:1,z:2.7});
   scene.send('set_passengers',{entityId:6,passengers:[7,17]});
   assert.equal(scene.client.snapshot().localVehicleId,6);assert.ok(scene.client.snapshot().entities[0].bounds);
   const result=await own.control.place({...target,item:'dirt'},own.context);
   assert.equal(/** @type {any} */(result.data).reason,'occupiedByEntity');assert.equal(own.counts().executions,0);
-  for(const type of ['minecart','furnace_minecart','tnt','falling_block','end_crystal']){
+  const carts=['minecart','chest_minecart','hopper_minecart','furnace_minecart','tnt_minecart',
+    'command_block_minecart','spawner_minecart'];
+  for(const type of [...carts,'tnt','falling_block','end_crystal']){
     const f=controlFixture(), current=entityScene(f);t.after(current.dispose);current.spawn(type,21,{x:1.1,y:1,z:2.7});
     const blocked=await f.control.place({...target,item:'iron_block'},f.context);
-    assert.equal(/** @type {any} */(blocked.data).reason,'entityCoverageUnavailable',type);
+    assert.equal(/** @type {any} */(blocked.data).reason,carts.includes(type)?'occupiedByEntity':'entityCoverageUnavailable',type);
     assert.equal(f.counts().executions,0,type);assert.equal(f.counts().equipped,0,type);
+    if(!carts.includes(type))continue;
+    current.send('entity_teleport',{entityId:21,x:4.5,y:1,z:2.7,yaw:0,pitch:0,onGround:false});
+    const pending=await f.control.place({...target,item:'iron_block'},f.context);
+    assert.equal(/** @type {any} */(pending.data).reason,'occupiedByEntity',type);
+    assert.equal(f.counts().executions,0,type);
+    for(let i=0;i<5;i++)current.client.tick();
+    const clear=await f.control.place({...target,item:'iron_block'},f.context);
+    assert.equal(clear.outcome,'achieved',type);assert.equal(f.counts().executions,1,type);
   }
 });
 

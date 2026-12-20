@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { playerStateRecord, playerInteger, playerStateSequence, rejectPlayerState } from '../world/playerStateData.js';
-import { menuWindowLayout, horseWindowLayout } from './windowLayout.js';
+import { menuWindowLayout, horseWindowLayout, menuStateAfterCursor } from './windowLayout.js';
 import { types } from 'node:util';
 
 /** @typedef {import('../contracts/inventory-window.js').WindowScope} Scope */
@@ -118,7 +118,8 @@ export function createWindowInventory({scope:rawScope,isCurrent,sequenceFloor=0}
       const index=playerInteger(data.slot,'窗口槽位',cursor?-1:0,cursor?-1:player?45:before.layout.slotCount-1);
       if(player&&(index<9||index>44))return before;
       const value=item(data.item,sequence,/** @type {number} */(data.windowId),index,'setSlot',stateId);
-      if(cursor)return project({...before,revision:before.revision+1,cursor:value});
+      if(cursor)return project({...before,revision:before.revision+1,cursor:value,
+        stateId:menuStateAfterCursor(before,before.windowId,state.lastSequence,stateId)});
       const target=player?/** @type {number} */(before.layout.playerSlotOffset)+index-9:index;
       const slots=before.slots.slice();slots[target]=value;
       return project({...before,revision:before.revision+1,stateId:player?before.stateId:stateId,slots:Object.freeze(slots)});
@@ -129,6 +130,8 @@ export function createWindowInventory({scope:rawScope,isCurrent,sequenceFloor=0}
     return update(input,['sequence','windowId','property','value'],(data,_sequence,before)=>{
       if(!before||data.windowId!==before.windowId)return before;
       const property=playerInteger(data.property,'窗口属性',-32768,32767),value=playerInteger(data.value,'窗口属性值',-32768,32767);
+      // 菜单读数或选项以本次首份完整槽位为界，不能沿用提前到达的同号属性。
+      if((before.layout.type==='minecraft:beacon'||before.layout.type==='minecraft:stonecutter'||before.layout.type==='minecraft:crafter_3x3')&&before.lastFullSequence===null)return before;
       const properties=new Map(before.properties.map(entry=>[entry.property,entry.value]));properties.set(property,value);
       return project({...before,revision:before.revision+1,properties:Object.freeze([...properties].map(([property,value])=>Object.freeze({property,value})))});
     });

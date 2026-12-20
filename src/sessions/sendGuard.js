@@ -6,7 +6,7 @@
 /** @typedef {import('../contracts/effects.js').ConstructionClaim} ConstructionClaim */
 /** @typedef {import('../contracts/effects.js').SendReceipt} SendReceipt */
 
-const resourcesByKind=Object.freeze({motion:['motion'],view:['view'],dig:['hand','terrain','equipment'],place:['hand','terrain','equipment'],equipment:['equipment','hand'],itemUse:['hand','itemUse'],window:['window','hand'],interact:['hand']});
+const resourcesByKind=Object.freeze({motion:['motion'],view:['view'],dig:['hand','terrain','equipment'],place:['hand','terrain','equipment'],equipment:['equipment','hand'],itemUse:['hand','itemUse'],window:['window','hand'],interact:['hand'],chat:['chat'],wake:['wake'],dismount:['dismount']});
 
 /** @template {object} T @param {T} spec @param {readonly string[]} fields @returns {T} */
 function requireDataSpec(spec,fields) {
@@ -24,7 +24,7 @@ function requireDataSpec(spec,fields) {
 }
 
 /** @typedef {import('../contracts/kernel.js').CleanupContext} CleanupContext */
-/** @typedef {{validateContext:(context:CleanupContext)=>Validity,validateClaim:(claim:object,context:CleanupContext)=>Validity,allowDigAbort?:(claim:object,context:CleanupContext,target:string|null)=>boolean,onSubmitted:(intent:EffectIntent,context:CleanupContext)=>unknown,onUncertainEffect:(intent:EffectIntent,context:CleanupContext)=>unknown}} CleanupPorts */
+/** @typedef {{validateContext:(context:CleanupContext)=>Validity,validateClaim:(claim:object,context:CleanupContext)=>Validity,allowWindowReturn?:(claim:object,context:CleanupContext)=>boolean,allowItemRelease?:(claim:object,context:CleanupContext,target:string|null)=>boolean,allowDigAbort?:(claim:object,context:CleanupContext,target:string|null)=>boolean,allowLeverReset?:(claim:object,context:CleanupContext,target:string|null)=>boolean,onSubmitted:(intent:EffectIntent,context:CleanupContext)=>unknown,onUncertainEffect:(intent:EffectIntent,context:CleanupContext)=>unknown}} CleanupPorts */
 /** @param {{clock:import('../contracts/kernel.js').ClockPort,sessionRef:string,validateContext:(context:ActionContext)=>Validity,validateLease:(lease:object,context:ActionContext,resources:readonly string[])=>Validity,validateEffect:(intent:EffectIntent,context:ActionContext)=>Validity,checkMovement:(context:ActionContext,intent:EffectIntent)=>Validity,validateClaim:(claim:ConstructionClaim,context:ActionContext)=>Validity,writer:(intent:EffectIntent)=>unknown,onSubmitted?:(intent:EffectIntent,context:ActionContext)=>unknown,onUncertainEffect:(intent:EffectIntent,context:ActionContext)=>void,cleanup?:CleanupPorts}} options */
 export function createSendGuard({clock,sessionRef,validateContext,validateLease,validateEffect,checkMovement,validateClaim,writer,onSubmitted,onUncertainEffect,cleanup}) {
   /** @type {WeakMap<EffectIntent,{context:ActionContext,consumed:boolean}>} */
@@ -125,7 +125,9 @@ export function createSendGuard({clock,sessionRef,validateContext,validateLease,
   function issueCleanupIntent(spec, context, claim) {
     if (!cleanup || !cleanup.validateContext(context).valid || !cleanup.validateClaim(claim, context).valid) throw new Error('清理上下文或操作凭据无效。');
     spec = requireDataSpec(spec, ['kind','targetRef','expectedRevision']);
-    const allowed=spec.kind==='window'||spec.kind==='dig'&&cleanup.allowDigAbort?.(claim,context,spec.targetRef)===true;
+    const allowed=spec.kind==='window'&&(!cleanup.allowWindowReturn||cleanup.allowWindowReturn(claim,context))||spec.kind==='dig'&&cleanup.allowDigAbort?.(claim,context,spec.targetRef)===true||
+      spec.kind==='itemUse'&&cleanup.allowItemRelease?.(claim,context,spec.targetRef)===true||
+      spec.kind==='interact'&&cleanup.allowLeverReset?.(claim,context,spec.targetRef)===true;
     if (!allowed || typeof spec.targetRef !== 'string' || !spec.targetRef || spec.expectedRevision !== null) throw new TypeError('清理请求的动作、目标或预期修订无效。');
     const intent = Object.freeze({ ...spec, intentRef: sessionRef + ':return:' + ++serial });
     cleanupIntents.set(intent, { context, claim, consumed: false });
@@ -137,6 +139,10 @@ export function createSendGuard({clock,sessionRef,validateContext,validateLease,
     if (!cleanup || !record || record.context !== context || record.claim !== claim || record.consumed) return { status:'rejected',reason:'unissuedCleanupIntent' };
     for (let check = 0; check < 2; check++) {
       const validContext = cleanup.validateContext(context), validClaim = cleanup.validateClaim(claim, context);
+      if(intent.kind==='window'&&cleanup.allowWindowReturn&&!cleanup.allowWindowReturn(claim,context)||
+        intent.kind==='itemUse'&&cleanup.allowItemRelease?.(claim,context,intent.targetRef)!==true||
+        intent.kind==='interact'&&cleanup.allowLeverReset?.(claim,context,intent.targetRef)!==true||
+        intent.kind==='dig'&&cleanup.allowDigAbort?.(claim,context,intent.targetRef)!==true)return {status:'rejected',reason:'cleanupRejected'};
       if (!validContext.valid || !validClaim.valid) return { status:'rejected',reason:!validContext.valid?validContext.reason:!validClaim.valid?validClaim.reason:'cleanupRejected' };
     }
     if (context.sessionRef !== sessionRef || clock.nowMonoMs() >= context.cleanupDeadlineMonoMs) return { status:'rejected',reason:'cleanupExpired' };

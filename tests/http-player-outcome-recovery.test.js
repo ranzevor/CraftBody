@@ -81,6 +81,65 @@ test('普通客户端仅凭实际HTTP未知响应及原requestId定位已受理�
 });
 
 
+test('GET 玩家观察独立分配请求键，异常时与 POST 读取一样不附写操作事实',async t=>{
+ /** @type {string[]} */const keys=[];
+ const f=await httpFixture({onPlayerCall:(/** @type {string} */name,/** @type {{requestKey:string}} */request)=>{
+   keys.push(request.requestKey);
+   if(name==='inspect_inventory')throw new PlayerToolError('effectUnconfirmed','其他操作',true);
+ }});t.after(f.close);
+ const {headers}=await f.login();
+ const started=await f.request('/api/player/call',{headers,body:{requestId:'http-read',name:'wait_for',arguments:{intent:'duration',durationMs:500}}});
+ assert.equal(started.body.result.kind,'accepted');
+ const role=(await f.request('/api/player/roles',{headers})).body.result.data.roles[0];
+ const path='/api/player/roles/'+role.roleRef+'/inventory';
+ for(let i=0;i<2;i++){
+   const result=await f.request(path,{headers});
+   assert.equal(result.status,422);assert.equal(result.body.result.error.code,'INVALID_RESULT');
+   assert.equal(Object.hasOwn(result.body.result,'operation'),false);
+   assert.doesNotMatch(JSON.stringify(result.body),/其他操作/);
+ }
+ assert.equal(new Set(keys).size,4);assert.equal(keys[0],'http-read');
+ for(const key of keys.slice(1))assert.doesNotMatch(key,/^[A-Za-z0-9_.-]{1,128}$/);
+ assert.equal(f.game.bots[0].queue.list()[0]?.status,'running');
+});
+
+test('HTTP 观察到期只取消自身，原记录与重放均不恢复外部动作凭据',async t=>{
+ let reads=0;
+ const f=await httpFixture({requestTimeoutMs:100,getAcceptedOperation:()=>{reads++;return {ref:'foreign',state:'queued'};}});
+ t.after(f.close);const {headers}=await f.login();
+ /** @type {()=>void} */let release=()=>{};
+ const gate=new Promise(/** @param {(value?:void)=>void} resolve */resolve=>{release=resolve;});
+ f.setHold(()=>gate);
+ const body={requestId:'read-timeout',name:'get_game_context',arguments:{intent:'survival'}};
+ const pending=f.request('/api/player/call',{headers,body});
+ await until(()=>f.executions===1);f.clock.advanceTo(100);
+ const expired=await pending;release();f.setHold(null);
+ assert.equal(expired.status,504);assert.equal(Object.hasOwn(expired.body.error,'operation'),false);
+ const saved=(await f.request('/api/requests/by-id/read-timeout',{headers})).body.request.response;
+ assert.equal(saved.status,503);assert.equal(Object.hasOwn(saved.body.error,'operation'),false);
+ assert.deepEqual((await f.request('/api/player/call',{headers,body})).body,saved.body);
+ assert.equal(f.executions,1);assert.equal(reads,0);
+});
+
+test('读取的容量回退与关闭保留首次登记的类型，撤销信号不按键取消写操作',async()=>{
+ let touched=0;
+ const journal=createWebRequestJournal({maxResponseBytes:1024,cancel:()=>{touched++;},
+   getAcceptedOperation:()=>{touched++;return {ref:'foreign',state:'queued'};}});
+ const read=journal.begin('read','b'.repeat(64),{readOnly:true});
+ const again=journal.begin('read','b'.repeat(64));
+ assert.equal(again.fresh,false);
+ again.complete({status:200,body:{result:'x'.repeat(1200)}});
+ const closing=journal.begin('closing','c'.repeat(64),{readOnly:true});
+ await journal.dispose();
+ for(const ticket of [read,closing]){
+   const response=await ticket.done;
+   assert.equal(response.status,503);
+   assert.doesNotMatch(JSON.stringify(response),/foreign/);
+   assert.equal(ticket.signal.aborted,true);
+ }
+ assert.equal(touched,0);
+});
+
 test('普通客户端从真实HTTP超时原日志恢复接受句柄，迟到响应不能覆盖未知记录',async t=>{
  const f=await httpFixture({requestTimeoutMs:100});t.after(f.close);const login=await f.login();
  /** @type {()=>void} */let release=()=>{};

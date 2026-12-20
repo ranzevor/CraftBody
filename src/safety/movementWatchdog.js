@@ -6,7 +6,7 @@ import {createMovementPolicy,hasMovementProgress} from './movement.js';
 /** @typedef {{position:import('../contracts/kernel.js').Position,from:number,until:number,sampled:number,revision:number,continuityRef:string}} Sample */
 /** @typedef {{ref:object,epoch:number,dimensionEpoch:number,start:number,deadline:number,samples:Sample[],failure:string|null,nextCheck:number,cancelTimer:()=>void}} Movement */
 
-/** @param {{policy:import('./movement.js').MovementPolicy,clock:import('../contracts/kernel.js').ClockPort,getScope:()=>import('../contracts/kernel.js').SessionScope,validateContext:(context:import('../contracts/kernel.js').ActionContext)=>Validity,currentPosition:()=>PositionObservation,workPort:{activeIntervals:(ref:object)=>readonly WorkInterval[],currentActivity:(ref:object)=>{active:boolean,hardDeadlineMonoMs:number|null}},canFinish:(ref:object)=>boolean,onFailure:(reason:string,ref:object)=>unknown}} options */
+/** @param {{policy:import('./movement.js').MovementPolicy,clock:import('../contracts/kernel.js').ClockPort,getScope:()=>import('../contracts/kernel.js').SessionScope,validateContext:(context:import('../contracts/kernel.js').ActionContext)=>Validity,currentPosition:()=>PositionObservation,workPort:{activeIntervals:(ref:object,sampledMonoMs:number)=>readonly WorkInterval[],currentActivity:(ref:object)=>{active:boolean,hardDeadlineMonoMs:number|null}},canFinish:(ref:object)=>boolean,onFailure:(reason:string,ref:object)=>unknown}} options */
 export function createMovementWatchdog({policy,clock,getScope,validateContext,currentPosition,workPort,canFinish,onFailure}) {
   const progressPolicy=createMovementPolicy(policy);
   /** @type {Movement|null} */
@@ -24,7 +24,7 @@ export function createMovementWatchdog({policy,clock,getScope,validateContext,cu
   /** @param {number} now @returns {WorkInterval[]} */
   function intervals(now) {
     if(!movement) return [];
-    const source=[...workPort.activeIntervals(movement.ref)];
+    const source=[...workPort.activeIntervals(movement.ref,now)];
     for(const item of source) if(!Number.isFinite(item.startMonoMs)||!Number.isFinite(item.endMonoMs)||item.startMonoMs<movement.start||item.endMonoMs<item.startMonoMs||item.endMonoMs>now) throw new Error('invalidWorkInterval');
     source.sort((a,b)=>a.startMonoMs-b.startMonoMs);
     /** @type {WorkInterval[]} */
@@ -43,16 +43,20 @@ export function createMovementWatchdog({policy,clock,getScope,validateContext,cu
     const start=movement.start;
     return realTime-start-work.reduce((total,item)=>total+Math.max(0,Math.min(realTime,item.endMonoMs)-Math.max(start,item.startMonoMs)),0);
   }
-  /** @param {number} activeTime @param {WorkInterval[]} work */
-  function realAt(activeTime,work) {
-    if(!movement) return 0;
-    let cursor=movement.start;let elapsed=0;
+  /** 只把采样边界向前推一个运动窗口。小数毫秒的绝对期限再减起点，可能落回上一帧。
+   * @param {number} from @param {WorkInterval[]} work */
+  function windowEnd(from,work) {
+    let start=Math.max(from,movement?.start??from);
+    let end=start+progressPolicy.windowMs;
     for(const item of work) {
-      const segment=item.startMonoMs-cursor;
-      if(activeTime<elapsed+segment) return cursor+activeTime-elapsed;
-      elapsed+=segment;cursor=item.endMonoMs;
+      if(item.endMonoMs<=start)continue;
+      if(item.startMonoMs>end)break;
+      if(item.startMonoMs<=start){
+        start=item.endMonoMs;
+        end=start+progressPolicy.windowMs;
+      }else end+=item.endMonoMs-item.startMonoMs;
     }
-    return cursor+activeTime-elapsed;
+    return end;
   }
   /** @param {number} time */
   function positionAt(time) {return movement?.samples.slice().reverse().find(sample=>sample.from<=time&&(time<sample.until||(sample.from===sample.until&&time===sample.from)))??null;}
@@ -80,20 +84,19 @@ export function createMovementWatchdog({policy,clock,getScope,validateContext,cu
   function evaluate(at,work,activity) {
     if(!movement)return {valid:false,reason:'noMovement'};
     if(at>=movement.deadline)return {valid:false,reason:'movementExpired'};
-    const effective=effectiveAt(at,work);const current=positionAt(at);
+    const first=windowEnd(movement.start,work),current=positionAt(at);
     if(!current)return {valid:false,reason:'positionCoverageMissing'};
     let nextDeadline=movement.deadline;
     if(activity.active) {
       if(activity.hardDeadlineMonoMs===null||!Number.isFinite(activity.hardDeadlineMonoMs)||activity.hardDeadlineMonoMs<=at)return {valid:false,reason:'invalidWorkDeadline'};
       nextDeadline=Math.min(nextDeadline,activity.hardDeadlineMonoMs);
-    } else if(effective>=progressPolicy.windowMs) {
-      const boundary=positionAt(realAt(effective-progressPolicy.windowMs,work));
+    } else if(at>=first) {
+      const boundary=movement.samples.slice().reverse().find(sample=>windowEnd(sample.from,work)<=at&&at<windowEnd(sample.until,work));
       if(!boundary)return {valid:false,reason:'positionCoverageMissing'};
       if(boundary.continuityRef!==current.continuityRef)return {valid:false,reason:'positionContinuityInterrupted'};
       if(!hasMovementProgress(boundary.position,current.position,progressPolicy))return {valid:false,reason:'insufficientDisplacement'};
-      const boundaryEnd=realAt(effectiveAt(boundary.until,work)+progressPolicy.windowMs,work);
-      if(boundaryEnd>at)nextDeadline=Math.min(nextDeadline,boundaryEnd);
-    } else nextDeadline=Math.min(nextDeadline,at+progressPolicy.windowMs-effective);
+      nextDeadline=Math.min(nextDeadline,windowEnd(boundary.until,work));
+    } else nextDeadline=Math.min(nextDeadline,first);
     if(current.until<=at)return {valid:false,reason:'positionCoverageEnded'};
     return {valid:true,nextDeadline:Math.min(nextDeadline,current.until)};
   }
@@ -122,9 +125,7 @@ export function createMovementWatchdog({policy,clock,getScope,validateContext,cu
       const result=evaluate(now,work,activity);if(!result.valid)return fail(result.reason);
       movement.nextCheck=result.nextDeadline;
       movement.cancelTimer();movement.cancelTimer=clock.scheduleAt(result.nextDeadline,()=>{refresh();});
-      const effective=effectiveAt(now,work);
-      const minimumTime=realAt(Math.max(0,effective-progressPolicy.windowMs),work);
-      movement.samples=movement.samples.filter(sample=>sample.until>=minimumTime);
+      movement.samples=movement.samples.filter(sample=>windowEnd(sample.until,work)>now);
       // 同一实际作业暂停时刻只保留最新可信位置。
       movement.samples=movement.samples.filter((sample,index,list)=>!list.slice(index+1).some(later=>effectiveAt(later.sampled,work)===effectiveAt(sample.sampled,work)));
       return {valid:true};

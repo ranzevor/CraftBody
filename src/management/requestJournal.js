@@ -18,7 +18,7 @@ export function webRequestFingerprint(method, target, args) {
 }
 /** @typedef {Readonly<{status:number,body:Readonly<Record<string,unknown>>}>} Response */
 /** @typedef {{maxEntries:number,maxBytes:number,entries:number,bytes:number}} Budget */
-/** @typedef {{key:string,fingerprint:string,controller:AbortController,terminal:boolean,value:Response|null,done:Promise<Response>,resolve:(value:Response)=>void,bytes:number,cancelled:boolean,budget:Budget}} Entry */
+/** @typedef {{key:string,fingerprint:string,readOnly:boolean,controller:AbortController,terminal:boolean,value:Response|null,done:Promise<Response>,resolve:(value:Response)=>void,bytes:number,cancelled:boolean,budget:Budget}} Entry */
 /** 会话内有界请求日志。不淘汰未知结果；相同标识只能返回原结果，不再次执行。
  * @param {{cancel:(requestKey:string)=>unknown,getAcceptedOperation?:(requestKey:string)=>import('../contracts/player-application.js').PlayerOperation|null,maxEntries?:number,maxBytes?:number,maxResponseBytes?:number,controlEntries?:number,controlBytes?:number}} options */
 export function createWebRequestJournal({ cancel, getAcceptedOperation, maxEntries = 256, maxBytes = 8388608, maxResponseBytes = 262144, controlEntries = 0, controlBytes = 0 }) {
@@ -41,11 +41,11 @@ export function createWebRequestJournal({ cancel, getAcceptedOperation, maxEntri
   }
   /** @param {string} code @param {string} requestKey @returns {Response} */
   function unknown(code, requestKey) {
-    const base = Object.freeze({ status: 503, body: Object.freeze({ ok: false, error: Object.freeze({
-      code, message: '请求结果未确认，请查询原操作；不要重新提交。', outcomeUnconfirmed: true
-    }) }) });
     const entry = entries.get(requestKey);
-    if (!entry || entry.terminal) return base;
+    const base = Object.freeze({ status: 503, body: Object.freeze({ ok: false, error: Object.freeze({
+      code, message: entry?.readOnly ? '没有取得查询结果，请重新查询。' : '请求结果未确认，请查询原操作；不要重新提交。', outcomeUnconfirmed: true
+    }) }) });
+    if (!entry || entry.terminal || entry.readOnly) return base;
     let operation = null;
     try { operation = copyAcceptedOperation(getAcceptedOperation?.(requestKey)); } catch { failed = true; }
     if (!operation || entry.terminal || entries.get(requestKey) !== entry) return base;
@@ -76,12 +76,13 @@ export function createWebRequestJournal({ cancel, getAcceptedOperation, maxEntri
   function cancelOwned(entry) {
     if (entry.cancelled) return;
     entry.cancelled = true; entry.controller.abort();
+    if (entry.readOnly) return;
     try { cancel(entry.key); } catch { failed = true; }
   }
-  /** @param {string} key @param {string} fingerprint @param {{control?:boolean}} [options] */
-  function begin(key, fingerprint, { control = false } = {}) {
+  /** @param {string} key @param {string} fingerprint @param {{control?:boolean,readOnly?:boolean}} [options] */
+  function begin(key, fingerprint, { control = false, readOnly = false } = {}) {
     if (closed) throw new RequestJournalError('closed');
-    if (typeof key !== 'string' || key === '.' || key === '..' || !/^[A-Za-z0-9_.-]{1,128}$/.test(key) || typeof fingerprint !== 'string' || !/^[0-9a-f]{64}$/.test(fingerprint) || typeof control !== 'boolean') throw new RequestJournalError('invalidRequest');
+    if (typeof key !== 'string' || key === '.' || key === '..' || !/^[A-Za-z0-9_.-]{1,128}$/.test(key) || typeof fingerprint !== 'string' || !/^[0-9a-f]{64}$/.test(fingerprint) || typeof control !== 'boolean' || typeof readOnly !== 'boolean') throw new RequestJournalError('invalidRequest');
     if (released.has(key)) throw new RequestJournalError('released');
     const existing = entries.get(key);
     if (existing) {
@@ -93,7 +94,7 @@ export function createWebRequestJournal({ cancel, getAcceptedOperation, maxEntri
     if (budget.entries >= budget.maxEntries || budget.bytes + (budget.maxEntries - budget.entries) * 512 > budget.maxBytes) throw new RequestJournalError('capacity');
     /** @type {(value:Response)=>void} */ let resolve = () => {};
     const done = new Promise(/** @param {(value:Response)=>void} finish */ finish => { resolve = finish; });
-    /** @type {Entry} */ const entry = { key, fingerprint, controller: new AbortController(), terminal: false, value: null, done, resolve, bytes: 512, cancelled: false, budget };
+    /** @type {Entry} */ const entry = { key, fingerprint, readOnly, controller: new AbortController(), terminal: false, value: null, done, resolve, bytes: 512, cancelled: false, budget };
     entries.set(key, entry); budget.entries++; budget.bytes += 512;
     return Object.freeze({ fresh: true, done, signal: entry.controller.signal,
       complete: (/** @type {Response} */ value) => complete(entry, value), unknown: () => { const accepted = complete(entry, unknown('requestTimeout', entry.key)); if (accepted) cancelOwned(entry); return accepted; } });

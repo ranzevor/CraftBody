@@ -8,7 +8,7 @@ import { createPlayerApplication } from '../src/application/playerTools.js';
 import { createActionResult } from '../src/contracts/action-result.js';
 import { playerFailure } from '../src/contracts/player-results.js';
 import { windowCloseResult } from '../src/inventory/windowClosing.js';
-import { playerApplicationFixture } from './helpers/playerApplication.js';
+import { playerApplicationFixture,unavailableCapability } from './helpers/playerApplication.js';
 import { httpFixture } from './helpers/httpApplication.js';
 import { FakeClock } from './helpers/fakeClock.js';
 const flush = async () => { for (let i = 0; i < 100; i++) await Promise.resolve(); await new Promise(resolve => setImmediate(resolve)); };
@@ -81,7 +81,10 @@ test('实际MCP覆盖20个处理器：观察与动作使用合成就绪前提，
   const itemsRules = await call('query_rules', 'items', { query: '钻石剑' });
   assert.equal(itemsRules.data.match, 'exact'); assert.equal(itemsRules.data.items[0].id, 'minecraft:diamond_sword');
   assert.equal(covered.size, 20);
-  const unsupported = await client.call('query_rules', 'recipes', {}, true);
+  const workstation=await client.call('query_rules','workstation',{workstation:'crafting_table'});
+  assert.equal(workstation.data.capacity,9);assert.equal(workstation.data.windowOptions,'unobserved');
+  const missing=unavailableCapability();
+  const unsupported=await client.call(missing.name,missing.intent,{},true);
   assert.equal(unsupported.kind, 'rejected'); assert.equal(unsupported.error.code, 'UNSUPPORTED_CAPABILITY');
   assert.equal(game.bots[0].queue.inspect().retained, 3);
   assert.equal(JSON.stringify(terminal).includes('effectRef'), false);
@@ -270,12 +273,124 @@ test('实际 MCP 受理单次挖放，公开终态区分方块变化与扣料，
   assert.deepEqual(calls,['dig','place','place']);
 });
 
-test('实际MCP目录的不可用描述与真实公开错误码一致', async t => {
+test('MCP 和 HTTP 受理进食后按角色查询同一食用契约，命名组件与未确认消耗均可校验', async t => {
+  const f = await httpFixture(); t.after(f.close);
+  const args = {item:'bread',from:45,hand:'off',count:1,components:{'minecraft:food':{nutrition:5,saturation:6}}};
+  const facts = {item:'minecraft:bread',hand:'off',sentToServer:true,inventoryConfirmed:true,foodConfirmed:true,
+    consumedCount:1,confirmedCount:1,foodBefore:13,foodAfter:18,reason:null,message:null};
+  /** @type {unknown[]} */ const received = [];
+  /** @type {import('../src/contracts/player-application.js').ItemActionsPort} */
+  const itemActions = {
+    currentWindowGeneration:()=>7,
+    prepareEat:input=>async()=>{ received.push(input); return createActionResult('achieved',facts); }
+  };
+  Object.assign(f.game.bots[0],{itemActions});
+  const client = await wire(t,f.game.application,f.clock), login = await f.login();
+  const tool = client.tools.find(tool=>tool.name==='use_item');
+  const ajv = new Ajv2020({strict:true}), validInput = ajv.compile(tool.inputSchema), validOutput = ajv.compile(tool.outputSchema);
+  assert.equal(validInput({intent:'eat',...args}),true);
+  assert.equal(validInput({intent:'eat',targetFood:20,hand:'main',from:9}),true);
+  for (const invalid of [{targetFood:15},{count:0},{from:46},{from:8},{hand:'right'},{components:{}},
+    {components:{'minecraft:food':{nutrition:5}}},{components:{'minecraft:food':{nutrition:5,saturation:6,command:'food'}}},
+    {components:{'minecraft:max_stack_size':0}},{components:{'minecraft:unsupported':true}},{durationMs:1400}]) {
+    const input = {...args,...invalid};
+    assert.equal(validInput({intent:'eat',...input}),false);
+    const rejected = await client.rpc('tools/call',{name:'use_item',arguments:{intent:'eat',...input}});
+    assert.equal(rejected.error.code,-32602); assert.equal(Object.hasOwn(rejected,'result'),false);
+  }
+  assert.equal(received.length,0);
+  const accepted = await client.call('use_item','eat',args);
+  assert.equal(accepted.kind,'accepted'); await flush();
+  const status = await client.call('inspect_operations','status',{operationRef:accepted.operation.ref});
+  const operation = status.data.operation;
+  assert.equal(operation.outcome,'achieved'); assert.deepEqual(operation.data,facts);
+  const validStatus = ajv.compile(client.tools.find(tool=>tool.name==='inspect_operations').outputSchema);
+  const validControl = ajv.compile(client.tools.find(tool=>tool.name==='control_operations').outputSchema);
+  for (const field of Object.keys(facts)) {
+    const data = {.../** @type {Record<string,unknown>} */ (facts)};
+    delete data[field];
+    const incomplete = {...operation,data};
+    assert.equal(validStatus({...status,data:{operation:incomplete,acknowledged:false}}),false,field);
+    assert.equal(validControl({kind:'result',outcome:'not_applicable',data:{targetOperation:incomplete,changed:false}}),false,field);
+  }
+  const stopped = await client.call('control_operations','interrupt',{operationRef:accepted.operation.ref});
+  assert.equal(stopped.outcome,'not_applicable'); assert.deepEqual(stopped.data.targetOperation,operation);
+  assert.equal(validControl({kind:'result',outcome:'achieved',data:stopped.data}),false);
+  assert.equal(validControl({kind:'accepted',data:{stopped:false,stoppedDirectInput:false,cancelledQueuedCount:0,
+    interruptedOperation:null,message:null}}),false);
+  const result = {kind:'result',operation:{ref:operation.ref,state:'completed'},outcome:'achieved'};
+  assert.equal(validOutput({...result,data:facts}),true);
+  for (const extra of [{hand:'head'},{foodBefore:null},{foodAfter:21},{confirmedCount:0},{consumedCount:null},
+    {reason:'internalDebug'},{epoch:1},{item:null}]) assert.equal(validOutput({...result,data:{...facts,...extra}}),false);
+  const waiting = {...facts,confirmedCount:0,inventoryConfirmed:false,consumedCount:null,reason:'unconfirmed'};
+  assert.equal(validOutput({kind:'result',operation:{ref:operation.ref,state:'failed'},outcome:'unknown',data:waiting,
+    error:{code:'EFFECT_UNCONFIRMED',message:'请先查询库存。',retry:'inspect_first'}}),true);
+  /** @param {string} id @param {string} name @param {object} input */
+  const http = (id,name,input)=>f.request('/api/player/call',{headers:login.headers,body:{requestId:id,name,arguments:input}});
+  const refused = await http('foreign','inspect_operations',{intent:'status',operationRef:operation.ref});
+  assert.equal(refused.body.result.error.code,'OPERATION_NOT_FOUND');
+  const reply = await http('eat','use_item',{intent:'eat',...args});
+  assert.equal(reply.status,200); assert.equal(reply.body.result.kind,'accepted'); await flush();
+  const done = await http('check','inspect_operations',{intent:'status',operationRef:reply.body.result.operation.ref});
+  assert.equal(done.body.result.data.operation.outcome,'achieved'); assert.deepEqual(done.body.result.data.operation.data,facts);
+  assert.deepEqual(received,[args,args]);
+});
+
+test('MCP 排列布局只在校验通过后受理，库存、操作查询和控制共用封闭的排列结果', async t => {
+  const clock = new FakeClock(), args = {windowRef:'menu',layout:[{slot:1,count:0},{slot:8,count:3,item:'bread',likeSlot:1}]};
+  const facts = {requestedSlots:2,matchedSlots:2,remainingSlots:[],changedSlots:[1,8],sentToServer:true,reason:null,message:null};
+  /** @type {unknown[]} */ const received = [];
+  const game = playerApplicationFixture({clock,inventoryActions:{
+    transfer:async()=>assert.fail('不应从应用层直接转移物品'),
+    prepareArrangement(input) { received.push(input); return async()=>createActionResult('achieved',facts); }
+  }});
+  t.after(game.close);
+  const client = await wire(t,game.application,clock), ajv = new Ajv2020({strict:true});
+  const tool = client.tools.find(tool=>tool.name==='manage_inventory');
+  const validInput = ajv.compile(tool.inputSchema), validOutput = ajv.compile(tool.outputSchema);
+  assert.equal(validInput({intent:'arrange',...args}),true);
+  for (const invalid of [{},{layout:[]},{layout:[{slot:1,count:0,item:'bread'}]},{layout:[{slot:1,count:1}]},
+    {layout:[{slot:1,count:100,item:'bread'}]},{layout:args.layout,from:1},{layout:[args.layout[0],args.layout[0]]}]) {
+    assert.equal(validInput({intent:'arrange',...invalid}),false);
+  }
+  for (const layout of [[],[{slot:1,count:1,item:'bread',likeSlot:2}],[{slot:1,count:0},{slot:1,count:1,item:'bread'}]]) {
+    const rejected = await client.rpc('tools/call',{name:'manage_inventory',arguments:{intent:'arrange',layout}});
+    assert.equal(rejected.error.code,-32602);
+  }
+  assert.equal(received.length,0);
+  const accepted = await client.call('manage_inventory','arrange',args); await flush();
+  assert.equal(accepted.kind,'accepted'); assert.deepEqual(received,[args]);
+  const operationRef = accepted.operation.ref;
+  const status = await client.call('inspect_operations','status',{operationRef});
+  const operation = status.data.operation;
+  assert.equal(operation.outcome,'achieved'); assert.deepEqual(operation.data,facts);
+  const terminal = {kind:'result',operation:{ref:operationRef,state:'completed'},outcome:'achieved',data:facts};
+  assert.equal(validOutput(terminal),true);
+  const validStatus = ajv.compile(client.tools.find(tool=>tool.name==='inspect_operations').outputSchema);
+  const validControl = ajv.compile(client.tools.find(tool=>tool.name==='control_operations').outputSchema);
+  const control = {kind:'result',outcome:'not_applicable',data:{targetOperation:operation,changed:false}};
+  assert.equal(validControl(control),true);
+  const {changedSlots,...missing} = facts;
+  for (const data of [missing,{...facts,requestedSlots:91},{...facts,changedSlots:[1,1]},
+    {...facts,remainingSlots:[32767]},{...facts,reason:'private'},{...facts,debug:'private'}]) {
+    assert.equal(validOutput({...terminal,data}),false);
+    assert.equal(validStatus({...status,data:{...status.data,operation:{...operation,data}}}),false);
+    assert.equal(validControl({...control,data:{...control.data,targetOperation:{...operation,data}}}),false);
+  }
+});
+
+test('实际MCP目录逐项对应需求矩阵，缺少执行端口仍返回明确的不可用错误', async t => {
   const f = await schemaFixture(t);
-  const value = await f.call('query_rules', 'recipes', {}, true);
+  const missing=unavailableCapability();
+  const value=await f.call(missing.name,missing.intent,{},true);
   const unsupported = f.tools.flatMap(tool => tool.inputSchema.oneOf).filter(branch => branch.description.includes('尚未实现'));
   assert.equal(unsupported.length, 122 - requirements.initialSourceRelease.implementedIntents.length - requirements.unreleasedImplementedIntents.length); assert.equal(value.error.code, 'UNSUPPORTED_CAPABILITY');
   assert.ok(unsupported.every(branch => branch.description.includes(value.error.code)));
+  const implemented=f.tools.flatMap(tool=>tool.inputSchema.oneOf
+    .filter((/** @type {{description:string}} */ branch)=>!branch.description.includes('尚未实现'))
+    .map((/** @type {{properties:{intent:{const:string}}}} */ branch)=>tool.name+'.'+branch.properties.intent.const));
+  assert.deepEqual(implemented.sort(),[...requirements.initialSourceRelease.implementedIntents,
+    ...requirements.unreleasedImplementedIntents].sort());
 });
 
 

@@ -7,6 +7,7 @@ import { minecraftBuiltInRegistryCatalog } from '../src/adapters/minecraft/built
 import { createEntityClientStore } from '../src/physics/entityClientStore.js';
 import { minecraftEntityTypes } from '../src/adapters/minecraft/entityTypeData.js';
 import { minecraftEntityMath as trig,minecraftShulkerSupplier } from '../src/adapters/minecraft/entityCollisionData.js';
+import { createWindowSession } from '../src/bootstrap/windowSession.js';
 import { createBlockInteractionTransport } from '../src/bootstrap/blockInteractionTransport.js';
 import { createInventoryActionTransport } from '../src/bootstrap/inventoryActionTransport.js';
 import { createOrderedPacketSender } from '../src/adapters/minecraft/orderedPacketSender.js';
@@ -131,7 +132,12 @@ function fixture(sessionRef='one',mode=0,block='trapped_chest'){
   /** @type {import('../src/bootstrap/blockInteractionTransport.js').Game} */let game;
   /** @type {(()=>import('../src/adapters/minecraft/orderedPacketSender.js').WriteAcceptance)|null} */let writeNow=null;
   let inWriter=false,onWriteView=()=>{};
-  const blocks=createBlockInteractionTransport({getDomain:()=>domain,getGame:()=>game,
+  const closings=/** @type {string[]} */([]);
+  let failedClose=false,isolated=0;
+  const windows=createWindowSession({getDomain:()=>domain,clock,rules:minecraftBlockRules,trig,
+    close:async ref=>{closings.push(ref);if(!failedClose)win={...win,generation:win.generation+1,window:null};},
+    isolate:()=>{isolated++;}});
+  const blocks=createBlockInteractionTransport({getDomain:()=>domain,getGame:()=>game,canOpenWindow:windows.canOpen,expectWindow:windows.expect,captureWindow:windows.capture,
     viewReady:(y,p)=>{if(inWriter)onWriteView();return !uncertain&&y===yaw&&p===pitch;},canUseHand:()=>handUsable,trig,
     validate:(ctx,l)=>valid&&ctx===context&&l===lease&&!ctx.signal.aborted,register:(_i,_c,unconfirmed)=>{registered.push(unconfirmed);return Object.freeze({});},
     confirm:(effect,ref,revision)=>{confirmed.push({effect,ref,revision});return true;}});
@@ -153,12 +159,153 @@ function fixture(sessionRef='one',mode=0,block='trapped_chest'){
   const open=expectedBlock=>blocks.interact(target,context,lease,async(y,p)=>{yaw=y;pitch=p;return true;},expectedBlock);
   const menu=(layout='minecraft:generic_9x3')=>{win={...win,generation:win.generation+1,lastSequence:win.lastSequence+1,window:{windowRef:'owned-window',layout:{type:layout}}};blocks.observeWindow(domain);};
   return {open,wire,socket,map,controller,blocks,domain,menu,registered,confirmed,clock,encoded,spawn,
+    windows,context,closings,failClose:()=>{failedClose=true;},isolations:()=>isolated,
     onWriteView:/** @param {()=>void} action */action=>{onWriteView=action;},
     secondaryUse:()=>{handUsable=false;},uncover:()=>{covered=false;},changeMode:/** @param {number} next */next=>{mode=next;},view:()=>({yaw,pitch}),
     stale:()=>{valid=false;},loseView:()=>{uncertain=true;},replacePlayer:()=>{win={...win,scope:{},generation:0,window:null};},
-    close:async()=>{controller.abort();sender.stop();await sender.settle(2100);wire.dispose();entities.dispose();}};
+    close:async()=>{windows.reset();controller.abort();sender.stop();await sender.settle(2100);wire.dispose();entities.dispose();}};
 }
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
+
+/** @param {ReturnType<typeof fixture>} f @param {number} ms @param {string} [menu] */
+async function heldWindow(f,ms,menu='minecraft:crafting'){
+  const work=f.windows.open(f.context,ms,()=>f.open());
+  await f.encoded;
+  for(let i=0;i<3;i++)await turn();
+  f.menu(menu);f.blocks.acknowledge(f.domain,1);
+  return work;
+}
+
+for(const block of ['trapped_chest','furnace']){
+  test('同代上一次开箱结果未决，下一次不能写出或借用迟到菜单 '+block,async t=>{
+    const f=fixture('one',0,block);t.after(f.close);
+    const first=f.domain.inventoryPort.window();
+    assert.ok(first);
+    f.windows.expect(f.domain,first.scope,first.generation+1,'minecraft:generic_9x3');
+    const work=f.open();
+    await turn();
+    f.menu();
+    f.blocks.acknowledge(f.domain,1);
+    f.blocks.blockEvent(f.domain,target,state(block).rule.blockId,1,1);
+    f.clock.advanceTo(2000);
+    assert.equal((await work).outcome,'unmet');
+    assert.equal(f.socket.writes.length,0);
+    assert.equal(f.confirmed.length,0);
+    assert.equal(f.windows.permits({...f.context,deadlineMonoMs:3000}),false);
+    f.replacePlayer();
+    assert.equal(f.windows.canOpen(),true);
+    assert.equal(f.windows.permits({...f.context,deadlineMonoMs:3000}),true);
+  });
+}
+
+for(const late of [false,true]){
+  test('开窗写出后取消，未确认菜单只能查看或关闭，不能继续点击 '+(late?'迟到菜单':'迟到确认'),async t=>{
+    const f=fixture();t.after(f.close);
+    const work=f.windows.open(f.context,400,()=>f.open());
+    await f.encoded;await turn();
+    assert.equal(f.socket.writes.length,1);
+    if(!late)f.menu();
+    f.controller.abort();
+    assert.equal((await work).outcome,'unknown');
+    if(late)f.menu();
+    f.blocks.acknowledge(f.domain,1);
+    f.blocks.blockEvent(f.domain,target,state('trapped_chest').rule.blockId,1,1);
+    const next={...f.context,signal:new AbortController().signal,operationRef:'move'};
+    assert.equal(f.windows.permits(next),false);
+    f.windows.invalidate('positionCorrection');
+    assert.equal(f.windows.permits(next),false);
+    f.menu();
+    assert.equal(f.windows.permits(next),true);
+    f.clock.advanceTo(500);await turn();
+    assert.deepEqual(f.closings,[]);
+  });
+}
+
+test('开窗交接后只按原租约计时，过期时即使定时回调迟到也不准再点击',async t=>{
+  const f=fixture('one',0,'crafting_table');t.after(f.close);
+  assert.equal((await heldWindow(f,120)).outcome,'achieved');
+  f.clock.advanceTo(119);assert.equal(f.windows.permits(f.context),true);
+  f.clock.advanceTo(120,{deferCallbacks:true});
+  assert.equal(f.windows.permits(f.context),false);
+  assert.deepEqual(f.closings,[]);
+  f.clock.advanceTo(120);await turn();
+  assert.deepEqual(f.closings,['owned-window']);
+  assert.equal(f.windows.observe(),null);
+  assert.equal(f.isolations(),0);
+  assert.equal(f.clock.pendingCount,0);
+});
+
+for(const change of ['generation','scope','death','executionReplaced','manual']){
+  test('窗口释放后原定时器不影响后继窗口 '+change,async t=>{
+    const f=fixture('one',0,'crafting_table');t.after(f.close);
+    assert.equal((await heldWindow(f,100)).outcome,'achieved');
+    if(change==='generation'){f.clock.advanceTo(100);f.menu('minecraft:crafting');}
+    if(change==='scope'){f.replacePlayer();f.menu('minecraft:crafting');}
+    if(change==='manual'){
+      const finish=f.windows.closing('owned-window');
+      assert.equal(f.windows.permits(f.context),false);
+      f.clock.advanceTo(100);f.menu('minecraft:crafting');finish();
+    }
+    if(change==='death'||change==='executionReplaced'){f.windows.invalidate(change);f.menu('minecraft:crafting');}
+    assert.equal(f.windows.observe(),null);
+    f.clock.advanceTo(200);await turn();
+    assert.deepEqual(f.closings,[]);
+    assert.equal(f.isolations(),0);
+    assert.equal(f.clock.pendingCount,0);
+  });
+}
+
+test('已交接的窗口无法收敛时隔离，不再次发送关闭',async t=>{
+  const f=fixture('one',0,'crafting_table');t.after(f.close);
+  f.failClose();
+  assert.equal((await heldWindow(f,100)).outcome,'achieved');
+  f.clock.advanceTo(100);await turn();f.clock.advanceTo(1000);
+  assert.equal(f.windows.permits(f.context),false);
+  assert.equal(f.isolations(),1);
+  assert.deepEqual(f.closings,['owned-window']);
+});
+
+test('窗口开着时重新核对视线和模式，确认后的同格替换或整列重载锁存到关窗',async t=>{
+  for(const change of ['replace','column']){
+    const f=fixture('one',0,'crafting_table');t.after(f.close);
+    assert.equal((await heldWindow(f,1200)).outcome,'achieved');
+    f.windows.invalidate('positionCorrection');
+    assert.equal(f.windows.permits(f.context),true);
+    const wall=[{x:0,y:0,z:1},{x:0,y:1,z:1}];
+    for(const p of wall)f.map.set(key(p),state('stone'));
+    assert.equal(f.windows.permits(f.context),false);
+    for(const p of wall)f.map.delete(key(p));
+    f.changeMode(3);assert.equal(f.windows.permits(f.context),false);f.changeMode(0);
+    f.windows.observeColumn(f.domain,0,-1);
+    f.windows.observeBlocks(f.domain,[{position:target,stateId:state('crafting_table').stateId}]);
+    assert.equal(f.windows.permits(f.context),true);
+    if(change==='replace')f.windows.observeBlocks(f.domain,[{position:target,stateId:air.stateId},
+      {position:target,stateId:state('crafting_table').stateId}]);
+    else f.windows.observeColumn(f.domain,0,0);
+    assert.equal(f.windows.permits(f.context),false);
+    await turn();
+    assert.deepEqual(f.closings,['owned-window']);
+    assert.equal(f.clock.pendingCount,0);
+  }
+});
+
+test('同一熔炉切换点亮状态后仍可使用，朝向改变后旧来源失效',async t=>{
+  const f=fixture('one',0,'furnace');t.after(f.close);
+  assert.equal((await heldWindow(f,1200,'minecraft:furnace')).outcome,'achieved');
+  const original=state('furnace').rule;
+  const variants=Array.from({length:16},(_,i)=>minecraftBlockRules.stateById(original.stateId-8+i))
+    .filter(row=>row.name===original.name);
+  const lit=variants.find(row=>row.properties.facing===original.properties.facing&&row.properties.lit==='true');
+  const turned=variants.find(row=>row.properties.facing!==original.properties.facing);
+  assert.ok(lit&&turned);
+  f.windows.observeBlocks(f.domain,[{position:target,stateId:lit.stateId}]);
+  f.map.set(key(target),{rule:lit,stateId:lit.stateId});
+  assert.equal(f.windows.permits(f.context),true);
+  f.windows.observeBlocks(f.domain,[{position:target,stateId:turned.stateId}]);
+  assert.equal(f.windows.permits(f.context),false);
+  await turn();
+  assert.deepEqual(f.closings,['owned-window']);
+});
 
 test('真实编码/守卫/FIFO只写一次主手命中，ACK、原箱事件与新窗口共同确认',async t=>{
   const f=fixture();t.after(f.close);
@@ -173,6 +320,24 @@ test('真实编码/守卫/FIFO只写一次主手命中，ACK、原箱事件与�
   assert.equal(f.confirmed.length,0);f.blocks.blockEvent(f.domain,target,state('trapped_chest').rule.blockId,1,1);
   const result=await work;assert.equal(result.outcome,'achieved');assert.equal(/** @type {any} */(result.data).windowRef,'owned-window');
   assert.equal(f.registered.length,1);assert.equal(f.confirmed.length,1);
+});
+
+test('近距打开菜单先核对视线，整墙后空气、石头、箱子和工作台同样不可见',async t=>{
+  for(const name of ['air','stone','chest','crafting_table','furnace']){
+    const f=fixture('wall-'+name,0,name);
+    t.after(f.close);
+    for(const y of [0,1])f.map.set(key({x:0,y,z:1}),state('stone'));
+    const result=await f.open();
+    const data=/** @type {any} */(result.data);
+    assert.equal(result.outcome,'unmet');assert.equal(data.reason,'occluded',name);
+    assert.equal(data.block,null);assert.equal(data.hitPoint,null);assert.equal(data.face,null);
+    assert.equal(data.sentToServer,false);assert.equal(f.socket.writes.length,0);
+    assert.deepEqual(f.view(),{yaw:0,pitch:0});
+    if(name==='stone'||name==='air'){
+      f.map.delete(key({x:0,y:0,z:1}));f.map.delete(key({x:0,y:1,z:1}));
+      assert.equal(/** @type {any} */((await f.open()).data).reason,'unsupportedTarget');
+    }
+  }
 });
 
 test('准备开箱后半砖空隙被封住，写入前复核会阻止旧命中发包', async t => {
@@ -301,6 +466,46 @@ test('被遮挡、排队前失去资格和已写后取消分别返回未达成�
   assert.equal((await sent).outcome,'unknown');assert.equal(cancelled.socket.writes.length,1);
 });
 
+test('初选、排队与写出后都锁存同格替换和整列重载，恢复原方块不复用旧回执',async t=>{
+  for(const name of ['trapped_chest','crafting_table']){
+    for(const step of ['orient','queued','sent','column']){
+      const f=fixture('changed-'+name+'-'+step,0,name);
+      t.after(f.close);
+      const work=f.open();
+      if(step!=='orient')await f.encoded;
+      const sent=step==='sent'||step==='column';
+      if(sent){await turn();assert.equal(f.socket.writes.length,1);}
+      if(step==='column')f.blocks.observeColumn(f.domain,0,0);
+      else{
+        f.map.set(key(target),state('stone'));
+        f.blocks.observeBlocks(f.domain,[{position:target,stateId:state('stone').stateId}],11);
+        f.map.set(key(target),state(name));
+        f.blocks.observeBlocks(f.domain,[{position:target,stateId:state(name).stateId}],12);
+      }
+      await turn();
+      f.blocks.acknowledge(f.domain,1);f.menu(name==='crafting_table'?'minecraft:crafting':'minecraft:generic_9x3');
+      f.blocks.blockEvent(f.domain,target,state(name).rule.blockId,1,1);
+      f.controller.abort();
+      const result=await work,data=/** @type {any} */(result.data);
+      assert.equal(f.socket.writes.length,Number(sent),name+' '+step);
+      assert.equal(result.outcome,sent?'unknown':'unmet');
+      assert.equal(data.sentToServer,sent);assert.equal(data.windowRef,null);
+      assert.equal(f.confirmed.length,0);assert.equal(f.registered.length,Number(sent));
+    }
+  }
+});
+
+test('同状态回包和相邻方块变化不影响原菜单确认',async t=>{
+  const f=fixture();t.after(f.close);
+  const work=f.open();await f.encoded;
+  f.blocks.observeBlocks(f.domain,[{position:target,stateId:state('trapped_chest').stateId},
+    {position:{...target,x:1},stateId:state('stone').stateId}],11);
+  f.blocks.observeColumn(f.domain,-1,0);
+  await turn();f.menu();f.blocks.acknowledge(f.domain,1);
+  f.blocks.blockEvent(f.domain,target,state('trapped_chest').rule.blockId,1,1);
+  assert.equal((await work).outcome,'achieved');assert.equal(f.confirmed.length,1);
+});
+
 test('已写入的交互不由同连接重生后恰好同代数、同种类的窗口确认',async t=>{
   const f=fixture();t.after(f.close);const work=f.open();await f.encoded;for(let i=0;i<3;i++)await turn();
   assert.equal(f.socket.writes.length,1);f.replacePlayer();f.menu();f.blocks.acknowledge(f.domain,1);
@@ -352,6 +557,44 @@ test('旁观收据要求原目标仍有效及本 Bot 新菜单；生存模式还
     assert.equal(f.confirmed.length,0);f.controller.abort();const result=await work;assert.equal(result.outcome,'unknown');assert.equal(/** @type {any} */(result.data).confirmation,null);
   }
   const f=fixture('unknown',-1);t.after(f.close);assert.equal(/** @type {any} */((await f.open()).data).reason,'playerModeUnavailable');assert.equal(f.socket.writes.length,0);
+});
+
+test('主动持有使用排队回执，按原请求查询与重放，显式持有期和原站位约束传入角色',async t=>{
+  const p=playerApplicationFixture(),f=fixture('one',0,'crafting_table');
+  let calls=0;
+  /** @type {NonNullable<import('../src/contracts/player-application.js').OwnedPlayerBot['windowControl']>} */
+  const control={
+    close:async()=>assert.fail('开窗操作不直接调用手动关闭'),
+    async open(point,context,ms,fixed){
+      assert.deepEqual(point,target);assert.equal(fixed,true);assert.equal(ms,400);
+      calls++;
+      return f.windows.open(f.context,ms,()=>f.open());
+    }
+  };
+  const bots=p.bots.map((bot,i)=>i?bot:{...bot,windowControl:control});
+  const app=createPlayerApplication({bots,allowedBotNames:bots.map(bot=>bot.name),defaultBotName:bots[0].name});
+  t.after(async()=>{await app.dispose();await p.close();await f.close();});
+  const signal=new AbortController().signal;
+  const args={intent:'open',...target,leaseMs:400,timeoutMs:1000,fixedPosition:true};
+  const call=()=>/** @type {Promise<any>} */(app.call('access_object',args,{signal,requestKey:'active-window'}));
+  for(const bad of [{leaseMs:1},{leaseMs:120001},{leaseMs:5.5},{windowRef:'other'}])
+    await assert.rejects(app.call('access_object',{...args,...bad},{signal,requestKey:'bad'}));
+  const receipt=await call();
+  assert.equal(receipt.kind,'accepted');
+  assert.deepEqual(await call(),receipt);
+  await f.encoded;await turn();
+  f.menu('minecraft:crafting');f.blocks.acknowledge(f.domain,1);
+  let op;
+  for(let i=0;i<6;i++){
+    await turn();
+    const read=/** @type {any} */(await app.call('inspect_operations',{intent:'status',operationRef:receipt.operation.ref},{signal,requestKey:'window-status-'+i}));
+    op=read.data.operation;if(op.state==='completed')break;
+  }
+  assert.equal(op.outcome,'achieved');assert.equal(op.data.windowRef,'owned-window');
+  assert.equal((await call()).operation.ref,op.ref);
+  assert.equal(calls,1);assert.equal(f.socket.writes.length,1);
+  f.clock.advanceTo(400);await turn();
+  assert.deepEqual(f.closings,['owned-window']);
 });
 
 for(const [block,menu,confirmation] of /** @type {const} */([['trapped_chest','minecraft:generic_9x3','targetBlockEventAndMenu'],['crafting_table','minecraft:crafting','ownMenuAtValidTarget']]))

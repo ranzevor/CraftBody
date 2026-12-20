@@ -1,6 +1,6 @@
 import { PassThrough, Writable } from 'node:stream';
 import { compilePublishedPlayerSchema } from '../../../tests/helpers/publishedPlayerSchema.js';
-import { createPlayerApplication } from '../../../src/application/playerTools.js';
+import { createPlayerApplication, getPlayerToolSpecs } from '../../../src/application/playerTools.js';
 import { createPlayerObservations } from '../../../src/adapters/minecraft/playerObservation.js';
 import { createMcpStdioServer } from '../../../src/adapters/mcp/stdio.js';
 import { createContextFactory } from '../../../src/application/actionContext.js';
@@ -46,10 +46,12 @@ function deferred() {let resolve,reject;const promise=new Promise((done,fail)=>{
 function createBoundary(state,direction,slotSources) {return createPacketBoundary({state,direction,data,slotSources,createDeserializer:settings=>{const parser=protocol.createDeserializer(settings);return {parsePacketBuffer:bytes=>parser.parsePacketBuffer(bytes),destroy:()=>parser.destroy()};}});}
 function joinWorld() {return {entityId:7,isHardcore:false,worldNames:['minecraft:overworld'],maxPlayers:20,viewDistance:8,simulationDistance:8,reducedDebugInfo:false,enableRespawnScreen:true,doLimitedCrafting:false,worldState:{dimension:0,name:'minecraft:overworld',hashedSeed:0n,gamemode:'survival',previousGamemode:255,isDebug:false,isFlat:false,death:undefined,portalCooldown:0},enforcesSecureChat:false};}
 
-async function harness({loginDisconnect=false,actualDomain=false,withWorld=false,withEntityClient=false,withFluids=false,withTags=false,withInventory=false,withItemSources=false,ownBoundary=false}={}) {
+async function harness({loginDisconnect=false,actualDomain=false,withWorld=false,withEntityClient=false,withFluids=false,withTags=false,withInventory=false,withItemSources=false,ownBoundary=false,onProjection}={}) {
   const blockRules=withWorld?createMinecraftBlockRules({version:data.version,blocks:data.blocksArray,collisionShapes:data.blockCollisionShapes}):undefined;
   const clock=createMonotonicClock();const failures=[];const peers=new Map();const accepted=new Map();
   const server=createServer(socket=>{
+    // 本地对端逐帧同步时，下一帧不等待前一帧的 TCP 延迟确认。
+    socket.setNoDelay(true);
     socket.on('error',()=>{});
     const boundaries=new Map();const encoders=new Map();const packets=[];const signals=new Map();
     let state='handshaking';let username;let batches=0;
@@ -121,7 +123,7 @@ async function harness({loginDisconnect=false,actualDomain=false,withWorld=false
       createDomain:options=>{
         sourceSessionPort=options.sessionPort;
         if(actualDomain){playerDomain=createMinecraftDomain({...options,clock,wireSources:itemSources,createPlayer:createPlayerEntity,createInventory:withInventory?createPlayerInventory:undefined,createWorld:withWorld?createChunkWorld:undefined,
-          blockStateCount:withWorld?Math.max(...data.blocksArray.map(block=>block.maxStateId))+1:undefined,blockRules,blockMotion:withFluids?minecraftBlockMotion:undefined,createFluidEnvironment:withFluids?createFluidEnvironmentQuery:undefined,createEntityCollisions:withEntityClient?createEntityCollisionQuery:undefined,createEntities:withWorld?(withEntityClient?options=>createEntityClientStore({...options,math:minecraftEntityMath,shulkerSupplier:minecraftShulkerSupplier}):createEntityNetworkStore):undefined,entityTypes:withWorld?minecraftEntityTypes:undefined,validateWorldRead:ctx=>worldReads.has(ctx)});const domain=playerDomain;return {...domain,reduce:(packet,stamp)=>{received.push({name:packet.data.name,params:packet.data.params,stampCurrent:stamp.isCurrent()});return domain.reduce(packet,stamp);},reduceTerminal:(packet,scope)=>{received.push({name:packet.data.name,params:packet.data.params,stampCurrent:false,terminalCurrent:scope.isCurrent()});return domain.reduceTerminal(packet,scope);}};}
+          blockStateCount:withWorld?Math.max(...data.blocksArray.map(block=>block.maxStateId))+1:undefined,blockRules,blockMotion:withFluids?minecraftBlockMotion:undefined,createFluidEnvironment:withFluids?createFluidEnvironmentQuery:undefined,createEntityCollisions:withEntityClient?createEntityCollisionQuery:undefined,createEntities:withWorld?(withEntityClient?options=>createEntityClientStore({...options,math:minecraftEntityMath,shulkerSupplier:minecraftShulkerSupplier}):createEntityNetworkStore):undefined,entityTypes:withWorld?minecraftEntityTypes:undefined,validateWorldRead:ctx=>worldReads.has(ctx)});const domain=playerDomain;return {...domain,reduce:(packet,stamp)=>{received.push({name:packet.data.name,params:packet.data.params,stampCurrent:stamp.isCurrent()});const result=domain.reduce(packet,stamp);onProjection?.();return result;},reduceTerminal:(packet,scope)=>{received.push({name:packet.data.name,params:packet.data.params,stampCurrent:false,terminalCurrent:scope.isCurrent()});return domain.reduceTerminal(packet,scope);}};}
         const {sessionPort}=options;
         let positions=null,sequence=0,entityRevision=0;
         return {
@@ -607,7 +609,11 @@ for(const ownBoundary of [false,true])test('官方custom_name整包经真实TCP�
 });
 
 for(const ownBoundary of [false,true])test('MCP玩家读入口经真实TCP/domain/物品materialize，官方整包名称与两个Bot不串线 '+(ownBoundary?'自有默认解码':'公开解析对照'),{timeout:15000},async t=>{
-  const value=await harness({actualDomain:true,withInventory:true,withItemSources:true,ownBoundary});
+  // 主服务在自动连接前装配 MCP 目录。此处也先构造目录，再启动两个独立的世界同步期限。
+  const published=getPlayerToolSpecs();
+  const observers=new Set();
+  function onProjection(){for(const wake of [...observers])wake();}
+  const value=await harness({actualDomain:true,withInventory:true,withItemSources:true,ownBoundary,onProjection});
   const a=value.body('Alice'),b=value.body('Bob');
   const resources=[];
   let mcp,closed=false;
@@ -622,7 +628,17 @@ for(const ownBoundary of [false,true])test('MCP玩家读入口经真实TCP/domai
   await Promise.all([a.peer.when('position_look'),b.peer.when('position_look')]);
   async function until(predicate){
     const deadline=Date.now()+3000;
-    while(!predicate()){if(value.failures.length)throw value.failures[0];if(Date.now()>=deadline)throw Error('MCP/TCP投影未收敛');await new Promise(resolve=>setTimeout(resolve,5));}
+    // 按实际包归约和 MCP 输出唤醒，避免为每一格、每次读取另等一个系统定时周期。
+    while(!predicate()){
+      if(value.failures.length)throw value.failures[0];
+      const left=deadline-Date.now();
+      if(left<=0)throw Error('MCP/TCP投影未收敛');
+      await new Promise(resolve=>{
+        function wake(){clearTimeout(timer);observers.delete(wake);resolve();}
+        const timer=setTimeout(wake,Math.min(left,50));
+        observers.add(wake);
+      });
+    }
   }
   await until(()=>a.domain?.inspect().inventory?.complete&&b.domain?.inspect().inventory?.complete);
   const row=JSON.parse(readFileSync(new URL('../reference/network-item-java-1.21.1-window-observations.jsonl',import.meta.url),'utf8').trim());
@@ -639,7 +655,7 @@ for(const ownBoundary of [false,true])test('MCP玩家读入口经真实TCP/domai
   });
   const application=createPlayerApplication({bots,allowedBotNames:['Alice','Bob'],defaultBotName:null});
   const input=new PassThrough(),messages=[];
-  const output=new Writable({write(chunk,encoding,callback){messages.push(JSON.parse(chunk.toString('utf8')));callback();}});
+  const output=new Writable({write(chunk,encoding,callback){messages.push(JSON.parse(chunk.toString('utf8')));onProjection();callback();}});
   mcp=createMcpStdioServer({application,input,output,clock:value.clock});
   const send=message=>input.write(JSON.stringify(message)+'\n');
   send({jsonrpc:'2.0',id:'init',method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'TCP-probe',version:'1'}}});
@@ -755,11 +771,26 @@ for(const ownBoundary of [false,true])test('MCP玩家读入口经真实TCP/domai
   await t.test('46个官方合法名称共享公开封装预算，各槽身份仍完整可查',async()=>{
     const body=Buffer.from(displayRows[0].packetBodyHex,'hex');assert.equal(body[1],42);
     function vi(value){const out=[];do{let byte=value&127;value>>>=7;if(value)byte|=128;out.push(byte);}while(value);return Buffer.from(out);}
+    // 原版连续槽更新各有帧边界。按每次领域归约记录对应的状态与槽位，不能只核对最后一帧。
+    const frames=[],updates=[];
     for(let slot=0;slot<46;slot++){
       const next=100+slot,header=Buffer.alloc(2);header.writeInt16BE(slot);
-      await a.peer.sendRaw(Buffer.concat([Buffer.from([0x15,0]),vi(next),header,body.subarray(4)]));
-      await until(()=>a.domain.inspect().inventory.stateId===next);
+      frames.push(await a.peer.frame.encode(Buffer.concat([Buffer.from([0x15,0]),vi(next),header,body.subarray(4)])));
     }
+    let sequence=a.domain.inspect().inventory.lastSequence;
+    const observeSlot=()=>{
+      const state=a.domain.inspect().inventory;
+      if(!state||state.lastSequence===sequence)return;
+      sequence=state.lastSequence;
+      const slot=state.slots[updates.length];
+      updates.push([state.stateId,slot?.source?.slot,slot?.source?.stateId,slot?.kind,slot?.value?.id]);
+    };
+    observers.add(observeSlot);
+    try{
+      a.peer.socket.write(Buffer.concat(frames));
+      await until(()=>updates.length>=46);
+      assert.deepEqual(updates,Array.from({length:46},(_,slot)=>[100+slot,slot,100+slot,'resolved','minecraft:stone']));
+    }finally{observers.delete(observeSlot);}
     const state=a.domain.inspect().inventory;assert.equal(state.complete,true);
     for(const slot of state.slots)assert.equal(slot.kind,'resolved');
     const inventory=await playerRead('inspect_inventory',{intent:'inventory'}),equipment=await playerRead('inspect_inventory',{intent:'equipment'});
@@ -769,12 +800,14 @@ for(const ownBoundary of [false,true])test('MCP玩家读入口经真实TCP/domai
     for(const slot of Object.values(equipment.equipment))assert.equal(slot.status,'resolved');
     assert.equal((await playerRead('inspect_inventory',{intent:'item',slot:45})).item.customNameStatus,'observed');
   });
+  assert.equal(b.session.inspect().state,'synchronizing','第二名角色应仍处于原连接的世界同步阶段。');
   assert.equal((await playerRead('inspect_inventory',{intent:'item',slot:36},second)).status,'empty');
   for(const field of ['sessionRef','configurationEpoch','entityRevision','stateId','originRef','compiledSelector','authorizationScope'])assert.equal(JSON.stringify(messages).includes(field),false,field);
   assert.equal(a.session.inspect().state,'waitingRespawn');assert.equal(b.session.inspect().state,'synchronizing');
   assert.deepEqual(value.failures,[]);
   // 独立客户端的Schema编译在真实连接关闭后运行，不消耗未完成世界同步会话的连接期限。
   await close();
+  assert.deepEqual(tools,published);
   const validators=new Map(tools.filter(tool=>['inspect_inventory','get_game_context'].includes(tool.name)).map(tool=>[tool.name,compilePublishedPlayerSchema(tool.outputSchema)]));
   for(const entry of observed){const validate=validators.get(entry.name);assert.ok(validate);assert.equal(validate(entry.result),true,JSON.stringify(validate.errors));}
 });

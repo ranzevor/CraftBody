@@ -1,3 +1,5 @@
+export {};
+
 /** @typedef {{ x: number, y: number, z: number }} Position */
 /** @typedef {{ nowMonoMs: () => number, nowNativeNanos?: () => bigint, waitUntil: (deadlineMonoMs:number, signal?:AbortSignal) => Promise<void>, scheduleAt: (deadlineMonoMs:number, callback:()=>void) => (()=>void) }} ClockPort */
 /** @typedef {{ sessionRef:string, epoch:number, dimensionEpoch:number, executionGeneration:number }} SessionScope */
@@ -14,7 +16,7 @@
 /** @typedef {{validFromMonoMs:number,validUntilMonoMs:number,continuityRef:string}} PositionCoverage */
 /** @typedef {Observation<Position,PositionCoverage>} PositionObservation */
 /** @typedef {{txnRef:object,kind:'dig'|'place',context:ActionContext,lease:object,targetRef:string,targetRevision:number,acceptedMonoMs:number,hardDeadlineMonoMs:number}} WorkTransaction */
-/** @typedef {'motion'|'view'|'hand'|'equipment'|'itemUse'|'window'|'terrain'} ControlResource */
+/** @typedef {'motion'|'view'|'hand'|'equipment'|'itemUse'|'window'|'terrain'|'chat'|'wake'|'dismount'} ControlResource */
 /** @typedef {'forward'|'back'|'left'|'right'|'jump'|'sprint'|'sneak'} ControlKey */
 /** @typedef {Readonly<Record<ControlKey,boolean>>} ControlKeys */
 /** @typedef {{yaw:number,pitch:number}} ControlView */

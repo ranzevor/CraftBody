@@ -16,13 +16,50 @@ export function inventoryStackState(slot) {
   return Object.freeze({ stack, count: stack.count });
 }
 
+/** 玩家存储槽 9 至 44 以及副手。同名不同有效组件不互相抵消。
+ * @param {Pick<import('../contracts/player-inventory.js').PlayerInventorySnapshot,'slots'>} inventory @param {Stack} stack */
+export function countMatchingInventory(inventory,stack){
+  let total=0;
+  for(let index=9;index<=45;index++){
+    const item=inventoryStackState(inventory.slots[index]);
+    if(sameInventoryItem(item.stack,stack))total+=item.count;
+  }
+  return total;
+}
+
+/** 原型和玩家精确条件允许省略原版默认字段。只在对应组件里按 1.21.1 的字段类型解释，
+ * 保留原型的十进制值和实际网络值，不修改底层物品及其来源。
+ * @typedef {'food'|'effects'|'chance'|'effect'} FoodField */
+const foodDefaults=Object.freeze({can_always_eat:false,eat_seconds:Math.fround(1.6),using_converts_to:null,effects:Object.freeze([])});
+const effectDefaults=Object.freeze({amplifier:0,duration:0,ambient:false,show_particles:true,hidden_effect:null});
+/** @param {any} value @param {FoodField} kind @param {ReturnType<typeof createDecodeWorkBudget>} budget */
+function foodFields(value,kind,budget){
+  if(kind==='effects'||Array.isArray(value))return value;
+  const keys=Reflect.ownKeys(value);
+  budget.step(keys.length+1);
+  /** @type {Record<PropertyKey,any>} */ const fields=Object.assign(Object.create(null),
+    kind==='food'?foodDefaults:kind==='chance'?{probability:1}:effectDefaults);
+  for(const key of keys){
+    const property=Object.getOwnPropertyDescriptor(value,key);
+    if(!property||!Object.hasOwn(property,'value'))throw new TypeError('食物组件字段不是数据值。');
+    let field=property.value;
+    if(typeof field==='number'&&(kind==='food'&&(key==='saturation'||key==='eat_seconds')||kind==='chance'&&key==='probability')){
+      const encoded=Math.fround(field);
+      if(Number.isFinite(encoded))field=encoded;
+    }
+    fields[key]=field;
+  }
+  if(kind==='effect'&&!Object.hasOwn(fields,'show_icon'))fields.show_icon=fields.show_particles;
+  return fields;
+}
+
 /** 完整有效组件按类型比较，差量记录不参与物品等价判定。
  * @param {Stack|null} left @param {Stack|null} right */
 export function sameInventoryItem(left, right) {
   if (left === right) return true;
   if (left === null || right === null || left.id !== right.id) return false;
   const budget = createDecodeWorkBudget();
-  /** @type {[any,any][]} */ const pending = [];
+  /** @type {[any,any,FoodField?][]} */ const pending = [];
   /** @param {readonly Readonly<{type:string,value:unknown}>[]} first @param {readonly Readonly<{type:string,value:unknown}>[]} second */
   function components(first, second) {
     budget.step(first.length + second.length + 1);
@@ -38,16 +75,20 @@ export function sameInventoryItem(left, right) {
         if (value.showInTooltip !== expected.showInTooltip || value.levels.length !== expected.levels.length) return false;
         const levels = new Map(expected.levels.map(level => [level.id, level.level]));
         if (value.levels.some(level => levels.get(level.id) !== level.level)) return false;
-      } else pending.push([entry.value, other]);
+      } else pending.push([entry.value, other,entry.type==='minecraft:food'?'food':undefined]);
     }
     return true;
   }
   if (!components(left.components, right.components)) return false;
   while (pending.length) {
     budget.step();
-    const [first, second] = /** @type {[any,any]} */ (pending.pop());
+    let [first, second,kind] = /** @type {[any,any,FoodField?]} */ (pending.pop());
     if (Object.is(first, second)) continue;
     if (!first || !second || typeof first !== 'object' || typeof second !== 'object' || types.isProxy(first) || types.isProxy(second)) return false;
+    if(kind){
+      first=foodFields(first,kind,budget);
+      second=foodFields(second,kind,budget);
+    }
     if (typeof first.id === 'string' && typeof first.count === 'number' && Array.isArray(first.components) && Array.isArray(first.patch) &&
         typeof second.id === 'string' && typeof second.count === 'number' && Array.isArray(second.components) && Array.isArray(second.patch)) {
       if (first.id !== second.id || first.count !== second.count || !components(first.components, second.components)) return false;
@@ -61,7 +102,9 @@ export function sameInventoryItem(left, right) {
     for (const key of keys) {
       const a = Object.getOwnPropertyDescriptor(first, key), b = Object.getOwnPropertyDescriptor(second, key);
       if (!a || !b || !Object.hasOwn(a, 'value') || !Object.hasOwn(b, 'value')) return false;
-      pending.push([a.value, b.value]);
+      const child=kind==='food'&&key==='effects'?'effects':kind==='effects'&&firstArray&&key!=='length'?'chance':
+        kind==='chance'&&key==='effect'||kind==='effect'&&key==='hidden_effect'?'effect':undefined;
+      pending.push([a.value, b.value,child]);
     }
   }
   return true;

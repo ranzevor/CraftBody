@@ -1,3 +1,5 @@
+import { stonecutterWindow, currentCutInput } from './stonecutterMenu.js';
+import { merchantWindow, currentPayment, sameMerchantWindow } from './merchantMenu.js';
 import { inventoryMaxStackSize, inventoryStackState, sameInventoryItem, sameInventoryStackState } from './inventoryItem.js';
 
 /** @typedef {import('../contracts/inventory-transaction.js').InventoryTransactionSnapshot} Snapshot */
@@ -12,24 +14,55 @@ export function windowCloseResult(outcome, closed, sentToServer, restoredCount, 
   return Object.freeze({ outcome, data: Object.freeze({ closed, sentToServer, restoredCount, message }) });
 }
 
-/** 原版关闭工作台时会把输入交还玩家，背包满时可掉到地上。槽 0 仅为产物预览。
- * @param {Pick<Window,'layout'|'slots'>} view */
-export function hasEmptyCraftingInputs(view) {
+/** @typedef {Pick<Window,'layout'|'slots'|'windowId'|'lastFullSequence'|'stateId'>} WindowInputs */
+
+/** 原版关窗会处理支付物。只接受本窗口的全量空槽或之后的清空回包。
+ * @param {WindowInputs} view */
+export function hasEmptyBeaconPayment(view) {
+  if (view.layout.type !== 'minecraft:beacon') return true;
+  const slot = view.slots[0], source = slot?.source;
+  return view.windowId > 0 && view.layout.containerSlots === 1 && view.layout.playerSlotOffset === 1 &&
+    view.slots.length === 37 && view.lastFullSequence !== null && view.stateId !== null &&
+    slot?.kind === 'empty' && !!source && source.windowId === view.windowId && source.slot === 0 &&
+    (source.kind === 'windowItems' && source.sequence === view.lastFullSequence ||
+      source.kind === 'setSlot' && source.sequence > view.lastFullSequence);
+}
+
+/** 关工作台、切石机和交易窗口时会交还输入，背包满时可能掉落。仅预览的产物不算输入。
+ * @param {WindowInputs} view */
+export function hasEmptyWindowInputs(view) {
+  return hasEmptyBeaconPayment(view) && hasEmptyCraftingInputs(view);
+}
+
+/** @param {WindowInputs} view */
+function hasEmptyCraftingInputs(view) {
+  if (view.layout.type === 'minecraft:merchant') return merchantWindow(view) &&
+    currentPayment(view,0)?.kind === 'empty' && currentPayment(view,1)?.kind === 'empty';
+  if (view.layout.type === 'minecraft:stonecutter') return currentCutInput(view)?.kind === 'empty';
   if (view.layout.type !== 'minecraft:crafting') return true;
   for (let slot = 1; slot <= 9; slot++) if (view.slots[slot]?.kind !== 'empty') return false;
   return true;
 }
 
-/** 在首次点击前把光标和九格输入一起计入容量，避免不同物品重复占用同一个空位。
+/** @param {WindowInputs} view @param {number} slot */
+function inputSlot(view,slot) {
+  return view.layout.type === 'minecraft:merchant' ? currentPayment(view,slot) : view.slots[slot];
+}
+
+/** 在首次点击前把光标和工作站输入一起计入容量，避免不同物品重复占用同一个空位。
  * @param {Snapshot} snapshot @returns {ReturnStep[]|null} */
 function planReturns(snapshot) {
   const start = snapshot.layout.playerSlotOffset;
-  const sources = [null, ...(snapshot.layout.type === 'minecraft:crafting' ? [1,2,3,4,5,6,7,8,9] : [])];
+  const cutter=snapshot.layout.type==='minecraft:stonecutter';
+  const merchant=snapshot.layout.type==='minecraft:merchant';
+  if(merchant&&!merchantWindow(snapshot))return null;
+  if(cutter&&(!stonecutterWindow(snapshot)||!currentCutInput(snapshot)))return null;
+  const sources = [null, ...(snapshot.layout.type === 'minecraft:crafting' ? [1,2,3,4,5,6,7,8,9] : cutter?[0]:merchant?[0,1]:[])];
   const storage = snapshot.slots.slice(start ?? 0, (start ?? 0) + 36).map(slot =>
     slot?.kind === 'empty' || slot?.kind === 'resolved' ? inventoryStackState(slot) : null);
   /** @type {ReturnStep[]} */ const plan = [];
   for (const source of sources) {
-    const slot = source === null ? snapshot.cursor : snapshot.slots[source];
+    const slot = source === null ? snapshot.cursor : inputSlot(snapshot,source);
     if (!slot || slot.kind === 'unresolved') return null;
     const item = inventoryStackState(slot);
     if (!item.stack) continue;
@@ -65,18 +98,21 @@ export async function closeWithEmptyCursor({ current, snapshot, click, takeInput
   const unknown = (/** @type {string} */ message) => windowCloseResult('unknown', null, false, restored, message);
   if (!current()) return stop('目标窗口已改变。');
   let before = snapshot();
+  const paymentBlocked = () => stop('信标支付槽未确认清空，窗口保持打开。');
+  if (!hasEmptyBeaconPayment(before)) return paymentBlocked();
   const plan = planReturns(before);
   if (!plan || !takeInput && plan.some(step => step.source !== null)) return stop('当前背包无法确认可收回全部物品，窗口保持打开。');
   const initial = before;
-  const sameWindow = (/** @type {Snapshot} */ s) => s.scope === initial.scope && s.generation === initial.generation && s.windowId === initial.windowId;
+  const sameWindow = (/** @type {Snapshot} */ s) => initial.layout.type === 'minecraft:merchant' ? sameMerchantWindow(initial,s) :
+    s.scope === initial.scope && s.generation === initial.generation && s.windowId === initial.windowId;
   for (const step of plan) {
     if (!current()) return stop('窗口已改变或关闭请求已取消。');
     before = snapshot();
     if (!sameWindow(before)) return stop('目标窗口已改变。');
     if (step.source !== null) {
-      const source = before.slots[step.source];
+      const source = inputSlot(before,step.source);
       if (!takeInput || before.cursor?.kind !== 'empty' || source?.kind !== 'resolved' ||
-          !sameInventoryStackState(inventoryStackState(source), step.item)) return stop('工作台输入或光标已经改变。');
+          !sameInventoryStackState(inventoryStackState(source), step.item)) return stop('工作站输入或光标已经改变。');
       const canTake = () => {
         if (!current()) return false;
         const view = snapshot();
@@ -85,13 +121,13 @@ export async function closeWithEmptyCursor({ current, snapshot, click, takeInput
         return !!remaining && sameInventoryStackState(remaining.item,step.item) &&
           remaining.targets.length === step.targets.length && remaining.targets.every((slot,i)=>slot===step.targets[i]);
       };
-      if (!canTake()) return stop('玩家背包容量或工作台输入已经改变。');
+      if (!canTake()) return stop('玩家背包容量或工作站输入已经改变。');
       const taken = await takeInput(step.source, before, canTake);
       if (taken.status === 'notSent') return stop('输入格取回未提交，窗口保持打开。');
-      if (taken.status !== 'confirmed' || !taken.after) return unknown('输入格取回未确认，请查看工作台和光标。');
+      if (taken.status !== 'confirmed' || !taken.after) return unknown('输入格取回未确认，请查看工作站和光标。');
       confirm(taken);
-      if (!taken.matchesPrediction || !sameWindow(taken.after) || taken.after.slots[step.source]?.kind !== 'empty' ||
-          !sameInventoryStackState(inventoryStackState(taken.after.cursor), step.item)) return unknown('工作台输入或光标与取回结果不符。');
+      if (!taken.matchesPrediction || !sameWindow(taken.after) || inputSlot(taken.after,step.source)?.kind !== 'empty' ||
+          !sameInventoryStackState(inventoryStackState(taken.after.cursor), step.item)) return unknown('工作站输入或光标与取回结果不符。');
       before = taken.after;
       changed = true;
     }
@@ -122,7 +158,8 @@ export async function closeWithEmptyCursor({ current, snapshot, click, takeInput
   }
   if (!current()) return stop('目标窗口或发送资格已改变。');
   const last = snapshot();
-  if (!sameWindow(last) || last.cursor?.kind !== 'empty' || !hasEmptyCraftingInputs(last)) return stop('光标或工作台输入仍有物品，窗口保持打开。');
+  if (!hasEmptyBeaconPayment(last)) return paymentBlocked();
+  if (!sameWindow(last) || last.cursor?.kind !== 'empty' || !hasEmptyCraftingInputs(last)) return stop('光标或工作站输入仍有物品，窗口保持打开。');
   const receipt = await send();
   if (receipt.uncertain) return windowCloseResult('unknown', null, receipt.sent, restored, '关闭包结果未确认。');
   if (!receipt.closed) return stop('目标窗口或发送资格已改变。');

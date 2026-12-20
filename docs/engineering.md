@@ -10,12 +10,12 @@
 | src/adapters/events | 本机版本化 WS、逐身份/Bot订阅、有界发送与恢复关闭 |
 | src/adapters/http | 原生 HTTP、严格请求/读路由、身份/期限、受信页面资源、关闭屏障 |
 | src/contracts | 24/122 唯一目录、玩家数据契约、运行策略及有界 JSON |
-| src/application | 24 个实际意图、动作上下文、父期限、操作清理及有界事件续接；其余意图明确不可用 |
+| src/application | 玩家意图分发、动作上下文、父期限、操作清理及有界事件续接，已接入意图见[玩家接口](player-api.md) |
 | src/management | 独立七项管理契约、身份/会话、按主体的请求账本与玩家事件授权 |
 | src/sessions、src/scheduler | 单调时钟、代次、资源作用域、最终发送、效果账本、租约及串行队列 |
 | src/world | 观察、玩家状态、区块、世界边界、服务端标签与实体镜像 |
-| src/physics | 固定版本碰撞、客户端实体、流体查询和分阶段旅行计算，自动节拍及客户端输入继续装配 |
-| src/inventory | 46 槽/cursor 原子归约、装备镜像；窗口交互事务缺失 |
+| src/physics | 固定版本碰撞、客户端实体、流体查询、分阶段旅行计算和 20 Hz 运动输入 |
+| src/inventory | 46 槽与光标原子归约、装备镜像、背包与窗口事务、排列规划和逐份进食结算 |
 | src/safety | 移动监测、作业证据及运行策略执行 |
 | src/viewer、web | 中文控制台、事件恢复、Three.js第一视角、自有网格worker、只读观看流及客户端素材导入，手动控制继续实现 |
 | config、tests、tools | 配置契约、实际回归、构建及工程门禁 |
@@ -29,7 +29,12 @@
 
 npm run build:web 用锁定的 Acorn 检查本地 ESM/HTML/CSS，生成带来源摘要的资源目录和清单，再交由生产加载器复核。运行时不需要 Acorn 或 TypeScript；详细信任边界见[Web](web.md)。
 
-npm run check:install 在操作系统临时目录中使用已有缓存、精确 lock、ignore-scripts 和 omit=dev。实际安装子进程加载配置、env 凭据、空 Bot 玩家/管理应用、预构建页面和 HTTP，执行匿名拒绝、登录、目录读取并关闭资源。随后启动安装后的 CLI 子进程完成实际 MCP 往返与 EOF 关闭，确认开发及研究协议包缺席。检查结果、lock 摘要和行为结果输出到 stdout，临时安装目录在成功或失败后清理。需要保存输出时，将其重定向到仓库外。无原件时检查干净安装的缺数据响应。传入 `rules:generate` 的原件参数时，安装检查在解包后的隔离安装中重新生成数据并验证完整查询。完整游戏能力按[验证范围](verification.md)另行验收，运行入口见[启动与运行](runtime.md)。
+两种安装检查都使用精确锁文件和 `npm ci --ignore-scripts --omit=dev`。安装子进程启动两个独立 Bot 进程，加载配置、环境凭据和预构建页面，通过 HTTP 核验匿名拒绝、登录、玩家目录和角色授权，再启动 CLI 完成实际 MCP 往返与 EOF 关闭。没有本地物品表时，HTTP 和 MCP 都应提示生成数据。检查结果输出到 stdout，临时安装目录在成功或失败后清理。
+
+- `npm run check:install` 在系统临时目录中生成并校验源码归档，解包后使用已有 npm 缓存离线安装。传入 `rules:generate` 的原件参数可继续在本次安装中生成数据并验证完整查询。结果绑定源码与归档摘要。
+- `npm run check:install -- --workspace` 使用项目中已有的 `var` 目录，按锁定来源获取生产包，使用本次安装独立的 npm 缓存。Node 模块加载器在每个进程核对运行输入摘要，直接读取当前 `bin`、`src` 下的 JS 和 JSON，在安装路径中解析配置、物品表和依赖。模块解析拒绝回退到开发目录的依赖。输出中的 `runtimeSha256` 只标识运行输入。此模式不生成源码归档，不接收生成原件参数。
+
+完整游戏能力按[验证范围](verification.md)另行验收，运行入口见[启动与运行](runtime.md)。
 
 CI 定义包含 Windows 和 Ubuntu；当前本机结果不能作为当前候选 Linux 或远端 CI 已通过的证明。门禁含义及未通过条件见[验证](verification.md)。
 

@@ -1,6 +1,9 @@
 import {inventoryWireFixture} from './helpers/inventoryWire.js';
+import { connectedDomain } from './helpers/connectedDomain.js';
 import {Buffer} from 'node:buffer';
 import {createPacketBoundary} from '../src/adapters/minecraft/packetBoundary.js';
+import { minecraftProtocolData } from '../src/adapters/minecraft/protocolData.js';
+import { createProtocolLifecycle, offlinePlayerUuid, ProtocolLifecycleError } from '../src/adapters/minecraft/protocolLifecycle.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMinecraftDomain, MinecraftDomainError } from '../src/adapters/minecraft/minecraftDomain.js';
@@ -15,18 +18,22 @@ import { createEntityClientStore } from '../src/physics/entityClientStore.js';
 import { createEntityCollisionQuery } from '../src/physics/entityCollisionQuery.js';
 import { minecraftEntityMath,minecraftShulkerSupplier } from '../src/adapters/minecraft/entityCollisionData.js';
 import { minecraftEntityTypes } from '../src/adapters/minecraft/entityTypeData.js';
+import { minecraftBlockRules } from '../src/adapters/minecraft/blockRulesData.js';
 import { minecraftBlockMotion } from '../src/adapters/minecraft/blockMotionData.js';
 import { createFluidEnvironmentQuery } from '../src/physics/fluidEnvironmentQuery.js';
 import { PlayerStateError } from '../src/contracts/player-state.js';
 import { requireCompleteComponentDomain } from '../src/adapters/minecraft/componentDomain.js';
 
 /** @typedef {import('../src/adapters/minecraft/protocolLifecycle.js').ProtocolState} State */
+/** @typedef {readonly import('../src/contracts/world-state.js').WorldBlockChange[]} BlockChanges */
 /** @typedef {{options:import('../src/contracts/connection.js').ConnectionOptions,domain:ReturnType<typeof createMinecraftDomain>}} Connection */
-/** @param {string} [sessionRef] @param {boolean} [withWorld] @param {boolean} [withClient] @param {boolean} [withFluids] @param {boolean} [withInventory] @param {import('../src/contracts/player-entity.js').PlayerEntityPorts['onMetadataEntry']} [onMetadataEntry] @param {(revision:number)=>void} [onWorldDispose] @param {(revision:number)=>void} [onInventoryDispose] */
-function fixture(sessionRef='domain-a',withWorld=false,withClient=false,withFluids=false,withInventory=false,onMetadataEntry,onWorldDispose,onInventoryDispose) {
-  const clock=new FakeClock(),worldReads=new WeakSet();
+/** @param {string} [sessionRef] @param {boolean} [withWorld] @param {boolean} [withClient] @param {boolean} [withFluids] @param {boolean} [withInventory] @param {import('../src/contracts/player-entity.js').PlayerEntityPorts['onMetadataEntry']} [onMetadataEntry] @param {(revision:number)=>void} [onWorldDispose] @param {(revision:number)=>void} [onInventoryDispose] @param {(x:number,z:number)=>void} [onBlockColumn] */
+function fixture(sessionRef='domain-a',withWorld=false,withClient=false,withFluids=false,withInventory=false,onMetadataEntry,onWorldDispose,onInventoryDispose,onBlockColumn) {
+  const clock=new FakeClock(),worldReads=new WeakSet(),clientTicks=new WeakSet();
   /** @type {import('../src/contracts/player-inventory.js').ItemStackDecoder[]} */const inventoryDecoders=[];
   /** @type {import('../src/contracts/world-state.js').ChunkWorldPort[]} */const worlds=[];
+  /** @type {{changes:BlockChanges,sequence:number}[]} */const blockInputs=[];
+  /** @type {BlockChanges[]} */const changedBlocks=[];
   /** @type {Connection[]} */const connections=[];
   const session=createBotSession({sessionRef,clock,connectionKey:'fixture',connectTimeoutMs:10000,cleanupTimeoutMs:100,
     driver:{createConnection:options=>{
@@ -34,7 +41,11 @@ function fixture(sessionRef='domain-a',withWorld=false,withClient=false,withFlui
       const domain=createMinecraftDomain({context:options.context,sessionEpoch:scope.epoch,sessionPort:options.sessionPort,clock,createPlayer:onMetadataEntry?/** @param {Parameters<typeof createPlayerEntity>[0]} ports */ports=>createPlayerEntity({...ports,onMetadataEntry}):createPlayerEntity,
         createInventory:withInventory?options=>{if(options.decodeItem)inventoryDecoders.push(options.decodeItem);const port=createPlayerInventory(options);return onInventoryDispose?Object.freeze({...port,dispose:()=>{onInventoryDispose(options.scope.entityRevision);return port.dispose();}}):port;}:undefined,
         createWorld:withWorld?options=>{const world=createChunkWorld(options);const tracked=onWorldDispose?Object.freeze({...world,dispose:()=>{onWorldDispose(world.binding.worldRevision);return world.dispose();}}):world;worlds.push(tracked);return tracked;}:undefined,
-        blockStateCount:withWorld?26684:undefined,blockMotion:withFluids?minecraftBlockMotion:undefined,createFluidEnvironment:withFluids?createFluidEnvironmentQuery:undefined,createEntityCollisions:withClient?createEntityCollisionQuery:undefined,createEntities:withWorld?(withClient?options=>createEntityClientStore({...options,localEntityId:/** @type {number} */(options.localEntityId),math:minecraftEntityMath,shulkerSupplier:minecraftShulkerSupplier}):createEntityNetworkStore):undefined,entityTypes:withWorld?minecraftEntityTypes:undefined,validateWorldRead:context=>worldReads.has(context)});
+        blockRules:onBlockColumn?minecraftBlockRules:undefined,onBlockColumn,
+        blockStateCount:withWorld?26684:undefined,blockMotion:withFluids?minecraftBlockMotion:undefined,createFluidEnvironment:withFluids?createFluidEnvironmentQuery:undefined,createEntityCollisions:withClient?createEntityCollisionQuery:undefined,createEntities:withWorld?(withClient?options=>createEntityClientStore({...options,localEntityId:/** @type {number} */(options.localEntityId),math:minecraftEntityMath,shulkerSupplier:minecraftShulkerSupplier}):createEntityNetworkStore):undefined,entityTypes:withWorld?minecraftEntityTypes:undefined,validateWorldRead:context=>worldReads.has(context),
+        onBlockChanges:(changes,sequence)=>{blockInputs.push({changes,sequence});},
+        onChangedBlocks:changes=>{changedBlocks.push(changes);},
+        validateClientTick:context=>clientTicks.has(context)});
       connections.push({options,domain});return {start(){},close:deadline=>{domain.close(deadline);}};
     }}});
   assert.equal(session.connect().status,'accepted');
@@ -83,22 +94,56 @@ function fixture(sessionRef='domain-a',withWorld=false,withClient=false,withFlui
   async function cleanup(){await session.dispose();assert.equal(clock.pendingCount,0);}
   function issueWorldRead(){const scope=session.inspect(),context=Object.freeze({...scope,clock,contextRef:'world-read',operationRef:'read',parentContextRef:null,
     authorizationScope:{botRef:'fixture',permissions:['read']},signal:new AbortController().signal,deadlineMonoMs:100000,operationDeadlineMonoMs:100000});worldReads.add(context);return context;}
-  return {clock,session,connections,active,stamp,receive,begin,configure,world,login,position,scalars,controlledReady,player,cleanup,issueWorldRead,worlds,inventoryDecoders};
+  return {clock,session,connections,active,stamp,receive,begin,configure,world,login,position,scalars,controlledReady,player,cleanup,issueWorldRead,clientTicks,worlds,inventoryDecoders,blockInputs,changedBlocks};
 }
 /** @param {string} code */
 function error(code){return /** @param {unknown} value */(value)=>value instanceof MinecraftDomainError&&value.code===code;}
 
+test('时间、天气与经验来自本次绑定的服务器输入，跨角色和重生后不沿用',async t=>{
+  const a=fixture('facts-a',true),b=fixture('facts-b',true);
+  for(const f of [a,b]){t.after(f.cleanup);f.configure();f.login();}
+  const empty={experience:null,time:null,weather:{raining:null,rainLevel:null,thunderLevel:null}};
+  const facts=()=>a.active().domain.inspect().gameStatus;
+  assert.deepEqual(facts(),empty);
+  a.receive('update_time',{age:17n,time:-48001n});
+  a.receive('experience',{level:4,experienceBar:Math.fround(.2),totalExperience:907});
+  a.receive('game_state_change',{reason:'start_raining',gameMode:0});
+  a.receive('game_state_change',{reason:'rain_level_change',gameMode:.5});
+  a.receive('game_state_change',{reason:'thunder_level_change',gameMode:1});
+  assert.deepEqual(facts(),{time:{dayTick:1,daylightCycle:false},experience:{level:4,progress:Math.fround(.2),totalReported:907},
+    weather:{raining:true,rainLevel:.5,thunderLevel:1}});
+  assert.deepEqual(b.active().domain.inspect().gameStatus,empty);
+  a.receive('update_time',{age:18n,time:9223372036854775807n});
+  a.receive('game_state_change',{reason:'stop_raining',gameMode:0});
+  assert.equal(facts()?.weather.raining,false);
+  assert.deepEqual(facts()?.time,{dayTick:Number(9223372036854775807n%24000n),daylightCycle:true});
+  a.receive('experience',{level:0,experienceBar:0,totalExperience:0});
+  assert.deepEqual(facts()?.experience,{progress:0,level:0,totalReported:0});
+  a.receive('game_state_change',{reason:'thunder_level_change',gameMode:NaN});
+  assert.equal(facts()?.weather.thunderLevel,null);
+  a.receive('experience',{level:0,experienceBar:Infinity,totalExperience:0});
+  assert.equal(facts()?.experience,null);
+  a.receive('respawn',{worldState:a.world(),copyMetadata:0});
+  assert.deepEqual(facts(),empty);
+});
+
+test('自行构造的接收标记不能替代玩家列表的真实协议收据',async t=>{
+  const f=fixture('entity-mode-invalid',true);
+  t.after(f.cleanup);f.configure();f.login();
+  assert.throws(()=>f.receive('player_remove',{players:['01234567-89ab-4cde-8123-456789abcdef']}),{code:'foreignPacketStamp'});
+});
+
 test('远端玩家模式来自本连接玩家列表，更新与移除只作用于对应 UUID',async t=>{
-  const a=fixture('entity-mode-a',true),b=fixture('entity-mode-b',true);t.after(a.cleanup);t.after(b.cleanup);
-  for(const f of [a,b]){f.configure();f.login();}
+  const a=await connectedDomain(t,undefined,undefined,'entity-mode-a');
+  const b=await connectedDomain(t,undefined,undefined,'entity-mode-b');
   const uuid='01234567-89ab-4cde-8123-456789abcdef';
   const update=(/** @type {typeof a} */ f,/** @type {boolean} */ add,/** @type {number} */ gamemode)=>f.receive('player_info',{
     action:{_value:add?5:4,add_player:add,initialize_chat:false,update_game_mode:true,update_listed:false,update_latency:false,update_display_name:false},
     data:[{uuid,player:add?{name:'Remote',properties:[]}:undefined,chatSession:undefined,gamemode,listed:undefined,latency:undefined,displayName:undefined}]});
-  const mode=(/** @type {typeof a} */ f)=>f.active().domain.entityPort.readPlayerMode(uuid);
-  update(a,true,0);update(b,true,3);assert.equal(mode(a),0);assert.equal(mode(b),3);
-  update(a,false,3);assert.equal(mode(a),3);b.receive('player_remove',{players:[uuid]});assert.equal(mode(b),null);
-  update(b,false,0);assert.equal(mode(b),null);assert.equal(mode(a),3);
+  const mode=(/** @type {typeof a} */ f)=>f.domain.entityPort.readPlayerMode(uuid);
+  await update(a,true,0);await update(b,true,3);assert.equal(mode(a),0);assert.equal(mode(b),3);
+  await update(a,false,3);assert.equal(mode(a),3);await b.receive('player_remove',{players:[uuid]});assert.equal(mode(b),null);
+  await update(b,false,0);assert.equal(mode(b),null);assert.equal(mode(a),3);
 });
 
 test('观看投影使用当前实体的64位生物群系种子，重生后切换来源',async t=>{
@@ -401,6 +446,40 @@ function worldColumnPacket(x=0,z=0) {
     blockEntities:[],skyLightMask:[],blockLightMask:[],emptySkyLightMask:[],emptyBlockLightMask:[],skyLight:[],blockLight:[]};
 }
 
+test('重新载入且流体已回填的区段按实际格接收，末区段超界时不发布半列或观察通知',t=>{
+  /** @type {number[][]} */const notified=[];
+  const f=fixture('reload-fluid',true,false,false,false,undefined,undefined,undefined,(x,z)=>notified.push([x,z]));
+  t.after(f.cleanup);f.configure();f.login();f.position().complete();
+  const valid=worldColumnPacket();
+  valid.chunkData.writeInt16BE(6544,0);
+  f.receive('map_chunk',valid);
+  assert.deepEqual(notified,[[0,0]]);
+  const domain=f.active().domain,prior=domain.inspect().world;
+  const invalid=worldColumnPacket();
+  invalid.chunkData[3]=2;
+  invalid.chunkData.writeInt16BE(8193,invalid.chunkData.length-8);
+  assert.throws(()=>f.receive('map_chunk',invalid));
+  assert.deepEqual(domain.inspect().world,prior);assert.deepEqual(notified,[[0,0]]);
+});
+
+test('方块确认保留原始记录和线序，通知排除同值纠正、批内还原与卸载区块',async t=>{
+  const f=fixture('world-blocks',true);t.after(f.cleanup);f.configure();f.login();
+  const port=f.active().domain.worldPort,a={x:1,y:64,z:2},b={...a,x:2};
+  f.receive('map_chunk',worldColumnPacket());
+  f.receive('block_change',{location:a,type:1});
+  const first=port.receiveSequence();
+  f.receive('block_change',{location:a,type:2});
+  f.receive('multi_block_change',{chunkCoordinates:{x:0,z:0,y:4},records:[
+    3*4096+0x120,4*4096+0x220,2*4096+0x120,5*4096+0x220,5*4096+0x220
+  ]});
+  f.receive('block_change',{location:b,type:5});
+  f.receive('unload_chunk',{chunkX:0,chunkZ:0});
+  f.receive('block_change',{location:a,type:3});
+  assert.deepEqual(f.blockInputs.map(row=>[row.sequence,row.changes.map(c=>c.stateId)]),
+    [[first,[1]],[first+1,[2]],[first+2,[3,4,2,5,5]],[first+3,[5]]]);
+  assert.deepEqual(f.changedBlocks,[[{position:a,stateId:2}],[{position:b,stateId:5}]]);
+});
+
 test('当前连接归约完整区块、光照、方块变化及卸载；原始世界覆盖不替代规则和库存',async t=>{
   const f=fixture('world-domain',true);t.after(f.cleanup);f.configure();f.login();f.scalars();f.position().complete();
   const domain=f.active().domain,target={x:1,y:64,z:2},read=f.issueWorldRead();
@@ -517,13 +596,94 @@ test('已装配实体工厂时，世界绑定前的实体包不能被记为已�
   assert.throws(()=>f.receive('spawn_entity',{entityId:55,objectUUID:'01234567-89ab-4cde-8123-456789abcdef',type:10,x:1,y:64,z:2,yaw:0,pitch:0,headPitch:0,objectData:0,velocity:{x:0,y:0,z:0}}),value=>value instanceof MinecraftDomainError&&value.code==='entitiesNotBound');
   assert.equal(f.active().domain.inspect().entities,null);
 });
+test('767 载具校正要求收到时具备驾驶权，连续乘坐换座保留坐标，下车、重生和换配置后失效',async t=>{
+  const f=fixture('boat-world',true,true),{options,domain}=f.active(),port=domain.entityPort;
+  const wire=createPacketBoundary({state:'play',direction:'toClient',data:minecraftProtocolData});
+  const username='BoatDomain';
+  const protocol=createProtocolLifecycle({signal:options.context.signal,clock:f.clock,isCurrent:()=>options.sessionPort.read()!==null,
+    endpoint:{host:'127.0.0.1',port:25565},username,
+    clientSettings:{locale:'zh_cn',viewDistance:8,chatFlags:0,chatColors:true,skinParts:127,mainHand:1,enableTextFiltering:false,enableServerListing:true},
+    sendPacket:(_packet,guard)=>{assert.equal(guard(),true);},setCompressionThreshold:()=>true,getChunkRate:()=>1,onError(){},
+    onConfiguration:()=>f.begin(),onPacket:(packet,stamp)=>domain.reduce(packet,stamp)});
+  t.after(async()=>{protocol.close();wire.dispose();await f.cleanup();});
+  await protocol.start();
+  await protocol.receive({state:'login',direction:'toClient',data:{name:'success',params:{username,uuid:offlinePlayerUuid(username),properties:[]}}});
+  for(const id of synchronizedRegistryIds){
+    const value=id==='minecraft:dimension_type'?{min_y:{type:'int',value:-64},height:{type:'int',value:384},logical_height:{type:'int',value:384}}:{};
+    await protocol.receive({state:'configuration',direction:'toClient',data:{name:'registry_data',params:{id,
+      entries:[{key:id==='minecraft:dimension_type'?'craftbody:geometry':'minecraft:entry',value:{type:'compound',value}}]}}});
+  }
+  await protocol.receive({state:'configuration',direction:'toClient',data:{name:'finish_configuration',params:{}}});
+  await protocol.receive({state:'play',direction:'toClient',data:{name:'login',params:{entityId:7,isHardcore:false,
+    worldNames:['craftbody:world'],maxPlayers:20,viewDistance:8,simulationDistance:8,reducedDebugInfo:false,
+    enableRespawnScreen:true,doLimitedCrafting:false,worldState:f.world(),enforcesSecureChat:false}}});
+  /** @param {Buffer} bytes */
+  const receive=bytes=>protocol.receive(/** @type {import('../src/adapters/minecraft/protocolLifecycle.js').IncomingPacket} */(wire.decode(bytes)));
+  const spawn=()=>receive(wire.encode({name:'spawn_entity',params:{entityId:55,objectUUID:'01234567-89ab-4cde-8123-456789abcdef',
+    type:10,x:2,y:64,z:2,yaw:0,pitch:0,headPitch:0,objectData:0,velocity:{x:0,y:0,z:0}}}));
+  /** @param {number[]} passengers */
+  const board=passengers=>receive(wire.encode({name:'set_passengers',params:{entityId:55,passengers}}));
+  const params={x:2.125,y:64.75,z:-2.5,yaw:91.125,pitch:-1.25};
+  const bytes=wire.encode({name:'vehicle_move',params});
+  assert.equal(bytes[0],0x31);assert.equal(bytes.length,33);
+  await spawn();await receive(bytes);await board([7]);
+  const driver=port.boatControl(),ride=port.passenger()?.ride;
+  assert.ok(driver&&ride);assert.equal(port.vehicleCorrection(),null);
+  await receive(bytes);
+  const first=port.vehicleCorrection();
+  assert.ok(first&&Object.isFrozen(first));assert.equal(first.ride,ride);assert.notEqual(ride,driver);
+  assert.deepEqual(first,{ride,sequence:domain.inspect().sequence,...params});
+  assert.equal(port.readClientSnapshot(f.issueWorldRead()).value?.entities[0].position,null);
+  assert.deepEqual(port.readSnapshot(f.issueWorldRead()).value?.entities[0].targetPosition,{x:2,y:64,z:2});
+  await board([7]);assert.equal(port.vehicleCorrection(),first);
+  await receive(bytes);
+  const repeated=port.vehicleCorrection();
+  assert.ok(repeated&&repeated!==first&&repeated.sequence>first.sequence);
+  await board([88,7]);assert.equal(port.boatControl(),null);assert.equal(port.vehicleCorrection(),null);
+  await board([7,88]);await board([7]);
+  assert.equal(port.passenger()?.ride,ride);assert.notEqual(port.boatControl(),driver);
+  assert.equal(port.vehicleCorrection(),repeated);assert.notEqual(port.vehicleCorrection()?.ride,port.boatControl());
+  await board([88,7]);await receive(bytes);
+  const unassigned=domain.inspect().sequence;
+  assert.equal(port.vehicleCorrection(),null);
+  await board([7]);assert.equal(port.passenger()?.ride,ride);
+  assert.deepEqual(port.vehicleCorrection(),{ride,sequence:unassigned,unresolved:true});
+  await receive(bytes);assert.equal(port.vehicleCorrection()?.ride,ride);
+  await board([]);await board([7]);
+  assert.notEqual(port.passenger()?.ride,ride);assert.equal(port.vehicleCorrection(),null);
+  await receive(bytes);assert.equal(port.vehicleCorrection()?.ride,port.passenger()?.ride);
+  await protocol.receive({state:'play',direction:'toClient',data:{name:'respawn',params:{worldState:f.world(),copyMetadata:0}}});
+  assert.equal(port.boatControl(),null);assert.equal(port.vehicleCorrection(),null);
+  await spawn();await board([7]);assert.equal(port.vehicleCorrection(),null);
+  await receive(bytes);assert.ok(port.vehicleCorrection());
+  f.controlledReady();
+  await protocol.receive({state:'play',direction:'toClient',data:{name:'start_configuration',params:{}}});
+  assert.equal(port.boatControl(),null);assert.equal(port.vehicleCorrection(),null);
+});
+
+test('同名普通对象不能代替本次连接中正在接收的载具校正包',t=>{
+  const f=fixture('boat-stamp',true,true);t.after(f.cleanup);f.configure();f.login();
+  f.receive('spawn_entity',{entityId:55,objectUUID:'01234567-89ab-4cde-8123-456789abcdef',type:10,x:2,y:64,z:2,
+    yaw:0,pitch:0,headPitch:0,objectData:0,velocity:{x:0,y:0,z:0}});
+  f.receive('set_passengers',{entityId:55,passengers:[7]});
+  const port=f.active().domain.entityPort;assert.ok(port.boatControl());
+  assert.throws(()=>f.receive('vehicle_move',{x:0,y:0,z:0,yaw:0,pitch:0}),
+    value=>value instanceof ProtocolLifecycleError&&value.code==='foreignPacketStamp');
+  assert.equal(port.vehicleCorrection(),null);
+});
+
 test('连接领域使用当前客户端碰撞，重生和重新配置撤销身体来源',async t=>{
   const f=fixture('client-domain',true,true);t.after(f.cleanup);f.configure();f.login();
   f.receive('spawn_entity',{entityId:55,objectUUID:'01234567-89ab-4cde-8123-456789abcdef',type:10,x:2,y:64,z:2,yaw:0,pitch:0,headPitch:0,objectData:0,velocity:{x:0,y:0,z:0}});
   const port=f.active().domain.entityPort,context=f.issueWorldRead(),bounds={minX:0,minY:60,minZ:0,maxX:5,maxY:70,maxZ:5};
   assert.equal(port.readCollisions(bounds,context).shapes?.length,1);
   f.receive('entity_teleport',{entityId:55,x:3,y:64,z:2,yaw:0,pitch:0,onGround:false});
-  assert.equal(port.readClientSnapshot(context).value?.entities[0].position?.x,2);port.tickClient(context);assert.equal(port.readClientSnapshot(context).value?.entities[0].position?.x,2.1);
+  assert.equal(port.readClientSnapshot(context).value?.entities[0].position?.x,2);
+  assert.throws(()=>port.tickClient(context),error('staleEntityTick'));
+  assert.equal(port.readClientSnapshot(context).value?.entities[0].position?.x,2);
+  f.clientTicks.add(context);port.tickClient(context);f.clientTicks.delete(context);
+  assert.equal(port.readClientSnapshot(context).value?.entities[0].position?.x,2.1);
+  assert.throws(()=>port.tickClient(context),error('staleEntityTick'));
   assert.throws(()=>port.tickClient({...context}),value=>value instanceof MinecraftDomainError&&value.code==='staleEntityTick');
   const read=port.readCollisions(bounds,context);f.receive('respawn',{worldState:f.world(),copyMetadata:0});
   assert.equal(read.isCurrent(),false);assert.equal(port.readClientSnapshot(context).reason,'stale');

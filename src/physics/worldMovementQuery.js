@@ -1,7 +1,7 @@
 import { types } from 'node:util';
 import { readDataRecord } from '../contracts/data-record.js';
 import { BlockRulesError } from '../contracts/block-rules.js';
-import { movementCollisionLimits } from '../contracts/movement-collision.js';
+import { horizontalAxisBlocked, movementCollisionLimits } from '../contracts/movement-collision.js';
 
 /** @typedef {import('../contracts/block-rules.js').CollisionBox} Box */
 /** @typedef {import('../contracts/movement-collision.js').CollisionShape} Shape */
@@ -121,7 +121,8 @@ export function createWorldMovementQuery({world,blocks,resolver,clock,readEntiti
     }
     if(!fresh())return unknown('stale');if(!result.movement)return unknown('queryLimit');
     const value=result.movement,verticalCollision=value.y!==movement.y;
-    return Object.freeze({status:'calculated',movement:value,bounds:result.bounds,onGround:verticalCollision&&movement.y<0,horizontalCollision:value.x!==movement.x||value.z!==movement.z,
+    return Object.freeze({status:'calculated',movement:value,bounds:result.bounds,onGround:verticalCollision&&movement.y<0,
+      horizontalCollision:horizontalAxisBlocked(movement.x,value.x)||horizontalAxisBlocked(movement.z,value.z),
       verticalCollision,stepped:result.stepped,stateRevision:revision,reason:null});
   }
   return Object.freeze({query});

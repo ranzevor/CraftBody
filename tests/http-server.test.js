@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { unavailableCapability } from './helpers/playerApplication.js';
 import requirements from '../docs/requirements.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import { connect } from 'node:net';
@@ -120,10 +121,15 @@ test('HTTP参数、UTF8、长度、截断、重复安全头和查询拒绝均不
   assert.equal(f.executions, 0); assert.equal(f.game.bots[0].connects, 0);
 });
 
-test('HTTP未实现意图返回可行动错误，不能用目录描述器代替真实能力', async t => {
+test('HTTP未启用能力返回可行动错误，不能用目录描述器代替真实能力', async t => {
   const f = await httpFixture(); t.after(f.close); const login = await f.login();
   const call = (/** @type {string} */ id, /** @type {string} */ name, /** @type {unknown} */ args) => f.request('/api/player/call', { body: { requestId: id, name, arguments: args }, headers: login.headers });
-  rejected(await call('unimplemented', 'query_rules', { intent: 'recipes' }), 422, 'capabilityUnavailable');
+  const missing=unavailableCapability();
+  rejected(await call('unimplemented',missing.name,{intent:missing.intent}),422,'capabilityUnavailable');
+  rejected(await call('incomplete-book','write_content',{intent:'edit'}),400,'invalidParameters');
+  rejected(await call('no-recipe','query_rules',{intent:'materials'}),400,'invalidParameters');
+  const station=await call('fixed-rules','query_rules',{intent:'workstation',workstation:'furnace'});
+  assert.equal(station.status,200);assert.equal(station.body.result.data.heat,'fuel');
   rejected(await call('unknown', 'get_game_context', { intent: 'internal_state' }), 400, 'unknownIntent');
   rejected(await call('engineering', 'configuration.read', {}), 400, 'unknownTool');
   const capabilities = await call('caps', 'get_game_context', { intent: 'capabilities' });
@@ -420,6 +426,14 @@ test('普通请求满额仍可中断当前动作，确认响应可释放容量�
   const read = { requestId: 'read-0', name: 'query_rules', arguments: { intent: 'item', item: 'stone' } };
   for (let index = 0; index < 127; index++) assert.equal((await submit({ ...read, requestId: 'read-' + index })).status, 200);
   rejected(await submit({ ...read, requestId: 'overflow' }), 429, 'capacity');
+  for(const intent of ['release_item','stop_motion']){
+    const command={requestId:'inactive-'+intent,name:'control_operations',arguments:{intent}};
+    const inactive=await submit(command);
+    assert.equal(inactive.status,200);
+    assert.equal(inactive.body.result.outcome,'not_applicable');
+    assert.deepEqual((await submit(command)).body,inactive.body);
+    assert.equal(f.game.bots[0].queue.list()[0].status,'running');
+  }
   const stopped = await submit({ requestId: 'stop-active', name: 'control_operations', arguments: { intent: 'interrupt', operationRef: active.body.result.operation.ref } });
   assert.equal(stopped.status, 200);
   assert.deepEqual((await submit({ requestId: 'stop-active', name: 'control_operations', arguments: { intent: 'interrupt', operationRef: active.body.result.operation.ref } })).body, stopped.body);

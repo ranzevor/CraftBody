@@ -41,7 +41,10 @@ else {
       const service = await startCraftBodyService({ configuration: loaded.config, environment: process.env, input: process.stdin, output: process.stdout,
         webDirectory, signal: controller.signal,
         onLocalLogin: login => { process.stderr.write('CraftBody本机登录：' + login.origin + '\n一次性口令（' + Math.floor(login.expiresInMs / 1000) + '秒）：' + login.token + '\n'); },
-        onIssue: issue => { process.stderr.write('CraftBody角色状态需要处理：' + issue.botName + ' [' + issue.code + ']\n'); } });
+        onIssue: issue => {
+          const state=issue.code==='workerRestarting'?'正在重启角色进程':issue.code==='workerRestarted'?'已重启角色进程':'角色状态需要处理';
+          process.stderr.write('CraftBody'+state+'：'+issue.botName+' ['+issue.code+']\n');
+        } });
       const result = await service.done;
       if (result.status !== 'closed') { process.stderr.write('CraftBody服务未正常结束：' + result.status + '\n'); stopFailedHost(); }
     }

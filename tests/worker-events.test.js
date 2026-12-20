@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { createWorkerSupervisor } from '../src/workers/supervisor.js';
 import { createMonotonicClock } from '../src/sessions/clock.js';
-import { normalizeConfigurationContract, createWorkerConfigurationContract } from '../src/bootstrap/configuration.js';
+import { normalizeConfigurationContract, createWorkerConfigurationContract, createWorkerEnvironment } from '../src/bootstrap/configuration.js';
 
 test('真实父子进程事件订阅绑定既有玩家grant，idle快照不伪造游戏ready', { timeout: 20000 }, async t => {
   const clock = createMonotonicClock(), supervisor = createWorkerSupervisor({ clock, environment: process.env, maxBots: 2, startupTimeoutMs: 15000, shutdownTimeoutMs: 5000 });
@@ -26,12 +26,18 @@ import { fork } from 'node:child_process';
 import { workerGeneration } from '../src/contracts/worker-channel.js';
 
 /** @param {import('node:test').TestContext} t @param {any} [minecraft] */
-async function fixture(t, minecraft) {
+async function firstWorker(t, minecraft) {
   const clock = createMonotonicClock(), supervisor = createWorkerSupervisor({ clock, environment: process.env, maxBots: 2, startupTimeoutMs: 15000, shutdownTimeoutMs: 5000 });
   t.after(async () => { await supervisor.dispose(); clock.dispose(); });
   const config = normalizeConfigurationContract({ schemaVersion: 1, ...(minecraft ? { minecraft } : {}), bots: [{ name: 'A', username: 'EventOnlyA' }, { name: 'B', username: 'EventOnlyB' }] }, process.cwd());
-  const a = await supervisor.start(createWorkerConfigurationContract(config, 'A')), b = await supervisor.start(createWorkerConfigurationContract(config, 'B'));
-  return { a, b, config, supervisor };
+  const a = await supervisor.start(createWorkerConfigurationContract(config, 'A'));
+  return { a, config, supervisor };
+}
+/** @param {import('node:test').TestContext} t @param {any} [minecraft] */
+async function fixture(t,minecraft) {
+  const first=await firstWorker(t,minecraft);
+  const b=await first.supervisor.start(createWorkerConfigurationContract(first.config,'B'));
+  return {...first,b};
 }
 /** @param {()=>Promise<boolean>} predicate */
 async function until(predicate) {
@@ -71,7 +77,7 @@ test('worker应用桥保持角色引用、游标续接和应用隔离；退出�
 });
 
 test('异步open交付复核撤权/到期/手动dispose均回收真实worker订阅，不靠包装集合掩盖', { timeout: 25000 }, async t => {
-  const { a } = await fixture(t);
+  const { a } = await firstWorker(t);
   for (const mode of ['revoke', 'expiry', 'dispose']) {
     const app = createWorkerPlayerApplication({ workers: [a], allowedBotNames: ['A'], defaultBotName: 'A' });
     const clock = new FakeClock(), authorization = createWebAuthorization({ clock, knownBotNames: ['A'], mode: 'bearer', localPrincipal: null,
@@ -95,7 +101,7 @@ test('真实子进程生命周期事件经过同一application游标桥；仅合
   await new Promise(/** @param {(value?:void)=>void} resolve */ resolve => peer.listen(0, '127.0.0.1', resolve));
   const address = peer.address(); assert.ok(address && typeof address === 'object');
   t.after(async () => { for (const socket of sockets) socket.destroy(); await new Promise(resolve => peer.close(resolve)); });
-  const { a } = await fixture(t, { host: '127.0.0.1', port: address.port });
+  const { a } = await firstWorker(t, { host: '127.0.0.1', port: address.port });
   const app = createWorkerPlayerApplication({ workers: [a], allowedBotNames: ['A'], defaultBotName: 'A' }); t.after(app.dispose);
   const opened = await app.asyncEvents.open({ botNames: ['A'] });
   const read = opened.subscription?.next(); await a.invoke('bot.connect', {}); const event = (await read)?.value;
@@ -109,7 +115,7 @@ test('真实子进程生命周期事件经过同一application游标桥；仅合
 
 test('父IPC实际断连时关闭长轮询、订阅及Bot，子进程自行退出', { timeout: 20000 }, async t => {
   const configuration = normalizeConfigurationContract({ schemaVersion: 1, bots: [{ name: 'A', username: 'ParentGone' }] }, process.cwd());
-  const child = fork(new URL('../src/bootstrap/worker.js', import.meta.url), [], { execPath: process.execPath, execArgv: [], env: {}, stdio: ['ignore', 'ignore', 'pipe', 'ipc'] });
+  const child = fork(new URL('../src/bootstrap/worker.js', import.meta.url), [], { execPath: process.execPath, execArgv: [], env: createWorkerEnvironment(process.env,process.platform), stdio: ['ignore', 'ignore', 'pipe', 'ipc'] });
   t.after(() => { if (child.exitCode === null) child.kill(); });
   const exited = new Promise(resolve => child.once('exit', (code, signal) => resolve({ code, signal })));
   /** @type {any[]} */ const received = []; child.on('message', value => received.push(value));
@@ -126,7 +132,7 @@ test('父IPC实际断连时关闭长轮询、订阅及Bot，子进程自行退�
 });
 
 test('长轮询空响应也复核身份到期：即使到期回调延迟，不能无限保留旧授权', { timeout: 20000 }, async t => {
-  const { a } = await fixture(t), app = createWorkerPlayerApplication({ workers: [a], allowedBotNames: ['A'], defaultBotName: 'A' }); t.after(app.dispose);
+  const { a } = await firstWorker(t), app = createWorkerPlayerApplication({ workers: [a], allowedBotNames: ['A'], defaultBotName: 'A' }); t.after(app.dispose);
   const clock = new FakeClock(), authorization = createWebAuthorization({ clock, knownBotNames: ['A'], mode: 'bearer', localPrincipal: null,
     principals: [{ name: 'p', roles: ['player'], botNames: ['A'], auth: { mode: 'bearer', secretRef: 'env:SYNTHETIC' } }], bearerCredentials: [{ principalName: 'p', secret: 'p'.repeat(32) }], sessionTtlMs: 120000, idleTimeoutMs: 60000 }); t.after(authorization.dispose);
   const owner = createAuthorizedPlayerEvents({ application: app, authorization, identity: authorization.exchangeBearer('p'.repeat(32)).identity }); t.after(owner.dispose);

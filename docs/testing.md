@@ -1,6 +1,24 @@
 # 专用环境、夹具与测试证据
 
-现有工程包含[环境 Schema](../config/test-environment.schema.json)、[禁用配置样例](../config/test-environment.example.json)、[公共门禁](../tools/lib/test-environment-checks.mjs)及[离线反例](../tests/test-environment.test.js)。当前没有实机运行器、专用服务器接入或自动复位实现；实际运行器按以下契约接入。
+现有工程包含[环境 Schema](../config/test-environment.schema.json)、[禁用配置样例](../config/test-environment.example.json)、[公共门禁](../tools/lib/test-environment-checks.mjs)及[离线反例](../tests/test-environment.test.js)。通用清单运行器及自动复位仍待接入。库存专项可以在本机启动一个全新的专服世界，独立核验游戏效果。
+
+## 本机生存服库存专项
+
+[生存服用例](../tests/survival-inventory.js)只连接本次启动的回环专服。使用 Node 22.15.0、Java 21、原版 1.21.1 服务端 JAR 和已按原包结构解出的 `versions` 与 `libraries`。先按[物品规则](item-rules.md)准备本地物品表。使用方已接受 Mojang EULA 并授权启动可销毁世界后，运行以下命令，最后一个路径是同时包含上述两目录的父目录。
+
+```sh
+node tests/survival-inventory.js --eula-accepted <Java可执行文件> <服务端JAR> <已解出目录>
+```
+
+测试核对服务端版本、原包和依赖散列，在 `var` 下取得独占环境与角色租约，创建平坦世界，核对种子和游戏规则。控制台用于布置夹具、制造库存变化和独立读回。角色操作均通过正式 `bin/craftbody.js` 的 stdio MCP 执行。回环连接统计实际使用、释放、选槽、点击、挖掘、方块交互与坐标变化。部分用例暂缓下行以核对中断、光标归还和迟到确认。
+
+默认运行全部场景，也可在命令末尾指定 `eating`、`golden`、`soup`、`arrangement`、`blocks`、`observation`、`perception`、`entities`、`conditions`、`recipes`、`redstone`、`walking`、`follow`、`patrol`、`flee`、`approach`、`stations`、`windows`、`reading`、`notifications`、`stock`、`drop`、`drop-unknown`、`eating-unknown` 或 `arrangement-unknown`。普通组核对正常 EOF 退出，后三组单独核对未决效果及对应的失败退出。结束时停止角色和服务器，释放本次创建的世界与租约。此专项不随 `npm run check` 自动启动。
+
+`follow`、`patrol` 和 `flee` 组对照操作状态、游戏连接上的移动包和服务器脚位，核对原目标的持续跟随、巡逻路标顺序与区域限制、多目标间距和定向停止。
+
+`reading` 组分别核对角色收到的消息和标题、背包及容器中的书页、告示牌正反面和遮挡。读取前后比较实际游戏操作的发送次数。
+
+`windows` 组以陷阱箱和红石灯核对窗口持有、提前关闭、自动到期与重放。熔炉取物场景在首击后延迟回包，分别读取炉槽、玩家背包 NBT、包含光标的物品匹配总数。核对中断时的收尾、实际入包、窗口归属和最终操作状态。
 
 专用环境清单使用 schemaVersion 2，Schema 标识为 `urn:craftbody:test-environment:2`。版本 1 清单及旧安全策略字段会被拒绝。创建版本 2 清单时须显式选择运动进度、导航和作业暂停策略，并重新取得匹配清单指纹的证据。环境核验 `testEnvironmentVerification` 和运行证据 `testRunEvidence` 的结构未变，各自保留 schemaVersion 1，证据 Schema 引用随清单改为 `urn:craftbody:test-environment:2#/$defs/RunEvidence`。
 

@@ -144,7 +144,7 @@ test('异步证据结果拒绝且消费 Promise 拒绝，不生成变化事实',
 
 test('所有具名效果类型均可记录，提交状态及操作引用按契约检查', () => {
   const f = fixture();
-  const kinds = /** @type {EffectKind[]} */ (['motion', 'view', 'dig', 'place', 'equipment', 'itemUse', 'window', 'interact']);
+  const kinds = /** @type {EffectKind[]} */ (['motion', 'view', 'dig', 'place', 'equipment', 'itemUse', 'window', 'interact', 'chat', 'wake', 'dismount']);
   for (const kind of kinds) f.ledger.trustedPort.register('operation', { kind, targetRef: null }, 'accepted');
   assert.equal(f.ledger.readPort.inspect('operation').effects.length, kinds.length);
   assert.throws(() => f.ledger.trustedPort.register('', { kind: 'motion', targetRef: null }, 'accepted'), /非空字符串/);

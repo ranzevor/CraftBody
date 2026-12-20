@@ -1,8 +1,8 @@
-import { isPlainFullBlock } from '../contracts/block-work.js';
+import { isPlainFullBlock, isReferenceBlock } from '../contracts/block-work.js';
+import { harvestReason } from '../contracts/crops.js';
 
 /** @typedef {import('../contracts/block-rules.js').BlockStateRule} Rule */
 /** @typedef {import('../contracts/inventory-transaction.js').InventoryStack} Stack */
-/** @typedef {import('../contracts/kernel.js').Position} Position */
 /** @typedef {import('../contracts/block-work.js').Face} Face */
 /** @typedef {import('../contracts/block-work.js').BlockStateFilter} State */
 /** @typedef {import('../contracts/player-entity.js').PlayerEntitySnapshot} Player */
@@ -36,7 +36,7 @@ export function matchesDugBlock(start, after) {
 
 /** Tool#getMiningSpeed 和 isCorrectForDrops 各自选取第一个含对应字段的匹配规则。
  * @param {Stack|null} stack @param {Rule} block @param {(name:string)=>Tag} readTag */
-function toolValues(stack, block, readTag) {
+export function toolValues(stack, block, readTag) {
   const component = stack?.components.find(entry => entry.type === 'minecraft:tool');
   const requiresTool = block.harvestTools.length > 0;
   if (!component) return {speed:1, correct:!requiresTool};
@@ -62,9 +62,10 @@ function toolValues(stack, block, readTag) {
 
 /** Java 1.21.1 Player#getDestroySpeed / BlockBehaviour#getDestroyProgress，每处 float 运算单独舍入。
  * @param {Rule} block @param {Stack|null} stack @param {Player} player @param {boolean|null} grounded
- * @param {boolean|null} submerged @param {(name:string)=>Tag} readTag */
-export function destroyProgress(block, stack, player, grounded, submerged, readTag) {
-  if (grounded === null || submerged === null || digReason(block) || stack?.id === 'minecraft:debug_stick') return null;
+ * @param {boolean|null} submerged @param {(name:string)=>Tag} readTag @param {boolean} [harvesting] */
+export function destroyProgress(block, stack, player, grounded, submerged, readTag, harvesting=false) {
+  const refused=harvesting?harvestReason(block):digReason(block);
+  if (grounded === null || submerged === null || refused || !block.diggable || block.hardness<0 || stack?.id === 'minecraft:debug_stick') return null;
   const tool = toolValues(stack, block, readTag);
   if (!tool || !Number.isFinite(tool.speed) || tool.speed < 0) return null;
   /** @param {string} key */
@@ -84,15 +85,6 @@ export function destroyProgress(block, stack, player, grounded, submerged, readT
   return block.hardness === 0 ? 1 : Math.min(1, f(f(speed / block.hardness) / (tool.correct ? 30 : 100)));
 }
 
-const directions = /** @type {const} */([
-  ['up',0,1,0],['north',0,0,-1],['south',0,0,1],['west',-1,0,0],['east',1,0,0],['down',0,-1,0]
-]);
-/** @param {Position} target @param {Face|undefined} face @param {boolean} merge */
-export function placementCandidates(target, face, merge) {
-  return directions.filter(([side]) => !face || side === face).map(([side,x,y,z]) =>
-    ({position:merge ? target : {x:target.x-x,y:target.y-y,z:target.z-z},face:side}));
-}
-
 /** 原版 SlabBlock#canBeReplaced 对直接点击与相邻占位分开判定。
  * @param {Rule} support @param {string} item @param {Face} face @param {number} cursorY */
 function mergesSlab(support, item, face, cursorY) {
@@ -109,7 +101,7 @@ export function targetAccepts(start, material) {
 
 /** @param {Rule} rule */
 export function knownSolidSupport(rule) {
-  return placeable(rule) || workstations.has(rule.name);
+  return placeable(rule) || isReferenceBlock(rule.name) || workstations.has(rule.name);
 }
 
 /** 用服务端收到的 float 光标求放置状态；BlockItem 在放置后应用有效的 block_state 属性。

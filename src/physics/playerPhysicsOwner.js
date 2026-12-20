@@ -1,5 +1,7 @@
 import { types } from 'node:util';
 import { PlayerStateError } from '../contracts/player-state.js';
+import { playerRestSpeed } from '../contracts/player-physics.js';
+import { restoringPassengerPose } from '../world/playerBody.js';
 import { createPlayerCollisionStep } from './playerCollisionStep.js';
 import { finishPlayerTravel, jumpPlayerVelocity, playerMovementInput, preparePlayerTravel } from './playerTravel.js';
 
@@ -35,7 +37,7 @@ function rejectAsync(value) {
 /** @param {number|null|undefined} value */
 function clampVelocityAxis(value) {
   const numeric = typeof value === 'number' && Number.isFinite(value) ? value : 0;
-  return Math.abs(numeric) < 0.003 ? 0 : numeric;
+  return Math.abs(numeric) < playerRestSpeed ? 0 : numeric;
 }
 /** @param {Player} snap @param {string} key @param {number} fallback */
 function attributeValue(snap, key, fallback) {
@@ -51,7 +53,7 @@ function effectAmplifier(snap, id) {
 /** 实体级客户端物理所有者：维护着地、跳跃冷却、支撑方块、摔落距离、姿态与疾跑，并在每次物理演进后签发移动样本。
  * @param {Options} options
  * @returns {import('../contracts/player-physics.js').PlayerPhysicsOwnerPort} */
-export function createPlayerPhysicsOwner({ clock, player, world, blocks, movement, environment, entityCollisions, rules, readEquipment, controlInput, motionIssuer, validateControl }) {
+export function createPlayerPhysicsOwner({ clock, player, world, blocks, movement, environment, entityCollisions, rules, readEquipment, controlInput, motionIssuer, validateControl, seat, vehicleDrive }) {
   if (!clock || typeof clock.nowMonoMs !== 'function' || !player || typeof player.snapshot !== 'function' ||
       typeof player.physicalPort?.update !== 'function' || typeof player.physicalPort?.prepareBody !== 'function' ||
       typeof player.physicalPort?.setPose !== 'function' || typeof player.physicalPort?.readMovementSpeed !== 'function' ||
@@ -244,6 +246,32 @@ export function createPlayerPhysicsOwner({ clock, player, world, blocks, movemen
       const targetYaw = f(frame?.view?.yaw ?? lastSent.yaw), targetPitch = f(frame?.view?.pitch ?? lastSent.pitch);
       const view = targetYaw === pos.yaw && targetPitch === pos.pitch ? null : Object.freeze({ yaw: targetYaw, pitch: targetPitch });
 
+      const riding=seat?seat(context):null;
+      if(riding!==null){
+        // 乘客不能用地面重力推进脚位，也不能把矿车位移作为玩家位置包发回。
+        supportingBlockPos=null;fallDistance=0;horizontalCollision=false;swimming=false;sprinting=false;
+        if(!inputCurrent()||!controlValid(context))return skipped('controlUnavailable',snap.body.pose);
+        const seatedPose=riding&&restoringPassengerPose(snap)?0:snap.body.pose;
+        if(seatedPose!==snap.body.pose)player.physicalPort.setPose(seatedPose);
+        const currentPosition=riding??originPos;
+        if(view||riding||snap.position.velocity.y!==0)
+          player.physicalPort.update({position:{...pos,...currentPosition,...view},velocity:{x:0,y:0,z:0}});
+        const drive=vehicleDrive?.(frame);
+        if(drive){
+          if(!riding||lastSent.sprinting||lastSent.sneaking||!controlValid(context)||!inputCurrent()||!drive.current())
+            return skipped('controlUnavailable',seatedPose);
+          const current=()=>inputCurrent()&&drive.current();
+          const motionToken=drive.kind==='boat'?motionIssuer.captureBoat(context,drive.step,current,frame?.validUntilMonoMs):
+            motionIssuer.captureHorse(context,drive.step,current,frame?.validUntilMonoMs);
+          return Object.freeze({status:'driving',reason:null,inputFrame:frame,step:null,motionToken,
+            jumped:false,sprinting:false,sneaking:false,pose:seatedPose});
+        }
+        const release={sprinting:lastSent.sprinting,sneaking:lastSent.sneaking};
+        if(!frame?.view&&!release.sprinting&&!release.sneaking)return skipped('riding',seatedPose);
+        const motionToken=motionIssuer.captureControls(context,release,inputCurrent);
+        return Object.freeze({status:'oriented',reason:null,inputFrame:frame,step:null,motionToken,
+          jumped:false,sprinting:false,sneaking:false,pose:seatedPose});
+      }
       const flying = snap.abilities.client.flying;
       const scale = snap.body.scale ?? 1;
       const sleeping = snap.body.lastPoseInput?.pose === 2 && snap.position.lastSleepingMove !== null;
@@ -405,7 +433,7 @@ export function createPlayerPhysicsOwner({ clock, player, world, blocks, movemen
             position: newPos, bounds: supportBox,
             collisionContext: Object.freeze({ ...envBefore.collisionContext, entityBottom: newBounds.minY })
           }, context);
-          if (supportRes.status === 'calculated') nextSupport = supportRes.value;
+          nextSupport = supportRes.status === 'calculated' ? supportRes.value : null;
         }
 
         let vel = stuckActive ? { x: 0, y: 0, z: 0 } : { ...clipped };

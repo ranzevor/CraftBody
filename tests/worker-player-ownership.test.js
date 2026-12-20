@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { wakeResult } from '../src/contracts/wake.js';
+import { chatResult } from '../src/contracts/chat.js';
 import { randomUUID } from 'node:crypto';
 import { createPlayerApplication, PlayerToolError } from '../src/application/playerTools.js';
 import { createWorkerPlayerApplication } from '../src/application/workerPlayer.js';
@@ -46,6 +48,232 @@ async function fixture() {
   return { game, clock, workers, application, roles: roles.data.roles,
     close: async () => { await application.dispose(); await game.close(); } };
 }
+
+test('近战即时和恢复回执必须匹配原目标、武器来源与终止条件',async t=>{
+  const f=await fixture();t.after(f.close);
+  const worker=f.workers[0],invoke=worker.invoke,signal=new AbortController().signal,roleRef=f.roles[0].roleRef;
+  const hit={entityRef:'cow-A',weapon:'minecraft:iron_sword',hand:'main',item:null,consumedCount:0,hitPoint:null,
+    started:null,loaded:null,charged:null,released:null,attackCount:1,hitCount:1,dead:false,defeated:false,
+    damage:6,durabilityUsed:1,sentToServer:true,handStatus:'restored',message:null,reason:null,approach:null};
+  let recover=false,data=hit;
+  Object.assign(worker,{invoke:async(/** @type {string} */ method,/** @type {any} */ args,/** @type {any} */ options)=>{
+    const result={kind:'result',operation:{ref:'op',state:'completed'},outcome:'achieved',data};
+    if(method==='player.call'){
+      if(recover)throw new WorkerChannelError('workerRequestTimeout',true,'9');
+      return result;
+    }
+    if(method==='request.inspect'){assert.equal(args.requestId,'9');return {status:'done',reply:{ok:true,data:result}};}
+    return invoke(method,args,options);
+  }});
+  for(recover of [false,true]){
+    /** @param {object} options */
+    const call=options=>f.application.call('combat',{intent:'attack',entityRef:hit.entityRef,roleRef,from:9,...options},
+      {requestKey:randomUUID(),signal});
+    data=hit;
+    for(const query of [{weapon:'iron_sword'},{intent:'fight',targetDamage:6},{intent:'fight',count:1}])
+      assert.equal((await call(query)).kind,'result');
+    for(const query of [{entityRef:'other'},{weapon:'wooden_sword'},{intent:'fight',targetDamage:7},
+      {intent:'fight'},{intent:'fight',count:2}])
+      await assert.rejects(call(query),{code:'invalidResult',uncertain:true});
+    data={...hit,weapon:'empty_hand',durabilityUsed:0};
+    await assert.rejects(call({}),{code:'invalidResult'});
+    data={...hit,handStatus:'unchanged'};
+    await assert.rejects(call({}),{code:'invalidResult'});
+  }
+});
+
+test('定向状态与控制只核对请求的原操作，迟到已读不能替换新武器和还装要求',async t=>{
+  const f=await fixture();t.after(f.close);
+  const worker=f.workers[0],invoke=worker.invoke,signal=new AbortController().signal,roleRef=f.roles[0].roleRef;
+  const a='draw-a',b='draw-b';
+  const first={entityRef:null,weapon:'minecraft:bow',hand:'main',item:'minecraft:arrow',consumedCount:0,hitPoint:null,
+    started:true,loaded:null,charged:true,released:false,attackCount:0,hitCount:0,dead:null,defeated:null,
+    damage:0,durabilityUsed:0,sentToServer:true,handStatus:'unchanged',message:null,reason:null,approach:null};
+  const held={...first,weapon:'minecraft:trident',item:'minecraft:trident',handStatus:'changed'};
+  const correct={...held,handStatus:'restored',entityRef:'cow-A',started:false,released:true,attackCount:1,hitCount:1,
+    dead:false,defeated:false,damage:4,durabilityUsed:null,consumedCount:1};
+  let ref=b;
+  /** @type {object} */let data=correct;
+  Object.assign(worker,{invoke:async(/** @type {string} */ method,/** @type {any} */ args,/** @type {any} */ options)=>{
+    if(method!=='player.call')return invoke(method,args,options);
+    const operation={ref,state:'completed',outcome:'achieved',data:ref===a?first:held};
+    if(args.name==='inspect_operations')return {kind:'result',outcome:'achieved',data:{operation,acknowledged:true}};
+    if(args.name==='control_operations')return {kind:'result',outcome:'not_applicable',data:{changed:false,targetOperation:operation}};
+    if(args.arguments.intent==='charge')return {kind:'accepted',operation:{ref,state:'queued'}};
+    return {kind:'result',operation:{ref:'shot',state:'completed'},outcome:'achieved',data};
+  }});
+  /** @param {string} name @param {object} args @param {string} [requestKey] */
+  const call=(name,args,requestKey='r-'+randomUUID())=>f.application.call(name,{roleRef,...args},{requestKey,signal});
+  ref=a;await call('combat',{intent:'charge',weapon:'bow',currentHand:true},a);
+  ref=b;await call('combat',{intent:'charge',weapon:'trident',from:10},b);
+  const status={intent:'status',operationRef:a,acknowledgeTerminal:true};
+  await assert.rejects(call('inspect_operations',status),{code:'invalidResult'});
+  await assert.rejects(call('control_operations',{intent:'release_item',operationRef:a}),{code:'invalidResult'});
+  assert.equal(f.application.getAcceptedOperation?.(a)?.ref,a);
+  await call('inspect_operations',{...status,operationRef:b});
+  ref=a;await call('inspect_operations',status);
+  assert.equal(f.application.getAcceptedOperation?.(a),null);assert.equal(f.application.getAcceptedOperation?.(b),null);
+  const shot={intent:'release',operationRef:b,entityRef:'cow-A',goal:'hit'};
+  data={...correct,weapon:first.weapon,item:first.item,durabilityUsed:1};
+  await assert.rejects(call('combat',shot),{code:'invalidResult'});
+  data={...correct,handStatus:'unchanged'};
+  await assert.rejects(call('combat',shot),{code:'invalidResult'});
+  data=correct;
+  assert.equal((await call('combat',shot)).kind,'result');
+});
+
+test('远程即时和恢复终态均校验原弹药、射击目标、来源和命中要求',async t=>{
+  const f=await fixture();t.after(f.close);
+  const worker=f.workers[0],invoke=worker.invoke,signal=new AbortController().signal,roleRef=f.roles[0].roleRef;
+  const hit={entityRef:'cow-A',weapon:'minecraft:bow',hand:'main',item:'minecraft:arrow',consumedCount:1,hitPoint:null,
+    started:true,loaded:null,charged:true,released:true,attackCount:1,hitCount:1,dead:false,defeated:false,
+    damage:6,durabilityUsed:1,sentToServer:true,handStatus:'restored',message:null,reason:null,approach:null};
+  let recover=false;
+  /** @type {object} */let data=hit;
+  Object.assign(worker,{invoke:async(/** @type {string} */ method,/** @type {any} */ args,/** @type {any} */ options)=>{
+    const result={kind:'result',operation:{ref:'shot',state:'completed'},outcome:'achieved',data};
+    if(method==='player.call'){
+      if(recover)throw new WorkerChannelError('workerRequestTimeout',true,'10');
+      return result;
+    }
+    if(method==='request.inspect'){assert.equal(args.requestId,'10');return {status:'done',reply:{ok:true,data:result}};}
+    return invoke(method,args,options);
+  }});
+  for(recover of [false,true]){
+    /** @param {object} options */
+    const call=options=>f.application.call('combat',{intent:'projectile',entityRef:hit.entityRef,roleRef,...options},
+      {requestKey:randomUUID(),signal});
+    data=hit;
+    for(const query of [{weapon:'bow',from:9,ammoSlot:45},{goal:'hit'}])assert.equal((await call(query)).kind,'result');
+    for(const query of [{weapon:'bow',from:9,ammoSlot:9},{weapon:'trident'},{weapon:'crossbow'},{entityRef:'other'},{currentHand:true}])
+      await assert.rejects(call(query),{code:'invalidResult',uncertain:true});
+    data={...hit,handStatus:'unchanged'};
+    await assert.rejects(call({from:9}),{code:'invalidResult'});
+    data={...hit,hitCount:0,dead:null,defeated:null,damage:null};
+    assert.equal((await call({goal:'launch'})).kind,'result');
+    await assert.rejects(call({}),{code:'invalidResult',uncertain:true});
+    data={...hit,weapon:'minecraft:trident',item:'minecraft:trident',durabilityUsed:null};
+    await assert.rejects(call({}),{code:'invalidResult'});
+  }
+});
+
+test('持续使用的即时和恢复终态均绑定原物品、手、来源和时长',async t=>{
+  const f=await fixture();t.after(f.close);
+  const worker=f.workers[0],invoke=worker.invoke,signal=new AbortController().signal,roleRef=f.roles[0].roleRef;
+  const held={item:'minecraft:shield',hand:'off',handStatus:'restored',waitedMs:50,sentToServer:true,
+    started:true,released:true,reason:null,message:null};
+  let recover=false,data=held;
+  Object.assign(worker,{invoke:async(/** @type {string} */ method,/** @type {any} */ args,/** @type {any} */ options)=>{
+    const result={kind:'result',operation:{ref:'op',state:'completed'},outcome:'achieved',data};
+    if(method==='player.call'){
+      if(recover)throw new WorkerChannelError('workerRequestTimeout',true,'8');
+      return result;
+    }
+    if(method==='request.inspect'){assert.equal(args.requestId,'8');return {status:'done',reply:{ok:true,data:result}};}
+    return invoke(method,args,options);
+  }});
+  for(recover of [false,true]){
+    for(const intent of ['sustain','defend']){
+      const call=()=>f.application.call('use_item',{intent,roleRef,hand:'off',from:9,durationMs:50,
+        ...(intent==='sustain'?{item:'shield'}:{})},{requestKey:randomUUID(),signal});
+      data=held;assert.equal((await call()).kind,'result');
+      for(const change of [{hand:'main'},{waitedMs:49},{handStatus:'unchanged'},{item:'minecraft:spyglass'}]){
+        data={...held,...change};
+        await assert.rejects(call(),{code:'invalidResult'});
+      }
+    }
+  }
+});
+
+test('跨进程读页核对原访问操作、背包槽位和当前窗口，不把相同页码当作相同来源',async t=>{
+  const f=await fixture();t.after(f.close);
+  const worker=f.workers[0],invoke=worker.invoke,signal=new AbortController().signal,roleRef=f.roles[0].roleRef;
+  const book={slot:9,page:1,book:'minecraft:writable_book',title:null,author:null,pageCount:1,hasNext:false,
+    status:'observed',text:'第一页',windowRef:null,truncated:false};
+  /** @type {Record<string,unknown>} */let value=book;
+  Object.assign(worker,{invoke:(/** @type {string} */ method,/** @type {any} */ args,/** @type {any} */ options)=>
+    method==='player.call'?{kind:'result',outcome:'achieved',data:value}:invoke(method,args,options)});
+  const call=(/** @type {object} */ source)=>f.application.call('read_content',{intent:'document',roleRef,...source},
+    {requestKey:randomUUID(),signal});
+  assert.equal((await call({slot:9})).kind,'result');
+  for(const source of [{slot:8},{slot:9,page:2},{slot:9,windowRef:'window'},{operationRef:'page'}])
+    await assert.rejects(call(source),{code:'invalidResult'});
+  value={...book,operationRef:'page'};
+  assert.equal((await call({operationRef:'page'})).kind,'result');
+  await assert.rejects(call({operationRef:'other'}),{code:'invalidResult'});
+  await assert.rejects(call({slot:9}),{code:'invalidResult'});
+});
+
+test('起床不被进行中的动作排队，同键不能换角色、期限、聊天或复用写操作',async t=>{
+  const f=await fixture();t.after(f.close);
+  const calls=[0,0];
+  for(const [index,bot] of f.game.bots.entries())Object.assign(bot,{wakeControl:{
+    async wake(/** @type {number} */ timeoutMs){
+      assert.equal(timeoutMs,1000);
+      calls[index]++;
+      return wakeResult(index?'writeUnconfirmed':'alreadyAwake');
+    }
+  }});
+  const [a,b]=f.roles.map((/** @type {any} */ role)=>role.roleRef);
+  const request=(/** @type {string} */ requestKey)=>({requestKey,signal:new AbortController().signal});
+  const wake=(/** @type {string} */ roleRef,/** @type {string} */ key,timeoutMs=1000)=>
+    f.application.call('operate_block',{intent:'wake',roleRef,timeoutMs},request(key));
+  const wait={intent:'duration',durationMs:500,roleRef:a};
+  await assert.rejects(f.application.call('operate_block',{intent:'wake'},request('role')),{code:'roleRequired'});
+  const job=await f.application.call('wait_for',wait,request('wait'));
+  assert.equal(job.kind,'accepted');
+  await assert.rejects(wake(a,'wait'),{code:'requestConflict'});
+  const [first,again]=await Promise.all([wake(a,'up'),wake(a,'up')]);
+  assert.deepEqual(first,{kind:'result',...wakeResult('alreadyAwake')});
+  assert.deepEqual(first,again);
+  assert.equal(f.game.bots[0].queue.list()[0].status,'running');
+  assert.equal(f.application.getAcceptedOperation?.('up'),null);
+  await assert.rejects(wake(b,'up'),{code:'requestConflict'});
+  await assert.rejects(wake(a,'up',999),{code:'requestConflict'});
+  await assert.rejects(f.application.call('wait_for',wait,request('up')),{code:'requestConflict'});
+  await assert.rejects(f.application.call('send_chat',{intent:'send',roleRef:a,message:'早安'},request('up')),{code:'requestConflict'});
+  const lost=/** @type {any} */(await wake(b,'lost'));
+  assert.equal(lost.outcome,'unknown');assert.equal(lost.data.sentToServer,null);
+  assert.equal(lost.error.retry,'inspect_first');assert.deepEqual(await wake(b,'lost'),lost);
+  assert.deepEqual(calls,[1,1]);
+});
+
+test('聊天键在分派前归属单个角色并与排队动作互斥，同键并发、重放和未决结果都不再次发送',async t=>{
+  const f=await fixture();t.after(f.close);
+  const counts=[0,0];
+  for(const [index,bot] of f.game.bots.entries()){
+    Object.assign(bot,{chatControl:{async send(/** @type {import('../src/contracts/chat.js').ChatRequest} */ input){
+      counts[index]++;
+      return chatResult(input.message==='迟到'?'echoUnconfirmed':null,input.confirmEcho);
+    }}});
+  }
+  const [a,b]=f.roles.map((/** @type {any} */ role)=>role.roleRef);
+  const signal=new AbortController().signal;
+  /** @param {string} roleRef @param {string} requestKey @param {string} [message] @param {boolean} [confirmEcho] */
+  const send=(roleRef,requestKey,message='粮食',confirmEcho=true)=>f.application.call('send_chat',
+    {intent:'send',message,roleRef,confirmEcho},{requestKey,signal});
+  /** @param {string} roleRef @param {string} requestKey */
+  const enqueue=(roleRef,requestKey)=>f.application.call('wait_for',{intent:'duration',durationMs:100,roleRef},{requestKey,signal});
+  const first=send(a,'shared'),repeat=send(a,'shared');
+  const conflicts=[send(b,'shared'),send(a,'shared','石头'),send(a,'shared','粮食',false),enqueue(b,'shared')];
+  await Promise.all(conflicts.map(attempt=>assert.rejects(attempt,{code:'requestConflict'})));
+  const receipt=await first;
+  assert.deepEqual(receipt,{kind:'result',...chatResult(null,true)});
+  assert.deepEqual(await repeat,receipt);
+  assert.deepEqual(await send(a,'shared'),receipt);
+  await assert.rejects(send(b,'shared'),{code:'requestConflict'});
+  assert.equal(f.application.getAcceptedOperation?.('shared'),null);
+  assert.deepEqual(counts,[1,0]);
+  const pending=enqueue(a,'wait');
+  await assert.rejects(send(b,'wait'),{code:'requestConflict'});
+  await pending;
+  await assert.rejects(send(b,'wait'),{code:'requestConflict'});
+  const lost=await send(b,'unconfirmed','迟到');
+  assert.equal(/** @type {any} */(lost).outcome,'unknown');
+  assert.deepEqual(await send(b,'unconfirmed','迟到'),lost);
+  await assert.rejects(send(a,'unconfirmed','迟到'),{code:'requestConflict'});
+  assert.deepEqual(counts,[1,1]);
+});
 
 test('应用端口级：同一动作请求并发指定不同Bot，只能由原Bot接纳', async t => {
   const f = await fixture(); t.after(f.close);
@@ -218,6 +446,160 @@ test('真实queue已发布isolated且计时器释放未核实，不能ack删除�
   assert.equal(queue.acknowledge('unreleased'), false); assert.equal(queue.get('unreleased'), job.snapshot());
 });
 
+
+for(const stage of ['unavailable','pending','refused','before','delivered','malformed']){
+  test('聊天请求超时的原始不确定性只能由原请求的确切回执解除 '+stage,async t=>{
+    const game=playerApplicationFixture({defaultBot:null});
+    const base=workersFor(game)[0],original=base.invoke.bind(base);
+    let submitted=0,queries=0;
+    const worker={...base,
+      /** @param {string} method @param {any} args @param {{grantRef?:string}} [options] */
+      async invoke(method,args,options){
+        if(method==='player.call'){
+          submitted++;
+          if(stage==='malformed')return {kind:'result',outcome:'achieved',data:{...chatResult(null,true).data,echo:'wrong'}};
+          if(stage==='before')throw new WorkerChannelError('workerCapacity',false);
+          throw new WorkerChannelError('workerRequestTimeout',true,'7');
+        }
+        if(method==='request.inspect'){
+          assert.equal(args.requestId,'7');queries++;
+          if(stage==='unavailable')throw new WorkerChannelError('workerCapacity',false);
+          if(stage==='pending')return {status:'pending'};
+          if(stage==='refused')return {status:'done',reply:{ok:false,error:{code:'workerCapacity',uncertain:false}}};
+          return {status:'done',reply:{ok:true,data:{kind:'result',...chatResult(null,true)}}};
+        }
+        return original(method,args,options);
+      }};
+    const app=createWorkerPlayerApplication({workers:[worker],allowedBotNames:['A'],defaultBotName:'A',maxTimeoutMs:1000});
+    t.after(async()=>{await app.dispose();await game.close();});
+    const run=()=>app.call('send_chat',{intent:'send',message:'消息',confirmEcho:true},{requestKey:'same',signal:new AbortController().signal});
+    const safe=stage==='before'||stage==='refused';
+    for(let i=0;i<2;i++){
+      if(stage==='delivered')assert.deepEqual(await run(),{kind:'result',...chatResult(null,true)});
+      else await assert.rejects(run(),err=>err instanceof PlayerToolError&&err.uncertain===!safe&&
+        err.code===(stage==='malformed'?'invalidResult':safe?'sessionUnavailable':'requestTimeout'));
+    }
+    assert.equal(submitted,safe?2:1);
+    assert.equal(queries,stage==='before'||stage==='malformed'?0:stage==='refused'?2:1);
+  });
+}
+
+test('Worker 返回的路线、放置与照明结果需要符合当前角色的实际目标、范围和筛选',async t=>{
+  const game=playerApplicationFixture(),base=workersFor(game)[0],original=base.invoke.bind(base);
+  const center={x:8,y:17,z:8},dimension='minecraft:overworld';
+  const data={center,dimension,complete:true,nextCursor:null,reason:null};
+  const target={...center,z:9},reference={position:{...target,y:16},block:'minecraft:stone',face:'up'};
+  const placement={position:target,reference,distance:2,score:1/3};
+  let reply=/** @type {object} */({...data,candidates:[placement]});
+  const worker={...base,
+    /** @param {string} method @param {any} args @param {{grantRef?:string}} [options] */
+    async invoke(method,args,options){
+      if(method==='player.call')return {kind:'result',outcome:'achieved',data:reply};
+      return original(method,args,options);
+    }};
+  const application=createWorkerPlayerApplication({workers:[worker],allowedBotNames:['A'],defaultBotName:'A',maxTimeoutMs:1000});
+  t.after(async()=>{await application.dispose();await game.close();});
+  /** @param {object} input */
+  const read=input=>application.call('observe_world',input,{requestKey:randomUUID(),signal:new AbortController().signal});
+  const originalReply=reply,point={x:8.5,y:17,z:8.5};
+  const preview={intent:'route_preview',...point};
+  for(const mode of ['walk','water','water_only','wade','horse','rail','boat']){
+    const args=mode==='walk'?preview:{...preview,mode};
+    const plan={target:point,mode,route:[point],reason:null,terrainChanges:false,materials:[],distance:0.2};
+    reply=plan;assert.equal((await read(args)).kind,'result');
+    reply={...plan,route:null,reason:'not_synced'};assert.equal((await read(args)).kind,'result');
+    for(const change of [{mode:mode==='horse'?'boat':'horse'},{distance:0.5},{target:{...point,x:9.5}},
+      {route:[{...point,y:18}]},{route:[{...point,x:9.5}]}]){
+      reply={...plan,...change};await assert.rejects(read(args),{code:'invalidResult'});
+    }
+    if(mode==='horse'){
+      const above={...point,y:18,z:7};
+      reply={...plan,route:[above,point]};assert.equal((await read(args)).kind,'result');
+      for(const route of [[{...above,x:point.x+1},point],[{...above,z:1},point],
+        [point,above,point],[above,{...point,y:16},point],[{...above,y:19},point]]){
+        reply={...plan,route};await assert.rejects(read(args),{code:'invalidResult'});
+      }
+    }
+    if(mode==='boat'||mode==='horse'||mode==='wade'){
+      reply={...plan,route:[{...point,y:18},point]};
+      await assert.rejects(read(args),{code:'invalidResult'});
+    }
+    if(mode==='water'||mode==='water_only'){
+      for(const levels of [[17.5],[16],[23],[19,18]]){
+        reply={...plan,route:[...levels.map(y=>({...point,y})),point]};
+        await assert.rejects(read(args),{code:'invalidResult'});
+      }
+      for(const y of [17,19,22]){
+        reply={...plan,route:[{...point,y,z:6.5},{...point,y,z:7.5},point]};
+        assert.equal((await read(args)).kind,'result');
+      }
+    }
+    if(mode==='walk'||mode==='rail'){
+      reply={...plan,route:[{...point,y:mode==='walk'?17.5:18,z:7.5},point]};
+      assert.equal((await read(args)).kind,'result');
+    }
+    if(mode==='rail'){
+      reply={...plan,distance:2,route:[{...point,x:9.3}]};
+      await assert.rejects(read({...args,distance:2}),{code:'invalidResult'});
+    }
+  }
+  reply=originalReply;
+  const query={intent:'build_preview',faceFilter:'up',maxVerticalDiff:0,radius:1};
+  assert.equal((await read(query)).kind,'result');
+  for(const fields of [{radius:0},{faceFilter:'down'},{reachDistance:1}]){
+    await assert.rejects(read({...query,...fields}),{code:'invalidResult'});
+  }
+  reply={...data,candidates:[placement],dimension:'minecraft:the_end'};
+  await assert.rejects(read(query),{code:'invalidResult'});
+  const positions=[[0,0],[0,-1],[-1,0],[1,0],[0,1],[-1,-1],[1,-1],[-1,1]];
+  reply={...data,nextCursor:'second',complete:false,radius:3,estimatedTorches:7,
+    columns:positions.map(([dx,dz])=>({x:center.x+dx,z:center.z+dz,complete:true,
+      surfaces:[{y:17,blockLight:0,canPlace:!!(dx||dz),selected:!!(dx||dz)}]}))};
+  const lighting={intent:'lighting_preview',radius:3,minDistanceBetweenTorches:1};
+  assert.equal((await read(lighting)).kind,'result');
+  for(const fields of [{radius:4},{minDistanceBetweenTorches:2},{cursor:'second'}]){
+    await assert.rejects(read({...lighting,...fields}),{code:'invalidResult'});
+  }
+});
+
+test('目标识别在 Worker 返回边界重新核对候选物种、范围、名称、中心和选择方式',async t=>{
+  const game=playerApplicationFixture(),base=workersFor(game)[0],original=base.invoke.bind(base);
+  const center={x:8,y:17,z:8};
+  const cow={entityRef:'a',category:'mob',species:'minecraft:cow',item:null,name:'Moss',position:{...center,x:9}};
+  const second={...cow,entityRef:'b',position:{...center,x:10}};
+  const tile={position:center,block:'minecraft:stone',face:'north'};
+  const visible={resolution:'resolved',radius:4,dimension:'minecraft:overworld',center,candidates:[cow],reason:null};
+  let reply=/** @type {object} */(visible);
+  const worker={...base,
+    /** @param {string} method @param {any} args @param {{grantRef?:string}} [options] */
+    async invoke(method,args,options){
+      if(method==='player.call')return {kind:'result',outcome:'achieved',data:reply};
+      return original(method,args,options);
+    }};
+  const application=createWorkerPlayerApplication({workers:[worker],allowedBotNames:['A'],defaultBotName:'A',maxTimeoutMs:1000});
+  t.after(async()=>{await application.dispose();await game.close();});
+  /** @param {object} input @param {object} [changes] */
+  const read=(input,changes={})=>{
+    reply={...visible,...changes};
+    return application.call('observe_world',{intent:'resolve',...input},{requestKey:randomUUID(),signal:new AbortController().signal});
+  };
+  const query={species:'cow',name:'Moss',radius:4},block={block:'stone',...center};
+  assert.equal((await read(query)).kind,'result');
+  assert.equal((await read(block,{radius:0,candidates:[tile]})).kind,'result');
+  const invalid={code:'invalidResult'};
+  await assert.rejects(read(query,{candidates:[{...cow,name:'Fern'}]}),invalid);
+  await assert.rejects(read(query,{candidates:[{...cow,species:'minecraft:sheep'}]}),invalid);
+  await assert.rejects(read(query,{candidates:[{...cow,position:{...center,x:13}}]}),invalid);
+  await assert.rejects(read(query,{candidates:[tile]}),invalid);
+  await assert.rejects(read(query,{radius:5}),invalid);
+  await assert.rejects(read(query,{dimension:'minecraft:the_nether'}),invalid);
+  await assert.rejects(read(query,{resolution:'ambiguous',candidates:[second,cow]}),invalid);
+  await assert.rejects(read({...query,nearest:true},{resolution:'ambiguous',candidates:[cow,second]}),invalid);
+  await assert.rejects(read(block,{radius:0}),invalid);
+  await assert.rejects(read(block,{radius:0,candidates:[{...tile,block:'minecraft:dirt'}]}),invalid);
+  const other={...center,z:7};
+  await assert.rejects(read(block,{center:other,radius:0,candidates:[{...tile,position:other}]}),invalid);
+});
 
 test('玩家worker绑定明确未接纳后原会话可重试，不缓存失败Promise', async t => {
   const game = playerApplicationFixture({ defaultBot: null });

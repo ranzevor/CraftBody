@@ -75,19 +75,21 @@ test('未知效果和清理失败保留已确认业务数据，禁止把部分�
   await f.queue.dispose();await f.operations.dispose();
  }
 });
-/** @param {string} [name] @param {boolean} [unknown] @param {number} [advanceDuringBegin] */
-function fixture(name='A',unknown=false,advanceDuringBegin=0){
+/** @param {string} [name] @param {boolean} [unknown] @param {number} [advanceDuringBegin]
+ * @param {object|null} [interaction] @param {Parameters<typeof createActionQueue>[0]['observePortal']} [observePortal] */
+function fixture(name='A',unknown=false,advanceDuringBegin=0,interaction=null,observePortal){
  const clock=new FakeClock();let isolated=false;
  /** @type {import('../src/contracts/kernel.js').SessionSnapshot} */
  let snapshot={sessionRef:name,epoch:1,dimensionEpoch:1,executionGeneration:1,state:'ready',gameVersion:'1.21.1',dimensionRef:'minecraft:overworld',isolated:false};
  const isolate=()=>{isolated=true;snapshot={...snapshot,isolated:true};};
- const contexts=createContextFactory({sessionRef:name,botRef:name,clock,getSnapshot:()=>{if(advanceDuringBegin){const amount=advanceDuringBegin;advanceDuringBegin=0;clock.advanceTo(clock.nowMonoMs()+amount);}return snapshot;},permissions:['motion'],cleanupTimeoutMs:100,advanceExecution:()=>{},settleExecution:async()=>true,isolate});
- const effects={confirmedChanges:[],unknownEffects:unknown?[{effectRef:Object.freeze({}),description:{kind:/** @type {const} */('motion'),targetRef:null},submission:/** @type {const} */('uncertain')}]:[]};
+ const contexts=createContextFactory({sessionRef:name,botRef:name,clock,getSnapshot:()=>{if(advanceDuringBegin){const amount=advanceDuringBegin;advanceDuringBegin=0;clock.advanceTo(clock.nowMonoMs()+amount);}return snapshot;},permissions:interaction?['motion','interact']:['motion'],cleanupTimeoutMs:100,advanceExecution:()=>{},settleExecution:async()=>true,isolate});
+ const effects={confirmedChanges:interaction?[{effectRef:interaction,description:{kind:/** @type {const} */('interact'),targetRef:'bed'},
+  change:{objectRef:'bed',stateRevision:3}}]:[],unknownEffects:unknown?[{effectRef:Object.freeze({}),description:{kind:/** @type {const} */('motion'),targetRef:null},submission:/** @type {const} */('uncertain')}]:[]};
  const operations=createOperationScope({contexts,clock,settleEffects:()=>effects,isolate});
  /** @type {import('../src/scheduler/actionQueue.js').Snapshot[]} */const events=[];
  /** @type {((snapshot:import('../src/scheduler/actionQueue.js').Snapshot)=>void)|null} */let hook=null;
- const queue=createActionQueue({clock,contexts,operations,maxQueued:3,maxRetained:6,defaultTimeoutMs:1000,isolate,onTerminal:result=>{events.push(result);hook?.(result);}});
- const scope={botRef:name,permissions:['motion']};
+ const queue=createActionQueue({clock,contexts,operations,observePortal,maxQueued:3,maxRetained:6,defaultTimeoutMs:1000,isolate,onTerminal:result=>{events.push(result);hook?.(result);}});
+ const scope={botRef:name,permissions:interaction?['motion','interact']:['motion']};
  return {queue,clock,contexts,operations,scope,events,
   /** @param {(snapshot:import('../src/scheduler/actionQueue.js').Snapshot)=>void} value */setHook:value=>{hook=value;},get isolated(){return isolated;},
     /** @param {boolean} ready */ setReady:ready=>{snapshot={...snapshot,state:ready?'ready':'idle'};},
@@ -95,6 +97,296 @@ function fixture(name='A',unknown=false,advanceDuringBegin=0){
 }
 /** @param {ReturnType<typeof fixture>} f @param {string} requestRef @param {(context:import('../src/contracts/kernel.js').ActionContext)=>unknown|Promise<unknown>} execute @param {number} [budgetMs] */
 function submit(f,requestRef,execute,budgetMs=1000){return f.queue.enqueue({requestRef,fingerprint:'a'.repeat(64),scope:f.scope,budgetMs,execute});}
+
+test('传送门只交接本次已进入的请求，收回所有控制后凭新维度首次校正观察出口',async()=>{
+ for(const phase of ['ok','expired','replaced','respawn','cancelled','second','unissued','wrongContext','wrongResult','unknown']){
+  let arrived=false,released=false,starts=0,polls=0;
+  const entered=createActionResult('partial',{arrived:false});
+  const f=fixture('A',phase==='unknown',0,null,context=>({
+    context:phase==='wrongContext'?{...context}:context,listen:()=>()=>{},commit:()=>true,
+    entered:phase==='unissued'?{...entered}:entered,arrival:()=>{arrived=true;return true;},
+    poll(){
+     assert.ok(context.signal.aborted);assert.ok(released);polls++;
+     assert.equal(f.contexts.validate(context).valid,false);
+     return arrived?createActionResult('achieved',{arrived:true}):null;
+    }
+  }));
+  const job=submit(f,'gate',context=>{
+   starts++;f.operations.register(context,()=>{released=true;});
+   const reason=phase==='respawn'?'respawn':'dimensionChange';
+   f.queue.invalidate(reason);f.contexts.invalidateAll(reason);
+   return phase==='wrongResult'?createActionResult('partial',{arrived:false}):entered;
+  },500);
+  const old=submit(f,'queued',()=>assert.fail('旧维度的等待项不能执行'));
+  await flush();assert.equal((await old.done).status,'cancelled');assert.ok(released);
+  if(['ok','expired','replaced','cancelled','second'].includes(phase)){
+   assert.equal(job.snapshot().status,'running');assert.ok(polls>0);
+   if(phase==='cancelled')f.queue.cancel('gate');
+   else if(phase==='replaced')f.queue.invalidate('executionReplaced');
+   else if(phase!=='expired'){
+    f.queue.invalidate('positionCorrection');
+    if(phase==='second')f.queue.invalidate('positionCorrection');
+   }
+   f.clock.advanceTo(phase==='expired'?500:50);await flush();
+  }
+  const result=await job.done;
+  assert.equal(result.outcome==='achieved',phase==='ok',phase);assert.equal(starts,1);
+  assert.equal(f.events.filter(entry=>entry.requestRef==='gate').length,1);
+  if(phase==='expired')assert.equal(result.status,'timedOut');
+  if(phase==='unknown')assert.equal(result.outcome,'unknown');
+  await f.queue.dispose();await f.operations.dispose();
+ }
+});
+
+test('出口已就绪时唤醒最后一轮观察，跨过原期限的候选不登记也不改变已收尾数据',async()=>{
+ for(const phase of ['ready','late','cancel']){
+  let commit=0,ready=false,listening=0,wake=()=>{};
+  const entered=createActionResult('partial',{arrived:false});
+  const f=fixture('A',false,0,null,context=>({
+   context,entered,arrival:()=>true,
+   listen:(/** @type {()=>void} */ notify)=>{listening++;wake=notify;return ()=>{listening--;};},
+   poll(){
+    if(!ready)return null;
+    if(phase==='late')f.clock.advanceTo(500);
+    return createActionResult('achieved',{arrived:true});
+   },
+   commit:()=>{commit++;return true;}
+  }));
+  const job=submit(f,'passage',()=>{
+   f.queue.invalidate('dimensionChange');f.contexts.invalidateAll('dimensionChange');
+   return entered;
+  },500);
+  await flush();f.clock.advanceTo(490);await flush();
+  assert.equal(listening,1);
+  f.queue.invalidate('positionCorrection');ready=true;
+  if(phase==='cancel')f.queue.cancel('passage');
+  wake();await flush();
+  assert.equal(listening,0);
+  assert.equal(commit,phase==='ready'?1:0);
+  const result=await job.done;
+  assert.equal(result.status,phase==='ready'?'succeeded':phase==='late'?'timedOut':'cancelled');
+  assert.deepEqual(result.result,{arrived:phase==='ready'});assert.equal(f.clock.pendingCount,0);
+  await f.queue.dispose();await f.operations.dispose();
+ }
+});
+
+test('预期位置校正后撤销原控制，只有本操作已确认的交互可在原期限内继续观察',async()=>{
+ const effect=Object.freeze({}),f=fixture('A',false,0,effect);
+ let daylight=false,polls=0,starts=0,released=false;
+ const original=submit(f,'rest',context=>{
+  starts++;
+  f.operations.register(context,()=>{released=true;});
+  f.queue.invalidate('positionCorrection',{context,effect,poll:initial=>{
+   assert.ok(released);assert.ok(context.signal.aborted);assert.equal(f.contexts.validate(context).valid,false);
+   assert.equal(initial.outcome,'partial');polls++;
+   return daylight?createActionResult('achieved',{slept:true,day:true}):null;
+  }});
+  f.contexts.invalidateAll('positionCorrection');
+  return createActionResult('partial',{slept:true,day:false});
+ },500);
+ const old=submit(f,'old',()=>assert.fail('旧的等待项必须撤销'));
+ await flush();assert.equal((await old.done).status,'cancelled');
+ assert.equal(original.snapshot().status,'running');assert.ok(polls>0);
+ const repeat=submit(f,'rest',()=>assert.fail('不应重新执行'));
+ const next=submit(f,'next',()=>{starts++;});
+ assert.equal(next.snapshot().status,'queued');
+ f.clock.advanceTo(150);await flush();assert.equal(starts,1);
+ daylight=true;f.clock.advanceTo(200);await flush();
+ const terminal=await original.done;
+ assert.equal(terminal.status,'succeeded');assert.equal(terminal.deadlineMonoMs,500);
+ assert.deepEqual(terminal.result,{slept:true,day:true});
+ assert.equal(await repeat.done,terminal);assert.equal((await next.done).status,'succeeded');
+ assert.equal(f.events.filter(row=>row.requestRef==='rest').length,1);assert.equal(starts,2);
+ await f.queue.dispose();assert.equal(f.clock.pendingCount,0);
+});
+
+test('校正交接只签发一次只读观察信号，收尾中的中断、再次校正和关闭及时撤销',async()=>{
+ for(const mode of ['interrupt','correction','dispose','throw']){
+  const effect=Object.freeze({}),f=fixture('A',false,0,effect);
+  /** @type {AbortSignal[]} */const signals=[];
+  let release=()=>{};
+  const job=submit(f,'mount',async context=>{
+   const plan={context,effect,onHandoff:(/** @type {AbortSignal} */ signal)=>{
+    signals.push(signal);
+    if(mode==='throw')throw new Error('无法接管');
+   },poll:()=>null};
+   f.queue.invalidate('positionCorrection',plan);
+   f.contexts.invalidateAll('positionCorrection');
+   await new Promise(/** @param {(value?:void)=>void} resolve */resolve=>{release=resolve;});
+   return createActionResult('unknown',{mounted:null});
+  },200);
+  await flush();assert.equal(signals.length,1);
+  if(mode!=='throw')assert.equal(signals[0].aborted,false);
+  if(mode==='interrupt')assert.ok(f.queue.cancel('mount'));
+  if(mode==='correction')f.queue.invalidate('positionCorrection');
+  if(mode==='dispose')void f.queue.dispose();
+  assert.equal(signals[0].aborted,true,mode);
+  release();assert.equal((await job.done).status,'cancelled');
+  await f.queue.dispose();assert.equal(f.clock.pendingCount,0);
+ }
+});
+
+test('观察阶段中断、到期、第二次校正和不相符的交互都不把已入睡当白天',async()=>{
+ for(const mode of ['cancel','deadline','correction','other','unknown','dispose']){
+  const effect=Object.freeze({}),f=fixture('A',mode==='unknown',0,effect);
+  let polls=0;
+  const job=submit(f,'rest',context=>{
+   f.queue.invalidate('positionCorrection',{context,effect:mode==='other'?{}:effect,poll:()=>{polls++;return null;}});
+   f.contexts.invalidateAll('positionCorrection');
+   return createActionResult('partial',{slept:true,day:false});
+  },200);
+  await flush();
+  if(mode==='deadline')f.clock.advanceTo(200);
+  if(mode==='cancel')assert.ok(f.queue.cancel('rest'));
+  if(mode==='correction')f.queue.invalidate('positionCorrection');
+  if(mode==='dispose')void f.queue.dispose();
+  await flush();const result=await job.done;
+  assert.equal(result.status,mode==='deadline'?'timedOut':mode==='unknown'?'uncertain':'cancelled',mode);
+  assert.equal(result.outcome,mode==='unknown'?'unknown':'partial');
+  assert.deepEqual(result.result,{slept:true,day:false});
+  assert.equal(polls===0,mode==='unknown'||mode==='other',mode);
+  assert.equal(f.isolated,false);await f.queue.dispose();assert.equal(f.clock.pendingCount,0);
+ }
+});
+
+test('同床睡姿坐标回显不占离床校正，重复、乱序和无关位移仍中断只读观察',async()=>{
+ for(const phase of ['normal','echo','repeated','extra','reversed','foreign']){
+  const effect=Object.freeze({}),f=fixture('A',false,0,effect);
+  let correction='',day=false,exits=0,starts=0;
+  const job=submit(f,'night',context=>{
+   starts++;
+   f.queue.invalidate('positionCorrection',{context,effect,sameBed:()=>correction==='echo',
+    leavingBed:()=>{exits++;return correction==='exit';},poll:()=>{
+      assert.equal(f.contexts.validate(context).valid,false);
+      return day?createActionResult('achieved',{slept:true,awake:true,daylight:true}):null;
+    }});
+   f.contexts.invalidateAll('positionCorrection');
+   return createActionResult('partial',{slept:true,awake:false,daylight:false});
+  },500);
+  await flush();
+  const sequence=phase==='normal'?['exit']:phase==='echo'?['echo','exit']:phase==='repeated'?['echo','echo']:
+    phase==='extra'?['echo','exit','exit']:phase==='reversed'?['exit','echo']:['foreign'];
+  for(const step of sequence){
+   correction=step;f.queue.invalidate('positionCorrection');await flush();
+  }
+  const valid=phase==='normal'||phase==='echo';
+  if(valid){assert.equal(job.snapshot().status,'running',phase);assert.equal(exits,1);}
+  day=true;f.clock.advanceTo(100);await flush();
+  const result=await job.done;
+  assert.equal(result.status,valid?'succeeded':'cancelled',phase);assert.equal(starts,1);
+  assert.equal(result.deadlineMonoMs,500);assert.equal(result.outcome,valid?'achieved':'partial');
+  await f.queue.dispose();assert.equal(f.clock.pendingCount,0);
+ }
+});
+
+test('观察收到部分变化后到期或中断，终态沿用最近一次已签发的观察',async()=>{
+ for(const cancel of [true,false]){
+  const effect=Object.freeze({}),f=fixture('A',false,0,effect);let polls=0;
+  const job=submit(f,'sleep',context=>{
+   f.queue.invalidate('positionCorrection',{context,effect,leavingBed:()=>true,poll:()=>{
+    polls++;return {pending:createActionResult('partial',{slept:true,awake:true,daylight:null})};
+   }});
+   f.contexts.invalidateAll('positionCorrection');
+   return createActionResult('partial',{slept:true,awake:false,daylight:null});
+  },200);
+  await flush();assert.equal(polls,1);
+  f.queue.invalidate('positionCorrection');assert.equal(job.snapshot().stopRequested,false);
+  if(cancel)f.queue.invalidate('positionCorrection');
+  else f.clock.advanceTo(200);
+  const result=await job.done;
+  assert.equal(result.status,cancel?'cancelled':'timedOut');
+  assert.equal(polls,1);
+  assert.deepEqual(result.result,{slept:true,awake:true,daylight:null});
+  await f.queue.dispose();assert.equal(f.clock.pendingCount,0);
+ }
+});
+
+test('替换必须绑定进行中的原请求和执行代次，计时器安装时换代或撤销授权不会误停其他行为',async()=>{
+ for(const issue of ['request','operation','bot','permissions','revoked','reentrant','expiry']){
+  const f=fixture();
+  let starts=0;
+  const first=submit(f,'running',async ctx=>{
+   await new Promise(resolve=>ctx.signal.addEventListener('abort',resolve,{once:true}));
+   return createActionResult('partial',{moved:true});
+  });
+  await flush();
+  const operationRef=first.snapshot().operationRef;assert.ok(operationRef);
+  const replace={requestRef:issue==='request'?'wrong':'running',operationRef:issue==='operation'?'old':operationRef,
+   permitted:()=>issue!=='revoked'};
+  const original=f.clock.scheduleAt.bind(f.clock);
+  f.clock.scheduleAt=(deadline,callback)=>{
+   const cancel=original(deadline,callback);
+   if(issue==='reentrant')f.queue.cancel('running');
+   if(issue==='expiry')f.clock.advanceTo(deadline,{deferCallbacks:true});
+   return cancel;
+  };
+  const next=()=>f.queue.enqueue({requestRef:'new',fingerprint:'c'.repeat(64),
+   scope:issue==='bot'?{...f.scope,botRef:'B'}:issue==='permissions'?{...f.scope,permissions:['hand']}:f.scope,
+   replace,budgetMs:100,execute:()=>{starts++;}});
+  if(['request','operation','bot','permissions'].includes(issue))
+   assert.throws(next,{code:'operationNotRunning',admission:'rejected'});
+  else{
+   const final=await next().done;
+   assert.equal(final.startedMonoMs,null);assert.equal(final.status,issue==='expiry'?'timedOut':'cancelled');
+  }
+  f.clock.scheduleAt=original;
+  assert.equal(starts,0);assert.equal(first.snapshot().stopRequested,issue==='reentrant',issue);
+  if(issue!=='reentrant')assert.ok(f.queue.cancel('running'));
+  assert.equal((await first.done).errorCode,'cancelled');
+  await f.queue.dispose();assert.equal(f.clock.pendingCount,0);
+ }
+});
+
+test('替换在采时回调内被撤销，只取消新请求，原行为不受影响',async()=>{
+ const f=fixture();let permitted=true,armed=false;
+ const first=submit(f,'active',ctx=>new Promise(resolve=>ctx.signal.addEventListener('abort',resolve,{once:true})));
+ await flush();const operationRef=first.snapshot().operationRef;assert.ok(operationRef);
+ const schedule=f.clock.scheduleAt.bind(f.clock),now=f.clock.nowMonoMs.bind(f.clock);
+ f.clock.scheduleAt=(deadline,callback)=>{const cancel=schedule(deadline,callback);armed=true;return cancel;};
+ f.clock.nowMonoMs=()=>{if(armed)permitted=false;return now();};
+ const waiting=f.queue.enqueue({requestRef:'new',fingerprint:'e'.repeat(64),scope:f.scope,
+   replace:{requestRef:'active',operationRef,permitted:()=>permitted},execute:()=>assert.fail('撤销后不应执行')});
+ f.clock.scheduleAt=schedule;f.clock.nowMonoMs=now;
+ assert.equal(permitted,false);assert.equal(first.snapshot().stopRequested,false);
+ assert.equal((await waiting.done).status,'cancelled');
+ assert.equal(f.queue.cancel('active'),true);await f.queue.dispose();
+});
+
+test('原行为效果不确定时替换请求不能发出，失败的资源收尾仍隔离整队',async()=>{
+ for(const unknown of [true,false]){
+  const f=fixture('A',unknown);let starts=0;
+  const first=submit(f,'running',async ctx=>{
+   if(!unknown)f.operations.register(ctx,()=>{throw new Error('释放失败');});
+   await new Promise(resolve=>ctx.signal.addEventListener('abort',resolve,{once:true}));
+   return createActionResult('partial',{moved:true});
+  });
+  await flush();const operationRef=first.snapshot().operationRef;assert.ok(operationRef);
+  const next=f.queue.enqueue({requestRef:'new',fingerprint:'a'.repeat(64),scope:f.scope,
+   replace:{requestRef:'running',operationRef,permitted:()=>true},execute:()=>{starts++;}});
+  const prior=await first.done,final=await next.done;
+  assert.equal(prior.outcome,'unknown');assert.equal(prior.status,unknown?'cancelled':'isolated');
+  assert.equal(final.status,'cancelled');assert.equal(final.startedMonoMs,null);assert.equal(starts,0);
+  assert.equal(final.errorCode,unknown?'replacementUnconfirmed':'isolated');
+  assert.equal(f.events.length,2);await f.queue.dispose();
+ }
+});
+
+test('替换保留入队时的绝对期限，原行为仍在收尾时新请求可以独立到期',async()=>{
+ const f=fixture();let starts=0;
+ /** @type {()=>void} */let release=()=>{};
+ const barrier=new Promise(/** @param {(value?:void)=>void} resolve */resolve=>{release=resolve;});
+ const first=submit(f,'running',async ctx=>{
+  await new Promise(resolve=>ctx.signal.addEventListener('abort',resolve,{once:true}));
+  await barrier;
+ });
+ await flush();const operationRef=first.snapshot().operationRef;assert.ok(operationRef);
+ const next=f.queue.enqueue({requestRef:'new',fingerprint:'b'.repeat(64),scope:f.scope,budgetMs:40,
+  replace:{requestRef:'running',operationRef,permitted:()=>true},execute:()=>{starts++;}});
+ await flush();assert.equal(first.snapshot().status,'settling');f.clock.advanceTo(40);
+ assert.equal((await next.done).status,'timedOut');release();
+ assert.equal((await first.done).errorCode,'replaced');assert.equal(starts,0);
+ assert.equal(f.events.length,2);assert.equal(f.isolated,false);await f.queue.dispose();
+});
 
 test('实际队列FIFO，清理完成后交接；另一Bot不等待本Bot',async()=>{
  const a=fixture(),b=fixture('B');

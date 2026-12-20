@@ -1,6 +1,7 @@
 import { request as httpRequest } from 'node:http';
 import { setImmediate as immediate } from 'node:timers/promises';
 import { createPlayerApplication } from '../../src/application/playerTools.js';
+import { prepareOperationResults } from '../../src/application/playerResults.js';
 import { createWebAuthorization } from '../../src/management/webAuthorization.js';
 import { createConfiguredWebAuthorization } from '../../src/bootstrap/secrets.js';
 import { createManagementApplication } from '../../src/management/application.js';
@@ -40,10 +41,21 @@ export async function httpFixture(options = {}) {
   let executions = 0;
   /** @type {(()=>Promise<void>)|null} */ let hold = null;
   /** @type {((result:any)=>void)|null} */ let afterCall = null;
+  // 与正式服务保持一致，在监听前编译操作契约，首个连接也使用同一组校验器。
+  if(configuration.bots.length)prepareOperationResults();
   const server = await startHttpServer({ web: configuration.web, authorization, management, clock,
     createPlayer: names => {
       const actual = createPlayerApplication({ bots: game.bots, allowedBotNames: names, defaultBotName: names[0] ?? null, maxTimeoutMs: options.maxTimeoutMs ?? 1000, eventOptions: { clock, ...options.eventOptions } });
-      return { ...actual, call: async (name, args, context) => { executions++; const result = await actual.call(name, args, context); if (hold) await hold(); afterCall?.(result); return result; } };
+      return { ...actual,
+        getAcceptedOperation:key=>options.getAcceptedOperation?options.getAcceptedOperation(key):actual.getAcceptedOperation(key),
+        call: async (name, args, context) => {
+          executions++;
+          options.onPlayerCall?.(name,context);
+          const result=await actual.call(name,args,context);
+          if(hold)await hold();
+          afterCall?.(result);
+          return result;
+        } };
     }, viewerSource: options.viewerSource, assets: options.assets ?? new Map([['/', { bytes: Buffer.from('<!doctype html><title>CraftBody 登录</title>'), type: 'text/html; charset=utf-8', public: true }],
       ['/app.js', { bytes: Buffer.from('export const product="CraftBody";'), type: 'text/javascript; charset=utf-8', public: false }]]),
     requestTimeoutMs: options.requestTimeoutMs ?? 120000 });

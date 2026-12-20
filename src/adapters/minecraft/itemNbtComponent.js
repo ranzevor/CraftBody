@@ -475,7 +475,7 @@ export function decodeItemNbtStackTask(value,input,defaults,variant='single') {
     if(!prototype||prototype.id!==envelope.id||prototype.networkId!==id)return value.unsupported('minecraft:item_defaults');
     const effective=new Map();budget.reserve(1,0);
     for(const [type,raw] of Object.entries(prototype.components)){
-      budget.reserve(4,type.length+9);effective.set(type,Object.freeze({type,value:materializeItemDefaultComponent(type,raw,budget)}));
+      budget.reserve(4,type.length+9);effective.set(type,Object.freeze({type,value:materializeItemDefaultComponent(type,raw,budget,defaults)}));
     }
     return program.map(()=>program.list(()=>envelope.patch.entries,entry=>program.map(
       ()=>entry.removed?null:decodeItemNbtComponentTask(value,entry.type,entry.payload,defaults),decoded=>{

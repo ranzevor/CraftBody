@@ -10,12 +10,19 @@ import { minecraftBuiltInRegistryCatalog } from './builtInRegistryData.js';
 import { playerSpawnInput } from './playerSpawnInput.js';
 import { playerPositionInput } from './playerPositionInput.js';
 import { playerModeInput } from './playerModeInput.js';
+import { createGameStatusInput } from './gameStatusInput.js';
+import { createDropStatistics } from './dropStatistics.js';
+import { createChatDelivery } from './chatDelivery.js';
+import { requireProtocolPacketReceipt } from './protocolLifecycle.js';
+import { createScreenText, screenPackets } from './screenText.js';
+import { createMessageHistory, messagePacketNames } from './messageHistory.js';
 import { createEntityMetadataInput } from './entityMetadataInput.js';
 import { createChunkPacketInput } from './chunkPacketInput.js';
 import { worldBorderPacketInput } from './worldBorderPacketInput.js';
-import { entityNetworkPacketInput,entityNetworkPacketNames } from './entityNetworkPacketInput.js';
+import { damageEventInput, entityNetworkPacketInput,entityNetworkPacketNames } from './entityNetworkPacketInput.js';
 import { captureGameView, projectGameViewBiomes } from './gameView.js';
 import { createRecipeSync } from './recipeSync.js';
+import { readMerchantOffers } from './merchantOffers.js';
 import { windowPacketInput } from './windowPacketInput.js';
 
 /** @typedef {import('./protocolLifecycle.js').IncomingPacket} Packet */
@@ -42,9 +49,9 @@ function accepted(value) {
 }
 /**
  * 连接内组装配置注册与已有玩家原语；覆盖只由实际来源计算。
- * @param {{context:import('../../contracts/kernel.js').LifecycleContext,sessionEpoch:number,sessionPort:import('../../contracts/connection.js').ConnectionSessionPort,clock:import('../../contracts/kernel.js').ClockPort,createPlayer:import('../../contracts/player-entity.js').PlayerEntityFactory,createInventory?:import('../../contracts/player-inventory.js').PlayerInventoryFactory,createWindowInventory?:import('../../contracts/inventory-window.js').WindowInventoryFactory,itemDefaults?:import('../../contracts/item-rules.js').BuiltinItemDefaultsPort,readItemName?:(id:string)=>string|null,onInventoryChange?:()=>void,onBlockAck?:(sequence:number)=>void,onBlockChanges?:(changes:readonly import('../../contracts/world-state.js').WorldBlockChange[],sequence:number)=>void,onBlockColumn?:(x:number,z:number)=>void,onBlockEvent?:(position:import('../../contracts/kernel.js').Position,blockId:number,event:number,data:number)=>void,createWorld?:import('../../contracts/world-state.js').ChunkWorldFactory,blockStateCount?:number,blockRules?:import('../../contracts/block-rules.js').BlockRulesPort,validateWorldRead?:(context:import('../../contracts/kernel.js').WorldReadContext)=>boolean,createEntities?:import('../../contracts/entity-network.js').EntityNetworkFactory,entityTypes?:import('../../contracts/entity-network.js').EntityNetworkTypes,createEntityCollisions?:import('../../contracts/entity-collision.js').EntityCollisionFactory,createFluidEnvironment?:import('../../contracts/block-motion.js').FluidEnvironmentFactory,blockMotion?:import('../../contracts/block-motion.js').BlockMotionData,wireSources?:ReturnType<typeof import('./networkItemSources.js').createNetworkItemSources>}} options
+ * @param {{context:import('../../contracts/kernel.js').LifecycleContext,sessionEpoch:number,sessionPort:import('../../contracts/connection.js').ConnectionSessionPort,clock:import('../../contracts/kernel.js').ClockPort,createPlayer:import('../../contracts/player-entity.js').PlayerEntityFactory,createInventory?:import('../../contracts/player-inventory.js').PlayerInventoryFactory,createWindowInventory?:import('../../contracts/inventory-window.js').WindowInventoryFactory,itemDefaults?:import('../../contracts/item-rules.js').BuiltinItemDefaultsPort,readItemName?:(id:string)=>string|null,onInventoryChange?:()=>void,onMerchantOffers?:(book:ReturnType<typeof readMerchantOffers>,sequence:number)=>void,onEatingChange?:()=>void,onPassengerChange?:()=>void,onSpawn?:(entityId:number,sequence:number)=>void,onEntityMetadata?:(entityId:number)=>void,onDamage?:(event:import('../../contracts/combat.js').DamageEvent)=>void,onEntityStatus?:(entityId:number,status:number,sequence:number)=>void,onRemoved?:(entityIds:readonly number[],sequence:number)=>void,onItemCooldown?:(itemId:number,ticks:number)=>void,onPickup?:(event?:import('../../contracts/pickup.js').PickupEvent)=>void,onItemUseEvent?:(completedUseSequence?:number)=>void,onBlockAck?:(sequence:number)=>void,onBlockChanges?:(changes:readonly import('../../contracts/world-state.js').WorldBlockChange[],sequence:number)=>void,onChangedBlocks?:import('../../contracts/world-state.js').WorldBlockChangeObserver,onBlockColumn?:(x:number,z:number)=>void,onBlockEvent?:(position:import('../../contracts/kernel.js').Position,blockId:number,event:number,data:number)=>void,createWorld?:import('../../contracts/world-state.js').ChunkWorldFactory,blockStateCount?:number,blockRules?:import('../../contracts/block-rules.js').BlockRulesPort,validateWorldRead?:(context:import('../../contracts/kernel.js').WorldReadContext)=>boolean,validateClientTick?:(context:import('../../contracts/kernel.js').WorldReadContext)=>boolean,createEntities?:import('../../contracts/entity-network.js').EntityNetworkFactory,entityTypes?:import('../../contracts/entity-network.js').EntityNetworkTypes,createEntityCollisions?:import('../../contracts/entity-collision.js').EntityCollisionFactory,createFluidEnvironment?:import('../../contracts/block-motion.js').FluidEnvironmentFactory,blockMotion?:import('../../contracts/block-motion.js').BlockMotionData,wireSources?:ReturnType<typeof import('./networkItemSources.js').createNetworkItemSources>}} options
  */
-export function createMinecraftDomain({context,sessionEpoch,sessionPort,clock,createPlayer,createInventory,createWindowInventory,itemDefaults,readItemName,onInventoryChange,onBlockAck,onBlockChanges,onBlockColumn,onBlockEvent,createWorld,blockStateCount,blockRules,validateWorldRead,createEntities,entityTypes,createEntityCollisions,createFluidEnvironment,blockMotion,wireSources}) {
+export function createMinecraftDomain({context,sessionEpoch,sessionPort,clock,createPlayer,createInventory,createWindowInventory,itemDefaults,readItemName,onInventoryChange,onMerchantOffers,onEatingChange,onPassengerChange,onSpawn,onEntityMetadata,onDamage,onEntityStatus,onRemoved,onItemCooldown,onPickup,onItemUseEvent,onBlockAck,onBlockChanges,onChangedBlocks,onBlockColumn,onBlockEvent,createWorld,blockStateCount,blockRules,validateWorldRead,validateClientTick,createEntities,entityTypes,createEntityCollisions,createFluidEnvironment,blockMotion,wireSources}) {
   if(!context||!(context.signal instanceof AbortSignal)||!Number.isSafeInteger(sessionEpoch)||sessionEpoch<1
     ||!clock||clock!==context.clock||typeof clock.nowMonoMs!=='function'||!sessionPort||typeof sessionPort.read!=='function'||typeof createPlayer!=='function')throw new TypeError('连接领域需要当前会话范围与时钟。');
   if(createInventory!==undefined&&typeof createInventory!=='function')throw new TypeError('库存装配需要已准入的领域工厂。');
@@ -53,8 +60,9 @@ export function createMinecraftDomain({context,sessionEpoch,sessionPort,clock,cr
   if((createEntities===undefined)!==(entityTypes===undefined)||createEntities!==undefined&&(typeof createEntities!=='function'||!createWorld))throw new TypeError('实体装配需要固定类型及当前世界工厂。');
   if(createEntityCollisions!==undefined&&(typeof createEntityCollisions!=='function'||!createEntities))throw new TypeError('实体碰撞装配需要实体来源及查询工厂。');
   if((createFluidEnvironment===undefined)!==(blockMotion===undefined)||createFluidEnvironment!==undefined&&(typeof createFluidEnvironment!=='function'||!createWorld))throw new TypeError('流体装配需要当前世界、运动数据与查询工厂。');
-  const chunkInput=createWorld&&blockStateCount!==undefined?createChunkPacketInput({blockStateCount}):null;
+  const chunkInput=createWorld&&blockStateCount!==undefined?createChunkPacketInput({blockStateCount,blockRules}):null;
   let disposed=false,configurationEpoch=0,sequence=0,entityRevision=0,worldRevision=0,biomeCount=0;
+  /** @type {string|null} */let loginPlayer=null;
   /** @type {Map<string,number|null>} */const playerModes=new Map();
   /** @type {ReturnType<typeof createRegistryRules>|null} */ let rules=null;
   /** @type {readonly import('../../contracts/viewer.js').ViewerBiome[]|null} */let viewerBiomes=null;
@@ -65,6 +73,18 @@ export function createMinecraftDomain({context,sessionEpoch,sessionPort,clock,cr
   /** @type {Inventory|null} */let inventory=null;
   /** @type {import('../../contracts/entity-network.js').EntityNetworkPort|null} */let entities=null;
   /** @type {Readonly<{state:string,reason:string|import('../../contracts/nbt-data.js').NbtData}>|null} */let disconnectInput=null;
+  let gameStatus=createGameStatusInput(),sleepPositionActive=false,experienceSequence=-1,timeSequence=-1;
+  /** @type {ReturnType<typeof playerPositionInput>|null} */let applyingCorrection=null;
+  /** @type {import('../../contracts/entity-client.js').VehicleCorrection|null} */let vehicleCorrection=null;
+  /** @type {Readonly<{before:import('../../contracts/player-entity.js').PlayerEntitySnapshot,destination:string,sequence:number}>|null} */
+  let dimensionTransition=null;
+  const messages=createMessageHistory(clock,id=>{
+    const name=rules?.entriesByRegistry('minecraft:chat_type')?.[id];
+    return name?rules?.read('minecraft:chat_type',name):null;
+  });
+  const screen=createScreenText(clock,messages.read);
+  const dropStatistics=createDropStatistics({isCurrent:connectionCurrent,receiveSequence:()=>sequence});
+  const chat=createChatDelivery({clock,isCurrent:connectionCurrent,receiveSequence:()=>sequence});
   const registry=createConfigurationRegistry({sessionEpoch,signal:context.signal,isCurrent:connectionCurrent});
   const registryEntries=Object.freeze({entriesByRegistry:/** @param {string} registryRef */ registryRef=>rules?.entriesByRegistry(registryRef)??null});
   const metadataInput=createEntityMetadataInput({wireSources,itemDefaults,registryEntries});
@@ -163,8 +183,11 @@ export function createMinecraftDomain({context,sessionEpoch,sessionPort,clock,cr
     else if(name==='update_light'){const update=input.updateLight(params,dimension);active.updateLight(update.x,update.z,update.light,sequence);}
     else if(name==='block_change'||name==='multi_block_change'){
       const changes=name==='block_change'?input.blockChange(params):input.sectionChanges(params);
-      const applied=active.changeBlocks(changes,sequence);requireStamp(stamp,'play');
+      /** @type {readonly import('../../contracts/world-state.js').WorldBlockChange[]} */let changed=[];
+      const applied=active.changeBlocks(changes,sequence,onChangedBlocks?rows=>{changed=rows;}:undefined);
+      requireStamp(stamp,'play');
       if(applied.appliedCount)onBlockChanges?.(changes,sequence);
+      if(changed.length){requireStamp(stamp,'play');onChangedBlocks?.(changed);}
     }
     else if(name==='tile_entity_data')active.updateBlockEntity(input.blockEntity(params),sequence);
     else if(name==='unload_chunk'){const update=input.unload(params);active.unloadColumn(update.x,update.z,sequence);requireStamp(stamp,'play');onBlockColumn?.(update.x,update.z);}
@@ -178,7 +201,12 @@ export function createMinecraftDomain({context,sessionEpoch,sessionPort,clock,cr
     const resolvedDimension=registry.resolveDimensionGeometry(input.worldState,stamp),scope=current(),binding=bindEntity(scope,entityRevision+1);
     const next=createPlayer({identityInput:{scope:binding,sequence,entityId:input.entityId,spawnInfo,resolvedDimension},clock,isCurrent:entityCurrent,
       onPositionInvalidation:scope=>entityCurrent(scope)&&sessionPort.correctPosition()!==null,
-      onSleepingPositionInvalidation:scope=>entityCurrent(scope)&&sessionPort.invalidateClientPosition()!==null,
+      onSleepingPositionInvalidation:scope=>{
+        if(!entityCurrent(scope)||sleepPositionActive)return false;
+        sleepPositionActive=true;
+        try{return sessionPort.invalidateClientPosition()!==null;}
+        finally{sleepPositionActive=false;}
+      },
       onDeath:scope=>entityCurrent(scope)&&sessionPort.awaitRespawn()!==null,metadataComplex:metadataInput.complex});
     /** @type {ReturnType<typeof worldCandidate>} */let nextWorld=null;
     /** @type {Inventory|null} */let nextInventory=null;
@@ -188,6 +216,7 @@ export function createMinecraftDomain({context,sessionEpoch,sessionPort,clock,cr
         registryEntries,windowFactory:createWindowInventory}):null;
       requireStamp(stamp,'play');verifyTransition(sessionPort.bindWorld(resolvedDimension.dimensionRef),binding);requireStamp(stamp,'play');
       entityRevision=binding.entityRevision;player=next;inventory=nextInventory;
+      gameStatus=createGameStatusInput();experienceSequence=-1;
       if(nextWorld){world=nextWorld.port;entities=nextWorld.network;worldRevision=nextWorld.port.binding.worldRevision;biomeCount=nextWorld.biomeCount;}
     }catch(error){next.dispose();nextInventory?.dispose();nextWorld?.network?.dispose();nextWorld?.port.dispose();throw error;}
   }
@@ -208,9 +237,13 @@ export function createMinecraftDomain({context,sessionEpoch,sessionPort,clock,cr
         registryEntries,windowFactory:createWindowInventory}):null;
       requireStamp(stamp,'play');
       const reason=before.identity.spawnInfo.dimensionRef===resolvedDimension.dimensionRef?'respawn':'dimensionChange';
-      verifyTransition(sessionPort.rebuildWorld(resolvedDimension.dimensionRef,reason),binding);requireStamp(stamp,'play');
+      if(reason==='dimensionChange')dimensionTransition=Object.freeze({before,destination:resolvedDimension.dimensionRef,sequence});
+      try{verifyTransition(sessionPort.rebuildWorld(resolvedDimension.dimensionRef,reason),binding);}
+      finally{dimensionTransition=null;}
+      requireStamp(stamp,'play');
       entityRevision=binding.entityRevision;player=next;inventory=nextInventory;
-      entities=nextWorld?.network??null;world=nextWorld?.port??null;biomeCount=nextWorld?.biomeCount??0;
+      gameStatus=createGameStatusInput();experienceSequence=-1;
+      entities=nextWorld?.network??null;world=nextWorld?.port??null;biomeCount=nextWorld?.biomeCount??0;vehicleCorrection=null;
       if(nextWorld)worldRevision=nextWorld.port.binding.worldRevision;
       published=true;
       next.activateCopiedMetadata();
@@ -232,7 +265,13 @@ export function createMinecraftDomain({context,sessionEpoch,sessionPort,clock,cr
     const active=player;
     if(active)wireSources?.admit(packet,stamp,active.binding,sequence);
     const input=metadataInput.decode(packet.data.params,active?{scope:active.binding,isCurrent:entityCurrent,sequence}:undefined);
-    if(!active||input.entityId!==active.snapshot().identity.entityId){if(entities)entities.apply(entityNetworkPacketInput('entity_metadata',input,sequence));return;}
+    if(!active||input.entityId!==active.snapshot().identity.entityId){
+      if(entities){
+        entities.apply(entityNetworkPacketInput('entity_metadata',input,sequence));
+        if(typeof input.entityId==='number')onEntityMetadata?.(input.entityId);
+      }
+      return;
+    }
     const values=input.metadata;
     for(let ordinal=0;ordinal<values.length;ordinal++) {
       requireStamp(stamp,'play');if(player!==active||!entityCurrent(active.binding))reject('stalePlayerMetadata','metadata的玩家实体范围已失效。');
@@ -240,6 +279,7 @@ export function createMinecraftDomain({context,sessionEpoch,sessionPort,clock,cr
       if(typeof value.key!=='number'||!Number.isInteger(value.key)||value.key<0||value.key>=playerMetadataTypes.length)reject('invalidPlayerMetadataIndex','自身玩家metadata索引超出21项布局。');
       if(value.type!==playerMetadataTypes[value.key])reject('mismatchedPlayerMetadata','自身玩家metadata的serializer不匹配。');
       active.applyMetadataEntry({sequence,entryOrdinal:ordinal,...value});
+      if(value.key===8)onEatingChange?.();
     }
   }
   /** @param {Packet} packet @param {import('../../contracts/connection.js').ConnectionTerminalInputScope} source */
@@ -257,16 +297,17 @@ export function createMinecraftDomain({context,sessionEpoch,sessionPort,clock,cr
     if(packet.state==='login'&&typeof input.reason!=='string')reject('invalidDisconnectInput','登录断开理由需要原文本。');
     const reason=packet.state==='login'?/** @type {string} */(input.reason):snapshotNbtData(input.reason,{rootTypes:nbtRoots}).value;
     check();if(sequence===Number.MAX_SAFE_INTEGER)reject('receiveSequenceExhausted','连接接收线序已耗尽。');
-    sequence++;disconnectInput=Object.freeze({state:packet.state,reason});
+    sequence++;disconnectInput=Object.freeze({state:packet.state,reason});chat.dispose();
   }
   /** @param {{configurationEpoch:number,initial:boolean}} event */
   function beginConfiguration(event) {
     const scope=current(),input=readDataRecord(event,['configurationEpoch','initial']);
     if(input.configurationEpoch!==configurationEpoch+1||input.initial!==(configurationEpoch===0)||scope.configurationEpoch!==input.configurationEpoch)reject('invalidDomainConfiguration','领域配置代次与连接转换不一致。');
-    registry.beginConfiguration(event);playerModes.clear();tags.beginConfiguration(event);recipes?.beginConfiguration(event);configurationEpoch=event.configurationEpoch;rules=null;viewerBiomes=null;
+    registry.beginConfiguration(event);dropStatistics.beginConfiguration(event.configurationEpoch);chat.beginConfiguration(event.configurationEpoch);
+    messages.clear();screen.clear();playerModes.clear();tags.beginConfiguration(event);recipes?.beginConfiguration(event);configurationEpoch=event.configurationEpoch;rules=null;viewerBiomes=null;
     if(player){player.dispose();player=null;entityRevision++;}
     inventory?.dispose();inventory=null;
-    entities?.dispose();entities=null;world?.dispose();world=null;biomeCount=0;worldRevision++;
+    entities?.dispose();entities=null;world?.dispose();world=null;biomeCount=0;worldRevision++;vehicleCorrection=null;
     disconnectInput=null;return /** @type {true} */(true);
   }
   /** @param {Packet} packet @param {Stamp} stamp */
@@ -278,7 +319,12 @@ export function createMinecraftDomain({context,sessionEpoch,sessionPort,clock,cr
     if(sequence===Number.MAX_SAFE_INTEGER)reject('receiveSequenceExhausted','连接接收线序已耗尽。');
     sequence++;
     const {name,params}=packet.data;
-    if(packet.state==='configuration') {
+    if(packet.state==='login'&&name==='success'){
+      chat.receive(packet,stamp);
+      if(loginPlayer===null&&typeof params.uuid==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(params.uuid))
+        loginPlayer=params.uuid.toLowerCase();
+    }
+    else if(packet.state==='configuration') {
       if(name==='registry_data')registry.acceptRegistry(params,stamp);
       else if(name==='tags')tags.acceptPacket(params,stamp);
       else if(name==='finish_configuration'){
@@ -288,14 +334,44 @@ export function createMinecraftDomain({context,sessionEpoch,sessionPort,clock,cr
         viewerBiomes=projectGameViewBiomes(rules);
       }
     }else if(packet.state==='play') {
+      if(name==='statistics')dropStatistics.receive(packet,stamp);
+      if(screenPackets.has(name))screen.receive(packet,stamp,sequence);
       if(name==='tags')tags.acceptPacket(params,stamp);
+      else if(messagePacketNames.includes(name)){
+        const visible=messages.receive(packet,stamp,sequence);
+        if(name==='player_chat'||name==='hide_message'){
+          const publicChat=visible&&rules?.entriesByRegistry('minecraft:chat_type')?.[params.type?.chatType]==='minecraft:chat';
+          chat.receive(packet,stamp,publicChat);
+        }
+      }
       else if(name==='declare_recipes'&&recipes) {
         if(!player||!inventory)reject('inventoryNotBound','配方声明到达时没有当前实体库存。');
         recipes.accept(packet,stamp,{scope:player.binding,isCurrent:entityCurrent,sequence});
       }
       else if(createEntities&&(name==='player_info'||name==='player_remove'))updatePlayerModes(name,params);
-      else if(name==='login')login(params,stamp);
+      else if(name==='login'){login(params,stamp);chat.receive(packet,stamp);}
       else if(name==='respawn')respawn(params,stamp);
+      else if(name==='vehicle_move'){
+        // 包内没有实体编号，只能使用收到它时仍连续的驾驶资格，不能回填客户端插值位置。
+        const driver=readDriver(),ride=readPassenger()?.ride;
+        if(ride){
+          const receipt=requireProtocolPacketReceipt(packet,stamp);
+          const {x,y,z,yaw,pitch}=readDataRecord(params,['x','y','z','yaw','pitch']);
+          if(typeof x!=='number'||typeof y!=='number'||typeof z!=='number'||typeof yaw!=='number'||typeof pitch!=='number'||
+            ![x,y,z,yaw,pitch].every(Number.isFinite)||Math.fround(yaw)!==yaw||Math.fround(pitch)!==pitch)
+            reject('invalidVehicleCorrection','载具校正需要有效坐标和单精度角度。');
+          // 校正由当时的驾驶资格接收，坐标则属于本次乘坐。换速或同船换座不能恢复旧船位。
+          if(receipt.sequence!==sequence||sequence<=ride.sequence||driver&&(sequence<=driver.sequence||
+            driver.entityId!==ride.entityId||driver.incarnation!==ride.incarnation)||receipt.configurationEpoch!==configurationEpoch||
+            receipt.incomingState!=='play'||readDriver()!==driver||readPassenger()?.ride!==ride)reject('staleVehicleCorrection','载具校正的驾驶资格已失效。');
+          vehicleCorrection=driver?Object.freeze({ride,sequence,x,y,z,yaw,pitch}):Object.freeze({ride,sequence,unresolved:true});
+        }
+      }
+      else if(name==='set_cooldown'&&onItemCooldown){
+        const {itemID,cooldownTicks}=readDataRecord(params,['itemID','cooldownTicks']);
+        if(typeof itemID==='number'&&Number.isSafeInteger(itemID)&&typeof cooldownTicks==='number'&&
+          Number.isSafeInteger(cooldownTicks)&&cooldownTicks>=0)onItemCooldown(itemID,cooldownTicks);
+      }
       else if(name==='acknowledge_player_digging'&&onBlockAck){
         const {sequenceId}=readDataRecord(params,['sequenceId']);if(typeof sequenceId==='number'&&Number.isInteger(sequenceId)&&sequenceId>=0)onBlockAck(sequenceId);
       }else if(name==='block_action'&&onBlockEvent){
@@ -307,6 +383,23 @@ export function createMinecraftDomain({context,sessionEpoch,sessionPort,clock,cr
       }
       else if(chunkInput&&['map_chunk','chunk_biomes','update_light','block_change','multi_block_change','tile_entity_data','unload_chunk','initialize_world_border','world_border_center','world_border_lerp_size','world_border_size','world_border_warning_delay','world_border_warning_reach'].includes(name))worldPacket(packet,stamp);
       else if(name==='entity_metadata')metadata(packet,stamp);
+      else if(name==='collect'&&player&&onPickup){
+        const {collectedEntityId,collectorEntityId,pickupItemCount}=readDataRecord(params,
+          ['collectedEntityId','collectorEntityId','pickupItemCount']);
+        if(collectorEntityId===player.snapshot().identity.entityId&&typeof collectedEntityId==='number'&&
+           Number.isInteger(collectedEntityId)&&typeof pickupItemCount==='number'&&Number.isInteger(pickupItemCount))
+          onPickup(Object.freeze({sequence,entityId:collectedEntityId,count:pickupItemCount}));
+      }
+      else if(name==='damage_event'&&player&&onDamage){
+        const event=damageEventInput(params,registryEntries.entriesByRegistry('minecraft:damage_type'),sequence);
+        if(event)onDamage(event);
+      }
+      else if(name==='entity_status'&&player&&(onItemUseEvent||onEntityStatus)){
+        const {entityId,entityStatus}=readDataRecord(params,['entityId','entityStatus']);
+        if(entityId===player.snapshot().identity.entityId&&entityStatus===9)onItemUseEvent?.(sequence);
+        else if(typeof entityId==='number'&&Number.isSafeInteger(entityId)&&(entityStatus===3||entityStatus===6||entityStatus===7||entityStatus===18||entityStatus===35))
+          onEntityStatus?.(entityId,entityStatus,sequence);
+      }
       else if(name==='entity_effect'||name==='remove_entity_effect'){
         const input=readDataRecord(params,name==='entity_effect'?['entityId','effectId','amplifier','duration','flags']:['entityId','effectId']);
         const registered=minecraftBuiltInRegistryCatalog.entriesByRegistry('minecraft:mob_effect');
@@ -315,12 +408,20 @@ export function createMinecraftDomain({context,sessionEpoch,sessionPort,clock,cr
         if(player&&input.entityId===player.snapshot().identity.entityId){
           if(name==='entity_effect')player.applyEffect({sequence,effect,amplifier:input.amplifier,durationTicks:input.duration,flags:input.flags});
           else player.removeEffect({sequence,effect});
+          onItemUseEvent?.();
         }
+      }
+      else if(createWindowInventory&&name==='trade_list'&&onMerchantOffers){
+        if(!inventory||!itemDefaults)reject('inventoryNotBound','当前没有玩家库存状态。');
+        onMerchantOffers(readMerchantOffers(params,itemDefaults),sequence);
       }
       else if(createWindowInventory&&['open_window','open_horse_window','craft_progress_bar','close_window'].includes(name)){
         if(!inventory)reject('inventoryNotBound','窗口事件到达时没有当前实体库存。');
         const event=windowPacketInput(packet,stamp,sequence,{itemDefaults,registryEntries});
-        if(event.kind==='open')inventory.windowPort.open(event.input);
+        if(event.kind==='open'){
+          inventory.windowPort.open(event.input);
+          screen.opened(inventory.windowPort.snapshot()?.window??null);
+        }
         else if(event.kind==='close')inventory.windowPort.close(event.input);
         else inventory.windowPort.applyProperty(event.input);
         onInventoryChange?.();
@@ -344,13 +445,37 @@ export function createMinecraftDomain({context,sessionEpoch,sessionPort,clock,cr
         const axis=/** @param {unknown} value */value=>{if(typeof value!=='number'||!Number.isInteger(value)||value< -32768||value>32767)reject('invalidEntityVelocity','网络速度需要signed16向量。');return value/8000;};
         player.applyVelocity({sequence,velocity:{x:axis(speed.x),y:axis(speed.y),z:axis(speed.z)}});
       }
-      else if(createEntities&&entityNetworkPacketNames.includes(name)&&name!=='entity_update_attributes'){if(!entities)reject('entitiesNotBound','实体包到达时尚未绑定当前世界来源。');entities.apply(entityNetworkPacketInput(name,params,sequence));}
-      else if(name==='game_state_change'){const mode=playerModeInput(params,sequence);if(mode){if(!player)reject('playerNotBound','模式事件到达时尚未绑定当前玩家实体。');player.applyModeEvent(mode);}}
+      else if(createEntities&&entityNetworkPacketNames.includes(name)&&name!=='entity_update_attributes'){
+        if(!entities)reject('entitiesNotBound','实体包到达时尚未绑定当前世界来源。');
+        const input=entityNetworkPacketInput(name,params,sequence);
+        entities.apply(input);
+        if(name==='spawn_entity'&&typeof input.entityId==='number')onSpawn?.(input.entityId,sequence);
+        if(input.kind==='remove'&&Array.isArray(input.entityIds))onRemoved?.(input.entityIds,sequence);
+        if(name==='set_passengers'||name==='entity_destroy'||name==='spawn_entity')onPassengerChange?.();
+      }
+      else if(name==='game_state_change'){
+        const mode=playerModeInput(params,sequence);
+        if(mode){
+          if(!player)reject('playerNotBound','模式事件到达时尚未绑定当前玩家实体。');
+          player.applyModeEvent(mode);onEatingChange?.();
+        }else if(player)gameStatus.applyWeather(params);
+      }
+      else if(name==='update_time'||name==='experience'){
+        if(!player)reject('playerNotBound','时间或经验到达时尚未绑定当前玩家实体。');
+        if(name==='update_time'){gameStatus.applyTime(params);timeSequence=sequence;}
+        else{
+          gameStatus.applyExperience(params);experienceSequence=sequence;onPickup?.();
+        }
+      }
       else if(player) {
-        if(name==='update_health'){const input=readDataRecord(params,['health','food','foodSaturation']);player.applyHealth({sequence,health:input.health,food:input.food,saturation:input.foodSaturation});}
+        if(name==='update_health'){const input=readDataRecord(params,['health','food','foodSaturation']);player.applyHealth({sequence,health:input.health,food:input.food,saturation:input.foodSaturation});onEatingChange?.();}
         else if(name==='abilities'){const input=readDataRecord(params,['flags','flyingSpeed','walkingSpeed']);player.applyAbilities({sequence,...input});}
         else if(name==='entity_update_attributes'){const input=readDataRecord(params,['entityId','properties']);if(input.entityId===player.snapshot().identity.entityId)player.applyAttributes({sequence,properties:input.properties});else entities?.apply(entityNetworkPacketInput(name,params,sequence));}
-        else if(name==='position')return player.applyPosition(playerPositionInput(params,sequence));
+        else if(name==='position'){
+          applyingCorrection=playerPositionInput(params,sequence);
+          try{return player.applyPosition(applyingCorrection);}
+          finally{applyingCorrection=null;}
+        }
       }else if(['update_health','abilities','position'].includes(name))reject('playerNotBound','玩家包到达时尚未绑定当前实体。');
     }
     requireStamp(stamp,packet.state);
@@ -368,12 +493,51 @@ export function createMinecraftDomain({context,sessionEpoch,sessionPort,clock,cr
   /** @param {number} deadlineMonoMs */
   function close(deadlineMonoMs) {
     if(!Number.isFinite(deadlineMonoMs)||deadlineMonoMs<0)throw new TypeError('领域关闭需要有效绝对期限。');
-    if(!disposed){disposed=true;playerModes.clear();rules=null;viewerBiomes=null;previousScopeInput=null;previousScope=null;recipes?.dispose();player?.dispose();player=null;inventory?.dispose();inventory=null;entities?.dispose();entities=null;world?.dispose();world=null;tags.dispose();registry.dispose();wireSources?.dispose();}return /** @type {true} */(true);
+    vehicleCorrection=null;
+    if(!disposed){disposed=true;loginPlayer=null;dropStatistics.dispose();chat.dispose();messages.clear();screen.clear();playerModes.clear();rules=null;viewerBiomes=null;previousScopeInput=null;previousScope=null;recipes?.dispose();player?.dispose();player=null;inventory?.dispose();inventory=null;entities?.dispose();entities=null;world?.dispose();world=null;tags.dispose();registry.dispose();wireSources?.dispose();}return /** @type {true} */(true);
   }
-  function inspect(){return Object.freeze({disposed,configurationEpoch,sequence,entityRevision,entities:entities&&worldCurrent(entities.binding)?entities.snapshot():null,world:world&&worldCurrent(world.binding)?world.snapshot():null,registry:registry.inspect(),rules:rules?.coverage??null,tags:tags.inspect(),player:player&&entityCurrent(player.binding)?player.snapshot():null,
-    inventory:inventory&&player&&entityCurrent(player.binding)?inventory.snapshot():null,
-    window:inventory&&player&&entityCurrent(player.binding)?inventory.windowPort.snapshot():null,
-    recipes:connectionCurrent()?recipes?.snapshot()??null:null,disconnectInput});}
+  function readPassenger(){
+    if(!player||!entityCurrent(player.binding)||!entities?.clientPort||!worldCurrent(entities.binding))return null;
+    return entities.clientPort.passenger();
+  }
+  function readBoatControl(){
+    if(!player||!entityCurrent(player.binding)||!entities?.clientPort||!worldCurrent(entities.binding)||player.snapshot().deathObserved)return null;
+    return entities.clientPort.boatControl();
+  }
+  function readHorseControl(){
+    if(!player||!entityCurrent(player.binding)||!entities?.clientPort||!worldCurrent(entities.binding)||player.snapshot().deathObserved)return null;
+    return entities.clientPort.horseControl();
+  }
+  function readDriver(){return readBoatControl()??readHorseControl();}
+  /** 一帧内的每次实际写入只在乘客、校正、实体和世界均未变化时共用碰撞复核。
+   * @param {import('../../contracts/kernel.js').WorldReadContext} action
+   * @param {import('../../contracts/entity-client.js').Ride} control
+   * @param {import('../../contracts/entity-client.js').VehicleCorrection|null} correction
+   * @param {number} clientRevision @param {number} worldRevision @param {number} stateRevision */
+  function vehicleFrameCurrent(action,control,correction,clientRevision,worldRevision,stateRevision){
+    current();
+    if(!world||!entities?.clientPort||entities.binding.worldRevision!==worldRevision||
+      !entities.clientPort.isRevisionCurrent(clientRevision))return false;
+    const view=world.readPort.readDimension(action);
+    return !!view.value&&view.stateRevision===stateRevision&&view.epoch===action.epoch&&
+      view.dimensionEpoch===action.dimensionEpoch&&readDriver()===control&&
+      readVehicleCorrection()===correction&&
+      entities.clientPort.isRevisionCurrent(clientRevision);
+  }
+  function readVehicleCorrection(){
+    return vehicleCorrection&&readDriver()&&vehicleCorrection.ride===readPassenger()?.ride?vehicleCorrection:null;
+  }
+  function inspect(){
+    const actor=player&&entityCurrent(player.binding)?player.snapshot():null;
+    const items=actor&&inventory?inventory.snapshot():null;
+    // 死亡到重建之间仍接收原实体的包，已失效的外部窗口及其背包映射不能作为当前窗口发布。
+    return Object.freeze({disposed,configurationEpoch,sequence,entityRevision,entities:entities&&worldCurrent(entities.binding)?entities.snapshot():null,
+      world:world&&worldCurrent(world.binding)?world.snapshot():null,registry:registry.inspect(),rules:rules?.coverage??null,tags:tags.inspect(),player:actor,
+      inventory:actor?.deathObserved&&items?.externalWindowId!=null?null:items,
+      window:inventory&&actor&&!actor.deathObserved?inventory.windowPort.snapshot():null,
+      gameStatus:actor?gameStatus.snapshot():null,
+      recipes:connectionCurrent()?recipes?.snapshot()??null:null,disconnectInput});
+  }
   function captureView() {
     const scope=readScope(),activePlayer=player,activeWorld=world;
     if(scope?.state!=='ready'||!activePlayer||!activeWorld||!inventory||!entityCurrent(activePlayer.binding)||!worldCurrent(activeWorld.binding))return null;
@@ -381,28 +545,77 @@ export function createMinecraftDomain({context,sessionEpoch,sessionPort,clock,cr
       isCurrent:()=>readScope()?.state==='ready'&&player===activePlayer&&world===activeWorld&&entityCurrent(activePlayer.binding)&&worldCurrent(activeWorld.binding)});
   }
   return Object.freeze({beginConfiguration,reduce,reduceTerminal,synchronization,close,inspect,
+    readScreen:/** @param {import('../../contracts/player-content.js').ScreenRequest} request @param {string} username */
+      (request,username)=>{current();return screen.read(request,username,inventory?.windowPort.snapshot()?.window??null);},
+    readMessages:/** @param {import('../../contracts/player-content.js').ChatRequest} request */request=>{
+      current();return messages.read(request);
+    },
+    applyingSleepPosition:()=>sleepPositionActive,
+    applyingPositionCorrection:()=>applyingCorrection,
+    applyingDimensionChange:()=>dimensionTransition,
+    readRestTime:()=>{current();return gameStatus.snapshot();},
+    readWorldAge:()=>{current();const age=gameStatus.worldAge();return age===null?null:{age,sequence:timeSequence};},
+    readExperience:()=>{current();return {value:gameStatus.snapshot().experience,sequence:experienceSequence};},
+    lastSpawnSetSequence:()=>{current();return messages.lastSpawnSetSequence();},
+    reserveDropStatistics:dropStatistics.reserve,
+    chatPort:chat.port,
     viewerPort:Object.freeze({capture:captureView}),
     recipePort:Object.freeze({snapshot:()=>{current();if(!recipes)reject('recipesNotBound','当前没有配方来源。');return recipes.snapshot();}}),
     worldPort:Object.freeze({receiveSequence:()=>{current();return sequence;},tickBorder:()=>{current();if(!world)reject('worldNotBound','当前没有区块世界状态。');return world.tickBorder();},readBorder:/** @param {import('../../contracts/kernel.js').WorldReadContext} action */action=>{current();if(!world)reject('worldNotBound','当前没有区块世界状态。');return world.readPort.readBorder(action);},readDimension:/** @param {import('../../contracts/kernel.js').WorldReadContext} action */action=>{current();if(!world)reject('worldNotBound','当前没有区块世界状态。');return world.readPort.readDimension(action);},
+      blockColumnRevision:/** @param {number} x @param {number} z @param {import('../../contracts/kernel.js').WorldReadContext} action @param {boolean} [light] */
+        (x,z,action,light=false)=>{current();return world?.readPort.readDimension(action).value?world.readPort.blockColumnRevision(x,z,light):null;},
       hasColumn:/** @param {number} x @param {number} z @param {import('../../contracts/kernel.js').WorldReadContext} action */(x,z,action)=>{current();if(!world)reject('worldNotBound','当前没有区块世界状态。');return world.readPort.readDimension(action).value!==null?world.readPort.hasColumn(x,z):null;},
-      readDimensionProperties:/** @param {import('../../contracts/kernel.js').WorldReadContext} action */action=>{current();if(!world)reject('worldNotBound','当前没有区块世界状态。');const dim=world.readPort.readDimension(action);if(!dim.value)return Object.freeze({...dim,value:null});const entry=/** @type {Record<string,unknown>|null} */(rules?rules.read('minecraft:dimension_type',dim.value.dimensionTypeRef):null);const valid=Boolean(entry&&typeof entry.ultrawarm==='boolean');return Object.freeze({...dim,value:valid?Object.freeze({ultrawarm:/** @type {boolean} */(entry?.ultrawarm)}):null,reason:valid?null:/** @type {import('../../contracts/kernel.js').ObservationReason} */('uninitialized')});},
+      readDimensionProperties:/** @param {import('../../contracts/kernel.js').WorldReadContext} action */action=>{
+        current();
+        if(!world)reject('worldNotBound','当前没有区块世界状态。');
+        const dim=world.readPort.readDimension(action);
+        if(!dim.value)return Object.freeze({...dim,value:null});
+        const entry=/** @type {Record<string,unknown>|null} */(rules?rules.read('minecraft:dimension_type',dim.value.dimensionTypeRef):null);
+        const value=entry&&typeof entry.ultrawarm==='boolean'?Object.freeze({
+          ultrawarm:entry.ultrawarm,
+          bedWorks:typeof entry.bed_works==='boolean'?entry.bed_works:null,
+          respawnAnchorWorks:typeof entry.respawn_anchor_works==='boolean'?entry.respawn_anchor_works:null
+        }):null;
+        return Object.freeze({...dim,value,reason:value?null:/** @type {import('../../contracts/kernel.js').ObservationReason} */('uninitialized')});
+      },
       readBlock:/** @param {import('../../contracts/kernel.js').Position} position @param {import('../../contracts/kernel.js').WorldReadContext} action */(position,action)=>{current();if(!world)reject('worldNotBound','当前没有区块世界状态。');return world.readPort.readBlock(position,action);},
       readTag:/** @param {import('../../contracts/server-tags.js').TagQuery} query @param {import('../../contracts/kernel.js').WorldReadContext} action */(query,action)=>tags.read(query,action),
       readFluid:/** @param {import('../../contracts/kernel.js').Position} position @param {import('../../contracts/kernel.js').WorldReadContext} action */(position,action)=>fluidEnvironment().query(position,action),
       readFluidHeight:/** @param {import('../../contracts/kernel.js').Position} position @param {import('../../contracts/kernel.js').WorldReadContext} action */(position,action)=>fluidEnvironment().queryHeight(position,action),
       readFluidContact:/** @param {import('../../contracts/block-motion.js').FluidContactInput} input @param {import('../../contracts/kernel.js').WorldReadContext} action */(input,action)=>fluidEnvironment().queryContact(input,action)}),
-    entityPort:Object.freeze({readPlayerMode:/** @param {string} uuid */uuid=>{current();return playerModes.get(uuid)??null;},
+    entityPort:Object.freeze({passenger:readPassenger,boatControl:readBoatControl,horseControl:readHorseControl,
+      vehicleCorrection:readVehicleCorrection,vehicleFrameCurrent,
+      ownedByPlayer:/** @param {unknown} owner */owner=>{
+        current();
+        return loginPlayer!==null&&!!player&&typeof owner==='string'&&owner.toLowerCase()===loginPlayer;
+      },riding:()=>{
+      const state=readPassenger();
+      return state?state.ride!==null:null;
+    },readPlayerMode:/** @param {string} uuid */uuid=>{current();return playerModes.get(uuid)??null;},
       readSnapshot:/** @param {import('../../contracts/kernel.js').WorldReadContext} action */action=>{current();if(!entities)reject('entitiesNotBound','当前没有实体网络来源。');return entities.readSnapshot(action);},
       readClientSnapshot:/** @param {import('../../contracts/kernel.js').WorldReadContext} action */action=>{current();if(!entities?.clientPort)reject('entityClientNotBound','当前没有客户端实体来源。');return entities.clientPort.readSnapshot(action);},
       tickClient:/** @param {import('../../contracts/kernel.js').WorldReadContext} read */read=>{
         current();if(!entities?.clientPort||!world)reject('entityClientNotBound','当前没有客户端实体来源。');
-        if(world.readPort.readDimension(read).value===null)reject('staleEntityTick','实体节拍读取资格已失效。');
+        if(world.readPort.readDimension(read).value===null||validateClientTick&&validateClientTick(read)!==true)reject('staleEntityTick','实体节拍读取资格已失效。');
         return entities.clientPort.tick();
       },
       readCollisions:/** @param {import('../../contracts/block-rules.js').CollisionBox} bounds @param {import('../../contracts/kernel.js').WorldReadContext} action */(bounds,action)=>{
         current();if(!world||!entities?.clientPort||!player||!createEntityCollisions)reject('entityClientNotBound','当前没有客户端实体碰撞来源。');
         return createEntityCollisions({binding:world.binding,world:world.readPort,entities:entities.clientPort,localEntityId:player.snapshot().identity.entityId,clock}).query(bounds,action);}}),
-    inventoryPort:Object.freeze({preventsArmorChange:/** @param {string} id */id=>{current();
+    inventoryPort:Object.freeze({
+      repairWithXpEffects:/** @param {string} id */id=>{
+        current();
+        const entry=/** @type {{slots?:string[],effects?:Record<string,unknown>}|null} */(rules?.read('minecraft:enchantment',id)??null);
+        if(!entry?.effects)return undefined;
+        const repair=entry.effects['minecraft:repair_with_xp'];
+        return repair===undefined?null:entry.slots?.includes('any')?repair:undefined;
+      },
+      itemDamageEffects:/** @param {string} id */id=>{
+        current();
+        const entry=/** @type {{effects?:Record<string,unknown>}|null} */(rules?.read('minecraft:enchantment',id)??null);
+        return entry?.effects?.['minecraft:item_damage']??null;
+      },
+      preventsArmorChange:/** @param {string} id */id=>{current();
       const enchanted=/** @type {{effects?:Record<string,unknown>}|null} */(rules?.read('minecraft:enchantment',id)??null);
       return enchanted?.effects?Object.hasOwn(enchanted.effects,'minecraft:prevent_armor_change'):null;},get selection(){current();if(!inventory)reject('inventoryNotBound','当前没有玩家快捷栏。');return inventory.selection;},scope:()=>{current();if(!player||!inventory)reject('inventoryNotBound','当前没有玩家库存来源范围。');return player.binding;},snapshot:()=>{current();if(!inventory)reject('inventoryNotBound','当前没有玩家库存状态。');return inventory.snapshot();},
       window:()=>{current();if(!inventory)reject('inventoryNotBound','当前没有玩家库存状态。');return inventory.windowPort.snapshot();},

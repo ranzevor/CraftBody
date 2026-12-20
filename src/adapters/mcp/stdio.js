@@ -1,16 +1,17 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { snapshotBoundedJson } from '../../contracts/bounded-json.js';
+import { createMcpEventResources,eventTemplate } from './eventResources.js';
 import { createToolCatalogPages } from '../../contracts/tool-catalog-pages.js';
 import { playerCatalog } from '../../contracts/player-catalog.js';
 import { PlayerToolError } from '../../application/playerTools.js';
-import { validatePlayerResult, readAcceptedOperation } from '../../application/playerResults.js';
-import { playerFailure } from '../../contracts/player-results.js';
+import { prepareStdioOperationResults, validatePlayerResult, readAcceptedOperation } from '../../application/playerResults.js';
+import { isStateRead, playerFailure } from '../../contracts/player-results.js';
 
 export const mcpProtocolVersion = '2025-06-18';
 const readOnlyTools = new Set(playerCatalog.tools.filter(tool => tool.intents.every(intent => intent.execution === 'directRead')).map(tool => tool.name));
 /** @typedef {string|number} RequestId */
 /** @typedef {Readonly<Record<string,unknown>>} JsonObject */
-/** @typedef {{id:RequestId,method:string,fingerprint:string,requestKey:string,controller:AbortController,status:'pending'|'completed'|'cancelled',retained:boolean,response:Buffer|null,acceptance:import('../../contracts/player-application.js').PlayerOperation|null,cancelTimer:()=>void}} Request */
+/** @typedef {{id:RequestId,method:string,tool?:string,dispatched:boolean,fingerprint:string,requestKey:string,controller:AbortController,status:'pending'|'completed'|'cancelled',retained:boolean,response:Buffer|null,acceptance:import('../../contracts/player-application.js').PlayerOperation|null,cancelTimer:()=>void}} Request */
 /** @param {unknown} value @returns {value is Record<string,any>} */
 function object(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
 /** @param {unknown} value @returns {value is RequestId} */
@@ -34,10 +35,15 @@ export function createMcpStdioServer({
   if (![maxMessageBytes, maxInFlight, maxRetained, maxBufferedBytes, maxRetainedBytes, requestTimeoutMs, cleanupTimeoutMs].every(value => Number.isSafeInteger(value) && value > 0) ||
       maxMessageBytes < 1024 || maxMessageBytes > 1048576 || maxInFlight > 256 || maxRetained > 16384 || maxRetained < maxInFlight || maxBufferedBytes < maxMessageBytes || maxBufferedBytes > 8388608 || maxRetainedBytes < maxRetained * 1200 + maxMessageBytes || maxRetainedBytes > 33554432) throw new RangeError('MCP传输限额无效。');
   // 最长合法ID的JSON编码为512字节，另为协议外壳和换行留出空间。
-  const catalog = createToolCatalogPages(application.listTools(), { maxBytes: Math.min(65536, maxMessageBytes - 640) });
+  const maxBytes=Math.min(65536,maxMessageBytes-640);
+  const catalog=createToolCatalogPages(application.listTools({maxBytes}),{maxBytes});
+  let operationResultsReady=prepareStdioOperationResults({whenReady:true});
   /** @type {Map<string,Request>} */ const requests = new Map();
-  /** 只读恢复只保留活动请求，共用并发、报文及背压限额。
+  /** 资源读取与订阅管理只保留活动请求，共用并发、报文及背压限额。
    * @type {Map<string,Request>} */ const recoveryRequests = new Map();
+  // 保留握手和首批并发查询，后续轮询复用活动表。副作用请求仍保留到本连接关闭。
+  const readWindow=Math.min(maxRetained-1,1+maxInFlight);
+  /** @type {Map<Request,symbol|null>} */const activeWorkers=new Map();
   /** @type {Buffer[]} */ let fragments = [];
   let fragmentBytes = 0, activeCount = 0, pendingRetained = 0, phase = 'new', closing = false, closed = false;
   /** @type {Buffer[]} */ const outgoing = [];
@@ -56,6 +62,35 @@ export function createMcpStdioServer({
     return value;
   }
   function failCleanup() { cleanupFailed = true; cleanup = 'failed'; }
+  // 每个订阅最多等待交付一条事件，逐角色轮转。响应队列有积压时由原事件流负责有界缓存。
+  /** @type {Set<()=>void>} */const waitingEvents=new Set();
+  function flushEvent(){
+    if(!writing&&!closing&&!outputFailed&&!outgoing.length)waitingEvents.values().next().value?.();
+  }
+  const events=createMcpEventResources({application,failCleanup,
+    notify(signal,uri,event){
+      return new Promise(resolve=>{
+        function remove(){waitingEvents.delete(deliver);signal.removeEventListener('abort',cancelled);}
+        function cancelled(){remove();resolve(false);}
+        function deliver(){
+          remove();
+          if(signal.aborted||closing||outputFailed){resolve(false);return;}
+          try{
+            const message=encode({jsonrpc:'2.0',method:'notifications/resources/updated',params:{uri,
+              _meta:event?{craftbodyEvent:event}:{craftbodyEvents:{status:'recovery'}}}});
+            sendBytes(message);
+            resolve(!closing&&!outputFailed);
+          }catch{
+            resolve(false);
+            queueMicrotask(flushEvent);
+          }
+        }
+        if(signal.aborted||closing||outputFailed){resolve(false);return;}
+        signal.addEventListener('abort',cancelled,{once:true});
+        waitingEvents.add(deliver);flushEvent();
+      });
+    }
+  });
   /** @param {Request} entry */
   function releaseRequestTimer(entry) {
     const release = entry.cancelTimer; entry.cancelTimer = () => {};
@@ -83,6 +118,7 @@ export function createMcpStdioServer({
         writing = false; bufferedBytes -= bytes.length;
         if (error) { outputError(); return; }
         pump();
+        if(waitingEvents.size)queueMicrotask(flushEvent);
       });
     } catch { if (writeToken !== token) return; writeToken = null; writing = false; bufferedBytes -= bytes.length; outputError(); }
   }
@@ -105,7 +141,7 @@ export function createMcpStdioServer({
   /** 接受快照一经记录不随操作释放或应用清理而消失。
    * @param {Request} entry */
   function acceptance(entry) {
-    if (!entry.retained || !owned(entry)) return null;
+    if (!entry.dispatched || !entry.retained || !owned(entry) || isStateRead(entry.tool??'')) return null;
     if (entry.acceptance) return entry.acceptance;
     if (closing) return null;
     const operation = readAcceptedOperation(application, entry.requestKey);
@@ -121,14 +157,19 @@ export function createMcpStdioServer({
     if (!entry.retained && recoveryRequests.get(idKey(entry.id)) === entry) recoveryRequests.delete(idKey(entry.id));
   }
   /** @param {Request} entry */
+  function endActive(entry){
+    activeCount--;activeWorkers.delete(entry);
+    if(entry.retained)pendingRetained--;
+  }
+  /** @param {Request} entry */
   function cancel(entry) {
     if (entry.status !== 'pending' || entry.method === 'initialize') return;
     acceptance(entry);
     if (entry.status !== 'pending' || !owned(entry)) return;
-    entry.status = 'cancelled'; activeCount--; if (entry.retained) pendingRetained--; releaseRecovery(entry);
+    entry.status = 'cancelled'; endActive(entry); releaseRecovery(entry);
     releaseRequestTimer(entry);
     try { entry.controller.abort('cancelled'); } catch {}
-    if (entry.retained) try { application.cancelRequest(entry.requestKey); } catch {}
+    if (entry.retained && entry.dispatched) try { application.cancelRequest(entry.requestKey); } catch {}
   }
   /** pending永久请求也各自保留最小错误空间，不能被先完成的大响应占用。
    * @param {Request} entry @param {Buffer} bytes */
@@ -153,8 +194,8 @@ export function createMcpStdioServer({
       catch { void dispose('invalidResponse'); return; }
       if (!retentionFits(entry, bytes)) { void dispose('retentionCapacityFailure'); return; }
     }
-    entry.status = 'completed'; activeCount--;
-    if (entry.retained) { pendingRetained--; entry.response = bytes; retainedBytes += bytes.length; }
+    entry.status = 'completed'; endActive(entry);
+    if (entry.retained) { entry.response = bytes; retainedBytes += bytes.length; }
     else releaseRecovery(entry);
     sendBytes(bytes);
   }
@@ -185,7 +226,7 @@ export function createMcpStdioServer({
         respond(entry, rpcError(entry.id, -32602, 'Invalid initialize parameters')); return;
       }
       phase = 'awaitingInitialized';
-      result(entry, { protocolVersion: mcpProtocolVersion, capabilities: { tools: {}, resources: {} }, serverInfo: { name: 'CraftBody', version: '0.1.0' } });
+      result(entry, { protocolVersion: mcpProtocolVersion, capabilities: events.negotiate(params.capabilities), serverInfo: { name: 'CraftBody', version: '0.1.0' } });
       return;
     }
     if (phase !== 'ready') { respond(entry, rpcError(entry.id, -32002, 'Server not initialized')); return; }
@@ -203,7 +244,19 @@ export function createMcpStdioServer({
       result(entry, entry.method === 'resources/list' ? { resources: [] } : { resourceTemplates: [{
         uriTemplate: 'craftbody://request/{requestId}', name: 'player-request-acceptance', title: '请求接受记录',
         description: '当前连接的请求交付状态和已知接受句柄。', mimeType: 'application/json'
-      }] }); return;
+      },...(events.enabled?[eventTemplate]:[])] }); return;
+    }
+    if(events.handles(entry.method,params)){
+      await events.dispatch(entry.method,params,{requestKey:entry.requestKey,signal:entry.controller.signal,
+        deadlineNanos:nativeDeadlines.get(entry)},(value,code)=>{
+          if(!eligible(entry))return false;
+          if(code!==undefined)respond(entry,rpcError(entry.id,code,code===-32602?'Invalid event resource parameters':
+            code===-32000?'Subscription already active':code===-32002?'Resource not found':
+            code===-32003?'Event snapshot required':'Event resource unavailable'));
+          else result(entry,value);
+          return entry.status==='completed'&&!entry.controller.signal.aborted&&!closing;
+        },()=>eligible(entry));
+      return;
     }
     if (entry.method === 'resources/read') {
       if (!object(params) || Object.keys(params).some(key => !['uri', '_meta'].includes(key)) ||
@@ -229,6 +282,12 @@ export function createMcpStdioServer({
       respond(entry, rpcError(entry.id, -32602, 'Invalid tool parameters')); return;
     }
     try {
+      // 没有预启动角色的独立应用也必须在执行第一项动作前完成预热，并重新核对原期限。
+      if(!operationResultsReady&&!readOnlyTools.has(params.name)){
+        operationResultsReady=prepareStdioOperationResults();
+        if(!eligible(entry))return;
+      }
+      entry.dispatched=true;
       const value = await application.call(params.name, params.arguments ?? {}, { requestKey: entry.requestKey, signal: entry.controller.signal, deadlineNanos: nativeDeadlines.get(entry) });
       acceptance(entry);
       if (!eligible(entry)) return;
@@ -244,7 +303,7 @@ export function createMcpStdioServer({
       }
       const code = error instanceof PlayerToolError ? error.code : 'actionUnavailable';
       const message = error instanceof PlayerToolError ? error.message : '玩家调用未完成。';
-      const structuredContent = playerFailure(code, message, !(error instanceof PlayerToolError) || error.uncertain, acceptance(entry));
+      const structuredContent = playerFailure(code, message, !(error instanceof PlayerToolError) || error.uncertain, acceptance(entry),entry.tool);
       result(entry, { content: [{ type: 'text', text: JSON.stringify(structuredContent) }], structuredContent, isError: true });
     }
   }
@@ -262,13 +321,31 @@ export function createMcpStdioServer({
   function timeout(entry) {
     if (entry.status !== 'pending') return;
     try { entry.controller.abort('requestTimeout'); } catch {}
-    if (entry.retained) try { application.cancelRequest(entry.requestKey); } catch {}
-    const structuredContent = playerFailure('requestTimeout', '玩家调用超过期限，请查询原操作。', true, acceptance(entry));
+    if (entry.retained && entry.dispatched) try { application.cancelRequest(entry.requestKey); } catch {}
+    const structuredContent = playerFailure('requestTimeout', isStateRead(entry.tool??'')?
+      '观察超过期限，请重新查询。':'玩家调用超过期限，请查询原操作。', true, acceptance(entry),entry.tool);
     const response = entry.method === 'tools/call' ? { jsonrpc: '2.0', id: entry.id, result: {
       content: [{ type: 'text', text: JSON.stringify(structuredContent) }], structuredContent, isError: true
     } } : rpcError(entry.id, -32001, 'Request timed out');
     respond(entry, response, true);
     if (entry.method === 'initialize') void dispose('initializationTimeout');
+  }
+  /** 仅当每一项在途角色调用都还在等该角色时预留名额。同批送达的列表可能仍在等多方。
+   * @param {symbol} worker */
+  function allWaitingFor(worker){
+    let found=false;
+    for(const [request,group] of activeWorkers){
+      if(group){
+        if(group!==worker)return false;
+        found=true;
+      }else{
+        const waiting=application.listingWorkers?.(request.requestKey);
+        if(!waiting?.length)continue;
+        if(!waiting.includes(worker))return false;
+        found=true;
+      }
+    }
+    return found;
   }
   /** @param {Buffer} bytes */
   function frame(bytes) {
@@ -293,11 +370,32 @@ export function createMcpStdioServer({
       else if (previous.response) sendBytes(previous.response);
       return;
     }
+    const params=object(message.params)?message.params:null;
+    const tool=message.method==='tools/call'&&params&&typeof params.name==='string'&&
+      playerCatalog.tools.some(t=>t.name===params.name)?params.name:undefined;
+    const args=object(params?.arguments)?params.arguments:null;
+    // 确认终态会释放角色队列里的原记录。即使首次读取仍在运行，同 ID 也只能回放首次确认结果。
+    const query=tool==='inspect_operations'&&(args?.intent==='list'||args?.intent==='status'&&
+      (args.acknowledgeTerminal===undefined||args.acknowledgeTerminal===false));
+    const reading=['ping','tools/list'].includes(message.method)||query||tool!==undefined&&isStateRead(tool);
+    const reserve=retainedBytes+(maxRetained-requests.size+pendingRetained)*1200;
     const recovery = ['resources/read', 'resources/list', 'resources/templates/list'].includes(message.method) ||
-      (requests.size >= maxRetained && (['ping', 'tools/list'].includes(message.method) || message.method === 'tools/call' && object(message.params) && readOnlyTools.has(message.params.name)));
+      events.handles(message.method,message.params) ||
+      reading&&(requests.size>=readWindow||reserve+maxMessageBytes>maxRetainedBytes);
     if ((!recovery && requests.size >= maxRetained) || activeCount >= maxInFlight) { send(rpcError(message.id, -32000, 'Request capacity reached')); return; }
-    /** @type {Request} */ const entry = { id: message.id, method: message.method, fingerprint, requestKey: randomUUID(), controller: new AbortController(), status: 'pending', retained: !recovery, response: null, acceptance: null, cancelTimer: () => {} };
+    const eventRole=events.requestRole(message.method,message.params);
+    const aggregate=tool==='get_game_context'&&args?.intent==='roles'&&args.roleRef===undefined;
+    const scoped=!!tool||eventRole!==null;
+    const worker=scoped&&!aggregate?application.workerGroup?.(eventRole??args?.roleRef)??null:null;
+    // 已有一个角色占用所有在途玩家请求时，最后一个并发名额留给其他实际授权角色。
+    // 只按应用签发的分组判定，不能靠改写角色字符串、切到默认路由或发起全体查询绕过。
+    if(application.workerGroup&&maxInFlight>1&&activeCount===maxInFlight-1&&scoped&&
+       (!worker||allWaitingFor(worker))){
+      send(rpcError(message.id,-32000,'Request capacity reached'));return;
+    }
+    /** @type {Request} */ const entry = { id: message.id, method: message.method, tool, dispatched:false, fingerprint, requestKey: randomUUID(), controller: new AbortController(), status: 'pending', retained: !recovery, response: null, acceptance: null, cancelTimer: () => {} };
     (recovery ? recoveryRequests : requests).set(key, entry); activeCount++; if (entry.retained) pendingRetained++;
+    if(worker||aggregate&&application.listingWorkers)activeWorkers.set(entry,worker);
     try {
       const nativeStarted = clock.nowNativeNanos?.(), deadline = now() + requestTimeoutMs;
       if (nativeStarted !== undefined && (typeof nativeStarted !== 'bigint' || nativeStarted < 0n)) throw new TypeError('原生时钟身份无效。');
@@ -353,7 +451,7 @@ export function createMcpStdioServer({
     input.off('data', data); input.off('end', inputEnd); input.off('error', inputError); input.pause();
     fragments = []; fragmentBytes = 0;
     for (const entry of [...requests.values(), ...recoveryRequests.values()]) {
-      if (entry.method === 'initialize' && entry.status === 'pending') { entry.status = 'cancelled'; activeCount--; pendingRetained--; releaseRequestTimer(entry); }
+      if (entry.method === 'initialize' && entry.status === 'pending') { entry.status = 'cancelled'; endActive(entry); releaseRequestTimer(entry); }
       else cancel(entry);
     }
     try {
@@ -367,7 +465,11 @@ export function createMcpStdioServer({
         finishClose();
       });
     } catch { failCleanup(); cleanupFinished = true; outputFailed = true; writeToken = null; writing = false; outgoing.length = 0; bufferedBytes = 0; }
-    Promise.resolve().then(() => onClose(reason)).then(() => { cleanupFinished = true; finishClose(); }, () => { failCleanup(); cleanupFinished = true; finishClose(); });
+    const eventClose=events.dispose();
+    void Promise.allSettled([eventClose,Promise.resolve().then(()=>onClose(reason))]).then(results=>{
+      if(results.some(result=>result.status==='rejected'))failCleanup();
+      cleanupFinished=true;finishClose();
+    });
     pump(); finishClose(); return done;
   }
   input.on('data', data); input.once('end', inputEnd); input.once('error', inputError); output.on('error', outputError); output.once('close', outputClosed);

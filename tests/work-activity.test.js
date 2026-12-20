@@ -116,6 +116,51 @@ test('K14 只从可信实际证据与当前时刻开始，不把接受时刻或�
   assert.equal(f.clock.pendingCount, 0);
 });
 
+test('按采样上界读取只裁剪返回区间，不改写历史、填补暂停或预支未来作业', () => {
+  const f = fixture(), work = f.issue();
+  const read = (/** @type {number} */ at) => f.read.activeIntervals(f.movementRef, at);
+  assert.deepEqual(read(0), []);
+  f.clock.advanceTo(1000);
+  assert.ok(f.write.beginActualWork(work.txnRef, work.evidenceRef).accepted);
+  f.clock.advanceTo(1250);
+  assert.ok(f.write.pauseActualWork(work.txnRef));
+  f.clock.advanceTo(1500);
+  assert.ok(f.write.resumeActualWork(work.txnRef, f.evidenceFor(work.txnRef)).accepted);
+  f.clock.advanceTo(2000);
+  const first = { startMonoMs: 1000, endMonoMs: 1250 };
+  assert.deepEqual(read(1000), []);
+  assert.deepEqual(read(1100.012), [{ startMonoMs: 1000, endMonoMs: 1100.012 }]);
+  assert.deepEqual(read(1500), [first]);
+  const partial = read(1700.012);
+  assert.deepEqual(partial, [first, { startMonoMs: 1500, endMonoMs: 1700.012 }]);
+  assert.deepEqual(read(3000), [first, { startMonoMs: 1500, endMonoMs: 2000 }]);
+  assert.deepEqual(f.read.activeIntervals({}, 1800), []);
+  for (const invalid of [NaN, Infinity, -1]) assert.throws(() => read(invalid), RangeError);
+  f.clock.advanceTo(2200);
+  work.controller.abort();
+  assert.deepEqual(read(1700.012), partial);
+  assert.deepEqual(f.read.activeIntervals(f.movementRef), [first, { startMonoMs: 1500, endMonoMs: 2200 }]);
+  assert.equal(f.read.currentActivity(f.movementRef).active, false);
+  assert.equal(f.clock.pendingCount, 0);
+});
+
+test('回读较早采样时仍按当前事务资格、证据和期限结束活动', () => {
+  for (const reason of ['deadline', 'parent', 'lease', 'evidence']) {
+    const f = fixture(), work = f.issue({ hardDeadlineMonoMs: reason === 'deadline' ? 1500 : 3000,
+      contextDeadlineMonoMs: reason === 'parent' ? 1500 : 5000 });
+    f.clock.advanceTo(1000);
+    assert.ok(f.write.beginActualWork(work.txnRef, work.evidenceRef).accepted);
+    f.clock.advanceTo(1600, { deferCallbacks: true });
+    if (reason === 'lease') f.setValidity(work.txnRef, { valid: false, reason: 'leaseExpired' });
+    if (reason === 'evidence') f.revokeEvidence(work.evidenceRef);
+    assert.deepEqual(f.read.activeIntervals(f.movementRef, 1400), [{ startMonoMs: 1000, endMonoMs: 1400 }]);
+    assert.equal(f.clock.pendingCount, 0);
+    assert.deepEqual(f.read.currentActivity(f.movementRef), { active: false, hardDeadlineMonoMs: null });
+    assert.deepEqual(f.read.activeIntervals(f.movementRef), [{ startMonoMs: 1000,
+      endMonoMs: reason === 'deadline' || reason === 'parent' ? 1500 : 1600 }]);
+  }
+});
+
 test('K15 请求、digging 标志、伪造事务和克隆证据不产生豁免', () => {
   const f = fixture(); const work = f.issue();
   assert.equal(f.write.beginActualWork({}, work.evidenceRef).accepted, false);

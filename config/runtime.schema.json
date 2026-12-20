@@ -101,6 +101,7 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "restartOnCrash": { "type": "boolean" },
             "maxBots": {
               "type": "integer",
               "minimum": 1,
@@ -543,6 +544,7 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "restartOnCrash": { "type": "boolean" },
             "maxBots": {
               "type": "integer",
               "minimum": 1,
@@ -561,6 +563,7 @@
           },
           "required": [
             "maxBots",
+            "restartOnCrash",
             "startupTimeoutMs",
             "shutdownTimeoutMs"
           ]

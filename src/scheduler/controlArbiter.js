@@ -16,10 +16,10 @@
 /** @typedef {Omit<ControlFrame,'validUntilMonoMs'>} FrameInput */
 /** @typedef {{status:'accepted',validUntilMonoMs:number}|{status:'expired'|'rejected',reason:string}} FrameApplication */
 /** @typedef {{lease:ControlLease,context:ActionContext,resources:readonly ControlResource[],cell:{state:LeaseState},cancelExpiry:()=>void,removeAbort:()=>void,cancelFrame:()=>void,frame:ControlFrame|null,frameContext:ActionContext|null,lastFrameRevision:number}} LeaseRecord */
-/** @typedef {{token:object,lease:ControlLease,context:ActionContext,active:boolean,closed:boolean,deadline:number,cancel:()=>void}} RecoveryReservation */
+/** @typedef {{token:object,lease:ControlLease,context:ActionContext,corrected?:SessionScope,active:boolean,closed:boolean,deadline:number,cancel:()=>void}} RecoveryReservation */
 /** @typedef {{clock:ClockPort,getSnapshot:()=>SessionSnapshot,validateContext:(context:ActionContext)=>ContextValidationResult,writeFrame:(frame:ControlFrame|null,contributors:readonly ControlContributor[])=>void,settleOwner:(ownerOperationRef:string,cleanupDeadlineMonoMs:number)=>Promise<{settled:boolean}>,isolate:(reason:string)=>void,maxInputDurationMs:number,cleanupTimeoutMs:number}} ArbiterOptions */
 
-export const CONTROL_RESOURCES = Object.freeze(/** @type {ControlResource[]} */ (['motion', 'view', 'hand', 'equipment', 'itemUse', 'window', 'terrain']));
+export const CONTROL_RESOURCES = Object.freeze(/** @type {ControlResource[]} */ (['motion', 'view', 'hand', 'equipment', 'itemUse', 'window', 'terrain', 'chat', 'wake', 'dismount']));
 export const CONTROL_KEYS = Object.freeze(/** @type {ControlKey[]} */ (['forward', 'back', 'left', 'right', 'jump', 'sprint', 'sneak']));
 
 /** @returns {ControlKeys} */
@@ -354,11 +354,20 @@ export function createControlArbiter({ clock, getSnapshot, validateContext, writ
   }
   /** @param {object} token @param {import('../contracts/kernel.js').CleanupContext} context @returns {ContextValidationResult} */
   function validateRecovery(token, context) {
+    return checkRecovery(token,context,false);
+  }
+  /** @param {object} token @param {import('../contracts/kernel.js').CleanupContext} context */
+  function validateItemRelease(token,context){return checkRecovery(token,context,true);}
+  /** @param {object} token @param {import('../contracts/kernel.js').CleanupContext} context @param {boolean} item @returns {ContextValidationResult} */
+  function checkRecovery(token,context,item){
     const record = recoveryTokens.get(token), snapshot = getSnapshot();
     if (!record || record.closed || disposed || isolated) return { valid: false, reason: 'invalidRecoveryReservation' };
+    if(item&&(!record.lease.resources.includes('itemUse')||!record.context.authorizationScope.permissions.includes('itemUse')))
+      return {valid:false,reason:'invalidRecoveryReservation'};
     if (!record.active || context.clock !== clock || context.operationRef !== record.context.operationRef ||
         context.sessionRef !== record.context.sessionRef || context.epoch !== record.context.epoch || context.dimensionEpoch !== record.context.dimensionEpoch ||
-        !sameScope(record.context, snapshot) || snapshot.state !== 'ready' || snapshot.isolated) return { valid: false, reason: 'staleRecoveryReservation' };
+        record.corrected&&!item||!sameScope(record.corrected??record.context,snapshot)||snapshot.state!=='ready'||snapshot.isolated)
+      return {valid:false,reason:'staleRecoveryReservation'};
     if (context.signal.aborted || now() >= Math.min(record.deadline, context.cleanupDeadlineMonoMs)) return { valid: false, reason: 'recoveryExpired' };
     return { valid: true };
   }
@@ -413,11 +422,32 @@ export function createControlArbiter({ clock, getSnapshot, validateContext, writ
     return acquire(resources, context);
   }
 
-  function invalidate() {
-    for (const record of [...owners.values()]) retire(record);
-    for (const recovery of [...recoveries]) releaseRecovery(recovery.token, true);
-    publish();
+  /** 位置校正只允许原物品使用操作在相邻执行代次停手。原凭据和所有普通租约立即失效，
+   * 新凭据仅供 itemUse 收尾，连续校正沿用第一次启动的清理期限。
+   * @param {object} [itemToken] */
+  function retireControls(itemToken){
+    const request=itemToken?recoveryTokens.get(itemToken):null;
+    for(const record of [...owners.values()])retire(record);
+    for(const recovery of [...recoveries])if(recovery!==request)releaseRecovery(recovery.token,true);
+    const valid=publish();
+    if(!request||request.closed)return null;
+    const before=request.corrected??request.context,current=getSnapshot();
+    if(valid&&!disposed&&!isolated&&!writeUncertain&&!emergency&&request.active&&now()<request.deadline&&
+       request.lease.resources.includes('itemUse')&&request.context.authorizationScope.permissions.includes('itemUse')&&
+       current.state==='ready'&&!current.isolated&&current.sessionRef===before.sessionRef&&current.epoch===before.epoch&&
+       current.dimensionEpoch===before.dimensionEpoch&&current.executionGeneration===before.executionGeneration+1){
+      recoveryTokens.delete(request.token);
+      request.corrected=current;
+      request.token=Object.freeze({});
+      recoveryTokens.set(request.token,request);
+      return request.token;
+    }
+    releaseRecovery(request.token,true);
+    return null;
   }
+  function invalidate(){retireControls();}
+  /** @param {object} itemToken */
+  function correctItemUse(itemToken){return retireControls(itemToken);}
 
   function dispose() {
     if (disposeResult) return disposeResult;
@@ -437,8 +467,8 @@ export function createControlArbiter({ clock, getSnapshot, validateContext, writ
 
   return Object.freeze({
     controlPort: Object.freeze({ acquire, apply, applyFor, release, validateLease }),
-    safetyPort: Object.freeze({ hold, releaseHold, requestEmergency, invalidate, refresh }),
-    recoveryPort: Object.freeze({ reserve: reserveRecovery, validate: validateRecovery, release: releaseRecovery }),
+    safetyPort: Object.freeze({ hold, releaseHold, requestEmergency, invalidate, correctItemUse, refresh }),
+    recoveryPort: Object.freeze({ reserve: reserveRecovery, validate: validateRecovery, validateItemRelease, release: releaseRecovery }),
     inspect,
     dispose,
   });

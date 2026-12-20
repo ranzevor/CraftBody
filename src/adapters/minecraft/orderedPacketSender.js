@@ -11,9 +11,9 @@ import { types } from 'node:util';
 export const orderedSenderLimits=Object.freeze({maxBodyBytes:2097151,maxQueuedOperations:128,maxQueuedBytes:4194304,maxFrameBytes:2097154,maxPendingWriteOperations:128,maxPendingWriteBytes:4194304,maxFormatRetries:8});
 /** @type {WeakMap<object,boolean>} */ const writeAttempts=new WeakMap();
 
-/** 仅返回本发送器为实际写入收据或失败签发的事实。 @param {unknown} value */
+/** 仅返回本发送器签发的写入函数、收据或失败所对应的实际 Socket 调用事实。 @param {unknown} value */
 export function readOrderedWriteAttempt(value) {
-  if(!value||typeof value!=='object'||types.isProxy(value))return null;
+  if(!value||typeof value!=='object'&&typeof value!=='function'||types.isProxy(value))return null;
   return writeAttempts.get(value)??null;
 }
 
@@ -205,6 +205,7 @@ export function createOrderedPacketSender({socket,clock,signal,isCurrent,isConne
       if(blocked(frameBytes)){localError=new OrderedPacketSenderError('writeCapacityChanged','实际写入前的发送容量已改变。');throw localError;}
       const writeId=++writeSerial;const beforeDrain=drainRevision;
       pendingWrites.set(writeId,frameBytes);pendingWriteBytes+=frameBytes;attempted=true;entry.writeAttempted=true;
+      writeAttempts.set(writeNow,true);
       const writable=/** @type {unknown} */(Reflect.apply(writeSocket,socket,[frame,/** @param {Error|null|undefined} error */error=>onWriteComplete(writeId,error)]));
       if(typeof writable!=='boolean'){if(isThenable(writable))void Promise.resolve(writable).catch(()=>{});throw new TypeError('Socket.write必须同步返回背压布尔值。');}
       if(!writable&&drainRevision===beforeDrain)backpressured=true;
@@ -212,6 +213,7 @@ export function createOrderedPacketSender({socket,clock,signal,isCurrent,isConne
       acceptance=Object.freeze({status:'accepted',backpressured:!writable});writeAttempts.set(acceptance,true);return acceptance;
       } catch(error) {throw writeAttemptFailure(error,entry.writeAttempted);}
     };
+    writeAttempts.set(writeNow,false);
     try {
       let result;try{result=entry.commit(writeNow);}finally{lifetime=false;}
       if(isThenable(result)){void Promise.resolve(result).catch(()=>{});localError=new OrderedPacketSenderError('asynchronousCommit','实际提交回调必须同步完成。');throw localError;}

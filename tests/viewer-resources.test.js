@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFile, readFile, readdir, appendFile } from 'node:fs/promises';
+import fs, { writeFile, readFile, readdir, appendFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
 import { execFile } from 'node:child_process';
@@ -9,10 +9,11 @@ import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 import { viewerCrc32, readViewerArchive } from '../tools/lib/viewer-archive.mjs';
 import { createViewerModelBaker, selectViewerModels, matchesViewerCondition } from '../tools/lib/viewer-model-bake.mjs';
-import { importViewerResources } from '../tools/lib/viewer-resource-import.mjs';
+import { importViewerResources as importFromProject } from '../tools/lib/viewer-resource-import.mjs';
 import { createViewerResources } from '../src/viewer/resources.js';
 import { readViewerResourceFile } from '../src/viewer/resourceFile.js';
 import { temporaryDirectory } from './helpers/temporaryDirectory.js';
+import { viewerImportCommand, viewerImportFixture } from './helpers/viewerImportFixture.js';
 import { minecraftBlockRules } from '../src/adapters/minecraft/blockRulesData.js';
 
 /** @param {[string,Buffer][]} files @param {boolean} [compressed] */
@@ -119,8 +120,34 @@ test('父级和纹理循环拒绝，未注册的tint处理器采用原版白色'
   assert.deepEqual(baker.bake(selection('minecraft:block/tint'), 'minecraft:stone').faces[0].tint, [1,1,1]);
 });
 
+test('正式导入器和命令行在读取客户端前拒绝仓库根目录和内部缓存', async t => {
+  const { input, source, importViewerResources } = await viewerImportFixture(t, 'craftbody-viewer-boundary-');
+  const project = fileURLToPath(new URL('../', import.meta.url)), nested = join(project, 'var', 'viewer-cache');
+  const denied = /观看素材缓存必须位于源码仓库外/;
+  await assert.rejects(importFromProject({ clientJar: input, outputDirectory: project, states }), denied);
+  await assert.rejects(importFromProject({ clientJar: input, outputDirectory: nested, states }), denied);
+  await assert.rejects(importViewerResources({ clientJar: input, outputDirectory: join(source, 'cache'), states }), denied);
+  const cli = fileURLToPath(new URL('../tools/import-viewer-resources.mjs', import.meta.url));
+  await assert.rejects(promisify(execFile)(process.execPath, [cli, '--client-jar', input, '--output', nested]),
+    { code: 1, stdout: '', stderr: denied });
+});
+
+test('观看缓存经过父目录别名时不先创建子目录，同级真实目录仍可导入',async t=>{
+  const {input,output,importViewerResources}=await viewerImportFixture(t,'craftbody-viewer-directory-');
+  await writeFile(input,jar());
+  await fs.mkdir(output);
+  const target=join(output,'real'),alias=join(output,'alias');
+  await fs.mkdir(target);
+  await fs.symlink(target,alias,process.platform==='win32'?'junction':'dir');
+  await assert.rejects(importViewerResources({clientJar:input,outputDirectory:join(alias,'new'),states}),/链接跳转/);
+  assert.deepEqual(await readdir(target),[]);
+  const actual=await importViewerResources({clientJar:input,outputDirectory:join(target,'new'),states});
+  assert.equal(actual.available,5);
+  assert.deepEqual(await readdir(join(target,'new')),[actual.revision]);
+});
+
 test('外部客户端导入、共享模型、图集、版本化只读端口及重复导入闭合', async t => {
-  const directory = await temporaryDirectory(t, 'craftbody-viewer-import-'), input = join(directory, 'client.jar'), output = join(directory, 'cache');
+  const { input, output, importViewerResources } = await viewerImportFixture(t, 'craftbody-viewer-import-');
   await writeFile(input, jar());
   const imported = await importViewerResources({ clientJar: input, outputDirectory: output, states });
   assert.equal(imported.available, 5); assert.equal(imported.unavailable, 0); assert.equal(imported.uniqueModels, 4);
@@ -139,7 +166,7 @@ test('外部客户端导入、共享模型、图集、版本化只读端口及�
 });
 
 test('错误游戏版本拒绝，单帧动画保持静态且取消请求不读资源', async t => {
-  const directory = await temporaryDirectory(t, 'craftbody-viewer-source-'), input = join(directory, 'client.jar'), output = join(directory, 'cache');
+  const { input, output, importViewerResources } = await viewerImportFixture(t, 'craftbody-viewer-source-');
   await writeFile(input, jar({ version: { protocol_version: 768 } }));
   await assert.rejects(importViewerResources({ clientJar: input, outputDirectory: output, states }), /767/);
   await writeFile(input, jar({ json: { 'assets/minecraft/textures/block/stone.png.mcmeta': { animation: { frametime: 2 } } } }));
@@ -150,11 +177,11 @@ test('错误游戏版本拒绝，单帧动画保持静态且取消请求不读�
 });
 
 test('动画PNG保留自定义帧顺序、逐帧时间、插值和每帧像素', async t => {
-  const directory = await temporaryDirectory(t,'craftbody-viewer-animation-'), input = join(directory,'client.jar');
+  const { input, output, importViewerResources } = await viewerImportFixture(t, 'craftbody-viewer-animation-');
   const image = new PNG({width:4,height:2});
   for(let y=0;y<2;y++)for(let x=0;x<4;x++)image.data.set(x<2?[255,0,0,255]:[0,0,255,128],(y*4+x)*4);
   await writeFile(input,jar({png:PNG.sync.write(image),json:{'assets/minecraft/textures/block/stone.png.mcmeta':{animation:{width:2,height:2,frametime:2,frames:[{index:1,time:3},{index:0,time:1},1],interpolate:true}}}}));
-  const result = await importViewerResources({clientJar:input,outputDirectory:join(directory,'cache'),states});
+  const result = await importViewerResources({clientJar:input,outputDirectory:output,states});
   const source = await createViewerResources({directory:result.directory,botName:'A'}), signal = new AbortController().signal;
   const page = await source.models({signal});
   assert.deepEqual(page.atlas.animations,[{texture:0,interpolate:true,frames:[{texture:0,durationTicks:3},{texture:1,durationTicks:1},{texture:0,durationTicks:2}]}]);
@@ -186,12 +213,12 @@ test('方块着色保留草叶水动态来源及固定颜色，幼苗年龄和�
 });
 
 test('草叶色表完整导入并只按当前角色与版本读取，缺失或错误尺寸拒绝', async t => {
-  const directory = await temporaryDirectory(t, 'craftbody-viewer-colormap-'), input = join(directory, 'client.jar');
+  const { input, output, importViewerResources } = await viewerImportFixture(t, 'craftbody-viewer-colormap-');
   const image = new PNG({ width: 256, height: 256 }); image.data.fill(255);
   image.data.set([0x12,0x34,0x56,255], 44338 * 4);
   const colors = PNG.sync.write(image), grassPath = 'assets/minecraft/textures/colormap/grass.png', foliagePath = 'assets/minecraft/textures/colormap/foliage.png';
   await writeFile(input, jar({ assets: { [grassPath]: colors, [foliagePath]: colors } }));
-  const result = await importViewerResources({ clientJar: input, outputDirectory: join(directory, 'cache'), states });
+  const result = await importViewerResources({ clientJar: input, outputDirectory: output, states });
   const source = await createViewerResources({ directory: result.directory, botName: 'A' }), signal = new AbortController().signal;
   const page = await source.models({ signal }), prefix = '/api/viewer/bots/A/resources/' + result.revision + '/';
   assert.deepEqual(page.atlas.colormaps, { grass: prefix + 'grass.png', foliage: prefix + 'foliage.png' });
@@ -200,10 +227,10 @@ test('草叶色表完整导入并只按当前角色与版本读取，缺失或�
   await assert.rejects(source.resource({ revision: 'old', name: 'grass.png', signal }), /版本/);
   await assert.rejects(source.resource({ revision: result.revision, name: '../grass.png', signal }), /名称/);
   await writeFile(input, jar({ assets: { [grassPath]: colors } }));
-  await assert.rejects(importViewerResources({ clientJar: input, outputDirectory: join(directory, 'cache'), states }), /不完整/);
+  await assert.rejects(importViewerResources({ clientJar: input, outputDirectory: output, states }), /不完整/);
   const small = PNG.sync.write(new PNG({ width: 2, height: 2 }));
   await writeFile(input, jar({ assets: { [grassPath]: small, [foliagePath]: colors } }));
-  await assert.rejects(importViewerResources({ clientJar: input, outputDirectory: join(directory, 'cache'), states }), /256/);
+  await assert.rejects(importViewerResources({ clientJar: input, outputDirectory: output, states }), /256/);
 });
 
 test('原版不作方向明暗的面、反向范围、裸纹理键与未知cullface均可烘焙', () => {
@@ -217,22 +244,22 @@ test('原版不作方向明暗的面、反向范围、裸纹理键与未知cullf
 });
 
 test('未注册的流体状态和缺少专用渲染的方块实体列为未支持，不可见方块保留空模型', async t => {
-  const directory = await temporaryDirectory(t, 'craftbody-viewer-render-kind-'), input = join(directory, 'client.jar');
+  const { input, output, importViewerResources } = await viewerImportFixture(t, 'craftbody-viewer-render-kind-');
   await writeFile(input, jar({ json: { 'assets/minecraft/blockstates/barrier.json': variants('minecraft:block/empty'), 'assets/minecraft/models/block/empty.json': {} } }));
   const catalog = [states[0], ...['water','chest','barrier'].map((name,index) => ({ stateId: index + 1, name: 'minecraft:' + name, properties: {}, isAir: false }))];
-  const result = await importViewerResources({ clientJar: input, outputDirectory: join(directory, 'cache'), states: catalog });
+  const result = await importViewerResources({ clientJar: input, outputDirectory: output, states: catalog });
   assert.equal(result.available, 2); assert.equal(result.unavailable, 2);
   assert.deepEqual(result.details.map(value => value.reason), ['unknownFluidState', 'blockEntityRendererRequired']);
 });
 
 test('34个原版流体状态从合法客户端纹理导入，遮挡数据进入版本模型', async t => {
-  const directory=await temporaryDirectory(t,'craftbody-viewer-fluid-import-'),input=join(directory,'client.jar');
+  const { input, output, importViewerResources } = await viewerImportFixture(t, 'craftbody-viewer-fluid-import-');
   const image=new PNG({width:16,height:16});image.data.fill(255);
   const asset=PNG.sync.write(image),names=['water_still','water_flow','water_overlay','lava_still','lava_flow'];
   await writeFile(input,jar({assets:Object.fromEntries(names.map(name=>['assets/minecraft/textures/block/'+name+'.png',asset]))}));
   const states=Array.from({length:minecraftBlockRules.stateCount},(_,id)=>minecraftBlockRules.stateById(id))
     .filter(state=>['minecraft:water','minecraft:lava','minecraft:bubble_column'].includes(state.name));
-  const imported=await importViewerResources({clientJar:input,outputDirectory:join(directory,'cache'),states});
+  const imported=await importViewerResources({clientJar:input,outputDirectory:output,states});
   assert.equal(imported.available,34);assert.equal(imported.unavailable,0);
   const source=await createViewerResources({directory:imported.directory,botName:'A'}),signal=new AbortController().signal;
   const page=await source.models({signal});
@@ -240,11 +267,89 @@ test('34个原版流体状态从合法客户端纹理导入，遮挡数据进入
   assert.ok(page.models.some(entry=>entry.model.fluid?.kind==='water'));assert.ok(page.models.some(entry=>entry.model.fluid?.kind==='lava'));
 });
 
+test('相同修订已有空目录时，先核验内容且不以目录改名替换它',async t=>{
+  const {input,output,importViewerResources}=await viewerImportFixture(t,'craftbody-viewer-empty-');
+  await writeFile(input,jar());
+  const load=()=>importViewerResources({clientJar:input,outputDirectory:output,states});
+  const first=await load();
+  const second=join(output,'different-cache');
+  const directory=join(second,first.revision);
+  await fs.mkdir(directory,{recursive:true});
+  const stat=await fs.lstat(directory,{bigint:true});
+  const actual=fs.rename;
+  let writes=0;
+  const watcher=t.mock.method(fs,'rename',/** @type {typeof fs.rename} */(async(from,to)=>{
+    if(to===directory||to===first.directory)writes++;
+    return actual(from,to);
+  }));
+  try{
+    await assert.rejects(importViewerResources({clientJar:input,outputDirectory:second,states}));
+    assert.deepEqual(await readdir(second),[first.revision]);
+    assert.deepEqual(await readdir(directory),[]);
+    assert.equal((await fs.lstat(directory,{bigint:true})).ino,stat.ino);
+    assert.equal((await load()).directory,first.directory);
+    assert.equal(writes,0);
+  }finally{watcher.mock.restore();}
+});
+
+for(const mode of ['busy','busyAgain','denied','collision','absent']){
+  test('目录改名期间区分短暂占用、真实冲突和错误来源 '+mode,async t=>{
+    const {input,output,importViewerResources}=await viewerImportFixture(t,'craftbody-viewer-rename-');
+    await writeFile(input,jar());
+    const load=()=>importViewerResources({clientJar:input,outputDirectory:output,states});
+    const original=fs.rename;
+    const cause=Object.assign(new Error('目录无法改名'),{code:mode==='absent'?'EEXIST':'EPERM'});
+    let calls=0,physicalBusy=0,published=0;
+    const sources=new Set(),targets=new Set();
+    const changed=t.mock.method(fs,'rename',/** @type {typeof fs.rename} */(async(from,to)=>{
+      if(!String(from).startsWith(join(output,'.import-')))return original(from,to);
+      calls++;sources.add(from);targets.add(to);
+      if(mode==='busyAgain'&&calls===2)throw Object.assign(new Error('目录仍被占用'),{code:'EBUSY'});
+      if((mode==='busy'||mode==='busyAgain')&&calls>1){
+        // 原生改名也可能短暂占用。原样抛回导入器，只有实际返回的占用错误才计入额外重试。
+        try{await original(from,to);published++;return;}
+        catch(error){
+          const code=/** @type {NodeJS.ErrnoException} */(error).code;
+          if(code==='EPERM'||code==='EACCES'||code==='EBUSY')physicalBusy++;
+          throw error;
+        }
+      }
+      if(mode==='collision'){
+        await fs.mkdir(to);
+        await writeFile(join(String(to),'manifest.json'),'{}');
+      }
+      throw cause;
+    }));
+    try{
+      if(mode==='busy'||mode==='busyAgain'){
+        const result=await load();
+        assert.equal(calls-physicalBusy,mode==='busy'?2:3);
+        assert.equal(published,1);assert.deepEqual([...targets],[result.directory]);
+        assert.deepEqual(await readdir(output),[result.revision]);
+        assert.equal((await createViewerResources({directory:result.directory,botName:'A'})).revision,result.revision);
+      }else if(mode==='collision'){
+        await assert.rejects(load(),/已有同版本观看资源内容冲突/);
+        assert.equal(calls,1);
+        const entries=await readdir(output);
+        assert.equal(entries.length,1);
+        assert.equal(await readFile(join(output,entries[0],'manifest.json'),'utf8'),'{}');
+      }else{
+        await assert.rejects(load(),error=>error===cause);
+        if(mode==='absent')assert.equal(calls,1);
+        else assert.equal(calls,5);
+        assert.deepEqual(await readdir(output),[]);
+      }
+      assert.ok(calls<=5);assert.equal(sources.size,1);assert.equal(targets.size,1);
+    }finally{changed.mock.restore();}
+  });
+}
+
 test('正常命令行入口采用固定全量状态目录，结果明确包含缺失状态数量', async t => {
-  const directory = await temporaryDirectory(t, 'craftbody-viewer-cli-'), input = join(directory, 'client.jar'), output = join(directory, 'cache');
+  const directory = await temporaryDirectory(t, 'craftbody-viewer-cli-'), input = join(directory, 'client.jar');
   await writeFile(input, jar());
-  const result = await promisify(execFile)(process.execPath, [fileURLToPath(new URL('../tools/import-viewer-resources.mjs', import.meta.url)), '--client-jar', input, '--output', output], { maxBuffer: 262144 });
+  const result = await promisify(execFile)(process.execPath, viewerImportCommand(directory), { cwd: directory, maxBuffer: 262144 });
   const summary = JSON.parse(result.stdout);
+  assert.equal(summary.directory, join(directory, 'cache', summary.revision));
   assert.equal(summary.available, 4); assert.ok(summary.states > 10000); assert.equal(summary.available + summary.unavailable, summary.states);
   assert.equal((await createViewerResources({ directory: summary.directory, botName: 'A' })).revision, summary.revision);
 });

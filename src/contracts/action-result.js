@@ -23,6 +23,16 @@ export function createActionResult(outcome, data, afterCleanup) {
   return result;
 }
 
+/** 保留已确认的方块和物品变化。收尾未确认时，整次交互仍须按未知结果查询。
+ * @param {object} data @returns {ActionResult} */
+export function confirmedInteraction(data) {
+  const initial=createActionResult('achieved',{...data,reason:null},cleanup=>{
+    if(cleanup.status==='settled'&&cleanup.unknownEffects?.length===0)return initial;
+    return createActionResult('unknown',{.../** @type {object} */(initial.data),reason:'unconfirmed'});
+  });
+  return initial;
+}
+
 /** @param {unknown} value @returns {ActionResult|null} */
 export function readActionResult(value) {
   return value !== null && typeof value === 'object' ? results.get(value) ?? null : null;

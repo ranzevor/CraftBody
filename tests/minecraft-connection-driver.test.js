@@ -15,6 +15,10 @@ import { createPacketBoundary } from '../src/adapters/minecraft/packetBoundary.j
 import { minecraftProtocolData } from '../src/adapters/minecraft/protocolData.js';
 import { FakeClock } from './helpers/fakeClock.js';
 import { positionReplyFixture } from './helpers/playerPosition.js';
+import { playerLogin } from './helpers/playerIdentity.js';
+import { createPlayerEntity } from '../src/world/playerEntity.js';
+import { createPhysicsContexts } from '../src/physics/physicsContext.js';
+import { createPlayerMotionSamples } from '../src/physics/playerMotionSamples.js';
 
 /** @typedef {import('../src/contracts/kernel.js').SessionSnapshot} SessionSnapshot */
 /** @typedef {import('../src/adapters/minecraft/protocolLifecycle.js').ProtocolState} ProtocolState */
@@ -27,7 +31,7 @@ import { positionReplyFixture } from './helpers/playerPosition.js';
 /** @typedef {{configurationEpoch:number,sessionEpoch:number,dimensionEpoch:number,executionGeneration:number,dimensionRef:string,synchronized:SyncFlags}} DomainSync */
 /** @typedef {{state:ProtocolState,direction:'toClient'|'toServer',disposed:boolean,disposals:number,encoded:NamedPacket[],decoded:NamedPacket[]}} BoundaryRecord */
 /** @typedef {import('../src/contracts/connection.js').ConnectionSessionScope} ConnectionScope */
-/** @typedef {{endpoint?:{host:string,port:number},sessionSnapshot?:(value:SessionSnapshot)=>SessionSnapshot,sessionRead?:(value:ConnectionScope)=>ConnectionScope,sessionRef?:string,autoComplete?:boolean,game?:boolean,cleanup?:boolean,compressionThreshold?:number,deferCloseOnAbort?:boolean,domainReduce?:(packet:IncomingPacket,stamp:PacketStamp)=>unknown,domainClose?:(deadline:number)=>true|Promise<true>,onConfiguration?:(event:ConfigurationEvent)=>void,onCleanupDeadline?:()=>void,failedPorts?:readonly string[],onWrite?:(packet:NamedPacket,socket:ControlledSocket)=>void}} FixtureOptions */
+/** @typedef {{endpoint?:{host:string,port:number},sessionSnapshot?:(value:SessionSnapshot)=>SessionSnapshot,sessionRead?:(value:ConnectionScope)=>ConnectionScope,sessionRef?:string,autoComplete?:boolean,game?:boolean,cleanup?:boolean,compressionThreshold?:number,deferCloseOnAbort?:boolean,domainReduce?:(packet:IncomingPacket,stamp:PacketStamp)=>unknown,domainClose?:(deadline:number)=>true|Promise<true>,onConfiguration?:(event:ConfigurationEvent)=>void,onCleanupDeadline?:()=>void,failedPorts?:readonly string[],onWrite?:(packet:NamedPacket,socket:ControlledSocket)=>void,motionSamples?:DriverOptions['motionSamples']}} FixtureOptions */
 const settings = Object.freeze({locale:'zh_cn',viewDistance:12,chatFlags:0,chatColors:true,skinParts:127,mainHand:1,enableTextFiltering:false,enableServerListing:true});
 const allSync = Object.freeze({rules:true,world:true,player:true,position:true,inventory:true});
 const noSync = Object.freeze({rules:false,world:false,player:false,position:false,inventory:false});
@@ -50,8 +54,8 @@ function packetBody(packet) {return Buffer.from(JSON.stringify(packet,(_key,valu
 function readBody(body) {return JSON.parse(body.toString('utf8'),(_key,value)=>value&&typeof value==='object'&&Object.keys(value).length===1&&typeof value.fixtureSigned64==='string'?BigInt(value.fixtureSigned64):value);}
 /** @param {NamedPacket} packet @param {number|null} threshold */
 function networkFrame(packet,threshold) {const body=packetBody(packet);const payload=threshold===null?body:body.length<threshold?Buffer.concat([Buffer.from([0]),body]):Buffer.concat([varint(body.length),deflateSync(body)]);return Buffer.concat([varint(payload.length),payload]);}
-/** @param {Buffer} bytes @param {number|null} threshold */
-function readFrame(bytes,threshold) {const header=readVarint(bytes);assert.equal(bytes.length,header.size+header.value);const payload=bytes.subarray(header.size);if(threshold===null)return readBody(payload);const declaration=readVarint(payload),body=payload.subarray(declaration.size);return readBody(declaration.value===0?body:inflateSync(body));}
+/** @param {Buffer} bytes @param {number|null} threshold @param {typeof readBody} [decode] */
+function readFrame(bytes,threshold,decode=readBody) {const header=readVarint(bytes);assert.equal(bytes.length,header.size+header.value);const payload=bytes.subarray(header.size);if(threshold===null)return decode(payload);const declaration=readVarint(payload),body=payload.subarray(declaration.size);return decode(declaration.value===0?body:inflateSync(body));}
 
 class ControlledSocket extends EventEmitter {
   constructor() {
@@ -59,13 +63,14 @@ class ControlledSocket extends EventEmitter {
     /** @type {{host:string,port:number,family:number}[]} */this.connects=[];
     /** @type {{frame:Buffer,packet:NamedPacket,callback:(error?:Error|null)=>void,completed:boolean}[]} */this.writes=[];
     /** @type {number|null} */this.threshold=null;
+    this.decode=readBody;
     /** @type {((packet:NamedPacket,socket:ControlledSocket)=>void)|null} */this.onWrite=null;
     this.autoComplete=true;this.writableResult=true;this.ends=0;this.destroys=0;this.closed=false;
   }
   /** @param {{host:string,port:number,family:number}} address */
   connect(address) {this.connects.push({...address});this.emit('connect');return this;}
   /** @param {Buffer} frame @param {(error?:Error|null)=>void} callback */
-  write(frame,callback) {const copy=Buffer.from(frame),record={frame:copy,packet:readFrame(copy,this.threshold),callback,completed:false};this.writes.push(record);this.onWrite?.(record.packet,this);this.emit('fixtureWrite');if(this.autoComplete)this.complete(this.writes.length-1);return this.writableResult;}
+  write(frame,callback) {const copy=Buffer.from(frame),record={frame:copy,packet:readFrame(copy,this.threshold,this.decode),callback,completed:false};this.writes.push(record);this.onWrite?.(record.packet,this);this.emit('fixtureWrite');if(this.autoComplete)this.complete(this.writes.length-1);return this.writableResult;}
   /** @param {number} index @param {Error|null} [error] */
   complete(index,error=null) {const record=this.writes[index];assert.ok(record);if(record.completed)return;record.completed=true;record.callback(error);}
   completeAll() {for(let index=0;index<this.writes.length;index++)this.complete(index);}
@@ -98,8 +103,14 @@ function fixture(options={}) {
     advanceExecution:()=>{snapshot={...snapshot,executionGeneration:snapshot.executionGeneration+1};},isolate:()=>{snapshot={...snapshot,isolated:true};}});
   const arbiter=createControlArbiter({clock,getSnapshot:()=>snapshot,validateContext:factory.validate,writeFrame:()=>{},settleOwner:async()=>({settled:true}),isolate:()=>{},maxInputDurationMs:1000,cleanupTimeoutMs:100});
   /** @type {DriverOptions} */const driverOptions={
+    motionSamples:options.motionSamples,
     endpoint:options.endpoint??{host:'127.0.0.1',port:25565},username:'Steve',clientSettings:settings,getSessionSnapshot:()=>options.sessionSnapshot?options.sessionSnapshot(snapshot):snapshot,getChunkRate:()=>8,onFailure:error=>{failures.push(error);},replyTimeoutMs:500,cleanupTimeoutMs:100,...(options.endpoint?{}:{createSocket:()=>socket}),
     createBoundary:(state,direction)=>{
+      if(options.motionSamples&&state==='play'&&direction==='toServer'){
+        const wire=createPacketBoundary({state,direction,data:minecraftProtocolData});
+        socket.decode=bytes=>({state,...wire.decode(bytes).data});
+        return wire;
+      }
       const record={state,direction,disposed:false,disposals:0,encoded:/** @type {NamedPacket[]} */([]),decoded:/** @type {NamedPacket[]} */([])};boundaries.push(record);
       return {
         encode:packet=>{assert.equal(record.disposed,false);assert.equal(direction,'toServer');const named={state,name:packet.name,params:packet.params};record.encoded.push(structuredClone(named));return packetBody(named);},
@@ -175,6 +186,119 @@ function fixture(options={}) {
     /** @param {number} deadline */
     setCleanupDeadline(deadline){cleanupDeadline=deadline;}};
 }
+
+/** @param {import('node:test').TestContext} t */
+async function motionFixture(t){
+  /** @type {ReturnType<typeof createPlayerMotionSamples>} */let samples;
+  const gate={valid:true,beforeRead:()=>{}};
+  const f=fixture({motionSamples:{
+    read(token){gate.beforeRead();return samples.readPort.read(token);},
+    commit:(token,write)=>samples.readPort.commit(token,write)
+  }});
+  t.after(()=>f.dispose());
+  await f.readyPlay();
+  const {clock,socket}=f,port=f.connection.motionPort;
+  assert.ok(port);
+  const {sessionRef,epoch,dimensionEpoch}=f.snapshot;
+  const player=createPlayerEntity({identityInput:playerLogin({scope:{sessionRef,epoch,dimensionEpoch,
+    configurationEpoch:1,entityRevision:1}}),clock,isCurrent:()=>true,onPositionInvalidation:()=>true,onDeath:()=>true});
+  player.applyAbilities({sequence:2,flags:0,flyingSpeed:Math.fround(.05),walkingSpeed:Math.fround(.1)});
+  player.applyHealth({sequence:3,health:20,food:20,saturation:5});
+  player.applyPosition({sequence:4,teleportId:1,flags:0,x:0,y:64,z:0,yaw:0,pitch:0}).complete();
+  const contexts=createPhysicsContexts({clock,getSession:()=>f.snapshot,getEntityScope:()=>player.binding});
+  samples=createPlayerMotionSamples({clock,getSession:()=>f.snapshot,getPlayer:player.snapshot,validateRead:contexts.validate});
+  t.after(()=>{samples.dispose();contexts.dispose();player.dispose();});
+  const offset=socket.writes.length;
+  let x=0;
+  function issue(boat=true){
+    const context=contexts.beginFrame(50);
+    try{
+      assert.ok(samples.issuerPort.observe(context));
+      x+=0.25;
+      player.physicalPort.update({position:{x,y:64,z:0,yaw:0,pitch:0},velocity:{x:0,y:0,z:0}});
+      const token=boat?samples.issuerPort.captureBoat(context,{x,y:63.75,z:4.5,yaw:-45,pitch:0,
+        leftPaddle:true,rightPaddle:true,forward:1,turn:0,nextForward:1,nextTurn:0},()=>gate.valid):
+        samples.issuerPort.capture(context,true,{sprinting:true,sneaking:false},()=>gate.valid);
+      assert.ok(token);
+      return token;
+    }finally{contexts.finishFrame(context);}
+  }
+  return {socket,gate,samples,issue,send:port.send,packets:()=>socket.writes.slice(offset).map(row=>row.packet)};
+}
+
+test('移动令牌在首次读取前独占，船桨写出后的背压期间不能重复入队，后续新帧可正常写出',{timeout:5000},async t=>{
+  const f=await motionFixture(t),token=f.issue();
+  /** @type {ReturnType<typeof f.send>[]} */const duplicate=[];
+  f.gate.beforeRead=()=>{f.gate.beforeRead=()=>{};duplicate.push(f.send(token));};
+  f.socket.writableResult=false;
+  const first=f.send(token);
+  duplicate.push(f.send(token));
+  await f.socket.waitForWrite('steer_boat');
+  await flush();
+  duplicate.push(f.send(token));
+  assert.equal(duplicate.length,3);
+  for(const request of duplicate)assert.deepEqual(await request,{status:'dropped',reason:'staleSample'});
+  assert.deepEqual(f.packets().map(p=>p.name),['steer_boat']);
+  assert.equal(f.samples.inspect().pending,true);
+  f.socket.drain();
+  const names=['steer_boat','look','steer_vehicle','vehicle_move'];
+  assert.deepEqual(await first,{status:'sent',packets:4,packetNames:names});
+  assert.deepEqual(f.packets(),[
+    {state:'play',name:'steer_boat',params:{leftPaddle:true,rightPaddle:true}},
+    {state:'play',name:'look',params:{yaw:0,pitch:0,onGround:false}},
+    {state:'play',name:'steer_vehicle',params:{sideways:0,forward:Math.fround(.98),jump:0}},
+    {state:'play',name:'vehicle_move',params:{x:0.25,y:63.75,z:4.5,yaw:-45,pitch:0}}
+  ]);
+  assert.deepEqual(await f.send(token),{status:'dropped',reason:'staleSample'});
+  assert.equal((await f.send(f.issue())).status,'sent');
+  assert.deepEqual(f.packets().map(p=>p.name),[...names,...names]);
+  assert.equal(f.packets().at(-1)?.params.x,0.5);
+});
+
+test('步行前缀已提交而次包排队失效，即使样本恢复可读也不能重放首包',{timeout:5000},async t=>{
+  const f=await motionFixture(t),token=f.issue(false);
+  f.socket.writableResult=false;
+  const first=f.send(token);
+  await f.socket.waitForWrite('entity_action');
+  await flush();
+  f.gate.valid=false;
+  f.socket.drain();
+  const result=await first;
+  assert.equal(result.status,'dropped');
+  assert.ok('packets' in result&&result.packets===1);
+  f.gate.valid=true;
+  assert.ok(f.samples.readPort.read(token));
+  assert.deepEqual(await f.send(token),{status:'dropped',reason:'staleSample'});
+  assert.deepEqual(f.packets().map(p=>p.name),['entity_action']);
+  assert.equal((await f.send(f.issue(false))).status,'sent');
+  assert.deepEqual(f.packets().map(p=>p.name),['entity_action','position']);
+  assert.equal(f.packets().at(-1)?.params.x,0.5);
+});
+
+test('移动令牌首次读取即被拒绝也不能恢复发送权限，新签发令牌仍可用',{timeout:5000},async t=>{
+  const f=await motionFixture(t),token=f.issue(false);
+  f.gate.valid=false;
+  assert.deepEqual(await f.send(token),{status:'dropped',reason:'staleSample'});
+  f.gate.valid=true;
+  assert.ok(f.samples.readPort.read(token));
+  assert.deepEqual(await f.send(token),{status:'dropped',reason:'staleSample'});
+  assert.deepEqual(f.packets(),[]);
+  assert.equal((await f.send(f.issue(false))).status,'sent');
+  assert.deepEqual(f.packets().map(p=>p.name),['entity_action','position']);
+});
+
+test('船体帧在骑手输入写出时失去驾驶资格，船位不能再排队，也不能从头补发',{timeout:5000},async t=>{
+  const f=await motionFixture(t),token=f.issue();
+  f.socket.onWrite=(packet,socket)=>{
+    if(packet.name==='steer_vehicle'){f.gate.valid=false;socket.writableResult=false;}
+  };
+  const result=await f.send(token);
+  assert.deepEqual(result,{status:'dropped',reason:'staleMotionSample',packets:3,
+    packetNames:['steer_boat','look','steer_vehicle','vehicle_move']});
+  f.gate.valid=true;f.socket.onWrite=null;f.socket.drain();
+  assert.deepEqual(await f.send(token),{status:'dropped',reason:'staleSample'});
+  assert.deepEqual(f.packets().map(p=>p.name),['steer_boat','look','steer_vehicle']);
+});
 
 test('冻结会话投影随来源变化失效，可变字段和读取期间的代次替换逐次核验', async t=>{
   /** @type {SessionSnapshot|null} */let source=null;

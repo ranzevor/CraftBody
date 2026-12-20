@@ -1,9 +1,21 @@
+import requirements from '../../docs/requirements.json' with { type:'json' };
+import { playerCatalog } from '../../src/contracts/player-catalog.js';
 import { createPlayerApplication } from '../../src/application/playerTools.js';
 import { createActionQueue } from '../../src/scheduler/actionQueue.js';
 import { createContextFactory } from '../../src/application/actionContext.js';
 import { createOperationScope } from '../../src/application/operationScope.js';
 import { createPlayerObservations } from '../../src/adapters/minecraft/playerObservation.js';
 import { createPlayerEntity } from '../../src/world/playerEntity.js';
+
+/** 优先检查矩阵中未接入的意图。全部接入后使用夹具中真实缺少的窗口控制端口。
+ * 关窗可无参执行，仍能区分端口未启用、缺参和未知意图。 */
+export function unavailableCapability(){
+  const ready=new Set([...requirements.initialSourceRelease.implementedIntents,...requirements.unreleasedImplementedIntents]);
+  for(const {name,intents} of playerCatalog.tools)for(const {intent} of intents){
+    if(!ready.has(name+'.'+intent))return {name,intent};
+  }
+  return {name:'access_object',intent:'close'};
+}
 import { createPlayerInventory } from '../../src/inventory/playerInventory.js';
 import { createMinecraftInventory } from '../../src/adapters/minecraft/minecraftInventory.js';
 import { playerLogin } from './playerIdentity.js';

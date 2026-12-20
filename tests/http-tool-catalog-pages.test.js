@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { httpFixture } from './helpers/httpApplication.js';
-import { playerToolSpecs } from '../src/application/playerTools.js';
+import { getPlayerToolSpecs } from '../src/application/playerTools.js';
 
 test('实际HTTP工具目录逐页完整读取、重复读取稳定，游标限定浏览器会话且不执行玩家动作', async t => {
   const f = await httpFixture({ bearer: true }); t.after(f.close);
@@ -20,7 +20,9 @@ test('实际HTTP工具目录逐页完整读取、重复读取稳定，游标限�
     assert.equal(typeof page.body.nextCursor, 'string'); firstCursor ??= page.body.nextCursor;
     path = '/api/player/tools/after/' + encodeURIComponent(page.body.nextCursor);
   }
-  assert.deepEqual(tools, playerToolSpecs); assert.equal(new Set(tools.map(tool => tool.name)).size, 24); assert.ok(pages > 1);
+  assert.equal(getPlayerToolSpecs(),getPlayerToolSpecs());
+  assert.ok(Object.isFrozen(getPlayerToolSpecs()));
+  assert.deepEqual(tools, getPlayerToolSpecs()); assert.equal(new Set(tools.map(tool => tool.name)).size, 24); assert.ok(pages > 1);
   assert.ok(firstCursor);
   const cursorPath = '/api/player/tools/after/' + firstCursor;
   const foreign = await f.request(cursorPath, { headers: b.headers });

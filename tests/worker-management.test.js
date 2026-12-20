@@ -46,10 +46,17 @@ async function fixture(minecraft) {
         { name: 'viewer', roles: ['viewer'], botNames: ['A', 'B'], auth: { mode: 'bearer' } }],
       bearerCredentials: Object.entries(secrets).map(([principalName, secret]) => ({ principalName, secret })) });
     const ownedAuthorization = authorization;
-    management = createWorkerManagementApplication({ workers: [a, b], authorization: ownedAuthorization, configuration });
+    let currentB=b;
+    const route={name:b.name,username:b.username,current:()=>currentB};
+    management = createWorkerManagementApplication({ workers: [a, route], authorization: ownedAuthorization, configuration });
     const sessions = Object.fromEntries(Object.entries(secrets).map(([name, secret]) => [name, ownedAuthorization.exchangeBearer(secret)]));
     const ownedSupervisor = supervisor, ownedManagement = management;
     return { a, b, authorization, management, sessions,
+      async renewB(){
+        await currentB.dispose();
+        currentB=await ownedSupervisor.start(createWorkerConfigurationContract(configuration,'B'));
+        return currentB;
+      },
       close: async () => { await ownedManagement.dispose(); await ownedAuthorization.dispose(); await ownedSupervisor.dispose(); clock.dispose(); } };
   } catch (error) {
     await settleCleanup(() => management?.dispose());
@@ -59,6 +66,19 @@ async function fixture(minecraft) {
     throw error;
   }
 }
+
+test('管理端只向新进程重建当前身份的授权，未获角色权限的请求仍拒绝', {timeout:35000},async t=>{
+  const f=await fixture();t.after(f.close);
+  const developer=f.sessions.developer.identity,manager=f.sessions.manager.identity;
+  const read=async()=>/** @type {any} */(await f.management.call(developer,'diagnostics.read',{botName:'B'}));
+  const previous=await read();assert.equal(previous.worker.pid,f.b.inspect().pid);
+  const renewed=await f.renewB();assert.notEqual(renewed.workerRef,f.b.workerRef);
+  assert.ok(f.b.inspect().exited);assert.equal((await renewed.invoke('bot.inspect',{})).channel.managementApplications,0);
+  await assert.rejects(f.management.call(manager,'bot.status',{botName:'B'}),error=>error instanceof WebAuthorizationError);
+  const next=await read();assert.equal(next.worker.pid,renewed.inspect().pid);
+  assert.equal((await renewed.invoke('bot.inspect',{})).channel.managementApplications,1);
+  assert.equal(f.a.inspect().exited,false);
+});
 
 test('真实管理应用按已登录身份、角色和Bot范围分发到对应worker', { timeout: 25000 }, async t => {
   const f = await fixture(); t.after(f.close);

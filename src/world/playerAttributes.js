@@ -152,6 +152,7 @@ function view(entry,stored,initial) {
 function state(instances,latest,defaults,missingCode) {
   const definitions=minecraft1211Attributes.filter(entry=>defaults.has(entry.id));
   let disposed=false;
+  /** @type {Readonly<{lastSequence:number,attributes:readonly Snapshot[]}>|null} */let observed=null;
   function current() {if(disposed)reject('disposedAttributes','属性实例已关闭。');}
   /** @param {unknown} input */
   function apply(input) {
@@ -189,7 +190,7 @@ function state(instances,latest,defaults,missingCode) {
       for(const modifier of stored.modifiers){budget.step();heldText+=modifier.id.length;}
       if(heldNodes>playerAttributeLimits.maxNodes||heldText>playerAttributeLimits.maxTextUnits)reject('attributeBudget','累计属性状态超过持有预算。');
     }
-    current();instances=next;latest=packet.sequence;
+    current();instances=next;latest=packet.sequence;observed=null;
     return snapshot();
   }
   /** @param {unknown} key */
@@ -213,7 +214,15 @@ function state(instances,latest,defaults,missingCode) {
     }
     return calculate(previous?previous.base:/** @type {number} */(defaults.get(entry.id)),groups,entry,budget);
   }
-  function snapshot() {current();return Object.freeze({lastSequence:latest,attributes:Object.freeze(definitions.map(entry=>view(entry,instances.get(entry.id),/** @type {number} */(defaults.get(entry.id)))))});}
+  // 同一属性包之间，物理步进、路径复核和写出检查都可读取本实例的冻结值。
+  function snapshot() {
+    current();
+    if(!observed){
+      const attributes=definitions.map(entry=>view(entry,instances.get(entry.id),/** @type {number} */(defaults.get(entry.id))));
+      observed=Object.freeze({lastSequence:latest,attributes:Object.freeze(attributes)});
+    }
+    return observed;
+  }
   /** @param {boolean} keepModifiers */
   function respawn(keepModifiers) {
     current();
@@ -228,7 +237,7 @@ function state(instances,latest,defaults,missingCode) {
     }
     return state(next,latest,defaults,missingCode);
   }
-  function dispose() {if(disposed)return false;disposed=true;instances.clear();return true;}
+  function dispose() {if(disposed)return false;disposed=true;observed=null;instances.clear();return true;}
   function fork(){current();return state(new Map(instances),latest,defaults,missingCode);}
   return Object.freeze({apply,read,readMovementSpeed,snapshot,respawn,fork,dispose});
 }

@@ -1,6 +1,7 @@
 import { createWorkActivity } from '../safety/workActivity.js';
 import { formatBlockState } from '../contracts/block-work.js';
-import { inventoryStackState, sameInventoryItem, sameInventoryStackState } from '../inventory/inventoryItem.js';
+import { inventoryTransactionSnapshot } from '../inventory/inventoryTransactionSnapshot.js';
+import { inventoryStackState, sameInventoryItem, sameInventoryStackState, countMatchingInventory } from '../inventory/inventoryItem.js';
 import { readOrderedWriteAttempt } from '../adapters/minecraft/orderedPacketSender.js';
 import { pickBlockTarget } from './blockInteractionTransport.js';
 
@@ -19,7 +20,7 @@ import { pickBlockTarget } from './blockInteractionTransport.js';
 /** @typedef {import('../contracts/world-state.js').WorldBlockValue} Block */
 /** @typedef {'start'|'finish'|'place'} Step */
 /** @typedef {{kind:Step,work:Work,intent:Intent,sequence:number,claim:Claim|null,issuing:boolean,packet:Readonly<{name:string,params:Record<string,unknown>}>,
- * entered:boolean,sent:boolean,uncertain:boolean,ack:boolean,floor:number}} Frame */
+ * entered:boolean,sent:boolean,uncertain:boolean,ack:boolean,floor:number,materialCount?:number,materialScope?:object}} Frame */
 /** @typedef {{spec:Spec,context:Context,lease:Lease,game:Game,domain:Domain,scope:object,windowGeneration:number,before:Block,revision:number,ref:string,
  * hit:Hit|null,candidate:Spec['candidates'][number]|null,step:Frame|null,start:Frame|null,final:Frame|null,instant:boolean,progress:number,ready:boolean,
  * actual:{txn:object,evidence:object,paused:boolean}|null,receipt:{block:Block,revision:number}|null,after:Block|null,consumed:number|null,lastMaterialSequence:number,
@@ -168,6 +169,19 @@ export function createBlockWorkTransport(ports){
       const step=progress(b,b.hit);if(step===null||!(step>0))throw new Error('真实挖掘速度未取得。');
       b.instant=step>=1;if(b.instant)b.final=f;
     }
+    if(f.kind==='place'&&(b.spec.crop||b.spec.guard)){
+      const stack=b.spec.hand.before.stack,inventory=b.domain.inventoryPort.snapshot();
+      const windows=b.domain.inventoryPort.window();
+      if(!stack||!windows||windows.scope!==b.scope||inventory.lastFullSequence===null||inventoryStackState(inventory.cursor).count)
+        throw new Error('放置前无法取得原手和背包数量。');
+      // 库存和窗口分别保存实体范围，先核对五个身份字段，后续必须仍是同一份库存。
+      f.materialScope=inventoryTransactionSnapshot(inventory,windows).scope;
+      f.materialCount=countMatchingInventory(inventory,stack);
+      if(f.materialCount<stack.count)throw new Error('原手与背包数量不符。');
+    }
+    // 最终包确定采集掉落或施工写出的起点，瞬挖以开始包为准。
+    if(b.spec.guard&&b.final===f&&(beforeSequence===undefined||!b.spec.guard.begin(beforeSequence)))
+      throw new Error('作业目标或原库存已经变化。');
     f.floor=b.domain.worldPort.receiveSequence();
     const before=b.domain.worldPort.readBlock(b.spec.target,b.context).value;
     if(before?.stateId!==b.before.stateId||f.floor!==beforeSequence||!live(b)||!validHand(b)||b.step!==f||f.entered||b.reason)throw new Error('发包前原作业或主手已经变化。');
@@ -188,9 +202,19 @@ export function createBlockWorkTransport(ports){
   /** @param {Work} b */
   function observeMaterial(b){
     const f=b.final;
-    if(b.spec.kind!=='place'||!f?.entered||b.consumed===1)return;
+    if(b.spec.kind!=='place'||!f?.entered||b.consumed===1&&!b.spec.crop&&!b.spec.guard)return;
     const main=b.domain.inventoryPort.equipment().slots?.main;
     if(!main||main.slot!==b.spec.hand.slot){stop(b,'handChanged');return;}
+    if(b.spec.crop||b.spec.guard){
+      const inventory=b.domain.inventoryPort.snapshot(),stack=b.spec.hand.before.stack,held=inventoryStackState(main.item);
+      const delta=stack?stack.count-held.count:-1;
+      if(!stack||inventory.scope!==f.materialScope||inventoryStackState(inventory.cursor).count||f.materialCount===undefined||
+        (delta!==0&&delta!==1)||b.consumed===1&&delta!==1||held.count>0&&!sameInventoryItem(held.stack,stack)||
+        countMatchingInventory(inventory,stack)!==f.materialCount-delta){
+        stop(b,'materialChanged');return;
+      }
+      if(b.consumed===1)return;
+    }
     const source=main.item.source;
     if(source.slot!==main.slot||![0,-2].includes(source.windowId)||source.sequence<=Math.max(f.floor,b.lastMaterialSequence))return;
     b.lastMaterialSequence=source.sequence;
@@ -217,7 +241,7 @@ export function createBlockWorkTransport(ports){
   }
   /** @param {Domain|null} domain @param {readonly import('../contracts/world-state.js').WorldBlockChange[]} changes @param {number} sequence */
   function observeBlocks(domain,changes,sequence){
-    const b=pending;if(!b||domain!==b.domain||b.reason)return;
+    const b=pending;if(!b||domain!==b.domain||b.reason||b.confirmed)return;
     try{
       if(!live(b)){stop(b,'stale');return;}
       const f=b.final,hit=b.hit;
@@ -229,7 +253,11 @@ export function createBlockWorkTransport(ports){
         const observed=domain.worldPort.readBlock(b.spec.target,b.context),block=observed.value;
         if(f?.entered&&sequence>f.floor){
           if(block?.stateId===change.stateId)b.after=block;
-          if(change.stateId===b.before.stateId&&!b.receipt)continue;
+          if(change.stateId===b.before.stateId&&!b.receipt){
+            // 原值纠正后出现的另一株作物或他人的挖收不能补作本次确认。
+            if(b.spec.crop||b.spec.guard){stop(b,'targetChanged');return;}
+            continue;
+          }
           if(!block||block.stateId!==change.stateId||!b.spec.matchesBlock(block)){
             stop(b,'targetChanged');return;
           }

@@ -192,16 +192,20 @@ export function createWorkActivity({ clock, describeTransaction, validateTransac
     return Object.freeze({ changed, reason });
   }
 
-  /** @param {object} movementRef @returns {readonly WorkInterval[]} */
-  function activeIntervals(movementRef) {
+  /** 资格仍按实时时钟核验。核验中结束的作业也只能计到调用方本次采样时刻。
+   * @param {object} movementRef @param {number} [sampledMonoMs] @returns {readonly WorkInterval[]} */
+  function activeIntervals(movementRef, sampledMonoMs) {
+    if (sampledMonoMs !== undefined && (!Number.isFinite(sampledMonoMs) || sampledMonoMs < 0)) {
+      throw new RangeError('作业区间的采样时刻无效。');
+    }
     reconcile(false);
     const movement = isObject(movementRef) ? movements.get(movementRef) : undefined;
     if (!movement) return Object.freeze([]);
-    const now = clock.nowMonoMs();
+    const until = Math.min(clock.nowMonoMs(), sampledMonoMs ?? Infinity);
     return Object.freeze(mergeIntervals([...movement.history, ...[...movement.active].map(activity => ({
       startMonoMs: activity.startMonoMs,
-      endMonoMs: Math.min(now, activity.hardDeadlineMonoMs),
-    }))]));
+      endMonoMs: activity.hardDeadlineMonoMs,
+    }))], until));
   }
 
   /** @param {object} movementRef */
@@ -225,16 +229,17 @@ export function createWorkActivity({ clock, describeTransaction, validateTransac
   });
 }
 
-/** @param {{startMonoMs:number,endMonoMs:number}[]} intervals @returns {WorkInterval[]} */
-function mergeIntervals(intervals) {
-  const sorted = intervals.filter(interval => interval.endMonoMs > interval.startMonoMs)
+/** @param {{startMonoMs:number,endMonoMs:number}[]} intervals @param {number} [until] @returns {WorkInterval[]} */
+function mergeIntervals(intervals, until = Infinity) {
+  const sorted = intervals.filter(interval => interval.endMonoMs > interval.startMonoMs && interval.startMonoMs < until)
     .sort((a, b) => a.startMonoMs - b.startMonoMs || a.endMonoMs - b.endMonoMs);
   /** @type {{startMonoMs:number,endMonoMs:number}[]} */
   const union = [];
   for (const interval of sorted) {
     const previous = union[union.length - 1];
-    if (previous && interval.startMonoMs <= previous.endMonoMs) previous.endMonoMs = Math.max(previous.endMonoMs, interval.endMonoMs);
-    else union.push({ ...interval });
+    const endMonoMs = Math.min(interval.endMonoMs, until);
+    if (previous && interval.startMonoMs <= previous.endMonoMs) previous.endMonoMs = Math.max(previous.endMonoMs, endMonoMs);
+    else union.push({ startMonoMs: interval.startMonoMs, endMonoMs });
   }
   return union.map(interval => Object.freeze(interval));
 }

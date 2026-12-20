@@ -1,4 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
+import { validNotice } from '../contracts/notification-rules.js';
 import { snapshotBoundedJson } from '../contracts/bounded-json.js';
 
 /** @typedef {Readonly<{subject:object,botNames:readonly string[]}>} EventScope */
@@ -26,7 +27,8 @@ export function createEventStream({ clock, botNames, snapshot, maxRetained = 409
   /** @type {WeakMap<object,string>} */ const subjects = new WeakMap();
   /** @type {InternalEvent[]} */ const retained = [];
   /** @type {Set<Subscriber>} */ const subscribers = new Set();
-  /** @type {Map<string,{botName:string,last:number}>} */ const sources = new Map();
+  /** @type {Map<string,{botName:string,last:number,notices:boolean}>} */ const sources = new Map();
+  /** @type {Set<string>} */const noticeBots=new Set();
   let sequence = 0, prunedThrough = 0, previousNow = -Infinity, closed = false;
   /** @type {()=>void} */ let cancelExpiry = () => {};
   function now() {
@@ -150,18 +152,26 @@ export function createEventStream({ clock, botNames, snapshot, maxRetained = 409
     return Object.freeze({ ...initial, subscription });
   }
   /** 发布源在装配时固定；旧源序号和重复送达不生成第二条事件。
-   * @param {string} sourceRef @param {string} botName */
-  function registerSource(sourceRef, botName) {
-    live(); if (!allowed.has(botName) || typeof sourceRef !== 'string' || !sourceRef || sourceRef.length > 200 || sources.has(sourceRef) || sources.size >= allowed.size * 2) throw new TypeError('事件源无效。');
-    sources.set(sourceRef, { botName, last: 0 });
+   * @param {string} sourceRef @param {string} botName @param {boolean} [notices] */
+  function registerSource(sourceRef, botName, notices=false) {
+    live(); if (!allowed.has(botName) || typeof sourceRef !== 'string' || !sourceRef || sourceRef.length > 200 || sources.has(sourceRef) ||
+        typeof notices!=='boolean'||(notices?noticeBots.has(botName):sources.size-noticeBots.size>=allowed.size*2)) throw new TypeError('事件源无效。');
+    if(notices)noticeBots.add(botName);
+    sources.set(sourceRef, { botName, last: 0, notices });
   }
   /** @param {{sourceRef:string,sourceSequence:number,sessionRef:string,epoch:number,type:string,data:unknown}} input */
   function publish(input) {
     live(); const source = sources.get(input.sourceRef);
-    if (!source || !Number.isSafeInteger(input.sourceSequence) || input.sourceSequence < 1 || !Number.isSafeInteger(input.epoch) || input.epoch < 0 ||
-        typeof input.sessionRef !== 'string' || !input.sessionRef || input.sessionRef.length > 200 || !['ACTION_STARTED', 'ACTION_SETTLED', 'BOT_LIFECYCLE'].includes(input.type)) throw new TypeError('事件元数据无效。');
+    if (!source || source.notices!==(input.type==='WORLD_NOTICE') || !Number.isSafeInteger(input.sourceSequence) || input.sourceSequence < 1 || !Number.isSafeInteger(input.epoch) || input.epoch < 0 ||
+        typeof input.sessionRef !== 'string' || !input.sessionRef || input.sessionRef.length > 200 || !['ACTION_STARTED', 'ACTION_SETTLED', 'BOT_LIFECYCLE', 'WORLD_NOTICE'].includes(input.type)) throw new TypeError('事件元数据无效。');
     if (input.sourceSequence <= source.last) return Object.freeze({ streamRef, sequence, accepted: false });
     const data = snapshotBoundedJson(input.data), sampled = now(); prune(sampled);
+    if(source.notices){
+      const entry=/** @type {{role?:{name:string,roleRef:string},notice?:unknown}} */(data);
+      if(!entry||!validNotice(entry.notice)||Object.keys(entry).length!==2||
+        entry.role?.name!==source.botName||typeof entry.role.roleRef!=='string'||!entry.role.roleRef||
+        Object.keys(entry.role).length!==2)throw new TypeError('游戏通知与事件来源不匹配。');
+    }
     if (sequence === Number.MAX_SAFE_INTEGER) { close('streamExhausted'); throw new EventStreamError('unavailable'); }
     source.last = input.sourceSequence;
     const event = Object.freeze({ schemaVersion: /** @type {const} */ (1), streamRef, sequence: ++sequence, monoMs: sampled,
@@ -176,7 +186,7 @@ export function createEventStream({ clock, botNames, snapshot, maxRetained = 409
     if (closed) return; closed = true;
     try { cancelExpiry(); } catch {} cancelExpiry = () => {};
     for (const subscription of [...subscribers]) subscription.close(reason);
-    retained.length = 0; sources.clear(); key.fill(0);
+    retained.length = 0; sources.clear(); noticeBots.clear(); key.fill(0);
   }
   return Object.freeze({ registerSource, publish, open, snapshot: readSnapshot, close,
     inspect: () => Object.freeze({ schemaVersion: 1, streamRef, sequence, prunedThrough, retained: retained.length, subscriptions: subscribers.size, closed, maxRetained, retentionMs }) });

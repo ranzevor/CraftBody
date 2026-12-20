@@ -6,6 +6,8 @@ import { randomUUID } from 'node:crypto';
 import { createRuntimeBot } from './runtimeBot.js';
 import { parseManagementOperation, projectManagementBot, projectManagementQueue, ManagementOperationError } from '../management/application.js';
 import { createPlayerApplication, PlayerToolError } from '../application/playerTools.js';
+import { findPlayerIntent } from '../contracts/player-catalog.js';
+import { prepareOperationResults } from '../application/playerResults.js';
 import { workerJson, workerFields, workerRef, workerRequestId, workerGeneration, workerMethods, workerChannelLimits } from '../contracts/worker-channel.js';
 import { encodeViewerWorkerMessage } from '../viewer/workerWire.js';
 
@@ -109,7 +111,15 @@ async function execute(request, method, args) {
     workerFields(args, ['name', 'arguments', 'requestKey']);
     const owned = applications.get(request.grantRef);
     if (!owned || owned.opening || requests.get(request.id)?.applicationGeneration !== owned.generation || typeof args.name !== 'string' || typeof args.requestKey !== 'string' || !args.arguments || typeof args.arguments !== 'object' || Array.isArray(args.arguments) || Object.hasOwn(args.arguments, 'roleRef')) throw new Error('玩家调用归属无效。');
-    const controller = requests.get(request.id)?.controller; if (!controller) throw new Error('调用已释放。');
+    const entry=requests.get(request.id);
+    if(!entry)throw new Error('调用已释放。');
+    const {controller}=entry;
+    const execution=findPlayerIntent(args.name,args.arguments.intent)?.execution;
+    // 只读请求只取消本次 IPC 等待，不能通过同名键停止另一项已受理动作。
+    if(execution==='queuedAction'||execution==='persistentAction'||
+      args.name==='send_chat'&&args.arguments.intent==='send'||args.name==='operate_block'&&args.arguments.intent==='wake'||
+      args.name==='interact_entity'&&args.arguments.intent==='dismount')
+      entry.requestKey=args.requestKey;
     return owned.application.call(args.name, { ...args.arguments, roleRef: owned.roleRef }, { requestKey: args.requestKey, signal: controller.signal, deadlineNanos: BigInt(request.deadlineNanos) });
   }
   if (method === 'player.cancel') {
@@ -224,6 +234,7 @@ async function message(raw) {
     workerFields(value, ['kind', 'workerRef', 'hostRef', 'botName', 'configuration']);
     if (!startup || value.kind !== 'initialize' || !workerRef(value.workerRef) || !workerRef(value.hostRef) || value.configuration?.bot?.name !== value.botName) throw new Error('工作进程初始化无效。');
     startup = false; workerId = value.workerRef; hostRef = value.hostRef; botName = value.botName; playerTimeoutMs = Math.min(120000, value.configuration.scheduler.defaultTimeoutMs);
+    prepareOperationResults();
     bot = createRuntimeBot({ configuration: value.configuration,
       onEvent: () => { if (bot && !closing) void send({ kind: 'state', workerRef: workerId, state: state() }).catch(() => close()); },
       onIssue: issue => { if (!closing) void send({ kind: 'issue', workerRef: workerId, code: issue.code }).catch(() => close()); }
@@ -260,7 +271,7 @@ async function message(raw) {
   if (closing || [...requests.values()].filter(entry => entry.status === 'pending').length >= workerChannelLimits.pending || !reserve(requestBytes + 1200)) {
     await send({ kind: 'reply', workerRef: workerId, id: value.id, ok: false, data: null, error: { code: 'workerCapacity', message: '角色请求已达资源上限。', uncertain: false }, state: state() }); return;
   }
-  const entry = { fingerprint, grantRef: value.grantRef, status: /** @type {'pending'|'done'} */ ('pending'), controller: new AbortController(), reply: /** @type {any} */ (null), bytes: requestBytes + 1200, requestKey: value.method === 'player.call' && typeof value.args?.requestKey === 'string' ? value.args.requestKey : null, job: /** @type {Promise<unknown>|null} */ (null), applicationGeneration: grantGeneration(value.grantRef) };
+  const entry = { fingerprint, grantRef: value.grantRef, status: /** @type {'pending'|'done'} */ ('pending'), controller: new AbortController(), reply: /** @type {any} */ (null), bytes: requestBytes + 1200, requestKey: /** @type {string|null} */ (null), job: /** @type {Promise<unknown>|null} */ (null), applicationGeneration: grantGeneration(value.grantRef) };
   requests.set(value.id, entry); retainedBytes += entry.bytes;
   let data = null, error = null;
   try {
