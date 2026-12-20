@@ -28,6 +28,10 @@ export async function makeTestFilePrivate(path) {
     const identityFields = /^"(?:[^"]|"")*","(S-\d+(?:-\d+)+)"$/u.exec(identity.trim());
     const userSid = identityFields?.[1];
     if (!userSid) throw new Error('Windows 用户 SID 无效。');
+    // Windows token 可能拒绝重设已由当前用户持有的文件，调用点仍由真实 reader 核验 owner。
+    try {
+      await runWindowsCommand(join(system32, 'icacls.exe'), [resolvedPath, '/setowner', `*${userSid}`], env, 5000);
+    } catch {}
     await runWindowsCommand(join(system32, 'icacls.exe'), [resolvedPath, '/inheritance:r', '/grant:r', `*${userSid}:(F)`], env, 15000);
   } catch {
     throw new Error('无法为合成测试文件设置私有权限。');
