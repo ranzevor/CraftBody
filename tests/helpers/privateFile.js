@@ -1,24 +1,16 @@
-import { spawn } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 
-const windowsPermissions = `
-$ErrorActionPreference = 'Stop'
-$path = $env:CRAFTBODY_TEST_PRIVATE_PATH
-if ([string]::IsNullOrWhiteSpace($path)) { exit 1 }
-try {
-  $user = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
-  $security = New-Object System.Security.AccessControl.FileSecurity
-  $security.SetOwner($user)
-  $security.SetAccessRuleProtection($true, $false)
-  $rule = New-Object System.Security.AccessControl.FileSystemAccessRule($user, 'FullControl', 'Allow')
-  $security.AddAccessRule($rule)
-  Set-Acl -LiteralPath $path -AclObject $security
-  exit 0
-} catch {
-  exit 1
+/** @param {string} executable @param {string[]} args @param {Record<string,string>} env @param {number} timeoutMs @returns {Promise<string>} */
+function runWindowsCommand(executable, args, env, timeoutMs) {
+  return new Promise((done, reject) => {
+    execFile(executable, args, { env, encoding: 'utf8', maxBuffer: 16384, timeout: timeoutMs, windowsHide: true }, (error, stdout) => {
+      if (error) reject(error);
+      else done(stdout);
+    });
+  });
 }
-`;
 
 /** 为当前测试新建的临时文件设置 Windows 私有权限。
  * @param {string} path */
@@ -30,17 +22,14 @@ export async function makeTestFilePrivate(path) {
     throw new Error('私有权限设置只接受本测试创建的临时文件。');
   }
   const root = process.env.SystemRoot ?? 'C:\\Windows';
-  const executable = join(root, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
-  await new Promise(/** @param {(value?:void)=>void} done */ (done, reject) => {
-    const child = spawn(executable, ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(windowsPermissions, 'utf16le').toString('base64')], {
-      windowsHide: true, timeout: 15000, stdio: ['ignore', 'ignore', 'ignore'],
-      env: { SystemRoot: root, WINDIR: root, TEMP: tmpdir(), TMP: tmpdir(), CRAFTBODY_TEST_PRIVATE_PATH: resolvedPath }
-    });
-    let failed = false;
-    child.on('error', () => { failed = true; });
-    child.once('close', code => {
-      if (failed || code !== 0) reject(new Error('无法为合成测试文件设置私有权限。'));
-      else done();
-    });
-  });
+  const system32 = join(root, 'System32'), env = { SystemRoot: root, WINDIR: root, TEMP: tmpdir(), TMP: tmpdir() };
+  try {
+    const identity = await runWindowsCommand(join(system32, 'whoami.exe'), ['/user', '/fo', 'csv', '/nh'], env, 5000);
+    const identityFields = /^"(?:[^"]|"")*","(S-\d+(?:-\d+)+)"$/u.exec(identity.trim());
+    const userSid = identityFields?.[1];
+    if (!userSid) throw new Error('Windows 用户 SID 无效。');
+    await runWindowsCommand(join(system32, 'icacls.exe'), [resolvedPath, '/inheritance:r', '/grant:r', `*${userSid}:(F)`], env, 15000);
+  } catch {
+    throw new Error('无法为合成测试文件设置私有权限。');
+  }
 }
