@@ -17,6 +17,7 @@ import { childEnvironment, loopback, ownProcess, player, project } from './survi
 /** @typedef {{name:'steer_boat',leftPaddle:boolean,rightPaddle:boolean}|
  * {name:'look',yaw:number,pitch:number,onGround:boolean}|
  * {name:'steer_vehicle',sideways:number,forward:number,jump:number}|
+ * {name:'entity_action',entityId:number,actionId:'start_riding_jump'|'stop_riding_jump',jumpBoost:number}|
  * {name:'vehicle_move',x:number,y:number,z:number,yaw:number,pitch:number}} VehicleWrite */
 /** @typedef {import('./survivalVehicle.js').TestMount['typeId']} HorseType */
 /** @typedef {{typeId:10|17|HorseType,windowOpens:number,localEntityId:number|null,entityId:number|null,uuid:string|null,
@@ -71,7 +72,7 @@ function observeVehicle(trace,{name,params:p}){
   const values=name==='set_passengers'?trace.passengers:name==='entity_velocity'?[p.velocity.x,p.velocity.y,p.velocity.z]:
     [p.x??p.dX,p.y??p.dY,p.z??p.dZ,p.yaw??p.headYaw,p.pitch,p.flags?._value];
   if(name==='entity_update_attributes')for(const entry of p.properties)
-    if(entry.key==='generic.movement_speed'||entry.key==='generic.scale')values.push(entry.key,entry.value);
+    if(entry.key==='generic.movement_speed'||entry.key==='generic.jump_strength'||entry.key==='generic.scale')values.push(entry.key,entry.value);
   if(name==='entity_metadata')for(const entry of p.metadata)if(entry.key===16||entry.key===17)values.push(entry.key,entry.value);
   if(trace.received.length>=32)trace.received.shift();
   trace.received.push([trace.sent.length,name,trace.entityId,...values.filter(v=>v!==undefined)].join(' '));
@@ -340,10 +341,20 @@ export async function observeConnection(port,watchLight,watchRest,watchBoat=fals
           }
           case 0x25:{
             let offset=1;
-            while(offset<frame.length&&frame[offset++]>=128){}
-            if(frame[offset]===2){
+            let entityId=0,shift=0,continued=true;
+            while(continued&&offset<frame.length&&shift<=28){
+              const value=frame[offset++];entityId|=(value&127)<<shift;continued=value>=128;shift+=7;
+            }
+            if(continued||offset>=frame.length){invalid=true;break;}
+            const actionId=frame[offset];
+            if(actionId===2){
               if(frame.length!==offset+2||frame[offset+1]!==0)invalid=true;
               wire.wake++;
+            }else if(actionId===5||actionId===6){
+              const jumpBoost=frame[offset+1];
+              if(!vehicle||!horse||!driving(vehicle)||frame.length!==offset+2||jumpBoost>100||actionId===6&&jumpBoost!==0)invalid=true;
+              else vehicle.sent.push({name:'entity_action',entityId,
+                actionId:actionId===5?'start_riding_jump':'stop_riding_jump',jumpBoost});
             }
             break;
           }
@@ -595,7 +606,8 @@ async function stdio({directory},port,label){
 /** @typedef {Awaited<ReturnType<typeof stdio>> & Pick<Awaited<ReturnType<typeof observeConnection>>,'connections'|'holdAfterClick'|'holdAfter'|'wire'|'timing'|'movement'|'light'|'rest'|'boat'|'horse'|'melee'>} SurvivalClient */
 /** @param {LocalServer} server @param {string} label @param {(c:SurvivalClient)=>Promise<void>} run */
 export async function withPlayer(server,label,run){
-  const relay=await observeConnection(server.port,label==='crops'||label==='perception'||label==='upstream'||label==='lighting'||label==='lighting-unknown',label==='rest'||label==='fishing'||label==='sustain'||label==='sustain-unknown'||label==='mount'||label==='rail'||label==='pickup'||label==='beacon'||label==='cutting'||label==='cutting-unknown'||label==='crafter'||label==='crafter-unknown',label==='chest-boat'?'chest_boat':label==='boat',testMounts.find(m=>m.group===label)?.typeId,label==='melee'||label==='melee-unknown'||label==='launcher'||label==='launcher-unknown'||label==='launcher-start-unknown');
+  const horseGroup=label.endsWith('-jump')?label.slice(0,-5):label;
+  const relay=await observeConnection(server.port,label==='crops'||label==='perception'||label==='upstream'||label==='lighting'||label==='lighting-unknown',label==='rest'||label==='fishing'||label==='sustain'||label==='sustain-unknown'||label==='mount'||label==='rail'||label==='pickup'||label==='beacon'||label==='cutting'||label==='cutting-unknown'||label==='crafter'||label==='crafter-unknown',label==='chest-boat'?'chest_boat':label==='boat',testMounts.find(m=>m.group===horseGroup)?.typeId,label==='melee'||label==='melee-unknown'||label==='launcher'||label==='launcher-unknown'||label==='launcher-start-unknown');
   try{
     const client=await stdio(server,relay.port,label);
     let completed=false;

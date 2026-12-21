@@ -1,7 +1,7 @@
 /** @typedef {import('./kernel.js').Position} EntityClientPosition */
-/** @typedef {Readonly<{speed:number|null,scale:number|null,width:number|null,height:number|null,gravity:number,stepHeight:number,
+/** @typedef {Readonly<{speed:number|null,jumpStrength:number|null,scale:number|null,width:number|null,height:number|null,gravity:number,stepHeight:number,
  * adult:boolean,tamed:boolean,saddled:boolean,healthy:boolean,standing:boolean,eating:boolean,rearing:boolean,
- * visible:boolean,eligible:boolean,metadataValid:boolean}>} HorseState */
+ * visible:boolean,rideEligible:boolean,eligible:boolean,metadataValid:boolean}>} HorseState */
 /** @typedef {Readonly<{entityId:number,incarnation:number,type:string,position:Readonly<EntityClientPosition>|null,rotation:Readonly<{yaw:number,pitch:number}>|null,bounds:import('./block-rules.js').CollisionBox|null,possiblePickBounds?:import('./block-rules.js').CollisionBox|null,vehicleId:number|null,passengers:readonly number[],rootVehicleId:number,locallyControlled:boolean,collisionEligible:boolean,armorStandMarker?:boolean,bodyReason:'ridingBodyUnavailable'|'localBodyUnavailable'|null,peek:number|null,rawPeek:number|null,attachFace:number|null,horse?:HorseState,scale:number|null,health:number|null,lerpSteps:number}>} EntityClientRecord */
 /** @typedef {Readonly<{binding:import('./world-state.js').WorldBinding,revision:number,lastSequence:number,ticks:number,localVehicleId:number|null,vehicleUpdates?:VehicleUpdates,entities:readonly EntityClientRecord[]}>} EntityClientSnapshot */
 /** @typedef {Readonly<{entityId:number,incarnation:number,sequence:number,afterDeparture?:number}>} Ride */

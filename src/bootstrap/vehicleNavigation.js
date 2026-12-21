@@ -103,7 +103,7 @@ export function unobstructed(domain,context,read,to,range,confirmed=0,blocked){
   const low=Math.min(p.y,range.low),high=Math.max(p.y,range.high);
   const deck=high+read.raw.type.height,feet=low+offset,head=high+offset+rider.height;
   // 方块净空覆盖载具宽度、脚位格及上方两格。乘客尺寸超出时不能借用这段净空。
-  if(seat>width||feet<Math.floor(horse?range.low:to.y)||head>Math.floor(horse?range.high:to.y)+3)return false;
+  if(seat>width||feet<Math.floor(horse?range.low:to.y)||head>(horse?high:Math.floor(to.y))+3)return false;
   const points=[p,...range.trace.slice(confirmed),to],xs=points.map(q=>q.x),zs=points.map(q=>q.z);
   const bounds={minX:Math.min(...xs)-width,maxX:Math.max(...xs)+width,
     minZ:Math.min(...zs)-width,maxZ:Math.max(...zs)+width,minY:Math.min(low,feet),maxY:Math.max(deck,head)};
@@ -238,6 +238,35 @@ export function trackVehicleFrames(origin,frames,allowedVelocity,allowedPosition
         if(rotation.yaw!==priorYaw)steady=false;
         turned=index;lastHeading=sequence;
       }
+    }
+    const correction=read.correction;
+    if(correction&&correction.ride===origin.ride&&!('unresolved' in correction)&&
+      correction.sequence>Math.max(lastPosition,lastHeading)){
+      const position={x:correction.x,y:correction.y,z:correction.z},orientation={yaw:correction.yaw,pitch:correction.pitch};
+      const index=match(Math.max(confirmed,turned),written,position,orientation);
+      if(index<0||!allowedPosition(read,position,index,false))return null;
+      if(!withinGoal(position))steady=false;
+      for(const base of [prior,previous])
+        if(Math.hypot(position.x-base.x,position.y-base.y,position.z-base.z)>=0.001)steady=false;
+      previous=position;confirmed=index;turned=index;relative=false;
+      lastPosition=correction.sequence;
+      if(correction.sequence>=read.headingSequence)lastHeading=correction.sequence;
+    }
+    if(lastPosition<read.sequence){
+      const index=match(confirmed,written,read.position,null);
+      if(index<0||!allowedPosition(read,read.position,index,false))return null;
+      if(!withinGoal(read.position))steady=false;
+      for(const base of [prior,previous])
+        if(Math.hypot(read.position.x-base.x,read.position.y-base.y,read.position.z-base.z)>=0.001)steady=false;
+      previous=read.position;confirmed=index;lastPosition=read.sequence;relative=false;
+    }
+    if(lastHeading<read.headingSequence){
+      if(!read.heading)return null;
+      const orientation={yaw:read.heading.yaw,pitch:read.heading.pitch};
+      const index=match(turned,written,null,orientation);
+      if(index<0)return null;
+      if(read.heading.yaw!==priorYaw)steady=false;
+      turned=index;lastHeading=read.headingSequence;
     }
     if(lastPosition!==read.sequence||lastHeading!==read.headingSequence)return null;
     through=read.client.lastSequence;prior=read.position;priorYaw=read.heading.yaw;

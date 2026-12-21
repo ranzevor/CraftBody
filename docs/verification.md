@@ -12,8 +12,7 @@
 | 实际 stdio / HTTP | 协议往返、实际 application 分发、权限、重复/未知恢复、期限和关闭 | 完整生产启动装配与真实游戏能力 |
 | 本机 WS → 标准 service → 真实 worker | 同一 HTTP 身份/角色/Bot、快照/续接、权限撤销与期限、帧/消息/缓冲配额及真实订阅回收 | 浏览器页面事件消费、远程 WSS、Viewer、实际游戏与持续负载 |
 | 实际 Edge + 离线 Web 入口 | 登录、按 Bot 投影、请求与操作恢复、部分键盘和窄屏行为 | Viewer、浏览器 WS、手动控制、屏幕阅读器及完整浏览器矩阵 |
-| check:install | 锁定生产闭包、开发依赖缺席、包体读写、双 Bot 工作进程、授权 HTTP、已安装 CLI 的双角色 MCP 往返及 EOF 关闭 | 两个实际游戏 Bot、真实游戏效果、持续运行或生产部署 |
-| check:install -- --workspace | 工作目录中独立安装的生产依赖、当前运行模块与 Windows 文件读取脚本摘要、双 Bot 进程、HTTP 和 CLI 的 MCP 往返、缺物品表时的生成提示及关闭 | 源码归档生成与解包、由原件生成物品表、发行制品安装及实际游戏效果 |
+| check:install | `var` 内独立安装生产依赖、核对运行输入摘要、Windows 文件读取脚本、双 Bot 工作进程、授权 HTTP、CLI MCP 往返及关闭 | 源码归档生成与解包、生成本地物品表、真实游戏效果、持续运行或生产部署 |
 | release:check | 当前可直接核对的发行阻断 | 发行批准、许可决定或公开发布 |
 
 ## 执行
@@ -28,7 +27,7 @@ npm run check:install
 npm run release:check
 ```
 
-运行完整回归前，按[物品规则](item-rules.md)从自备官方资源生成两组数据。无参数的 `check:install` 验证缺数据时的行为；完整源码发行验收还需向该命令传入生成器的同一组本地原件参数。npm run check 顺序执行前三项，测试并发为 1。新增 tests/*.test.js 会进入实际门禁；research/protocol/fixtures 的额外协议测试独立运行，入口见[协议执行核验](migration/protocol-research.md)。官方探针固定资源、限制 Java 堆，不从测试声明推定账号或世界授权。
+运行完整回归前，按[物品规则](item-rules.md)从自备官方资源生成两组数据。`check:install` 在 `var` 内独立安装并验证缺少本地物品表时的行为，不创建源码归档。npm run check 顺序执行前三项，测试并发为 1。新增 tests/*.test.js 会进入实际门禁；research/protocol/fixtures 的额外协议测试独立运行，入口见[协议执行核验](migration/protocol-research.md)。官方探针固定资源、限制 Java 堆，不从测试声明推定账号或世界授权。
 
 ## 平台与真实游戏验收前置条件
 

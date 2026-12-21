@@ -9,6 +9,7 @@ import { createEntityClientStore } from '../src/physics/entityClientStore.js';
 import { createEntityCollisionQuery } from '../src/physics/entityCollisionQuery.js';
 import { createPlayerControlInput } from '../src/physics/playerControlInput.js';
 import { createPlayerMotionSamples } from '../src/physics/playerMotionSamples.js';
+import { planHorseJumpTravel } from '../src/physics/horseTravel.js';
 import { createPhysicsContexts } from '../src/physics/physicsContext.js';
 import { createPlayerEntity } from '../src/world/playerEntity.js';
 import { minecraftBlockRules } from '../src/adapters/minecraft/blockRulesData.js';
@@ -30,8 +31,8 @@ const goal=Object.freeze({...origin,z:7.5,mode:/** @type {const} */('horse')});
 const halfWidth=1.396484375/2;
 const ground={rules:minecraftBlockRules,motion:minecraftBlockMotion};
 
-/** @param {import('node:test').TestContext} t @param {{speed?:number|null,timeout?:number,type?:number,seatOffset?:number}} [options] */
-function ranch(t,{speed=0.225,timeout=6000,type=53,seatOffset=0.84375}={}){
+/** @param {import('node:test').TestContext} t @param {{speed?:number|null,jumpStrength?:number|null,timeout?:number,type?:number,seatOffset?:number}} [options] */
+function ranch(t,{speed=0.225,jumpStrength=null,timeout=6000,type=53,seatOffset=0.84375}={}){
   const clock=new FakeClock(50),identity=playerLogin();
   const {scope,entityId:localId}=identity;
   const {entityRevision,...epochs}=scope,binding={...epochs,worldRevision:1};
@@ -67,6 +68,7 @@ function ranch(t,{speed=0.225,timeout=6000,type=53,seatOffset=0.84375}={}){
     send('entity_metadata',{entityId,metadata:[{key:9,type:'float',value:22}]});
     saddle(6);
     if(speed!==null)attribute('generic.movement_speed',speed);
+    if(jumpStrength!==null)attribute('generic.jump_strength',jumpStrength);
     ride([localId]);
   }
   mount();
@@ -147,12 +149,17 @@ function ranch(t,{speed=0.225,timeout=6000,type=53,seatOffset=0.84375}={}){
         player.physicalPort.update({position:{...rider,...frame.view},velocity:{x:0,y:0,z:0}});
         const token=motion.issuerPort.captureHorse(ctx,drive.step,drive.current,frame.validUntilMonoMs);assert.ok(token);
         const sub=motion.readPort.read(token);assert.ok(sub);
-        const packetNames=sub.packets.map(packet=>packet.name);
-        assert.deepEqual(packetNames,['look','steer_vehicle','vehicle_move']);
-        const look=sub.packets[0];assert.equal(look.name,'look');
-        const {forward,...pose}=drive.step;
-        assert.deepEqual(sub.packets[1].params,{sideways:0,forward:forward*Math.fround(0.98),jump:0});
-        assert.deepEqual(sub.packets[2].params,pose);
+        const packetNames=sub.packets.map(packet=>packet.name),jump=drive.step.jumpPower!==undefined,offset=jump?2:0;
+        assert.deepEqual(packetNames,jump?['entity_action','entity_action','look','steer_vehicle','vehicle_move']:
+          ['look','steer_vehicle','vehicle_move']);
+        if(jump)assert.deepEqual(sub.packets.slice(0,2).map(packet=>packet.name==='entity_action'?packet.params:null),[
+          {entityId:localId,actionId:'start_riding_jump',jumpBoost:drive.step.jumpPower},
+          {entityId:localId,actionId:'stop_riding_jump',jumpBoost:0}
+        ]);
+        const look=sub.packets[offset];assert.equal(look.name,'look');
+        const {forward,jumpPower:ignored,...pose}=drive.step;
+        assert.deepEqual(sub.packets[offset+1].params,{sideways:0,forward:forward*Math.fround(0.98),jump:0});
+        assert.deepEqual(sub.packets[offset+2].params,pose);
         const write=()=>motion.readPort.commit(token,()=>{watch.writes++;return {status:'accepted',backpressured:false};});
         if(expire){
           clock.advanceTo(sub.deadlineMonoMs);
@@ -167,12 +174,12 @@ function ranch(t,{speed=0.225,timeout=6000,type=53,seatOffset=0.84375}={}){
         if(afterLook){
           afterLook();
           assert.equal(motion.readPort.read(token),null);assert.throws(write);
-        }else{write();write();}
+        }else for(let index=1;index<packetNames.length;index++)write();
         assert.equal(motion.readPort.read(token),null);
         if(update&&!afterLook)echo(drive.step);
         notify?.({result:{status:'driving',motionToken:token,inputFrame:frame,reason:null,step:null,jumped:false,
           sprinting:false,sneaking:false,pose:0},sendPromise:Promise.resolve(afterLook?
-            {status:'dropped',reason:'staleMotionSample',packets:1,packetNames}:{status:'sent',packets:3,packetNames})});
+            {status:'dropped',reason:'staleMotionSample',packets:1,packetNames}:{status:'sent',packets:packetNames.length,packetNames})});
         const {yaw,pitch}=look.params;
         assert.ok(typeof yaw==='number'&&typeof pitch==='number');
         sent={look:{...look.params,yaw,pitch},step:drive.step};
@@ -1121,6 +1128,119 @@ test('马匹绕开实心障碍或窄沟后从实测停步位置转向，两侧�
   f.put(Math.floor(side.x),63,7,'ice');
   assert.equal(await f.tick(),null);
   assert.equal((await work).outcome,'partial');assert.equal(f.watch.writes,count);
+});
+
+test('服务器已同步跳力的坐骑沿完整腾越弧线跨过窄台，逐包确认一次跳跃并在原目标停稳',async t=>{
+  const f=ranch(t,{speed:0.3375,jumpStrength:0.9,timeout:12000}),target={...goal,z:8.5};
+  f.put(4,64,6,'stone');
+  const modeled=planHorseJumpTravel({...origin,yaw:0,pitch:0,riderYaw:90,riderPitch:12},target,0.3375,0.9,()=>true,0);
+  assert.ok(modeled);
+  const peak=Math.max(...modeled.map(frame=>frame.state.y));let jittered=false;
+  const preview=f.preview(target);
+  assert.equal(preview.reason,null,JSON.stringify(preview));assert.ok(preview.route?.length,JSON.stringify(preview));
+  assert.deepEqual(preview.route?.[0],origin);
+  const work=f.start(target),frames=[];
+  for(let index=0;index<100&&!f.watch.result;index++){
+    const frame=await f.tick(false);
+    if(frame){
+      frames.push(frame);
+      const delta=!jittered&&frame.step.y===peak?0.0001:0;
+      if(delta)jittered=true;
+      f.echo({...frame.step,y:frame.step.y+delta});
+    }
+  }
+  assert.ok(f.watch.result,JSON.stringify({frames:frames.length,writes:f.watch.writes}));
+  assert.equal(jittered,true);
+  assert.equal((await work).outcome,'achieved');
+  const jumps=frames.filter(frame=>frame.step.jumpPower!==undefined);
+  assert.equal(jumps.length,1,JSON.stringify({route:preview.route,frames:frames.map(frame=>frame.step)}));
+  assert.equal(jumps[0].step.jumpPower,100);
+  assert.ok(frames.some(frame=>frame.step.y>origin.y+1));
+  assert.ok(frames.at(-1)?.step.y===origin.y);
+  const obstacleTop=origin.y+1;
+  for(let index=1;index<frames.length;index++){
+    const before=frames[index-1].step,after=frames[index].step;
+    const swept=Math.min(before.z,after.z)-halfWidth<7&&Math.max(before.z,after.z)+halfWidth>6;
+    assert.ok(!swept||Math.min(before.y,after.y)>=obstacleTop,JSON.stringify({before,after}));
+  }
+});
+
+test('起跳后新方块进入剩余弧线时停止后续驾驶帧',async t=>{
+  const f=ranch(t,{speed:0.3375,jumpStrength:0.9,timeout:12000}),target={...goal,z:8.5};
+  f.put(4,64,6,'stone');
+  const work=f.start(target),first=await f.tick(false);
+  assert.ok(first);assert.equal(first.step.jumpPower,100);assert.equal(f.watch.writes,5);
+  f.put(4,68,7,'stone');
+  f.echo(first.step);
+  await f.tick();
+  assert.ok(f.watch.result);
+  assert.equal((await work).outcome,'partial');
+  assert.equal(f.watch.writes,5);
+});
+
+test('空中世界修订沿用起跳地面支撑基准，并拒绝失去落地支撑',async t=>{
+  for(const change of ['outside','landing']){
+    const f=ranch(t,{speed:0.3375,jumpStrength:0.9,timeout:12000}),target={...goal,z:8.5};
+    f.put(4,64,6,'stone');
+    const work=f.start(target);
+    let airborne=false;
+    for(let i=0;i<30&&!airborne;i++){
+      const frame=await f.tick(false);
+      if(!frame)continue;
+      f.echo(frame.step);
+      if(frame.step.y>origin.y+0.1){
+        f.put(change==='landing'?4:10,change==='landing'?63:64,change==='landing'?8:10,
+          change==='landing'?null:'stone');
+        airborne=true;
+      }
+    }
+    assert.equal(airborne,true,change);
+    const writes=f.watch.writes;
+    for(let i=0;i<100&&!f.watch.result;i++){
+      const frame=await f.tick(false);
+      if(frame)f.echo(frame.step);
+    }
+    assert.ok(f.watch.result,change);
+    if(change==='outside')assert.equal((await work).outcome,'achieved');
+    else{
+      assert.equal((await work).outcome,'partial');
+      assert.equal(f.watch.writes,writes);
+    }
+  }
+});
+
+test('起步拒绝扬蹄坐骑，起跳后允许服务端扬蹄状态继续确认本次行程',async t=>{
+  const blocked=ranch(t);
+  blocked.saddle(38);
+  assert.equal(blocked.preview().route,null);
+  const refused=blocked.start();
+  for(let i=0;i<12;i++)await blocked.tick();
+  assert.equal((await refused).outcome,'unmet');assert.equal(blocked.watch.writes,0);
+
+  const f=ranch(t,{speed:0.3375,jumpStrength:0.9,timeout:12000}),target={...goal,z:8.5};
+  f.put(4,64,6,'stone');
+  const work=f.start(target),first=await f.tick(false);
+  assert.ok(first);assert.equal(first.step.jumpPower,100);
+  f.saddle(38);
+  f.echo(first.step);
+  for(let i=0;i<100&&!f.watch.result;i++){
+    const frame=await f.tick(false);
+    if(frame)f.echo(frame.step);
+  }
+  assert.ok(f.watch.result);
+  assert.equal((await work).outcome,'achieved');
+  assert.equal(f.watch.writes>5,true);
+});
+
+test('跳跃与停稳预算不足时在首个起跳包前结束，不产生部分动作',async t=>{
+  const f=ranch(t,{speed:0.3375,jumpStrength:0.9,timeout:1000}),target={...goal,z:8.5};
+  f.put(4,64,6,'stone');
+  const preview=f.preview(target);
+  assert.equal(preview.reason,null,JSON.stringify(preview));assert.ok(preview.route?.length,JSON.stringify(preview));
+  const work=f.start(target);
+  assert.equal(await f.tick(),null);
+  assert.equal((await work).outcome,'unmet');
+  assert.equal(f.watch.writes,0);assert.equal(f.watch.held,false);
 });
 
 test('原马写出四帧后第五帧在首包前到期，重新采样不越过蹄位，也不重发前四帧',async t=>{

@@ -6,7 +6,8 @@ import { playerMovementInput, relativePlayerInput } from './playerTravel.js';
 /** @typedef {HorsePose & Readonly<{riderYaw:number,riderPitch:number}>} HorseStart */
 /** @typedef {-1|0|1} Key */
 /** state 是马执行上一刻骑手输入后的脚位和朝向。yaw、pitch 是本刻骑手视角（度），forward 是本刻前进、倒退或松键。
- * @typedef {Readonly<{state:HorsePose,yaw:number,pitch:number,forward:Key}>} HorseFrame */
+ * jumpPower 只出现在一次起跳帧，使用服务端同步的坐骑属性签发协议动作。
+ * @typedef {Readonly<{state:HorsePose,yaw:number,pitch:number,forward:Key,jumpPower?:number}>} HorseFrame */
 /** @typedef {{x:number,z:number,vx:number,vz:number,fall:number}} Motion */
 /** @typedef {Readonly<{axis:'x'|'z',edge:number,sign:number,half:number}>} Drop */
 /** @typedef {Readonly<{x:number,z:number}>} Vector */
@@ -56,6 +57,68 @@ export function planHorseDescent(start,goal,speed,live,drop,center=goal){
   if(goal.y!==start.y-1||!Number.isInteger(edge)||Math.abs(sign)!==1||!(half>0&&half<1)||
      goal[side]!==start[side]||(start[axis]-edge)*sign<half||(edge-goal[axis])*sign<half)return null;
   return straight(start,{...goal,y:start.y},speed,live,true,drop,center);
+}
+
+/** 只预演有服务器同步跳力的成年马科坐骑直线腾越。动力与逐刻落点仍由原服务端状态复核。
+ * @param {HorseStart} start @param {Goal} goal @param {number} speed @param {number} jumpStrength
+ * @param {()=>boolean} live @param {number} launchFrame @param {number} [jumpPower]
+ * @returns {readonly HorseFrame[]|null} */
+export function planHorseJumpTravel(start,goal,speed,jumpStrength,live,launchFrame,jumpPower=100){
+  const {x,y,z,riderYaw,riderPitch}=start,dx=goal.x-x,dz=goal.z-z,distance=Math.hypot(dx,dz),radius=goal.distance??defaultWalkingDistance;
+  if(!live()||!Number.isInteger(y)||y!==goal.y||!isWalkingTarget(start)||
+    !isWalkingTarget({x:goal.x,y:goal.y,z:goal.z,distance:radius})||distance>range||
+    (dx===0)===(dz===0)||!Number.isInteger(launchFrame)||launchFrame<0||launchFrame>=limit-2||
+    !Number.isInteger(jumpPower)||jumpPower<1||jumpPower>100||!Number.isFinite(jumpStrength)||
+    jumpStrength<0.4||jumpStrength>1||!Number.isFinite(speed)||f(speed)<=0||speed>1024||
+    ![start.yaw,start.pitch,riderYaw,riderPitch].every(a=>Number.isFinite(a)&&Number.isFinite(f(a)))||
+    Math.abs(start.pitch)>90||Math.abs(riderPitch)>90)return null;
+  if(distance<=radius)return Object.freeze([]);
+  const yaw=f(Math.atan2(-dx,dz)*180/Math.PI)||0,pitch=f(riderPitch),horsePitch=f(pitch*0.5);
+  const acceleration=f(f(f(speed)*f(0.21600002))/f(f(friction*friction)*friction));
+  /** @param {number} value */
+  function force(value){
+    const input={x:0,y:0,z:value};
+    return {ground:relativePlayerInput(input,acceleration,yaw),air:relativePlayerInput(input,f(f(speed)*f(0.1)),yaw)};
+  }
+  const push=force(stride),brake=force(f(-stride*0.25));
+  /** @type {{x:number,z:number,vx:number,vz:number,y:number,vy:number,airborne:boolean}} */const origin={x,z,vx:0,vz:0,y,vy:0,airborne:false};
+  /** @type {readonly HorseFrame[]|null} */let best=null,bestGap=Infinity;
+  for(let held=launchFrame+1;held<limit-1;held++)for(let pairs=0;pairs<=3;pairs++){
+    if(!live())return null;
+    const keys=Array(held).fill(1);
+    for(let pair=0;pair<pairs;pair++)keys.push(1,-1);
+    /** @type {HorseFrame[]} */const frames=[];
+    let state={...origin},travelled=0,previous={x,z};
+    for(let index=0;index<limit;index++){
+      if(!live())return null;
+      if(Math.hypot(state.x-x,state.z-z)>range)break;
+      const forward=/** @type {Key} */(keys[index]??0),jump=index===launchFrame?jumpPower:undefined;
+      const pose=Object.freeze({x:state.x,y:state.y,z:state.z,yaw:index?yaw:f(riderYaw)%360,pitch:horsePitch});
+      frames.push(Object.freeze({state:pose,yaw,pitch,forward,...(jump===undefined?{}:{jumpPower:jump})}));
+      if(index>keys.length&&!state.vx&&!state.vz&&!state.airborne){
+        const gap=Math.hypot(state.x-goal.x,state.z-goal.z);
+        if(gap<=radius&&gap<bestGap&&state.y===y){best=Object.freeze(frames);bestGap=gap;}
+        break;
+      }
+      const horizontal=state.airborne?push.air:push.ground;
+      const impulse=forward===1?horizontal:forward===-1?(state.airborne?brake.air:brake.ground):state.airborne?zero:zero;
+      const resistance=state.airborne?f(0.91):drag;
+      const mx=carried(state.vx)+impulse.x,mz=carried(state.vz)+impulse.z;
+      let nextY=state.y,nextVy=state.vy,airborne=state.airborne;
+      if(index===launchFrame){nextVy=jumpStrength*jumpPower/100;airborne=true;}
+      if(airborne){
+        const dy=carried(nextVy);
+        nextY=state.y+dy;
+        if(nextY<=y&&dy<0){nextY=y;nextVy=0;airborne=false;}
+        else nextVy=(dy-0.08)*f(0.98);
+      }
+      travelled+=Math.hypot(state.x+mx-previous.x,state.z+mz-previous.z);
+      if(travelled>range)break;
+      previous={x:state.x+mx,z:state.z+mz};
+      state={x:state.x+mx,z:state.z+mz,vx:mx*resistance,vz:mz*resistance,y:nextY,vy:nextVy,airborne};
+    }
+  }
+  return live()?best:null;
 }
 
 /** 每次转弯先滑行到两轴速度归零。下一段沿用刚写出的骑手视角，共用总帧数和路程预算。

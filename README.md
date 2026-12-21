@@ -137,7 +137,7 @@ npm run source:build
 
 - **`build:web`**：构建本地原生 ESM 页面并绑定源码摘要
 
-- **`check:install`** 从干净源码验证生产安装、双 worker、HTTP 和 stdio。无参数时核验缺少本地数据时的提示；传入与 `rules:generate` 相同的原件参数时，另在新安装内生成数据并验证完整查询。生产依赖须在 npm 缓存中可用。
+- **`check:install`** 在 `var` 内完成一次性生产依赖安装并验证双 worker、HTTP 和 stdio。它核验缺少本地物品表时的提示，使用独立 npm 缓存，结束后释放安装目录，不生成源码归档。
 
 - **`check`**：串行执行 Node/浏览器类型检查、工程一致性检查和单元测试
 

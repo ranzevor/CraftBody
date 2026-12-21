@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { testMounts, vehicleChecks } from './survivalVehicle.js';
 
 /** @typedef {import('../../src/contracts/walking.js').Point} Point */
-/** @param {import('./survivalGame.js').SurvivalGame} g */
-export async function testHorse(g){
+/** @param {import('./survivalGame.js').SurvivalGame} g @param {boolean} [jumpOnly] */
+export async function testHorse(g,jumpOnly=false){
   const {command,player}=g;
   const {species,animal}=testMounts.find(m=>m.typeId===g.horse?.typeId)??assert.fail('缺少本场坐骑');
   const {trace,selector,rider,vector,near,identity,sameVehicle,interrupted,stopped,dismount,counters}=vehicleChecks(g,species);
@@ -41,7 +41,7 @@ export async function testHorse(g){
       catch(error){
         const state={horse:await vector().catch(()=>null),speed:await vector(selector,'Motion').catch(()=>null),
           player:await vector(player).catch(()=>null),riders:trace.passengers,writes:trace.sent.length,
-          last:trace.sent.slice(-3),received:trace.received.slice(-13)};
+          sent:trace.sent.slice(-3),received:trace.received.slice(-13)};
         failure=JSON.stringify(state)+' '+(error instanceof Error?error.stack:String(error));
       }
       try{
@@ -134,6 +134,58 @@ export async function testHorse(g){
     near(previous,actual);
     return backwards;
   }
+
+  async function jumpScenario(){
+    await scenario('服务器同步跳力后坐骑越过窄障碍，低顶拒绝并核对起跳序列和完整落点',async uuid=>{
+      const initial=await mount(uuid,0.3375),jump='attribute '+selector+' minecraft:generic.jump_strength ';
+      const goal={...target,z:14.5},args={...request,...goal},key=species+'-jump';
+      try{
+      await command(jump+'base set 0.9');
+        await command('fill 7 16 15 9 16 16 stone');
+        await command('fill 7 19 10 9 23 14 air');
+        await command('fill 6 17 10 6 23 14 stone');
+        await command('fill 10 17 10 10 23 14 stone');
+      await command('setblock 8 17 12 stone');
+        await g.afterTicks(6);
+      assert.ok((await command(jump+'get')).endsWith('0.9'));
+        await command('setblock 8 19 12 stone');await g.afterTicks(4);
+        const blocked=await preview(goal);
+        assert.equal(blocked.reason,'obstructed',JSON.stringify(blocked));
+        const beforeRoof=trace.sent.length,blockedOp=await g.done(await g.start('navigate',args,key+'-roof'));
+        assert.equal(blockedOp.outcome,'unmet',JSON.stringify(blockedOp));assert.equal(blockedOp.data.sentToServer,false);
+        assert.equal(trace.sent.length,beforeRoof);
+        await command('setblock 8 19 12 air');await g.afterTicks(4);
+        const plan=await preview(goal);
+        assert.equal(plan.reason,null,JSON.stringify(plan));assert.ok(plan.route?.length,JSON.stringify(plan));
+        assert.equal(trace.sent.length,0);
+        const before=counters(),ref=await g.start('navigate',args,key),op=await g.done(ref,18000);
+        assert.equal(op.outcome,'achieved',JSON.stringify(op));
+        assert.equal(op.data.arrived,true);assert.equal(op.data.sentToServer,true);
+        const actual=await sameVehicle(uuid),moves=trace.sent.filter(p=>p.name==='vehicle_move');
+        const actions=trace.sent.filter(p=>p.name==='entity_action');
+        assert.deepEqual(actions.map(p=>p.actionId),['start_riding_jump','stop_riding_jump']);
+        const start=trace.sent.findIndex(p=>p.name==='entity_action'&&p.actionId==='start_riding_jump');
+        assert.deepEqual(trace.sent.slice(start,start+5).map(p=>p.name),
+          ['entity_action','entity_action','look','steer_vehicle','vehicle_move']);
+        const crossing=moves.filter(m=>m.x+1.396484375/2>8&&m.x-1.396484375/2<9&&
+          m.z+1.396484375/2>12&&m.z-1.396484375/2<13);
+        assert.ok(crossing.length>0,JSON.stringify({moves,actual}));
+        assert.ok(crossing.every(m=>m.y>=18),JSON.stringify(crossing));
+        assert.ok(Math.max(...moves.map(m=>m.y))>18);
+        assert.equal(actual.y,17);assert.ok(Math.hypot(actual.x-goal.x,actual.z-goal.z)<=goal.distance,JSON.stringify(actual));
+        near(actual,op.data.position);await stopped(actual);
+        const count=trace.sent.length;
+        assert.equal(await g.start('navigate',args,key),ref);assert.equal((await g.recover(key)).ref,ref);
+        await g.afterTicks(6);assert.equal(trace.sent.length,count);assert.deepEqual(counters(),before);
+        assert.ok(initial.y===17);
+      }finally{
+        await command('setblock 8 17 12 air');await command('fill 7 19 10 9 23 14 air');
+        await command('fill 6 17 10 6 23 14 air');await command('fill 10 17 10 10 23 14 air');
+        await command('fill 7 16 15 9 16 16 dirt');
+      }
+    });
+  }
+  if(jumpOnly){await jumpScenario();return;}
 
   await scenario('未装鞍的成年马不发上马交互',async()=>{await refused('装鞍');},false);
   await scenario('主手持有小麦时不上马也不喂食',async()=>{
@@ -730,6 +782,7 @@ export async function testHorse(g){
       }
     });
   }
+  await jumpScenario();
   for(const stop of [true,false]){
     await scenario(stop?'骑马途中停止移动，保持乘坐且不补发剩余位移':'骑行途中马匹移速改变，原行程保留部分结果并停止推进',async uuid=>{
       const initial=await mount(uuid,0.125),before=counters();

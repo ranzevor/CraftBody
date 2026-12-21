@@ -1,10 +1,11 @@
 import { ridingOffset } from '../world/horseState.js';
 import { createRidingControl, gap } from './ridingControl.js';
 import { readDrivenVehicle, vehiclePositionReady, riderScale, seatHeight, unobstructed, headingMatches, pitchMatches, riddenPose, trackVehicleFrames } from './vehicleNavigation.js';
-import { planHorseTravel, planHorseDescent } from '../physics/horseTravel.js';
-import { hoofLevel, horseBends, horsePath, horsePathCurrent, horseBorderCurrent, horseGrades, turningGrades } from '../world/horsePath.js';
+import { planHorseTravel, planHorseDescent, planHorseJumpTravel } from '../physics/horseTravel.js';
+import { hoofLevel, horseBends, horseJumpBarriers, horsePath, horsePathCurrent, horseBorderCurrent, horseGrades, turningGrades } from '../world/horsePath.js';
 import { defaultWalkingDistance, horseTravel } from '../contracts/walking.js';
 import { atWalkingGoal } from '../world/walkingPath.js';
+import { playerPoseDimensions } from '../world/playerBody.js';
 
 /** @typedef {import('./walkingPreview.js').WalkingDomain} Domain */
 /** @typedef {import('../contracts/entity-client.js').Ride} Ride */
@@ -39,13 +40,16 @@ function chartHorse(domain,context,read,goal,ground,view=read.actor.position.pos
   const offset=seatHeight('horse',read.passenger,actor,start);
   const expectedSeat=ridingOffset(read.raw.type.name);
   if(offset===null||expectedSeat===null||Math.abs(offset-expectedSeat)>0.01)return null;
+  const horseHeight=horse?.height??0,riderOffset=(offset??0)+0.15;
   const live=()=>!context.signal.aborted&&context.clock.nowMonoMs()<context.deadlineMonoMs&&
     domain.entityPort.horseControl?.()===read.ride;
   const initial={...start,yaw:heading.yaw,pitch:heading.pitch,riderYaw,riderPitch};
-  const {width,speed}=horse;
+  const {width,speed,jumpStrength}=horse;
   /** @param {readonly (import('../world/horsePath.js').Rise|null)[]} stages
-   * @param {readonly Point[]} bends @param {(walls:readonly Barrier[])=>void} [blocked] */
-  function testRoute(stages,bends,blocked){
+   * @param {readonly Point[]} bends @param {(walls:readonly Barrier[])=>void} [blocked]
+   * @param {readonly import('../physics/horseTravel.js').HorseFrame[]|null} [movementOverride]
+   * @param {readonly Barrier[]} [jumpWalls] */
+  function testRoute(stages,bends,blocked,movementOverride,jumpWalls){
     /** @type {import('../physics/horseTravel.js').HorseFrame[]} */const frames=[];
     /** @type {{path:NonNullable<ReturnType<typeof horsePath>>,through:number}[]} */const legs=[];
     let current=initial,distance=0;
@@ -57,14 +61,17 @@ function chartHorse(domain,context,read,goal,ground,view=read.actor.position.pos
         distance:rise.axis===next.axis?defaultWalkingDistance:Math.min(goal.distance??defaultWalkingDistance,defaultWalkingDistance),
         [rise.axis]:rise.turnAt??(rise.edge+next.edge)/2}:goal;
       const target=rise?{...waypoint,[rise.axis==='x'?'z':'x']:current[rise.axis==='x'?'z':'x']}:waypoint;
-      const movement=down&&rise?planHorseDescent(current,target,speed,live,{...rise,half:width/2},waypoint):
+      const movement=movementOverride&&index===0?movementOverride:down&&rise?planHorseDescent(current,target,speed,live,{...rise,half:width/2},waypoint):
         planHorseTravel(current,rise?{...target,y:current.y}:target,speed,live,bends,!!rise,waypoint);
       if(!movement||frames.length+movement.length>horseTravel.ticks)return null;
       const segment=rise&&!down?movement.map(frame=>({...frame,state:{...frame.state,y:hoofLevel(rise,frame.state,width/2)}})):movement;
       const points=segment.map(frame=>frame.state),stop=points.at(-1)??current;
       if(!atWalkingGoal(stop,waypoint))return null;
       const from={x:current.x,y:current.y,z:current.z},end={x:stop.x,y:stop.y,z:stop.z};
-      const path=horsePath(domain.worldPort,context,from,end,points,width,ground,rise?undefined:blocked,rise);
+      const jumped=segment.some(frame=>frame.jumpPower!==undefined),rider=playerPoseDimensions(0,1);
+      const clearance=jumped?{height:horseHeight,offset:riderOffset,
+        riderHeight:rider.height,riderHalf:rider.width/2}:null;
+      const path=horsePath(domain.worldPort,context,from,end,points,width,ground,rise?undefined:blocked,rise,jumped,clearance);
       if(!path)return null;
       for(const frame of segment){
         const prior=frames.at(-1)?.state??start;
@@ -105,7 +112,17 @@ function chartHorse(domain,context,read,goal,ground,view=read.actor.position.pos
     const candidate=testRoute(slopes,[]);
     if(candidate&&(!best||candidate.frames.length<best.frames.length))best=candidate;
   }
-  for(const bends of horseBends(start,goal,width,walls)){
+  let jumped=false;
+  const jumpWalls=horseJumpBarriers(domain.worldPort,context,start,goal,width,ground);
+  if(jumpWalls?.length&&horse.jumpStrength!==null){
+    for(let launch=0;launch<horseTravel.ticks-2;launch++){
+      if(!live())return null;
+      const movement=planHorseJumpTravel(initial,goal,speed,horse.jumpStrength,live,launch);
+      const candidate=movement&&testRoute([null],[],undefined,movement,jumpWalls);
+      if(candidate&&(!best||candidate.frames.length<best.frames.length)){best=candidate;jumped=true;break;}
+    }
+  }
+  for(const bends of jumped?[]:horseBends(start,goal,width,walls)){
     if(!live())return null;
     const candidate=testRoute([null],bends);
     if(candidate&&(!best||candidate.frames.length<best.frames.length))best=candidate;
@@ -126,7 +143,7 @@ export function previewHorse(domain,goal,context,ground){
     const route=[];
     // 直角转向或途中改变升降方向时，保留起点和各段真正的停点，供预览核对落脚距离。
     const first=plan.legs[0].path.lane.rise;
-    const marked=plan.legs.some(({path})=>path.lane.rise?.axis!==first?.axis||path.lane.rise?.sign!==first?.sign);
+    const marked=plan.frames.some(frame=>frame.jumpPower!==undefined)||plan.legs.some(({path})=>path.lane.rise?.axis!==first?.axis||path.lane.rise?.sign!==first?.sign);
     if(marked)route.push(Object.freeze({...plan.start}));
     let last=plan.start,previous=plan.start;
     let leg=0;
@@ -181,9 +198,9 @@ export function createHorseNavigation(ports){
       const borders=(position,index)=>legs.every(({path,through})=>through<index||
         horseBorderCurrent(domain.worldPort,context,path.remaining,position,path.revision));
       /** @type {import('./ridingControl.js').Input[]} */
-      const inputs=frames.map(({state,yaw,pitch,forward},i)=>({view:{yaw,pitch},
-        stageStart:!!legs[0].path.lane.rise&&(!i||legs.some(leg=>leg.through===i)),
-        command:{kind:'horse',step:{...state,forward}}}));
+      const inputs=frames.map(({state,yaw,pitch,forward,jumpPower},i)=>({view:{yaw,pitch},
+        stageStart:jumpPower!==undefined||!!legs[0].path.lane.rise&&(!i||legs.some(leg=>leg.through===i)),
+        command:{kind:'horse',step:{...state,forward,...(jumpPower===undefined?{}:{jumpPower})}}}));
       /** @param {Observation} read @param {Point} position @param {number} index @param {boolean} relative */
       function clear(read,position,index,relative){
         const expected=index?frames[index-1].state:start;
@@ -202,15 +219,31 @@ export function createHorseNavigation(ports){
       // 每次实际写出先对应 vehicle_move，再对应服务端以本刻骑手视角更新的同一马位。
       // 两个阶段都只核准本步位置，按线序归约后不允许方向回退。
       const poses=frames.flatMap(frame=>[frame.state,riddenPose(frame.state,frame)]);
-      const progress=trackVehicleFrames(first,poses,unforced,
+      const mount=first.body.horse,jumpIndex=frames.findIndex(frame=>frame.jumpPower!==undefined),jumping=jumpIndex>=0,
+        jumpStrength=mount?.jumpStrength??null,speed=mount?.speed??0;
+      /** @param {Point} velocity */
+      const allowedVelocity=velocity=>unforced(velocity)||jumping&&jumpStrength!==null&&
+        [velocity.x,velocity.y,velocity.z].every(Number.isFinite)&&Math.hypot(velocity.x,velocity.z)<=speed*1.5+0.01&&
+        velocity.y>=-1&&velocity.y<=jumpStrength+0.2;
+      const progress=trackVehicleFrames(first,poses,allowedVelocity,
         (read,position,stage,relative)=>clear(read,position,Math.ceil(stage/2),relative),position=>atWalkingGoal(position,goal));
       return {origin:first,start,end,inputs,read(written){
         const read=readDrivenVehicle(domain,ride,context,'horse');
-        if(!read||read.raw.type.name!==first.raw.type.name||read.actor.scope!==first.actor.scope||read.passenger!==first.passenger||
-          read.correction!==first.correction||read.actor.position.lastCorrection!==first.actor.position.lastCorrection||
-          read.actor.position.lastVelocityInput!==first.actor.position.lastVelocityInput||riderScale(read.actor)!==1||
-          read.body.horse?.speed!==first.body.horse?.speed)return null;
-        if(!quiet(read)||read.position.y<range.low||read.position.y>range.high)return null;
+        if(!read)return null;
+        if(read.raw.type.name!==first.raw.type.name)return null;
+        if(read.actor.scope!==first.actor.scope)return null;
+        if(read.passenger!==first.passenger)return null;
+        if(read.correction&&('unresolved' in read.correction||read.correction.ride!==read.passenger))return null;
+        if(read.actor.position.lastCorrection!==first.actor.position.lastCorrection)return null;
+        if(read.actor.position.lastVelocityInput!==first.actor.position.lastVelocityInput)return null;
+        if(riderScale(read.actor)!==1)return null;
+        if(read.body.horse?.speed!==speed)return null;
+        if(read.body.horse?.jumpStrength!==jumpStrength)return null;
+        const currentHorse=read.body.horse;
+        if(jumping?!currentHorse?.rideEligible||currentHorse?.rearing&&written<=jumpIndex:!quiet(read)){
+          return null;
+        }
+        if(read.position.y<range.low-0.003||read.position.y>range.high+0.003)return null;
         const match=progress(read,written*2);
         if(!match)return null;
         const index=Math.ceil(match.index/2);
@@ -222,9 +255,14 @@ export function createHorseNavigation(ports){
             pitchMatches(read.heading.pitch,final.state.pitch)),
           inRange:match.inRange,
           clear:()=>clear(read,position,index,match.relative),
-          unchanged:()=>riderScale(domain.playerPort.snapshot())===1&&
-            domain.entityPort.vehicleFrameCurrent?.(context,ride,first.correction,client.revision,
-              client.binding.worldRevision,legs[legs.length-1].path.revision)===true&&borders(position,index)};
+          unchanged:()=>{
+            const latest=domain.entityPort.readClientSnapshot(context),currentHorse=latest.value?.entities.find(row=>row.entityId===ride.entityId)?.horse;
+            return !latest.reason&&currentHorse?.rideEligible===true&&
+              currentHorse.speed===speed&&currentHorse.jumpStrength===jumpStrength&&
+              riderScale(domain.playerPort.snapshot())===1&&
+              domain.entityPort.vehicleFrameCurrent?.(context,ride,first.correction,client.revision,
+                client.binding.worldRevision,legs[legs.length-1].path.revision)===true&&borders(position,index);
+          }};
       }};
     }
   });

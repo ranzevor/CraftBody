@@ -49,7 +49,12 @@ function controls(command){
 export function createRidingControl(ports,vehicle){
   /** @type {{drive:(scheduled?:number)=>void,read:(input:Frame|null)=>Drive|null}|null} */let active=null;
   const {mode,changed,blocked}=vehicle;
-  const names=mode==='boat'?['steer_boat','look','steer_vehicle','vehicle_move']:['look','steer_vehicle','vehicle_move'];
+  /** @param {Command} command */
+  function packetNames(command){
+    if(mode==='boat')return ['steer_boat','look','steer_vehicle','vehicle_move'];
+    return command.kind==='horse'&&command.step.jumpPower!==undefined?
+      ['entity_action','entity_action','look','steer_vehicle','vehicle_move']:['look','steer_vehicle','vehicle_move'];
+  }
 
   /** @param {Goal} goal */
   function prepare(goal){
@@ -197,7 +202,7 @@ export function createRidingControl(ports,vehicle){
           issuedUntil=validUntilMonoMs;
           issued={...next.command,current:()=>{
             if(frameIndex!==frame||!live()||clock.nowMonoMs()>=validUntilMonoMs)return false;
-            if(observed.unchanged?.())return live()&&clock.nowMonoMs()<validUntilMonoMs;
+            if(observed.unchanged)return observed.unchanged()&&live()&&clock.nowMonoMs()<validUntilMonoMs;
             const latest=current();
             if(!latest||gap(latest.position,p)>=0.003||!latest.clear()||!live())return false;
             if(changes)issuedAfter=latest.sequence;
@@ -208,6 +213,7 @@ export function createRidingControl(ports,vehicle){
         /** @param {Parameters<Parameters<Ports['subscribe']>[0]>[0]} tick */
         function observe({result:tick,sendPromise}){
           if(!issued||ended||inFlight)return;
+          const expected=packetNames(issued);
           // 调度过期发生在按键接纳之后、物理采样之前。未签发样本也未交给发送器，下一刻可从原游标重新核对。
           if(tick.status==='skipped'&&tick.reason==='stale'&&tick.motionToken===null&&sendPromise===null&&
              clock.nowMonoMs()>=issuedUntil&&live()){
@@ -221,14 +227,14 @@ export function createRidingControl(ports,vehicle){
             const n=receipt.packets??0;
             inFlight=false;issued=null;
             sent||=n>0;
-            const ordered=receipt.packetNames?.length===names.length&&names.every((name,i)=>receipt.packetNames?.[i]===name);
+          const ordered=receipt.packetNames?.length===expected.length&&expected.every((name,i)=>receipt.packetNames?.[i]===name);
             // 队列等待、校验样本或首次读取都可能先用完本刻。只消费未触及首包写端的到期凭据。
             const empty=receipt.reason==='staleSample'&&receipt.packets===undefined&&receipt.packetNames===undefined||
               ordered&&receipt.packets===0&&['expired','staleMotionSample','cancelled'].includes(receipt.reason??'');
             if(receipt.status==='dropped'&&empty&&token&&live()&&ports.discardExpiredVehicle(token,receipt.reason==='expired')){
               token=null;lastSample=previousSample;return;
             }
-            if(receipt.status!=='sent'||n!==names.length||!ordered){
+            if(receipt.status!=='sent'||n!==expected.length||!ordered){
               return finish(n>0?'本帧只发出了部分驾驶数据，请核对当前位置。':'本次驾驶输入未写出，请确认乘坐位置与控制状态。',
                 receipt.reason==='writeUncertain'||receipt.reason==='sendFailed'||ports.motion().uncertain);
             }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { planHorseTravel, planHorseDescent } from '../src/physics/horseTravel.js';
+import { planHorseTravel, planHorseDescent, planHorseJumpTravel } from '../src/physics/horseTravel.js';
 import { finishPlayerTravel, playerMovementInput, preparePlayerTravel } from '../src/physics/playerTravel.js';
 
 const start=Object.freeze({x:0,y:17,z:0,yaw:-13,pitch:4,riderYaw:125,riderPitch:12});
@@ -101,6 +101,24 @@ test('下台沿从原地面阻尼过渡到空中，逐刻比对推力、五刻�
     assert.equal(planHorseDescent(initial,target,speed,live,{...step,sign:1}),null);
     assert.equal(planHorseDescent(initial,{...target,x:4.6},speed,live,step),null);
   }
+});
+
+test('马匹腾越只使用服务端跳力，发送单次满蓄力并逐刻上升、下降和落地制动',()=>{
+  const goal={x:0,y:17,z:4,distance:0.2},frames=planHorseJumpTravel(start,goal,0.225,0.7,live,2);
+  assert.ok(frames&&frames.length<=120);
+  assert.deepEqual(frames.filter(frame=>frame.jumpPower).map(frame=>frame.jumpPower),[100]);
+  assert.equal(frames[0].pitch,start.riderPitch);assert.equal(frames[0].state.pitch,f(start.riderPitch*0.5));
+  assert.equal(frames[2].state.y,17);assert.ok(frames[3].state.y>17);
+  const peak=Math.max(...frames.map(frame=>frame.state.y));
+  assert.ok(peak>19&&peak<23);
+  assert.ok(frames.some((frame,index)=>index>3&&frame.state.y<peak&&frame.state.y>17));
+  const end=frames.at(-1),prior=frames.at(-2);assert.ok(end&&prior);
+  assert.equal(end.state.y,17);assert.equal(end.forward,0);
+  assert.deepEqual(end.state,prior.state);
+  assert.ok(Math.hypot(end.state.x-goal.x,end.state.z-goal.z)<=goal.distance);
+  for(const bad of [0.399,1.001,NaN,Infinity])assert.equal(planHorseJumpTravel(start,goal,0.225,bad,live,2),null);
+  assert.equal(planHorseJumpTravel(start,{...goal,y:18},0.225,0.7,live,2),null);
+  assert.equal(planHorseJumpTravel(start,goal,0.225,0.7,()=>false,2),null);
 });
 
 test('转角间保留骑手末次已发视角，两轴滑停后才重新推进，绕行共用十二格和一百二十刻',()=>{
