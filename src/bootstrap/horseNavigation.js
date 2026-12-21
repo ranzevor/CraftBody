@@ -220,11 +220,15 @@ export function createHorseNavigation(ports){
       // 两个阶段都只核准本步位置，按线序归约后不允许方向回退。
       const poses=frames.flatMap(frame=>[frame.state,riddenPose(frame.state,frame)]);
       const mount=first.body.horse,jumpIndex=frames.findIndex(frame=>frame.jumpPower!==undefined),jumping=jumpIndex>=0,
+        landingIndex=jumping?frames.findIndex((frame,index)=>index>jumpIndex&&frame.state.y===start.y):-1,
         jumpStrength=mount?.jumpStrength??null,speed=mount?.speed??0;
-      /** @param {Point} velocity */
-      const allowedVelocity=velocity=>unforced(velocity)||jumping&&jumpStrength!==null&&
+      /** @param {Point} velocity @param {number} written */
+      const allowedVelocity=(velocity,written)=>{
+        const frameIndex=Math.floor((written-1)/2),airborne=jumping&&frameIndex>=jumpIndex&&(landingIndex<0||frameIndex<landingIndex);
+        return unforced(velocity)||airborne&&jumpStrength!==null&&
         [velocity.x,velocity.y,velocity.z].every(Number.isFinite)&&Math.hypot(velocity.x,velocity.z)<=speed*1.5+0.01&&
         velocity.y>=-1&&velocity.y<=jumpStrength+0.2;
+      };
       const progress=trackVehicleFrames(first,poses,allowedVelocity,
         (read,position,stage,relative)=>clear(read,position,Math.ceil(stage/2),relative),position=>atWalkingGoal(position,goal));
       return {origin:first,start,end,inputs,read(written){

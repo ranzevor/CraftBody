@@ -1209,6 +1209,37 @@ test('空中世界修订沿用起跳地面支撑基准，并拒绝失去落地�
   }
 });
 
+test('跳跃外部速度只在空中帧内允许，地面接近与落地后都停止预计算行程',async t=>{
+  const approaching=ranch(t,{speed:0.3375,jumpStrength:0.9,timeout:12000}),far={...goal,z:12.5};
+  approaching.put(4,64,10,'stone');
+  const approachWork=approaching.start(far),first=await approaching.tick(false);
+  assert.ok(first);assert.equal(first.step.jumpPower,undefined);
+  approaching.echo(first.step);
+  approaching.send('entity_velocity',{entityId:41,velocity:{x:3200,y:0,z:0}});
+  assert.equal(await approaching.tick(false),null);
+  assert.equal((await approachWork).outcome,'partial');
+  assert.equal(approaching.watch.writes,3);
+
+  const landing=ranch(t,{speed:0.3375,jumpStrength:0.9,timeout:12000}),near={...goal,z:12.5};
+  landing.put(4,64,10,'stone');
+  const landingWork=landing.start(near);let jumped=false,stopped=false;
+  for(let i=0;i<100&&!landing.watch.result&&!stopped;i++){
+    const frame=await landing.tick(false);
+    if(!frame)continue;
+    if(frame.step.jumpPower!==undefined)jumped=true;
+    landing.echo(frame.step);
+    if(jumped&&frame.step.jumpPower===undefined&&frame.step.y===origin.y){
+      const writes=landing.watch.writes;
+      landing.send('entity_velocity',{entityId:41,velocity:{x:3200,y:0,z:0}});
+      assert.equal(await landing.tick(false),null);
+      assert.equal(landing.watch.writes,writes);
+      stopped=true;
+    }
+  }
+  assert.equal(jumped,true);assert.equal(stopped,true);
+  assert.equal((await landingWork).outcome,'partial');
+});
+
 test('起步拒绝扬蹄坐骑，起跳后允许服务端扬蹄状态继续确认本次行程',async t=>{
   const blocked=ranch(t);
   blocked.saddle(38);
