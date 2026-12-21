@@ -9,7 +9,8 @@ import { defaultWalkingDistance, horseTravel } from '../contracts/walking.js';
  * motion:import('../contracts/block-motion.js').BlockMotionData}>} Ground */
 /** @typedef {Readonly<{x:number,z:number}>} Barrier */
 /** @typedef {Readonly<{axis:'x'|'z',sign:number,edge:number,level:number,revision:number,turnAt?:number}>} Rise */
-/** @typedef {Readonly<{from:Point,to:Point,trace:readonly Point[],half:number,level:number,left:number,right:number,near:number,far:number,rise:Rise|null}>} Lane */
+/** @typedef {Readonly<{from:Point,to:Point,trace:readonly Point[],half:number,level:number,left:number,right:number,near:number,far:number,rise:Rise|null,jump:boolean}>} Lane */
+/** @typedef {Readonly<{height:number,offset:number,riderHeight:number,riderHalf:number}>} JumpClearance */
 
 /** 支撑面必须覆盖整格，不能把冰面、减速面或非整格碰撞当作普通地面。
  * @param {Ground} ground @param {Point} position @param {import('../contracts/block-rules.js').BlockStateRule} rule */
@@ -78,6 +79,32 @@ function gradeSurvey(world,context,width,ground){
 export function horseGrades(world,context,start,goal,width,ground){
   const leg=gradeSurvey(world,context,width,ground)(start,goal);
   return leg&&leg.level===goal.y?Object.freeze(leg.edges):null;
+}
+
+/** 直线腾越先完整读取沿途马身宽度内的整块障碍，未知碰撞或区块状态时不猜测可越过。
+ * @param {World} world @param {Read} context @param {Point} start @param {Point} goal @param {number} width
+ * @param {Ground} ground @returns {readonly Barrier[]|null} */
+export function horseJumpBarriers(world,context,start,goal,width,ground){
+  const dx=goal.x-start.x,dz=goal.z-start.z;
+  if(!Number.isInteger(start.y)||goal.y!==start.y||(dx===0)===(dz===0)||
+    !(width>0&&width<2)||Math.hypot(dx,dz)>horseTravel.range)return null;
+  const dim=world.readDimension(context),revision=dim.stateRevision;
+  const lane=limits(start,goal,[],width/2,null,true);
+  if(!dim.value||dim.reason||dim.epoch!==context.epoch||dim.dimensionEpoch!==context.dimensionEpoch||
+    start.y+12>=dim.value.minY+dim.value.worldHeight||!horseBorderCurrent(world,context,lane,start,revision))return null;
+  /** @type {Map<string,Barrier>} */const found=new Map();
+  for(let x=Math.floor(lane.left);x<Math.ceil(lane.right);x++)for(let z=Math.floor(lane.near);z<Math.ceil(lane.far);z++)
+    for(let y=start.y;y<=start.y+12;y++){
+      if(context.signal.aborted||context.clock.nowMonoMs()>=context.deadlineMonoMs)return null;
+      const position={x,y,z},row=world.readBlock(position,context),block=row.value,rule=block?.rule;
+      if(!block||!rule||row.reason||row.stateRevision!==revision||row.epoch!==context.epoch||row.dimensionEpoch!==context.dimensionEpoch||
+        block.position.x!==x||block.position.y!==y||block.position.z!==z||rule.stateId!==block.stateId)return null;
+      if(rule.isAir||isPassablePlant(rule.name))continue;
+      if(rule.fluid||rule.collisionFamily!=='static'||!isPlainFullBlock(rule.name))return null;
+      found.set(x+','+z,Object.freeze({x,z}));
+    }
+  if(!horseBorderCurrent(world,context,lane,start,revision))return null;
+  return Object.freeze([...found.values()]);
 }
 
 /** 每段沿一个轴跨过至少一级，在完整台面上停稳后转直角。各级升降方向由地形决定。
@@ -200,46 +227,125 @@ export function horseBorderCurrent(world,context,lane,p,revision){
     Math.max(lane.far,p.z+lane.half)<=b.maxZ&&!context.signal.aborted&&context.clock.nowMonoMs()<context.deadlineMonoMs;
 }
 
-/** @param {Point} from @param {Point} to @param {readonly Point[]} trace @param {number} half @param {Rise|null} rise */
-function limits(from,to,trace,half,rise){
+/** @param {Point} from @param {Point} to @param {readonly Point[]} trace @param {number} half @param {Rise|null} rise @param {boolean} [jump]
+ * @param {number} [level] */
+function limits(from,to,trace,half,rise,jump=false,level=rise?.level??from.y){
   const points=[from,...trace,to],x=points.map(p=>p.x),z=points.map(p=>p.z);
-  return {from,to,trace,half,rise,level:rise?.level??from.y,left:Math.min(...x)-half,right:Math.max(...x)+half,
+  return {from,to,trace,half,rise,jump,level,left:Math.min(...x)-half,right:Math.max(...x)+half,
     near:Math.min(...z)-half,far:Math.max(...z)+half};
+}
+
+/** 腾越只在起点、落点和整段贴地帧核对完整支撑，空中轨迹的实体净空由车辆扫掠复核。
+ * @param {World} world @param {Read} context @param {Lane} lane @param {number} revision @param {Ground} ground */
+function inspectJumpSupport(world,context,lane,revision,ground){
+  const points=[lane.from,...lane.trace,lane.to];
+  for(const point of points){
+    if(point.y!==lane.level)continue;
+    for(let x=Math.floor(point.x-lane.half);x<Math.ceil(point.x+lane.half);x++)
+      for(let z=Math.floor(point.z-lane.half);z<Math.ceil(point.z+lane.half);z++){
+        const row=world.readBlock({x,y:lane.level-1,z},context),block=row.value,rule=block?.rule;
+        if(context.signal.aborted||context.clock.nowMonoMs()>=context.deadlineMonoMs||!block||!rule||row.reason||
+          row.stateRevision!==revision||row.epoch!==context.epoch||row.dimensionEpoch!==context.dimensionEpoch||
+          block.position.x!==x||block.position.y!==lane.level-1||block.position.z!==z||rule.stateId!==block.stateId||
+          !supported(ground,block.position,rule))return false;
+      }
+  }
+  return true;
+}
+
+/** 世界静态碰撞按马身与骑手各自的实际扫掠盒核对完整腾越弧线。
+ * @param {World} world @param {Read} context @param {Lane} lane @param {number} revision
+ * @param {Ground} ground @param {JumpClearance} clearance */
+function inspectJumpObstacles(world,context,lane,revision,ground,clearance){
+  if(![clearance.height,clearance.offset,clearance.riderHeight,clearance.riderHalf].every(Number.isFinite)||
+    !(clearance.height>0&&clearance.offset>=0&&clearance.riderHeight>0&&clearance.riderHalf>0))return false;
+  const points=[lane.from,...lane.trace,lane.to],low=Math.min(...points.map(p=>p.y)),high=Math.max(...points.map(p=>p.y)),
+    fromY=Math.floor(low),top=Math.max(high+clearance.height,high+clearance.offset+clearance.riderHeight);
+  for(let x=Math.floor(lane.left);x<Math.ceil(lane.right);x++)for(let z=Math.floor(lane.near);z<Math.ceil(lane.far);z++)
+    for(let y=fromY;y<Math.ceil(top);y++){
+      if(context.signal.aborted||context.clock.nowMonoMs()>=context.deadlineMonoMs)return false;
+      const position={x,y,z},row=world.readBlock(position,context),block=row.value,rule=block?.rule;
+      if(!block||!rule||row.reason||row.stateRevision!==revision||row.epoch!==context.epoch||row.dimensionEpoch!==context.dimensionEpoch||
+        block.position.x!==x||block.position.y!==y||block.position.z!==z||rule.stateId!==block.stateId)return false;
+      if(rule.isAir||isPassablePlant(rule.name))continue;
+      if(rule.fluid)return false;
+      const shape=ground.rules.collisionAt(rule.stateId,position,null);
+      if(shape.reason||!shape.boxes)return false;
+      for(const box of shape.boxes){
+        const swept={minX:x+box.minX,maxX:x+box.maxX,minY:y+box.minY,maxY:y+box.maxY,
+          minZ:z+box.minZ,maxZ:z+box.maxZ};
+        for(let index=1;index<points.length;index++){
+          const from=points[index-1],to=points[index],low=Math.min(from.y,to.y),high=Math.max(from.y,to.y);
+          const horseOverlap=swept.minY<high+clearance.height&&swept.maxY>low;
+          const riderOverlap=swept.minY<high+clearance.offset+clearance.riderHeight&&swept.maxY>low+clearance.offset;
+          if(horseOverlap&&sweptAlong(from,to,lane.half,swept)||riderOverlap&&sweptAlong(from,to,clearance.riderHalf,swept))return false;
+        }
+      }
+    }
+  return true;
+}
+
+/** 服务器位置可以在既定量化容差内偏离计划，当前马身及骑手仍须按实位扫到下一帧。
+ * @param {World} world @param {Read} context @param {Lane} lane @param {number} revision
+ * @param {Ground} ground @param {JumpClearance} clearance @param {Point} actual @param {Point} next */
+function inspectJumpCurrentSweep(world,context,lane,revision,ground,clearance,actual,next){
+  const sweep=limits(actual,next,[],lane.half,null,true,lane.level);
+  if(!inspectJumpObstacles(world,context,sweep,revision,ground,clearance))return false;
+  if(Math.abs(actual.y-lane.level)<0.003){
+    const footing={...actual,y:lane.level},footprint=limits(footing,footing,[],lane.half,null,true,lane.level);
+    if(!inspectJumpSupport(world,context,footprint,revision,ground))return false;
+  }
+  return true;
 }
 
 /** @param {World} world @param {Read} context @param {Point} from @param {Point} goal
  * @param {readonly Point[]} trace @param {number} width @param {Ground} ground
- * @param {(walls:readonly Barrier[])=>void} [blocked] @param {Rise|null} [rise] */
-export function horsePath(world,context,from,goal,trace,width,ground,blocked,rise=null){
+ * @param {(walls:readonly Barrier[])=>void} [blocked] @param {Rise|null} [rise] @param {boolean} [jump] @param {JumpClearance|null} [jumpClearance] */
+export function horsePath(world,context,from,goal,trace,width,ground,blocked,rise=null,jump=false,jumpClearance=null){
   if(!Number.isInteger(from.y)||!(width>0&&width<2)||trace.length>horseTravel.ticks)return null;
+  if(jump){
+    if(rise||goal.y!==from.y||trace.length<2)return null;
+    let airborne=false,landed=false;
+    for(const p of [...trace,goal]){
+      if(![p.x,p.y,p.z].every(Number.isFinite)||p.y<from.y||p.y>from.y+6||
+        !(Math.hypot(p.x-from.x,p.z-from.z)<=horseTravel.range))return null;
+      if(p.y>from.y){if(landed)return null;airborne=true;}
+      else if(airborne)landed=true;
+    }
+    if(!airborne||!landed||trace.at(-1)?.y!==goal.y)return null;
+  }
   const down=rise&&goal.y===from.y-1;
   if(rise){
     const low=down?goal:from,high=down?from:goal;
     if(low.y!==rise.level||high.y!==rise.level+1||(high[rise.axis]-rise.edge)*rise.sign<width/2||
       (rise.edge-low[rise.axis])*rise.sign<width/2)return null;
   }
-  let previous=from,fall=0;
-  for(const p of [...trace,goal]){
+  if(!jump){
+    let previous=from,fall=0;
+    for(const p of [...trace,goal]){
     if(!(Math.hypot(p.x-from.x,p.z-from.z)<=horseTravel.range))return null;
-    if(rise&&Math.hypot(p.x-previous.x,p.z-previous.z)>1)return null;
-    if(rise&&down){
-      const floor=hoofLevel(rise,p,width/2);
-      if(fall||hoofLevel(rise,previous,width/2)===goal.y)fall++;
-      // 下降期间不能从下层穿回台内，也不能直接跳到地面或悬空滑到终点。
-      if(!(p.y>=floor&&p.y<=previous.y)||!fall&&p.y!==from.y||
-        fall>0&&fall<horseTravel.descentTicks&&!(p.y<previous.y&&p.y>goal.y)||
-        fall>=horseTravel.descentTicks&&p.y!==goal.y)return null;
-    }else if(p.y!==(rise?hoofLevel(rise,p,width/2):from.y)||p.y<previous.y)return null;
-    previous=p;
+      if(rise&&Math.hypot(p.x-previous.x,p.z-previous.z)>1)return null;
+      if(rise&&down){
+        const floor=hoofLevel(rise,p,width/2);
+        if(fall||hoofLevel(rise,previous,width/2)===goal.y)fall++;
+        // 下降期间不能从下层穿回台内，也不能直接跳到地面或悬空滑到终点。
+        if(!(p.y>=floor&&p.y<=previous.y)||!fall&&p.y!==from.y||
+          fall>0&&fall<horseTravel.descentTicks&&!(p.y<previous.y&&p.y>goal.y)||
+          fall>=horseTravel.descentTicks&&p.y!==goal.y)return null;
+      }else if(p.y!==(rise?hoofLevel(rise,p,width/2):from.y)||p.y<previous.y)return null;
+      previous=p;
+    }
   }
-  const lane=limits(from,goal,trace,width/2,rise);
+  const lane=limits(from,goal,trace,width/2,rise,jump);
   const dim=world.readDimension(context),revision=dim.stateRevision;
+  const high=Math.max(from.y,goal.y,...trace.map(point=>point.y));
   if(!dim.value||dim.reason||dim.epoch!==context.epoch||dim.dimensionEpoch!==context.dimensionEpoch||
      rise&&rise.revision!==revision||Math.min(from.y,goal.y)-1<dim.value.minY||
-     Math.max(from.y,goal.y)+2>=dim.value.minY+dim.value.worldHeight||
-     !horseBorderCurrent(world,context,lane,from,revision)||!inspect(world,context,lane,revision,ground,blocked)||
+    high+2>=dim.value.minY+dim.value.worldHeight||!horseBorderCurrent(world,context,lane,from,revision)||
+    !(jump?inspectJumpSupport(world,context,lane,revision,ground)&&!!jumpClearance&&
+      inspectJumpObstacles(world,context,lane,revision,ground,jumpClearance):inspect(world,context,lane,revision,ground,blocked))||
      !horseBorderCurrent(world,context,lane,from,revision))return null;
-  return {lane,revision,ground,remaining:lane,confirmed:0};
+  return {lane,revision,ground,remaining:lane,confirmed:0,jumpClearance:jump?jumpClearance:null};
 }
 
 /** @param {World} world @param {Read} context @param {NonNullable<ReturnType<typeof horsePath>>} path
@@ -248,7 +354,10 @@ export function horsePathCurrent(world,context,path,actual,expected,next,relativ
   const dim=world.readDimension(context),revision=dim.stateRevision;
   if(!dim.value||dim.reason||dim.epoch!==context.epoch||dim.dimensionEpoch!==context.dimensionEpoch)return false;
   const {lane}=path,{rise,half}=lane;
-  if(rise&&lane.from.y>lane.to.y){
+  if(lane.jump){
+    if(Math.hypot(actual.x-expected.x,actual.y-expected.y,actual.z-expected.z)>=0.003||
+      actual.y<lane.level||actual.y>lane.level+6)return false;
+  }else if(rise&&lane.from.y>lane.to.y){
     // 在空中只接纳对应帧的精确高度或相同的差量档位。高度不是任意的上下台面之间的数值。
     if(actual.y!==expected.y&&(!relative||Math.round(expected.y*4096)!==actual.y*4096)||
       actual.y<hoofLevel(rise,actual,half))return false;
@@ -265,14 +374,21 @@ export function horsePathCurrent(world,context,path,actual,expected,next,relativ
   if(!Number.isSafeInteger(confirmed)||confirmed<path.confirmed||confirmed>lane.trace.length)return false;
   if(confirmed>path.confirmed){
     if(lane.trace[confirmed-1]!==expected)return false;
-    path.remaining=limits(expected,lane.to,lane.trace.slice(confirmed),half,rise);
+    path.remaining=limits(expected,lane.to,lane.trace.slice(confirmed),half,rise,lane.jump,lane.level);
     path.confirmed=confirmed;
   }
   if(revision!==path.revision){
-    if(!inspect(world,context,path.remaining,revision,path.ground))return false;
+    if(lane.jump){
+      const clearance=path.jumpClearance;
+      if(!clearance||!inspectJumpSupport(world,context,path.remaining,revision,path.ground)||
+        !inspectJumpObstacles(world,context,path.remaining,revision,path.ground,clearance))return false;
+    }else if(!inspect(world,context,path.remaining,revision,path.ground))return false;
     path.revision=revision;
   }
-  if(extendsSweep(actual,expected,next,lane.half)&&
+  if(lane.jump){
+    const clearance=path.jumpClearance;
+    if(!clearance||!inspectJumpCurrentSweep(world,context,lane,revision,path.ground,clearance,actual,next))return false;
+  }else if(extendsSweep(actual,expected,next,lane.half)&&
     !inspect(world,context,limits(actual,next,[],lane.half,lane.rise),revision,path.ground))return false;
   return horseBorderCurrent(world,context,path.remaining,actual,revision);
 }

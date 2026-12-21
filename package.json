@@ -20,7 +20,7 @@
     "release:check": "node tools/release-readiness.mjs",
     "source:build": "node tools/source-distribution.mjs build",
     "source:check": "node tools/source-distribution.mjs check",
-    "check:install": "node tools/check-runtime-install.mjs",
+    "check:install": "node tools/check-runtime-install.mjs --workspace",
     "build:web": "node tools/build-web.mjs",
     "test:protocol": "node --test --test-concurrency=1 research/protocol/fixtures/*.test.mjs",
     "protocol:data": "node research/protocol/export-runtime-protocol.mjs",

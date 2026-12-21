@@ -125,7 +125,7 @@ export function createEntityClientStore(options){
     const ride=state.ride;
     if(!ride)return null;
     const row=selected.get(ride.entityId),horse=row?.horse,passengers=row?.horseInput?.passengerInput;
-    if(!row||!horse?.eligible||row.incarnation!==ride.incarnation||row.vehicleId!==null||
+    if(!row||!horse?.rideEligible||row.incarnation!==ride.incarnation||row.vehicleId!==null||
       row.passengers.length!==1||row.passengers[0]!==localEntityId||
       passengers?.length!==1||passengers[0]!==localEntityId)return null;
     const previous=states.get(ride.entityId)?.horse;

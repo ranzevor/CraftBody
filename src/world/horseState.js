@@ -10,6 +10,7 @@ import { displayState } from './entityPickRay.js';
 function attributesFor(speed){
   return Object.freeze([
     {key:'generic.scale',base:1},{key:'generic.movement_speed',base:Math.fround(speed)},
+    {key:'generic.jump_strength',base:0.5},
     {key:'generic.gravity',base:0.08},{key:'generic.step_height',base:1}
   ]);
 }
@@ -59,13 +60,16 @@ export function horseState(row,attributes,scale){
   const size=adult?scale:null;
   const movement=attributes.read('generic.movement_speed');
   const speed=movement.source.kind==='server'?movement.value:null;
+  const jump=attributes.read('generic.jump_strength');
+  const jumpStrength=jump.source.kind==='server'?jump.value:null;
   const gravity=floating?.value===true?0:attributes.read('generic.gravity').value;
   const stepHeight=attributes.read('generic.step_height').value;
-  const eligible=metadataValid&&adult&&tamed&&saddled&&healthy&&standing&&visible&&!eating&&!rearing&&scale===1&&
+  const rideEligible=metadataValid&&adult&&tamed&&saddled&&healthy&&standing&&visible&&!eating&&scale===1&&
     (!floating||floating.type==='boolean'&&typeof floating.value==='boolean');
-  return Object.freeze({speed,scale,width:size===null?null:Math.fround(row.type.width*size),
+  const eligible=rideEligible&&!rearing;
+  return Object.freeze({speed,jumpStrength,scale,width:size===null?null:Math.fround(row.type.width*size),
     height:size===null?null:Math.fround(row.type.height*size),gravity,stepHeight,
-    adult,tamed,saddled,healthy,standing,eating,rearing,visible,eligible,metadataValid});
+    adult,tamed,saddled,healthy,standing,eating,rearing,visible,rideEligible,eligible,metadataValid});
 }
 
 /** 选取只使用同一头已停稳、已刷新尺寸的成年坐骑；骑乘后没有独立客户端位置，不补造命中盒。

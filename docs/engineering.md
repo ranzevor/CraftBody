@@ -29,10 +29,7 @@
 
 npm run build:web 用锁定的 Acorn 检查本地 ESM/HTML/CSS，生成带来源摘要的资源目录和清单，再交由生产加载器复核。运行时不需要 Acorn 或 TypeScript；详细信任边界见[Web](web.md)。
 
-两种安装检查都使用精确锁文件和 `npm ci --ignore-scripts --omit=dev`。安装子进程启动两个独立 Bot 进程，加载配置、环境凭据和预构建页面，通过 HTTP 核验匿名拒绝、登录、玩家目录和角色授权，再启动 CLI 完成实际 MCP 往返与 EOF 关闭。没有本地物品表时，HTTP 和 MCP 都应提示生成数据。检查结果输出到 stdout，临时安装目录在成功或失败后清理。
-
-- `npm run check:install` 在系统临时目录中生成并校验源码归档，解包后使用已有 npm 缓存离线安装。传入 `rules:generate` 的原件参数可继续在本次安装中生成数据并验证完整查询。结果绑定源码与归档摘要。
-- `npm run check:install -- --workspace` 使用项目中已有的 `var` 目录，按锁定来源获取生产包，使用本次安装独立的 npm 缓存。Node 模块加载器在每个进程核对运行输入摘要，直接读取当前 `bin`、`src` 下的 JS 和 JSON，在安装路径中解析配置、物品表和依赖。模块解析拒绝回退到开发目录的依赖。输出中的 `runtimeSha256` 只标识运行输入。此模式不生成源码归档，不接收生成原件参数。
+`npm run check:install` 在项目 `var` 中创建独立临时安装与 npm 缓存，按锁文件获取生产依赖并使用 `npm ci --ignore-scripts --omit=dev`。安装子进程核对运行输入摘要，直接读取当前 `bin`、`src` 下的 JS 和 JSON，并在隔离的安装路径中解析配置、物品表和依赖。它启动两个独立 Bot 进程，加载配置、环境凭据和预构建页面，通过 HTTP 核验匿名拒绝、登录、玩家目录和角色授权，再启动 CLI 完成实际 MCP 往返与 EOF 关闭。没有本地物品表时，HTTP 和 MCP 都应提示生成数据。模块解析拒绝回退到开发目录的依赖。输出中的 `runtimeSha256` 标识运行输入。临时安装目录在成功或失败后清理，不生成源码归档。
 
 完整游戏能力按[验证范围](verification.md)另行验收，运行入口见[启动与运行](runtime.md)。
 

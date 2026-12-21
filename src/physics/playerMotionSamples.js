@@ -1,4 +1,4 @@
-import { readDataRecord } from '../contracts/data-record.js';
+import { DataRecordError, readDataRecord } from '../contracts/data-record.js';
 
 /** @typedef {import('../contracts/kernel.js').SessionSnapshot} Session */
 /** @typedef {import('../contracts/player-entity.js').PlayerEntitySnapshot} Player */
@@ -29,10 +29,15 @@ function positionOf(player, onGround) {
 }
 
 /** 船桨由上一刻输入推进。骑手本刻先发视角与新输入，最后发送本刻已完成的载具位移。
- * @param {BoatMotionStep|HorseMotionStep} step @param {Position} player @param {boolean} boat @returns {Step[]} */
-function vehicleSteps(step,player,boat) {
+ * @param {BoatMotionStep|HorseMotionStep} step @param {Position} player @param {boolean} boat @param {number} entityId @returns {Step[]} */
+function vehicleSteps(step,player,boat,entityId) {
   const shared=['x','y','z','yaw','pitch','forward'];
-  const row=readDataRecord(step,boat?[...shared,'turn','leftPaddle','rightPaddle','nextForward','nextTurn']:shared);
+  let row;
+  if(boat)row=readDataRecord(step,[...shared,'turn','leftPaddle','rightPaddle','nextForward','nextTurn']);
+  else{
+    try{row=readDataRecord(step,[...shared,'jumpPower']);}
+    catch(error){if(!(error instanceof DataRecordError))throw error;row=readDataRecord(step,shared);}
+  }
   const {x,y,z,yaw,pitch,forward}=row;
   if (typeof x !== 'number' || typeof y !== 'number' || typeof z !== 'number' || typeof yaw !== 'number' ||
       typeof pitch !== 'number' || ![x,y,z,pitch,Math.fround(yaw)].every(Number.isFinite) ||
@@ -42,6 +47,14 @@ function vehicleSteps(step,player,boat) {
   /** @type {VehiclePacket[]} */const packets=[];
   const nudge=Math.fround(0.98);
   let input=forward,sideways=0;
+  if(!boat&&Object.hasOwn(row,'jumpPower')){
+    const power=row.jumpPower;
+    if(typeof power!=='number'||!Number.isInteger(power)||power<1||power>100)
+      throw new TypeError('马匹跳跃力度必须为1至100的整数。');
+    packets.push(
+      Object.freeze({name:'entity_action',params:Object.freeze({entityId,actionId:'start_riding_jump',jumpBoost:power})}),
+      Object.freeze({name:'entity_action',params:Object.freeze({entityId,actionId:'stop_riding_jump',jumpBoost:0})}));
+  }
   if(boat){
     const {leftPaddle,rightPaddle,turn,nextTurn,nextForward}=row;
     if(typeof leftPaddle!=='boolean'||typeof rightPaddle!=='boolean'||
@@ -245,7 +258,7 @@ export function createPlayerMotionSamples({ clock, getSession, getPlayer, getPas
           !state.player.coverage.player || state.player.deathObserved || state.player.abilities.gamemode !== 0) return null;
       const position = positionOf(state.player, state.lastSent.onGround);
       if (!position || inputCurrent() !== true) return null;
-      const steps=vehicleSteps(step,position,boat);
+      const steps=vehicleSteps(step,position,boat,state.player.identity.entityId);
       invalidate(); capturedRevision = state.player.position.revision;
       return issue(context, state, { position, moved: false, turned: false, inputCurrent, steps, validUntilMonoMs });
     } finally { capturing = false; }

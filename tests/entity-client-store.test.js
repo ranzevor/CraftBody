@@ -447,6 +447,7 @@ test('普通马按原实例累计移速与缩放，只有成年、健康且已�
   /** @param {number} key @param {string} type @param {unknown} value */
   const metadata=(key,type,value)=>f.send('entity_metadata',{entityId,metadata:[{key,type,value}]});
   assert.equal(body().horse?.speed,null);
+  assert.equal(body().horse?.jumpStrength,null);
   assert.equal(body().horse?.eligible,false);
   assert.equal(target()?.exact,false);
   metadata(9,'float',20);metadata(17,'byte',6);
@@ -457,11 +458,12 @@ test('普通马按原实例累计移速与缩放，只有成年、健康且已�
   assert.equal(target()?.facts?.category,'mob');
   assert.equal(target()?.box?.maxY,64+Math.fround(1.6));
   f.send('entity_update_attributes',{entityId,properties:[{key:'generic.movement_speed',value:0.2,
-    modifiers:[{uuid:'test:bonus',amount:0.25,operation:2}]}]});
+    modifiers:[{uuid:'test:bonus',amount:0.25,operation:2}]},{key:'generic.jump_strength',value:0.75,modifiers:[]}]});
   assert.equal(body().horse?.speed,0.25);
+  assert.equal(body().horse?.jumpStrength,0.75);
   f.send('entity_update_attributes',{entityId,properties:[{key:'generic.gravity',value:0.12,modifiers:[]},
     {key:'generic.scale',value:2,modifiers:[]}]});
-  assert.equal(body().horse?.speed,0.25);assert.equal(body().horse?.gravity,0.12);
+  assert.equal(body().horse?.speed,0.25);assert.equal(body().horse?.jumpStrength,0.75);assert.equal(body().horse?.gravity,0.12);
   assert.equal(body().horse?.scale,null);assert.equal(target()?.exact,false);
   f.client.tick();assert.equal(body().horse?.scale,2);assert.equal(body().horse?.eligible,false);
   f.send('entity_update_attributes',{entityId,properties:[{key:'generic.scale',value:1,modifiers:[]}]});
@@ -485,7 +487,7 @@ test('普通马按原实例累计移速与缩放，只有成年、健康且已�
   metadata(17,'byte',14);assert.equal(body().horse?.eligible,true);
   metadata(16,'int',0);assert.equal(body().horse?.adult,false);
   f.spawn(entityId,'horse');
-  assert.equal(body().horse?.speed,null);assert.equal(body().horse?.tamed,false);
+  assert.equal(body().horse?.speed,null);assert.equal(body().horse?.jumpStrength,null);assert.equal(body().horse?.tamed,false);
 });
 
 test('乘马后保留有效属性，卸鞍、隐形、乘客换代或重新上马都不能恢复旧驾驶凭据',()=>{
@@ -507,7 +509,7 @@ test('乘马后保留有效属性，卸鞍、隐形、乘客换代或重新上�
   assert.equal(f.row(entityId).horse?.eligible,true);assert.equal(f.row(entityId).horse?.speed,0.25);
   f.client.tick();seat([7]);assert.equal(control(),first);
   for(const [lose,restore] of [
-    [()=>flags(17,2),()=>flags(17,6)],[()=>flags(0,32),()=>flags(0,0)],
+    [()=>flags(17,2),()=>flags(17,6)],
     [()=>seat([7,777]),()=>seat([7])],[()=>seat([777,7]),()=>seat([7])]
   ]){
     const old=control();assert.ok(old);
@@ -515,6 +517,11 @@ test('乘马后保留有效属性，卸鞍、隐形、乘客换代或重新上�
     restore();assert.ok(control());assert.notEqual(control(),old);
     assert.equal(control()?.afterDeparture,undefined);
   }
+  const standingControl=control();assert.ok(standingControl);
+  flags(17,38);
+  assert.equal(f.row(entityId).horse?.rideEligible,true);assert.equal(f.row(entityId).horse?.eligible,false);
+  assert.equal(control(),standingControl);
+  flags(17,6);assert.equal(control(),standingControl);
   const old=control();
   f.send('entity_update_attributes',{entityId,properties:[{key:'generic.movement_speed',value:0.28,modifiers:[]}]});
   assert.notEqual(control(),old);assert.equal(f.row(entityId).horse?.speed,0.28);

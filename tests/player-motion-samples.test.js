@@ -178,6 +178,29 @@ test('疾跑与潜行变化签发entity_action，逐包提交与部分中断不�
   assert.equal(f.samples.inspect().lastSentSneaking, true);
 });
 
+test('马匹跳跃在同一驾驶样本中按协议发送起跳与释放动作，逐包收据保持线序', t => {
+  const f=fixture();t.after(f.close);
+  const context=f.contexts.beginFrame(50),entityId=f.player.snapshot().identity.entityId;
+  try{
+    assert.ok(f.samples.issuerPort.observe(context));
+    const before=f.player.snapshot().position.position;
+    f.player.physicalPort.update({position:{...before,x:2,y:64,z:0,yaw:0,pitch:0},velocity:{x:0,y:0,z:0}});
+    /** @type {import('../src/contracts/player-motion.js').HorseMotionStep} */
+    const step={x:2,y:64,z:1,yaw:0,pitch:0,forward:1,jumpPower:100};
+    const token=f.samples.issuerPort.captureHorse(context,step,()=>true,context.deadlineMonoMs);
+    const submission=f.samples.readPort.read(token);
+    assert.ok(submission);
+    assert.deepEqual(submission.packets.slice(0,2),[
+      {name:'entity_action',params:{entityId,actionId:'start_riding_jump',jumpBoost:100}},
+      {name:'entity_action',params:{entityId,actionId:'stop_riding_jump',jumpBoost:0}}
+    ]);
+    assert.deepEqual(submission.packets.slice(2).map(packet=>packet.name),['look','steer_vehicle','vehicle_move']);
+    assert.equal(submission.packets.length,5);
+    for(let index=0;index<5;index++)accepted(f,token);
+    assert.equal(f.samples.readPort.read(token),null);
+  }finally{f.contexts.finishFrame(context);}
+});
+
 /** @typedef {import('../src/contracts/player-motion.js').BoatMotionStep} BoatStep */
 /** @type {BoatStep} */
 const boat = { x: 2.25, y: 63.75, z: 4.5, yaw: -45, pitch: 0, leftPaddle: true, rightPaddle: true, forward: 1, turn: 0, nextForward: 1, nextTurn: 0 };
