@@ -1,4 +1,4 @@
-import { mkdtemp, rename, readFile, writeFile, realpath, lstat, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, rename, readFile, writeFile, realpath, lstat, rm, rmdir } from 'node:fs/promises';
 import { resolve, dirname, basename, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
@@ -26,16 +26,34 @@ for (let index = 0; index < inputs.length; index += 2) {
 }
 if (inputs.length && (!selected.has('--client') || !selected.has('--chinese'))) throw new Error('完整安装验证需要 --client 和 --chinese。');
 const base = workspace ? join(root, 'var') : tmpdir();
-const parent = await realpath(base);
-if (workspace && (relative(base, parent) || !(await lstat(base)).isDirectory())) throw new Error('工作目录安装需要实际的 var 目录。');
-const temporary = await mkdtemp(join(parent, 'craftbody-runtime-install-'));
-const identity = await lstat(temporary, { bigint:true });
+let createdWorkspaceBase=false;
+/** @type {import('node:fs').BigIntStats|null} */let workspaceBaseIdentity=null;
+if(workspace){
+  try{
+    if(!(await lstat(base)).isDirectory())throw new Error('工作目录安装需要实际的 var 目录。');
+  }catch(error){
+    if(/** @type {NodeJS.ErrnoException} */(error).code!=='ENOENT')throw error;
+    await mkdir(base,{mode:0o700});
+    createdWorkspaceBase=true;
+    workspaceBaseIdentity=await lstat(base,{bigint:true});
+    if(!workspaceBaseIdentity.isDirectory())throw new Error('工作目录安装需要实际的 var 目录。');
+  }
+}
+/** @type {string} */let parent=base;
+/** @type {string|null} */let temporary=null;
+/** @type {import('node:fs').BigIntStats|null} */let identity=null;
+let temporaryReleased=false;
 try {
-  const target = join(temporary, 'installed');
-  const candidate = workspace ? await prepareWorkspaceInstall(target) : await buildSourceArchive(root, join(temporary, 'candidate'));
+  parent=await realpath(base);
+  if(workspace&&relative(base,parent))throw new Error('工作目录安装需要实际的 var 目录。');
+  const runDirectory=await mkdtemp(join(parent, 'craftbody-runtime-install-'));
+  temporary=runDirectory;
+  identity=await lstat(runDirectory,{bigint:true});
+  const target = join(runDirectory, 'installed');
+  const candidate = workspace ? await prepareWorkspaceInstall(target) : await buildSourceArchive(root, join(runDirectory, 'candidate'));
   if ('archive' in candidate) await extractSourceArchive(candidate.archive, target, { sourceRoot: root });
   const preload = 'loader' in candidate ? ['--import', candidate.loader] : [];
-  const web = await buildWeb({ sourceDirectory: join(workspace ? root : target, 'web'), outputDirectory: join(temporary, 'web-build') });
+  const web = await buildWeb({ sourceDirectory: join(workspace ? root : target, 'web'), outputDirectory: join(runDirectory, 'web-build') });
   if (web.sourceSha256 !== managementWebSourceSha256) throw new Error('Web 源码与启动器固定摘要不匹配。');
   await rename(web.directory, resolve(target, 'web-dist'));
   const env = { ...process.env };
@@ -267,8 +285,18 @@ try {
     lockSha256: createHash('sha256').update(lock).digest('hex'), webSourceSha256: web.sourceSha256,
     webManifestSha256: web.manifestSha256, beforeGeneration, result }, null, 2) + '\n');
 } finally {
-  const actual = await realpath(temporary), current = await lstat(temporary, { bigint:true });
-  if (relative(dirname(actual), parent) || basename(actual) !== basename(temporary) || !/^craftbody-runtime-install-[A-Za-z0-9]+$/.test(basename(actual)) ||
-      !current.isDirectory() || current.ino !== identity.ino || current.dev !== identity.dev || current.birthtimeNs !== identity.birthtimeNs) throw new Error('安装临时目录位置发生变化。');
-  await rm(actual, { recursive: true, force: false, maxRetries:4, retryDelay:200 });
+  if(temporary){
+    const actual = await realpath(temporary), current = await lstat(temporary, { bigint:true });
+    if (relative(dirname(actual), parent) || basename(actual) !== basename(temporary) || !/^craftbody-runtime-install-[A-Za-z0-9]+$/.test(basename(actual)) ||
+        !current.isDirectory() || !identity || current.ino !== identity.ino || current.dev !== identity.dev || current.birthtimeNs !== identity.birthtimeNs) throw new Error('安装临时目录位置发生变化。');
+    await rm(actual, { recursive: true, force: false, maxRetries:4, retryDelay:200 });
+    temporaryReleased=true;
+  }
+  if(createdWorkspaceBase&&(!temporary||temporaryReleased)){
+    const currentBase=await lstat(base,{bigint:true});
+    if(!workspaceBaseIdentity||!currentBase.isDirectory()||currentBase.ino!==workspaceBaseIdentity.ino||
+      currentBase.dev!==workspaceBaseIdentity.dev||currentBase.birthtimeNs!==workspaceBaseIdentity.birthtimeNs)
+      throw new Error('工作目录临时 var 身份发生变化。');
+    await rmdir(base);
+  }
 }
