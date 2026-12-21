@@ -9,6 +9,7 @@ import { swimSurface } from './swimPath.js';
 /** @typedef {import('./walkingSurface.js').SurfaceOptions} Surface */
 /** @typedef {Readonly<{i:number,id:number,bed:number,height:number,x:number,z:number}>} BendCell */
 /** @typedef {'x'|'z'} Axis */
+/** @typedef {{remaining:number,active:Set<string>,blocked:boolean}} InletTraversal */
 /** @typedef {Readonly<{axis:Axis,side:Axis,along:number,origin:Point,goal:Point,
  * turns:readonly number[],forks:ReadonlyMap<number,number>,back:Point,wall:Point,mode:'water'|'water_only',radius:number,
  * route:readonly Point[],cells:ReadonlyMap<string,BendCell>}>} StreamBend */
@@ -40,21 +41,30 @@ function sideWater({wading,context,check,readBlock,revision},at){
  * 从两侧分别沿直线追到水源，弱侧的第一个水格与交点等高，随后每格升一级。
  * 仅核对来水，不把未选支流加入行进或撤回范围。
  * @param {Surface} options @param {import('../contracts/block-motion.js').FluidCell} junction
- * @param {Axis} axis @param {number} weak @param {number} leaving */
-function fedInlets(options,junction,axis,weak,leaving){
+ * @param {Axis} axis @param {number} weak @param {number} leaving @param {InletTraversal} traversal */
+function fedInlets(options,junction,axis,weak,leaving,traversal){
   const {wading}=options,at=junction.position,side=axis==='x'?'z':'x';
   const amount=junction.rule.fluid?.amount;
   if(!wading||!amount||amount>=8)return false;
   for(const direction of [-1,1]){
-    let n=amount+Number(direction!==weak);
-    const columns=swimSurface(options,at,at.y,at.y,{...wading,checkStream:cell=>
-      cell.rule.fluid?.amount===n&&cell.rule.fluid.source===(n===8)&&
-      cell.flow.y===0&&cell.flow[axis]===0&&cell.flow[side]===-direction});
+    let n=amount+Number(direction!==weak),nested=false;
+    const columns=swimSurface(options,at,at.y,at.y,{...wading,checkStream:cell=>{
+      if(cell.rule.fluid?.amount!==n||cell.rule.fluid.source!==(n===8)||cell.flow.y!==0)return false;
+      const straight=cell.flow[axis]===0&&cell.flow[side]===-direction;
+      if(cell.flow[side]*direction<0){
+        const branch=pairedInlets(options,cell,side,direction,0,traversal);
+        if(traversal.blocked)return false;
+        if(branch!==null){nested=true;return true;}
+      }
+      return straight;
+    }});
     // 原路撤回时，行经格与惯性扫到的格子由 checkBend 另查净空。未经过的前方只核实来水。
     const inspect=direction===leaving?columns.waterColumn:columns.floor;
     for(let distance=1;n<=8;n++,distance++){
       const p={...at,[side]:at[side]+direction*distance};
       if(inspect(p.x,p.z)===null)return false;
+      // 连续的汇流处可由嵌套 T 形来水供给。验证该汇流和两侧水柱后，在这里结束直线追源。
+      if(nested)break;
     }
   }
   return true;
@@ -62,29 +72,38 @@ function fedInlets(options,junction,axis,weak,leaving){
 
 /** 丁字口须有迎面挡块和两侧来水。返回较低支流的方向，等高为零。
  * @param {Surface} options @param {import('../contracts/block-motion.js').FluidCell} junction
- * @param {Axis} axis @param {number} sign @param {number} [leaving] */
-function pairedInlets(options,junction,axis,sign,leaving=0){
+ * @param {Axis} axis @param {number} sign @param {number} leaving @param {InletTraversal} traversal */
+function pairedInlets(options,junction,axis,sign,leaving,traversal){
   const {context,revision}=options;
   if(junction.rule.fluid?.source||junction.flow[axis]*sign>=0)return null;
   const at=junction.position,side=axis==='x'?'z':'x';
-  options.check();
-  const wall=options.readBlock({...at,[axis]:at[axis]+sign},context),block=wall.value;
-  if(!block?.rule||wall.reason||wall.stateRevision!==revision||wall.epoch!==context.epoch||
-    wall.dimensionEpoch!==context.dimensionEpoch||block.position[axis]!==at[axis]+sign||
-    block.position[side]!==at[side]||block.position.y!==at.y||block.stateId!==block.rule.stateId||
-    block.rule.fluid||block.rule.collisionFamily!=='static'||!isPlainFullBlock(block.rule.name))return null;
-  let weak=0,height=0;
-  for(const direction of [-1,1]){
-    const cell=sideWater(options,{...at,[side]:at[side]+direction});
-    if(!cell||cell==='dry'||cell.flow[axis]!==0||cell.flow[side]!==-direction||cell.height<junction.height)return null;
-    if(cell.height===junction.height){
-      if(weak)return null;
-      weak=direction;
-    }else if(height&&height!==cell.height)return null;
-    else height=cell.height;
+  const key=at.x+','+at.y+','+at.z;
+  // 递归汇流共享路径节点预算，循环与预算耗尽均不能回退为普通直流。
+  if(traversal.remaining<=0||traversal.active.has(key)){traversal.blocked=true;return null;}
+  traversal.remaining--;
+  traversal.active.add(key);
+  try{
+    options.check();
+    const wall=options.readBlock({...at,[axis]:at[axis]+sign},context),block=wall.value;
+    if(!block?.rule||wall.reason||wall.stateRevision!==revision||wall.epoch!==context.epoch||
+      wall.dimensionEpoch!==context.dimensionEpoch||block.position[axis]!==at[axis]+sign||
+      block.position[side]!==at[side]||block.position.y!==at.y||block.stateId!==block.rule.stateId||
+      block.rule.fluid||block.rule.collisionFamily!=='static'||!isPlainFullBlock(block.rule.name))return null;
+    let weak=0,height=0;
+    for(const direction of [-1,1]){
+      const cell=sideWater(options,{...at,[side]:at[side]+direction});
+      if(!cell||cell==='dry'||cell.flow[axis]!==0||cell.flow[side]!==-direction||cell.height<junction.height)return null;
+      if(cell.height===junction.height){
+        if(weak)return null;
+        weak=direction;
+      }else if(height&&height!==cell.height)return null;
+      else height=cell.height;
+    }
+    if(!weak)return junction.flow[axis]===-sign&&junction.flow[side]===0?0:null;
+    return Math.sign(junction.flow[side])===weak&&fedInlets(options,junction,axis,weak,leaving,traversal)?weak:null;
+  }finally{
+    traversal.active.delete(key);
   }
-  if(!weak)return junction.flow[axis]===-sign&&junction.flow[side]===0?0:null;
-  return Math.sign(junction.flow[side])===weak&&fedInlets(options,junction,axis,weak,leaving)?weak:null;
 }
 
 /** 对侧即使与交点等高，也可能有无法从交点流向辨认的另一条来水。
@@ -128,7 +147,12 @@ function traceStream(options,origin,goal,axis,sign){
       return {route:Object.freeze(route),turns:Object.freeze(turns),forks};
     }
     // 以终点在交点的哪一侧选择来水。终点也可能在支流水源转弯后的静水浅台上。
-    const fork=i&&goal[side]!==p[side]?pairedInlets(options,cell,axis,sign):null;
+    /** @type {number|null} */let fork=null;
+    if(i&&goal[side]!==p[side]){
+      const traversal={remaining:walkingLimits.nodes,active:new Set(),blocked:false};
+      fork=pairedInlets(options,cell,axis,sign,0,traversal);
+      if(traversal.blocked)return null;
+    }
     if(fork!==null){
       forks.set(i,fork);
       sign=Math.sign(goal[side]-p[side]);axis=side;turns.push(i);
@@ -229,7 +253,8 @@ export function checkBend(options,path,start,sent,coast,returning,initial){
         const fork=path.forks.get(i);
         if(fork!==undefined){
           const leaving=returning?(next.x-p.x||next.z-p.z):0;
-          if(pairedInlets(options,cell,dx?'x':'z',dx||dz,leaving)!==fork)return 'unsafe_ground';
+          const traversal={remaining:walkingLimits.nodes,active:new Set(),blocked:false};
+          if(pairedInlets(options,cell,dx?'x':'z',dx||dz,leaving,traversal)!==fork||traversal.blocked)return 'unsafe_ground';
         }else if(upstream>=0||!singleInlet(options,p,next.x-p.x,next.z-p.z))return 'unsafe_ground';
       }else if(flow.x*dz!==flow.z*dx||Math.abs(incoming-1)>1e-9)return 'unsafe_ground';
     }

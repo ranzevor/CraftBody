@@ -537,8 +537,8 @@ function bends(t,dx,dz,across,shape){
 
 /** 两条等高水道在深槽汇合，合流格的横向流速正好抵消。
  * @param {import('node:test').TestContext} t @param {number} dx @param {number} dz @param {number} length */
-function fork(t,dx,dz,length){
-  const f=fixture(t,0,length===2?20000:10000);
+function fork(t,dx,dz,length,timeout=length===2?20000:10000){
+  const f=fixture(t,0,timeout);
   /** @param {number} u @param {number} v */
   const at=(u,v)=>({x:8.5+dx*u+dz*v,y:3,z:8.5+dz*u-dx*v});
   /** @param {number} u @param {number} v @param {number} y @param {number|string} block */
@@ -603,6 +603,63 @@ test('丁字口两侧水源相差一格，沿目标选择高低支流，横向�
       assert.equal(step(at(length,-side)),null);
     }
   }
+});
+
+test('连续非对称丁字汇流沿每个目标弱侧选择，停靠后按原支流顺序撤回',t=>{
+  const {f,at,put,start}=fork(t,1,0,1,30000);
+  put(1,-1,3,state('water')+2);
+  put(1,-2,3,state('water')+1);
+  put(1,-3,3,'stone');
+  put(0,-2,3,state('water')+1);
+  put(-1,-2,3,'water');
+  put(2,-2,3,'water');
+  put(-2,-2,3,'water');
+  put(-3,-2,3,'water');
+  for(const [u,v] of [[1,0],[1,-1],[1,-2],[1,1],[1,2],[0,-2],[-1,-2],[2,-2]])
+    for(const y of [1,2])put(u,v,y,'water');
+  for(const u of [-2,-3])for(const y of [1,2])put(u,-2,y,'stone');
+  const target={...at(-3,-2),mode:/** @type {const} */('water_only')};
+  const plan=f.walking.plan(target,f.context),preview=f.preview(target);
+  const wanted=[at(1,0),at(1,-1),at(1,-2),at(0,-2),at(-1,-2),at(-2,-2),at(-3,-2)];
+  assert.ok(plan.route&&plan.bend,JSON.stringify({plan,preview}));
+  assert.deepEqual(plan.route,wanted);assert.deepEqual(preview.route,wanted);
+  const step=(/** @type {Point} */ point,returning=false)=>{
+    f.move(point);return f.walking.bendStep?.(f.context,plan.route,point,returning);
+  };
+  const first=step(at(1,0));assert.ok(first?.forward&&!first.returning);
+  const second=step(at(1,-2));assert.ok(second?.forward&&!second.returning);
+  assert.ok(step(target)?.landed);
+  for(const point of wanted.slice(0,-1).reverse())assert.ok(step(point,true)?.returning);
+  assert.ok(step(start,true)?.landed);
+});
+
+test('非对称丁字汇流的弱侧接入等高对称丁字口时仍能辨认并撤回',t=>{
+  const {f,at,put,start}=fork(t,1,0,1,30000);
+  put(1,-1,3,state('water')+2);
+  put(1,-2,3,state('water')+1);
+  put(1,-3,3,'stone');
+  put(0,-2,3,'water');
+  put(2,-2,3,'water');
+  put(-1,-2,3,'water');
+  put(3,-2,3,'water');
+  put(-2,-2,3,'water');
+  put(-3,-2,3,'water');
+  for(const [u,v] of [[1,0],[1,-1],[1,-2],[1,1],[1,2],[0,-2],[2,-2],[3,-2]])
+    for(const y of [1,2])put(u,v,y,'water');
+  for(const u of [-2,-3])for(const y of [1,2])put(u,-2,y,'stone');
+  const target={...at(-3,-2),mode:/** @type {const} */('water_only')};
+  const plan=f.walking.plan(target,f.context),preview=f.preview(target);
+  const wanted=[at(1,0),at(1,-1),at(1,-2),at(0,-2),at(-1,-2),at(-2,-2),at(-3,-2)];
+  assert.ok(plan.route&&plan.bend,JSON.stringify({plan,preview}));
+  assert.deepEqual(plan.route,wanted);assert.deepEqual(preview.route,wanted);
+  const step=(/** @type {Point} */ point,returning=false)=>{
+    f.move(point);return f.walking.bendStep?.(f.context,plan.route,point,returning);
+  };
+  assert.ok(step(at(1,0))?.forward);
+  assert.ok(step(at(1,-2))?.forward);
+  assert.ok(step(target)?.landed);
+  for(const point of wanted.slice(0,-1).reverse())assert.ok(step(point,true)?.returning);
+  assert.ok(step(start,true)?.landed);
 });
 
 test('深槽丁字口可在所选支流的水源处再次转向，只沿原来的浅台出入',t=>{
