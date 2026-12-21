@@ -633,6 +633,36 @@ test('连续非对称丁字汇流沿每个目标弱侧选择，停靠后按原�
   assert.ok(step(start,true)?.landed);
 });
 
+test('外层丁字的两侧分别可转入各自的非对称 T 形支流并按原路撤回',t=>{
+  for(const weak of /** @type {const} */([-1,1])){
+    const {f,at,put,start}=fork(t,1,0,1,30000);
+    const levels=/** @type {const} */([
+      [1,0,2],[1,weak,2],[1,weak*2,1],[1,-weak,1],[1,-weak*2,0],
+      [0,weak*2,1],[-1,weak*2,0],[-2,weak*2,0],[-3,weak*2,0],[2,weak*2,0]
+    ]);
+    for(const [u,v,level] of levels){
+      put(u,v,3,state('water')+level);
+      if((u===-2||u===-3)&&v===weak*2){put(u,v,2,'stone');put(u,v,1,'stone');}
+      else if(u!==0||v!==0){put(u,v,2,'water');put(u,v,1,'water');}
+    }
+    put(1,weak*3,3,'stone');
+    const target={...at(-3,weak*2),mode:/** @type {const} */('water_only')};
+    const plan=f.walking.plan(target,f.context);
+    const wanted=[at(1,0),at(1,weak),at(1,weak*2),at(0,weak*2),at(-1,weak*2),at(-2,weak*2),at(-3,weak*2)];
+    assert.ok(plan.route&&plan.bend,JSON.stringify({weak,plan}));
+    assert.deepEqual(plan.route,wanted,JSON.stringify({weak,plan}));
+    assert.deepEqual(f.preview(target).route,wanted);
+    const step=(/** @type {Point} */ point,returning=false)=>{
+      f.move(point);return f.walking.bendStep?.(f.context,plan.route,point,returning);
+    };
+    assert.ok(step(at(1,0))?.forward,`weak=${weak}`);
+    assert.ok(step(at(1,weak*2))?.forward,`weak=${weak}`);
+    assert.ok(step(target)?.landed,`weak=${weak}`);
+    for(const point of wanted.slice(0,-1).reverse())assert.ok(step(point,true)?.returning,`weak=${weak}`);
+    assert.ok(step(start,true)?.landed,`weak=${weak}`);
+  }
+});
+
 test('撤回时嵌套未选支流低顶不阻断返程且实际回程低顶仍被拒绝',t=>{
   const {f,at,put}=fork(t,1,0,1,30000);
   put(1,-1,3,state('water')+2);

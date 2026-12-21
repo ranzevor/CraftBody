@@ -816,17 +816,19 @@ export async function testStreamBends(g,nestedOnly=false){
     }
   }
 
-  async function nestedConfluence(){
-    const area='5 11 5 12 17 13',deep=[[9,8],[9,9],[9,10],[9,7],[9,6],[8,10],[10,10]];
+  /** @param {-1|1} weak */
+  async function nestedConfluence(weak){
+    const area='5 11 5 12 17 13',nodeZ=8+weak*2,oppositeZ=8-weak,oppositeFarZ=8-weak*2,wallZ=8+weak*3;
+    const deep=[[9,8],[9,8+weak],[9,nodeZ],[9,oppositeZ],[9,oppositeFarZ],[8,nodeZ],[10,nodeZ]];
     const points=[
-      [8,8,3],[9,8,2],[9,9,2],[9,10,1],[9,7,1],[9,6,0],
-      [8,10,1],[10,10,0],[7,10,0],[6,10,0]
+      [8,8,3],[9,8,2],[9,8+weak,2],[9,nodeZ,1],[9,oppositeZ,1],[9,oppositeFarZ,0],
+      [8,nodeZ,1],[10,nodeZ,0],[7,nodeZ,0],[6,nodeZ,0]
     ];
     const levels='execute '+points.map(([x,z,level])=>'if block '+x+' 17 '+z+' water[level='+level+']').join(' ');
-    const target={x:6.5,y:17,z:10.5,mode:/** @type {const} */('water_only')};
+    const target={x:6.5,y:17,z:nodeZ+0.5,mode:/** @type {const} */('water_only')};
     const route=[
-      {x:9.5,y:17,z:8.5},{x:9.5,y:17,z:9.5},{x:9.5,y:17,z:10.5},
-      {x:8.5,y:17,z:10.5},{x:7.5,y:17,z:10.5},{x:6.5,y:17,z:10.5}
+      {x:9.5,y:17,z:8.5},{x:9.5,y:17,z:8.5+weak},{x:9.5,y:17,z:nodeZ+0.5},
+      {x:8.5,y:17,z:nodeZ+0.5},{x:7.5,y:17,z:nodeZ+0.5},{x:6.5,y:17,z:nodeZ+0.5}
     ];
     /** @param {Point} p @param {Point} q */
     const near=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z)<=0.24;
@@ -855,7 +857,7 @@ export async function testStreamBends(g,nestedOnly=false){
         for(let y=15;y<=16;y++)check+=' if block '+x+' '+y+' '+z+' water[level=0]';
         assert.match(await command(check),/Test passed/,x+','+z);
       }
-      assert.match(await command('execute if block 9 17 11 stone if block 9 17 7 water[level=1] if block 10 17 10 water[level=0]'),/Test passed/);
+      assert.match(await command('execute if block 9 17 '+wallZ+' stone if block 9 17 '+oppositeZ+' water[level=1] if block 10 17 '+nodeZ+' water[level=0]'),/Test passed/);
       await command('tp '+player+' 8.3 17 8.5 0 0');await g.afterTicks(5);
       await g.wait(async()=>Math.abs(movement.x-8.3)<0.35&&movement.y===17&&Math.abs(movement.z-8.5)<0.35);
       const preview=(await g.call('observe_world',{intent:'route_preview',...target})).data;
@@ -865,7 +867,7 @@ export async function testStreamBends(g,nestedOnly=false){
         probes.push({x,z,route:data.route,reason:data.reason});
       }
       assert.equal(preview.mode,'water_only');assert.deepEqual(preview.route,route,JSON.stringify({preview,start:await feet(g),probes}));
-      const args={intent:'reach',...target,timeoutMs:30000},key='nested-asymmetric-bends';
+      const args={intent:'reach',...target,timeoutMs:30000},key='nested-asymmetric-bends-'+weak;
       /** @type {Point[]} */const path=[];
       movement.observe=p=>{path.push(p);};
       const before=movement.changes;
@@ -900,5 +902,6 @@ export async function testStreamBends(g,nestedOnly=false){
       await g.reset();
     }
   }
-  await g.scenario('连续非对称丁字汇流按目标依次选择弱侧并停稳',nestedConfluence);
+  for(const weak of /** @type {const} */([-1,1]))
+    await g.scenario('外层丁字汇流转入'+(weak<0?'北':'南')+'侧非对称 T 支流并停稳',()=>nestedConfluence(weak));
 }
