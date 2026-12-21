@@ -705,10 +705,10 @@ export async function testTurningStream(g){
   }
 }
 
-/** @param {Game} g */
-export async function testStreamBends(g){
+/** @param {Game} g @param {boolean} [nestedOnly] */
+export async function testStreamBends(g,nestedOnly=false){
   const {command,player,movement}=g;
-  for(const [name,label,tail] of /** @type {const} */([
+  if(!nestedOnly)for(const [name,label,tail] of /** @type {const} */([
     ['stair','相邻双弯',[[10,9],[11,9],[12,9]]],
     ['hook','水源处折返',[[9,10],[8,10],[7,10]]],
     ['third','相邻三弯',[[10,9],[10,10],[10,11]]],
@@ -815,4 +815,90 @@ export async function testStreamBends(g){
       });
     }
   }
+
+  async function nestedConfluence(){
+    const area='5 11 5 12 17 13',deep=[[9,8],[9,9],[9,10],[9,7],[9,6],[8,10],[10,10]];
+    const points=[
+      [8,8,3],[9,8,2],[9,9,2],[9,10,1],[9,7,1],[9,6,0],
+      [8,10,1],[10,10,0],[7,10,0],[6,10,0]
+    ];
+    const levels='execute '+points.map(([x,z,level])=>'if block '+x+' 17 '+z+' water[level='+level+']').join(' ');
+    const target={x:6.5,y:17,z:10.5,mode:/** @type {const} */('water_only')};
+    const route=[
+      {x:9.5,y:17,z:8.5},{x:9.5,y:17,z:9.5},{x:9.5,y:17,z:10.5},
+      {x:8.5,y:17,z:10.5},{x:7.5,y:17,z:10.5},{x:6.5,y:17,z:10.5}
+    ];
+    /** @param {Point} p @param {Point} q */
+    const near=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z)<=0.24;
+    try{
+      await g.reset();
+      await command('fill '+area+' stone');
+      for(const [x,z] of deep)await command('fill '+x+' 15 '+z+' '+x+' 16 '+z+' water');
+      for(const [x,z,level] of points){
+        if(level)await command('setblock '+x+' 17 '+z+' water[level='+level+']');
+        else await command('setblock '+x+' 17 '+z+' water');
+      }
+      await g.afterTicks(25);
+      const surface=await command(levels);
+      if(!/Test passed/.test(surface)){
+        const blocks=[];
+        for(const [x,z] of points){
+          let level='other';
+          for(let candidate=0;candidate<8;candidate++)
+            if(/Test passed/.test(await command('execute if block '+x+' 17 '+z+' water[level='+candidate+']'))){level=String(candidate);break;}
+          blocks.push([x,z,level]);
+        }
+        assert.match(surface,/Test passed/,JSON.stringify({surface,blocks}));
+      }
+      for(const [x,z] of deep){
+        let check='execute';
+        for(let y=15;y<=16;y++)check+=' if block '+x+' '+y+' '+z+' water[level=0]';
+        assert.match(await command(check),/Test passed/,x+','+z);
+      }
+      assert.match(await command('execute if block 9 17 11 stone if block 9 17 7 water[level=1] if block 10 17 10 water[level=0]'),/Test passed/);
+      await command('tp '+player+' 8.3 17 8.5 0 0');await g.afterTicks(5);
+      await g.wait(async()=>Math.abs(movement.x-8.3)<0.35&&movement.y===17&&Math.abs(movement.z-8.5)<0.35);
+      const preview=(await g.call('observe_world',{intent:'route_preview',...target})).data;
+      const probes=[];
+      if(!preview.route)for(const [x,z] of [[9,6],[7,10],[10,10],[6,10]]){
+        const data=(await g.call('observe_world',{intent:'route_preview',x:x+0.5,y:17,z:z+0.5,mode:'water_only'})).data;
+        probes.push({x,z,route:data.route,reason:data.reason});
+      }
+      assert.equal(preview.mode,'water_only');assert.deepEqual(preview.route,route,JSON.stringify({preview,start:await feet(g),probes}));
+      const args={intent:'reach',...target,timeoutMs:30000},key='nested-asymmetric-bends';
+      /** @type {Point[]} */const path=[];
+      movement.observe=p=>{path.push(p);};
+      const before=movement.changes;
+      const ref=await g.start('navigate',args,key);
+      const operation=(await g.call('inspect_operations',{intent:'status',operationRef:ref})).data.operation;
+      assert.equal(operation.ref,ref);assert.equal(operation.outcome,undefined);
+      const result=await g.done(ref,32000);
+      assert.equal(result.outcome,'achieved',JSON.stringify({result,writes:path.length,last:path.slice(-4)}));
+      assert.equal(result.data.arrived,true);assert.equal(result.data.sentToServer,true);
+      const actual=await feet(g);
+      assert.deepEqual(result.data.position,actual);
+      assert.ok(Math.hypot(actual.x-target.x,actual.z-target.z)<=0.2&&actual.y===17,JSON.stringify(actual));
+      assert.ok(movement.changes>before);
+      let index=-1;
+      for(let step=0;step<route.length;step++){
+        const next=path.findIndex((p,i)=>i>index&&near(p,route[step]));
+        assert.ok(next>index,JSON.stringify({step,index,writes:path.length}));index=next;
+      }
+      const wet=new Set(points.map(([x,z])=>x+','+z));
+      for(const p of path){
+        assert.ok(p.y>=17&&p.y<17+5/9,JSON.stringify(p));
+        for(const dx of [-0.299999,0.299999])for(const dz of [-0.299999,0.299999])
+          assert.ok(wet.has(Math.floor(p.x+dx)+','+Math.floor(p.z+dz)),JSON.stringify(p));
+      }
+      assert.match(await command(levels),/Test passed/);
+      assert.equal(await g.start('navigate',args,key),ref);assert.equal((await g.recover(key)).ref,ref);
+      await g.afterTicks(6);assert.deepEqual(await feet(g),actual);
+    }finally{
+      movement.observe=null;
+      await command('fill '+area+' air');
+      await command('fill 5 16 5 12 16 13 stone');
+      await g.reset();
+    }
+  }
+  await g.scenario('连续非对称丁字汇流按目标依次选择弱侧并停稳',nestedConfluence);
 }
