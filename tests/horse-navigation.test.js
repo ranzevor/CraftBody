@@ -1274,6 +1274,22 @@ test('跳跃与停稳预算不足时在首个起跳包前结束，不产生部�
   assert.equal(f.watch.writes,0);assert.equal(f.watch.held,false);
 });
 
+test('跳跃回包贴近量化容差时仍按实际马身与骑手扫掠净空',t=>{
+  const f=ranch(t,{speed:0.3375,jumpStrength:0.9}),width=1.396484375,
+    start={x:5-width/2-0.0001,y:origin.y,z:origin.z},target={...start,z:8.5,distance:0.2};
+  const modeled=planHorseJumpTravel({...start,yaw:0,pitch:0,riderYaw:90,riderPitch:12},target,0.3375,0.9,()=>true,0);
+  assert.ok(modeled&&modeled.length>2);
+  f.put(5,origin.y,Math.floor(origin.z),'stone');
+  const trace=modeled.map(frame=>frame.state),end=trace.at(-1);
+  assert.ok(end);
+  const path=horsePath(f.domain.worldPort,f.context,start,end,trace,width,ground,undefined,null,true,
+    {height:1.44375,offset:0.99375,riderHeight:1.8,riderHalf:0.3});
+  assert.ok(path);
+  const expected=modeled[0].state,next=modeled[1].state,actual={...expected,x:expected.x+0.0002};
+  assert.ok(Math.hypot(actual.x-expected.x,actual.y-expected.y,actual.z-expected.z)<0.003);
+  assert.equal(horsePathCurrent(f.domain.worldPort,f.context,path,actual,expected,next,false,0),false);
+});
+
 test('原马写出四帧后第五帧在首包前到期，重新采样不越过蹄位，也不重发前四帧',async t=>{
   const normal=ranch(t,{speed:0.2}),expected=normal.start();
   const frames=[];

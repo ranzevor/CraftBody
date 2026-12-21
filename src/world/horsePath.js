@@ -285,6 +285,19 @@ function inspectJumpObstacles(world,context,lane,revision,ground,clearance){
   return true;
 }
 
+/** 服务器位置可以在既定量化容差内偏离计划，当前马身及骑手仍须按实位扫到下一帧。
+ * @param {World} world @param {Read} context @param {Lane} lane @param {number} revision
+ * @param {Ground} ground @param {JumpClearance} clearance @param {Point} actual @param {Point} next */
+function inspectJumpCurrentSweep(world,context,lane,revision,ground,clearance,actual,next){
+  const sweep=limits(actual,next,[],lane.half,null,true,lane.level);
+  if(!inspectJumpObstacles(world,context,sweep,revision,ground,clearance))return false;
+  if(Math.abs(actual.y-lane.level)<0.003){
+    const footing={...actual,y:lane.level},footprint=limits(footing,footing,[],lane.half,null,true,lane.level);
+    if(!inspectJumpSupport(world,context,footprint,revision,ground))return false;
+  }
+  return true;
+}
+
 /** @param {World} world @param {Read} context @param {Point} from @param {Point} goal
  * @param {readonly Point[]} trace @param {number} width @param {Ground} ground
  * @param {(walls:readonly Barrier[])=>void} [blocked] @param {Rise|null} [rise] @param {boolean} [jump] @param {JumpClearance|null} [jumpClearance] */
@@ -372,7 +385,10 @@ export function horsePathCurrent(world,context,path,actual,expected,next,relativ
     }else if(!inspect(world,context,path.remaining,revision,path.ground))return false;
     path.revision=revision;
   }
-  if(!lane.jump&&extendsSweep(actual,expected,next,lane.half)&&
+  if(lane.jump){
+    const clearance=path.jumpClearance;
+    if(!clearance||!inspectJumpCurrentSweep(world,context,lane,revision,path.ground,clearance,actual,next))return false;
+  }else if(extendsSweep(actual,expected,next,lane.half)&&
     !inspect(world,context,limits(actual,next,[],lane.half,lane.rise),revision,path.ground))return false;
   return horseBorderCurrent(world,context,path.remaining,actual,revision);
 }
