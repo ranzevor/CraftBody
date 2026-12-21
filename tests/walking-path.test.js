@@ -633,6 +633,32 @@ test('连续非对称丁字汇流沿每个目标弱侧选择，停靠后按原�
   assert.ok(step(start,true)?.landed);
 });
 
+test('撤回时嵌套未选支流低顶不阻断返程且实际回程低顶仍被拒绝',t=>{
+  const {f,at,put}=fork(t,1,0,1,30000);
+  put(1,-1,3,state('water')+2);
+  put(1,-2,3,state('water')+1);
+  put(1,-3,3,'stone');
+  put(0,-2,3,state('water')+1);
+  put(-1,-2,3,'water');
+  put(2,-2,3,'water');
+  put(-2,-2,3,'water');
+  put(-3,-2,3,'water');
+  for(const [u,v] of [[1,0],[1,-1],[1,-2],[1,1],[1,2],[0,-2],[-1,-2],[2,-2]])
+    for(const y of [1,2])put(u,v,y,'water');
+  for(const u of [-2,-3])for(const y of [1,2])put(u,-2,y,'stone');
+  const target={...at(-3,-2),mode:/** @type {const} */('water_only')};
+  const plan=f.walking.plan(target,f.context);
+  const wanted=[at(1,0),at(1,-1),at(1,-2),at(0,-2),at(-1,-2),at(-2,-2),at(-3,-2)];
+  assert.ok(plan.route&&plan.bend,JSON.stringify(plan));assert.deepEqual(plan.route,wanted);
+  put(2,-2,4,'stone');
+  f.move(at(1,-1));
+  const retreat=f.walking.bendStep?.(f.context,plan.route,at(1,-1),true);
+  assert.ok(retreat?.returning,JSON.stringify({retreat,plan}));
+  put(1,-1,4,'stone');
+  f.move(at(1,-1));
+  assert.equal(f.walking.bendStep?.(f.context,plan.route,at(1,-1),true),null);
+});
+
 test('非对称丁字汇流的弱侧接入等高对称丁字口时仍能辨认并撤回',t=>{
   const {f,at,put,start}=fork(t,1,0,1,30000);
   put(1,-1,3,state('water')+2);
@@ -731,7 +757,11 @@ test('非对称丁字口沿两侧追到水源，未选侧和单向弯道不能�
     if(change==='side')put(1,-1,3,'stone');
     if(change==='switch')put(1,-1,3,state('water')+1);
     const point=at(1,0);f.move(point);
-    assert.equal(f.walking.bendStep?.(f.context,plan.route,point,false),null,change);
+    const frame=f.walking.bendStep?.(f.context,plan.route,point,false);
+    if(change==='roof'){
+      assert.ok(frame?.returning&&frame.forward,JSON.stringify(frame));
+      f.move(start);assert.ok(f.walking.bendStep?.(f.context,plan.route,start,true)?.landed);
+    }else assert.equal(frame,null,change);
     f.move(start);
     if(change==='side'||change==='switch')assert.deepEqual(f.preview(target).route,plan.route);
     else assert.equal(f.preview(target).route,null,change);

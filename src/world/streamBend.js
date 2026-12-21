@@ -9,7 +9,7 @@ import { swimSurface } from './swimPath.js';
 /** @typedef {import('./walkingSurface.js').SurfaceOptions} Surface */
 /** @typedef {Readonly<{i:number,id:number,bed:number,height:number,x:number,z:number}>} BendCell */
 /** @typedef {'x'|'z'} Axis */
-/** @typedef {{remaining:number,active:Set<string>,blocked:boolean}} InletTraversal */
+/** @typedef {{remaining:number,active:Set<string>,blocked:boolean,returning:boolean}} InletTraversal */
 /** @typedef {Readonly<{axis:Axis,side:Axis,along:number,origin:Point,goal:Point,
  * turns:readonly number[],forks:ReadonlyMap<number,number>,back:Point,wall:Point,mode:'water'|'water_only',radius:number,
  * route:readonly Point[],cells:ReadonlyMap<string,BendCell>}>} StreamBend */
@@ -58,8 +58,8 @@ function fedInlets(options,junction,axis,weak,leaving,traversal){
       }
       return straight;
     }});
-    // 原路撤回时，行经格与惯性扫到的格子由 checkBend 另查净空。未经过的前方只核实来水。
-    const inspect=direction===leaving?columns.waterColumn:columns.floor;
+    // 撤回时只保留远端来水核验，实际返程和余滑净空由 checkBend 检查。
+    const inspect=(traversal.returning||direction===leaving)?columns.waterColumn:columns.floor;
     for(let distance=1;n<=8;n++,distance++){
       const p={...at,[side]:at[side]+direction*distance};
       if(inspect(p.x,p.z)===null)return false;
@@ -149,7 +149,7 @@ function traceStream(options,origin,goal,axis,sign){
     // 以终点在交点的哪一侧选择来水。终点也可能在支流水源转弯后的静水浅台上。
     /** @type {number|null} */let fork=null;
     if(i&&goal[side]!==p[side]){
-      const traversal={remaining:walkingLimits.nodes,active:new Set(),blocked:false};
+      const traversal={remaining:walkingLimits.nodes,active:new Set(),blocked:false,returning:false};
       fork=pairedInlets(options,cell,axis,sign,0,traversal);
       if(traversal.blocked)return null;
     }
@@ -253,7 +253,7 @@ export function checkBend(options,path,start,sent,coast,returning,initial){
         const fork=path.forks.get(i);
         if(fork!==undefined){
           const leaving=returning?(next.x-p.x||next.z-p.z):0;
-          const traversal={remaining:walkingLimits.nodes,active:new Set(),blocked:false};
+          const traversal={remaining:walkingLimits.nodes,active:new Set(),blocked:false,returning};
           if(pairedInlets(options,cell,dx?'x':'z',dx||dz,leaving,traversal)!==fork||traversal.blocked)return 'unsafe_ground';
         }else if(upstream>=0||!singleInlet(options,p,next.x-p.x,next.z-p.z))return 'unsafe_ground';
       }else if(flow.x*dz!==flow.z*dx||Math.abs(incoming-1)>1e-9)return 'unsafe_ground';
