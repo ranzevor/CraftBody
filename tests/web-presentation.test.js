@@ -356,7 +356,7 @@ test('乘坐目标、接近事实和乘客回执分开呈现，载具和通用�
   const spec=getPlayerToolSpecs().find(tool=>tool.name==='interact_entity');assert.ok(spec);
   const fields=spec.inputSchema.oneOf.find((/** @type {any} */ entry)=>entry.properties.intent.const==='mount').properties;
   const choices=argumentOptions('nearest',fields.nearest,false);
-  assert.deepEqual(choices?.map(o=>o.label),['普通船或普通矿车','普通船','普通矿车','已装鞍的普通马','已装鞍的驴','已装鞍的骡','运输船','已装鞍的骷髅马','已装鞍的僵尸马']);
+  assert.deepEqual(choices?.map(o=>o.label),['普通船或普通矿车','普通船','普通矿车','已装鞍的普通马','已装鞍的驴','已装鞍的骡','运输船','已装鞍的骷髅马','已装鞍的僵尸马','已装鞍的成年骆驼']);
   for(const [nearest,animal] of [['donkey','驴'],['mule','骡'],['skeleton_horse','骷髅马'],['zombie_horse','僵尸马']]){
     const mount=formArguments(fields,[['nearest',nearest]]);
     assert.deepEqual(validatePlayerParameters({intent:'mount',...mount},'interact_entity'),{intent:'mount',nearest});

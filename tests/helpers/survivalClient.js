@@ -22,12 +22,12 @@ import { childEnvironment, loopback, ownProcess, player, project } from './survi
 /** @typedef {import('./survivalVehicle.js').TestMount['typeId']} HorseType */
 /** @typedef {{typeId:10|17|HorseType,windowOpens:number,localEntityId:number|null,entityId:number|null,uuid:string|null,
  * position:import('../../src/contracts/walking.js').Point|null,
- * passengers:number[],sent:VehicleWrite[],received:string[],initialView:RiderView|null,lastView:RiderView|null,
+ * passengers:number[],passengersKnown:boolean,sent:VehicleWrite[],received:string[],initialView:RiderView|null,lastView:RiderView|null,
  * playerPositions:number,vehicleCorrections:number,playerCorrections:number}} VehicleTrace */
 
 /** @param {10|17|HorseType} typeId @returns {VehicleTrace} */
 function vehicleTrace(typeId){
-  return {typeId,position:null,windowOpens:0,localEntityId:null,entityId:null,uuid:null,passengers:[],sent:[],received:[],initialView:null,
+  return {typeId,position:null,windowOpens:0,localEntityId:null,entityId:null,uuid:null,passengers:[],passengersKnown:false,sent:[],received:[],initialView:null,
     lastView:null,playerPositions:0,vehicleCorrections:0,playerCorrections:0};
 }
 /** @param {VehicleTrace} trace */
@@ -38,21 +38,21 @@ function driving(trace){return trace.localEntityId!==null&&trace.passengers[0]==
 function observeVehicle(trace,{name,params:p}){
   if(name==='login'||name==='respawn'){
     if(name==='login')trace.localEntityId=p.entityId;
-    trace.entityId=null;trace.uuid=null;trace.position=null;trace.passengers=[];trace.initialView=trace.lastView=null;
+    trace.entityId=null;trace.uuid=null;trace.position=null;trace.passengers=[];trace.passengersKnown=false;trace.initialView=trace.lastView=null;
     return;
   }
   if(name==='spawn_entity'){
     if(p.type!==trace.typeId){
-      if(p.entityId===trace.entityId){trace.position=null;trace.entityId=null;trace.uuid=null;trace.passengers=[];}
+      if(p.entityId===trace.entityId){trace.position=null;trace.entityId=null;trace.uuid=null;trace.passengers=[];trace.passengersKnown=false;}
       return;
     }
-    trace.entityId=p.entityId;trace.uuid=p.objectUUID;trace.passengers=[];trace.initialView=null;
+    trace.entityId=p.entityId;trace.uuid=p.objectUUID;trace.passengers=[];trace.passengersKnown=false;trace.initialView=null;
   }
   if(name==='set_passengers'&&p.entityId!==trace.entityId&&trace.localEntityId!==null&&p.passengers.includes(trace.localEntityId))
     trace.passengers=trace.passengers.filter(id=>id!==trace.localEntityId);
   if(name==='entity_destroy'){
     if(!p.entityIds.includes(trace.entityId))return;
-    trace.entityId=null;trace.uuid=null;trace.position=null;trace.passengers=[];
+    trace.entityId=null;trace.uuid=null;trace.position=null;trace.passengers=[];trace.passengersKnown=false;
   }else if(name==='vehicle_move')trace.vehicleCorrections++;
   else if(name==='position')trace.playerCorrections++;
   else if(p.entityId!==trace.entityId)return;
@@ -66,15 +66,15 @@ function observeVehicle(trace,{name,params:p}){
   }
   if(name==='set_passengers'){
     const was=driving(trace);
-    trace.passengers=[...p.passengers];
+    trace.passengers=[...p.passengers];trace.passengersKnown=true;
     if(!was&&driving(trace))trace.initialView=trace.lastView;
   }
   const values=name==='set_passengers'?trace.passengers:name==='entity_velocity'?[p.velocity.x,p.velocity.y,p.velocity.z]:
     [p.x??p.dX,p.y??p.dY,p.z??p.dZ,p.yaw??p.headYaw,p.pitch,p.flags?._value];
   if(name==='entity_update_attributes')for(const entry of p.properties)
     if(entry.key==='generic.movement_speed'||entry.key==='generic.jump_strength'||entry.key==='generic.scale')values.push(entry.key,entry.value);
-  if(name==='entity_metadata')for(const entry of p.metadata)if(entry.key===16||entry.key===17)values.push(entry.key,entry.value);
-  if(trace.received.length>=32)trace.received.shift();
+  if(name==='entity_metadata')for(const entry of p.metadata)if([6,9,16,17,18,19].includes(entry.key))values.push(entry.key,entry.type,entry.value);
+  if(trace.received.length>=128)trace.received.shift();
   trace.received.push([trace.sent.length,name,trace.entityId,...values.filter(v=>v!==undefined)].join(' '));
 }
 

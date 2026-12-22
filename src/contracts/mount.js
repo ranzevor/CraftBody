@@ -1,7 +1,7 @@
 import { createActionResult } from './action-result.js';
 
 export const mountKinds=Object.freeze(/** @type {const} */([
-  'boat','minecart','horse','donkey','mule','chest_boat','skeleton_horse','zombie_horse'
+  'boat','minecart','horse','donkey','mule','chest_boat','skeleton_horse','zombie_horse','camel'
 ]));
 /** @typedef {typeof mountKinds[number]} Vehicle */
 /** @typedef {Readonly<{entityRef?:string,nearest?:Vehicle,radius?:number,fixedPosition?:boolean}>} MountRequest */
@@ -20,7 +20,7 @@ const messages=Object.freeze({
   notFound:'没有找到可见的普通船或普通矿车，请靠近或指定实体。',
   incomplete:'无法确认候选范围，请缩小范围或指定可见的实体。',
   ambiguous:'有多辆载具距离相同，请指定实体。',
-  unsupported:'请选择普通船、运输船、普通矿车或已驯服且装鞍的成年普通马、驴、骡、骷髅马或僵尸马。',
+  unsupported:'请选择普通船、运输船、普通矿车、已驯服且装鞍的成年马科坐骑，或已装鞍的成年骆驼。',
   chestNotFound:'没有找到可见的运输船，请靠近或指定实体。',
   chestUnavailable:'请等运输船的座位和水位同步，确认船顶已露出水面。',
   horseNotFound:'未找到可见的指定坐骑，请靠近或指定实体。',

@@ -7,7 +7,7 @@ import { createActionResult } from '../contracts/action-result.js';
 /** @typedef {import('../contracts/walking.js').Point} Point */
 /** @typedef {import('../contracts/entity-client.js').Ride} Ride */
 /** @typedef {import('../contracts/player-entity.js').PlayerEntitySnapshot} Player */
-/** @typedef {'boat'|'rail'|'horse'} Mode */
+/** @typedef {'boat'|'rail'|'horse'|'camel'} Mode */
 
 /** @type {WeakMap<object,{ride:Ride,offset:number,scale:number}>} */
 const seats=new WeakMap();
@@ -31,7 +31,8 @@ export function seatHeight(mode,ride,player,point,capture=false){
   // 玩家骑乘挂点在脚底上方 0.6 格，随身体缩放。保留原车的挂点，按本次乘客尺寸换算脚位。
   if(held)return held.ride===ride?held.offset+0.6*(held.scale-scale):null;
   const offset=base.y-point.y;
-  if(!(Math.abs(offset+0.6*(scale-1))<=(mode==='boat'?1.5:1)&&
+  const heightLimit=mode==='boat'?1.5:mode==='camel'?2.25:1;
+  if(!(Math.abs(offset+0.6*(scale-1))<=heightLimit&&
     Math.hypot(base.x-point.x,base.z-point.z)<=(mode==='boat'?0.75:0.5)))return null;
   if(capture)seats.set(base,{ride,offset,scale});
   return offset;
@@ -49,7 +50,7 @@ export function riderScale(player){
 /** @typedef {NonNullable<ReturnType<typeof readDrivenVehicle>>} VehicleObservation */
 
 /** 原乘坐和本次驾驶资格均须连续。只有服务端目标或更新的原车校正能用于判定行程。
- * @param {Domain} domain @param {Ride} ride @param {Read} context @param {'boat'|'horse'} mode */
+ * @param {Domain} domain @param {Ride} ride @param {Read} context @param {'boat'|'horse'|'camel'} mode */
 export function readDrivenVehicle(domain,ride,context,mode){
   const port=domain.entityPort;
   const control=mode==='boat'?port.boatControl:port.horseControl;
@@ -66,7 +67,8 @@ export function readDrivenVehicle(domain,ride,context,mode){
       b.dimensionEpoch!==scope.dimensionEpoch||b.configurationEpoch!==scope.configurationEpoch))return null;
   const raw=source.entities.find(r=>r.entityId===ride.entityId);
   const body=client.entities.find(r=>r.entityId===ride.entityId);
-  if(!raw||(mode==='horse'?!ridingSpecies(raw.type.name):raw.type.name!=='minecraft:boat'&&raw.type.name!=='minecraft:chest_boat')||raw.incarnation!==ride.incarnation||raw.lastSequence<ride.sequence||
+  if(!raw||(mode==='horse'?(!ridingSpecies(raw.type.name)||raw.type.name==='minecraft:camel'):
+    mode==='camel'?raw.type.name!=='minecraft:camel':raw.type.name!=='minecraft:boat'&&raw.type.name!=='minecraft:chest_boat')||raw.incarnation!==ride.incarnation||raw.lastSequence<ride.sequence||
     body?.type!==raw.type.name||body.incarnation!==ride.incarnation||!body.locallyControlled||
     body.vehicleId!==null||body.rootVehicleId!==ride.entityId||
     body.passengers.length!==1||body.passengers[0]!==actor.identity.entityId||
@@ -91,7 +93,8 @@ export function readDrivenVehicle(domain,ride,context,mode){
  * @param {(box:import('../world/boatPath.js').Barrier,half:number)=>void} [blocked] */
 export function unobstructed(domain,context,read,to,range,confirmed=0,blocked){
   const p=read.position,width=read.raw.type.width/2,horse=ridingSpecies(read.raw.type.name);
-  const offset=seatHeight(horse?'horse':'boat',read.passenger,read.actor,p);
+  const mode=read.raw.type.name==='minecraft:camel'?'camel':horse?'horse':'boat';
+  const offset=seatHeight(mode,read.passenger,read.actor,p);
   if(offset===null)return false;
   const scale=riderScale(read.actor);
   if(scale===null)return false;
@@ -102,8 +105,9 @@ export function unobstructed(domain,context,read,to,range,confirmed=0,blocked){
   const fixed=range.seat&&yaw!=null&&headingDifference(range.seat.yaw,yaw)===0?range.seat:null;
   const low=Math.min(p.y,range.low),high=Math.max(p.y,range.high);
   const deck=high+read.raw.type.height,feet=low+offset,head=high+offset+rider.height;
-  // 方块净空覆盖载具宽度、脚位格及上方两格。乘客尺寸超出时不能借用这段净空。
-  if(seat>width||feet<Math.floor(horse?range.low:to.y)||head>(horse?high:Math.floor(to.y))+3)return false;
+  const clearanceHeight=read.raw.type.name==='minecraft:camel'?4:3;
+  // 方块净空覆盖车体、脚位和按本种坐骑实际坐高计算的骑手头顶。
+  if(seat>width||feet<Math.floor(horse?range.low:to.y)||head>(horse?high:Math.floor(to.y))+clearanceHeight)return false;
   const points=[p,...range.trace.slice(confirmed),to],xs=points.map(q=>q.x),zs=points.map(q=>q.z);
   const bounds={minX:Math.min(...xs)-width,maxX:Math.max(...xs)+width,
     minZ:Math.min(...zs)-width,maxZ:Math.max(...zs)+width,minY:Math.min(low,feet),maxY:Math.max(deck,head)};
@@ -319,8 +323,8 @@ export function confirmVehicleStop(read){
 export function vehicleResult(mode,sent,moved,position,message,unknown=false,species){
   if(sent===null)return createActionResult('unknown',null);
   const animal=species?ridingName(species)??'马':'马';
-  const prefix=mode==='boat'?'木船航行 · ':mode==='horse'?'骑'+animal+'行程 · ':'矿车行程 · ';
-  const success=mode==='boat'?'原船已在目标水面停稳。':mode==='horse'?'原'+animal+'已在目标位置停稳。':'已在目标制动轨停稳。';
+  const prefix=mode==='boat'?'木船航行 · ':mode==='horse'||mode==='camel'?'骑'+animal+'行程 · ':'矿车行程 · ';
+  const success=mode==='boat'?'原船已在目标水面停稳。':mode==='horse'||mode==='camel'?'原'+animal+'已在目标位置停稳。':'已在目标制动轨停稳。';
   const arrived=message===null&&!unknown;
   const data={arrived,position,sentToServer:sent,message:prefix+(message??success)};
   const result=createActionResult(unknown?'unknown':arrived?'achieved':sent||moved?'partial':'unmet',data,cleanup=>{

@@ -469,7 +469,7 @@ export function argumentOptions(name, rule, required, offerSource = false,entity
   if(name==='strictQuantity'&&rule.type==='boolean')return [{value:'',label:'否（默认）'},
     {value:'true',label:'是（无法保证，将提前停止）'},{value:'false',label:'否'}];
   if(name==='nearest'&&rule.enum?.includes('minecart'))return [{value:'',label:'普通船或普通矿车'},
-    ...rule.enum.map(value=>({value,label:value==='minecart'?'普通矿车':value==='horse'?'已装鞍的普通马':
+   ...rule.enum.map(value=>({value,label:value==='minecart'?'普通矿车':value==='horse'?'已装鞍的普通马':value==='camel'?'已装鞍的成年骆驼':
       (value==='boat'||value==='chest_boat'?'':'已装鞍的')+(gameNames['minecraft:'+value]??value)}))];
   if(name==='operation'&&rule.enum?.includes('till')){
     const options=rule.enum.map(value=>({value,label:treatmentLabels[value]}));
@@ -744,7 +744,7 @@ function classificationText(data){
 
 /** @param {string} mode */
 function routeLabel(mode){
-  return mode==='horse'?'骑普通马、驴、骡、骷髅马或僵尸马':mode==='boat'?'驾驶普通木船或运输船':mode==='rail'?'乘矿车到站':mode==='water'?'到达水中':mode==='water_only'?'全程保持水路':mode==='wade'?'允许涉水，终点在干地':'地面步行';
+  return mode==='horse'?'骑普通马、驴、骡、骷髅马或僵尸马':mode==='camel'?'骑骆驼同向直行（最多 3 格）':mode==='boat'?'驾驶普通木船或运输船':mode==='rail'?'乘矿车到站':mode==='water'?'到达水中':mode==='water_only'?'全程保持水路':mode==='wade'?'允许涉水，终点在干地':'地面步行';
 }
 const walkingReasons=/** @type {Record<string,string>} */({
   not_synced:'角色或周围环境尚未同步。',expired:'预览期间环境已变化，请重新查看。',out_of_bounds:'目标超出了当前世界范围。',
@@ -761,7 +761,7 @@ const railReasons=/** @type {Record<string,string>} */({
   obstructed:'请检查占轨车辆和沿途净空。'
 });
 const horseReasons=/** @type {Record<string,string>} */({
-  ...walkingReasons,unsupported:'请先独自骑上已驯服且装鞍的成年普通马、驴、骡、骷髅马或僵尸马。',
+  ...walkingReasons,unsupported:'请先独自骑上已驯服且装鞍的成年马科坐骑，或已装鞍且站稳的成年骆驼。',
   not_synced:'尚未确认原坐骑、坐高或移速，请稍后再试。',
   obstructed:'请检查同层整块地面、转弯空间和头顶净空。跨层时正对台沿，每级高一格，中间台面至少两格深。交替升降时可在平台停稳后转一至两次直角，每段直道至少跨过一级。经过一格高台或浅沟也要留出两格停步。绕行也计入 12 格路程。'
 });
@@ -969,8 +969,8 @@ function gameValue(value, key = '') {
   if(Object.hasOwn(value,'groups')&&Object.hasOwn(value,'unknownSlots'))return classificationText(value);
   if(Object.hasOwn(value,'route')&&value.target){
     const boat=value.mode==='boat';
-    const lines=[(boat?'目标船底中心（水源格高度）　':value.mode==='horse'?'目标马蹄位置　':value.mode==='rail'?'制动轨位置　':'目标脚位　')+gameValue(value.target),'水平到达半径　'+value.distance+' 格',routeLabel(value.mode)+'，不改动地形，无需材料。'];
-    const reasons=boat?boatReasons:value.mode==='horse'?horseReasons:value.mode==='rail'?railReasons:
+    const lines=[(boat?'目标船底中心（水源格高度）　':value.mode==='horse'?'目标马蹄位置　':value.mode==='camel'?'目标骆驼蹄位　':value.mode==='rail'?'制动轨位置　':'目标脚位　')+gameValue(value.target),'水平到达半径　'+value.distance+' 格',routeLabel(value.mode)+'，不改动地形，无需材料。'];
+    const reasons=boat?boatReasons:value.mode==='horse'||value.mode==='camel'?horseReasons:value.mode==='rail'?railReasons:
       value.mode==='walk'?walkingReasons:waterReasons;
     if(value.route===null)lines.push(reasons[value.reason]??'路线尚未确认。');
     else if(!value.route.length)lines.push('已在目标范围内。');

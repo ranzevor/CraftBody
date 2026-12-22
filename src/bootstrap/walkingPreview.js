@@ -2,7 +2,7 @@ import { streamBend, checkBend } from '../world/streamBend.js';
 import { bendFrame, bendProfile, bendTicks } from '../physics/streamBendSteering.js';
 import { upstreamPath, checkUpstream } from '../world/upstreamPath.js';
 import { previewRail } from './railNavigation.js';
-import { previewHorse } from './horseNavigation.js';
+import { previewHorse, previewCamel } from './horseNavigation.js';
 import { previewBoat } from './boatNavigation.js';
 import { canEstimateAscent, canFloat, canEstimateDive, lowSwimAir, swimAir, swimPath, swimDepthLimit, breathingTicks,
   swimTicks, swimFrameMs, swimBreathingReserve, swimSettleTicks } from '../world/swimPath.js';
@@ -33,7 +33,8 @@ import { playerPoseDimensions } from '../world/playerBody.js';
 /** @typedef {ReturnType<typeof import('../adapters/minecraft/minecraftDomain.js').createMinecraftDomain>} Domain */
 /** @typedef {{worldPort:Pick<Domain['worldPort'],'readBlock'|'readDimension'|'readBorder'|'receiveSequence'>&Partial<Pick<Domain['worldPort'],'readFluid'>>,
  * playerPort:Pick<Domain['playerPort'],'snapshot'>&{physicalPort?:Pick<Domain['playerPort']['physicalPort'],'readMovementSpeed'>},
- * entityPort:Pick<Domain['entityPort'],'readCollisions'|'readClientSnapshot'>&Partial<Pick<Domain['entityPort'],'passenger'|'readSnapshot'|'boatControl'|'horseControl'|'vehicleCorrection'|'vehicleFrameCurrent'>>}} WalkingDomain */
+ * entityPort:Pick<Domain['entityPort'],'readCollisions'|'readClientSnapshot'>&Partial<Pick<Domain['entityPort'],'passenger'|'readSnapshot'|'boatControl'|'horseControl'|'vehicleCorrection'|'vehicleFrameCurrent'>>,
+ * readWorldAge?:Domain['readWorldAge']}} WalkingDomain */
 /** @typedef {{getDomain:()=>WalkingDomain|null,getSession:()=>Session,clock:import('../contracts/kernel.js').ClockPort,
  * rules:import('../contracts/block-rules.js').BlockRulesPort,motion:import('../contracts/block-motion.js').BlockMotionData,boatMath?:import('../physics/boatTravel.js').BoatMath}} WalkingPorts */
 
@@ -106,7 +107,7 @@ export function createWalkingPreview({getDomain,getSession,clock,rules,motion,bo
    * @returns {Plan & {contact?:boolean,upstreamYaw?:number,retreat?:Retreat,steering?:BendStep}} */
   function inspect(target,context,mode,stance,end){
     if(!isWalkingTarget(target))return failure('out_of_bounds');
-    if(target.mode==='rail'||target.mode==='boat'||target.mode==='horse')return failure('unsupported');
+    if(target.mode==='rail'||target.mode==='boat'||target.mode==='horse'||target.mode==='camel')return failure('unsupported');
     const domain=getDomain(),session=getSession();
     if(!domain||!session.dimensionRef)return failure('not_synced');
     if(context.clock!==clock||!bound(context,session))return failure('expired');
@@ -347,6 +348,7 @@ export function createWalkingPreview({getDomain,getSession,clock,rules,motion,bo
     try{
       const {route,reason}=target.mode==='rail'?previewRail(domain,target,context):
         target.mode==='horse'?previewHorse(domain,target,context,{rules,motion}):
+        target.mode==='camel'?previewCamel(domain,target,context,{rules,motion}):
         target.mode==='boat'?previewBoat(domain,target,context,boatMath):inspect(target,context,'plan');
       return Object.freeze(route?{...goal,route,reason:null}:{...goal,route:null,reason});
     }

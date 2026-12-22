@@ -1,9 +1,9 @@
 /** @typedef {Readonly<import('./kernel.js').Position>} Point */
 /** @typedef {'water'|'water_only'|'wade'} WadingMode */
-/** @typedef {'walk'|'rail'|'boat'|'horse'|WadingMode} RouteMode */
+/** @typedef {'walk'|'rail'|'boat'|'horse'|'camel'|WadingMode} RouteMode */
 /** @typedef {Readonly<{drag:number,acceleration:number,dryTicks:number,waterTicks:number,transitionTicks:number}>} WadingProfile */
 /** @typedef {Readonly<{reason:WalkingReason|null,contact:boolean,upstreamYaw?:number}>} WadingStep */
-const modes=Object.freeze(/** @type {const} */(['walk','water','water_only','wade','rail','boat','horse']));
+const modes=Object.freeze(/** @type {const} */(['walk','water','water_only','wade','rail','boat','horse','camel']));
 export const routeMode=Object.freeze({type:'string',minLength:4,maxLength:10,enum:modes});
 /** @typedef {Readonly<Point & {distance?:number,mode?:RouteMode}>} WalkingTarget */
 export const defaultWalkingDistance=0.2;
@@ -216,7 +216,8 @@ export function matchesWalkingPreview(goal,preview){
   if(route===null)return true;
   if(!Array.isArray(route)||mode!=='walk'&&!Number.isInteger(goal.y))return false;
   if((mode==='boat'||mode==='wade')&&route.some(point=>point?.y!==goal.y))return false;
-  if(mode==='horse'&&!matchesHorseRoute(goal,route))return false;
+  if((mode==='horse'||mode==='camel')&&!matchesHorseRoute(goal,route))return false;
+  if(mode==='camel'&&route.some(point=>point?.y!==goal.y))return false;
   if((mode==='water'||mode==='water_only')&&route.length>1){
     const surface=route[0]?.y;
     if(!Number.isInteger(surface)||surface<goal.y||surface-goal.y>=swimDepthLimit||

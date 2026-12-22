@@ -1219,8 +1219,8 @@ export function createPlayerApplication({ bots, allowedBotNames, defaultBotName,
           if((target.mode==='rail')!==(typeof facts?.message==='string'&&facts.message.startsWith('矿车行程 · '))||
              target.mode==='rail'&&!owner.launch&&facts?.sentToServer!==false)
             throw new PlayerToolError('invalidResult','发车结果与本次到达方式不符，请先核对矿车和车站。',true);
-          if((target.mode==='horse')!==(typeof facts?.message==='string'&&/^骑(?:马|驴|骡|骷髅马|僵尸马)行程 · /.test(facts.message))||
-            target.mode==='horse'&&facts?.arrived&&!Number.isInteger(target.y))
+           if((target.mode==='horse'||target.mode==='camel')!==(typeof facts?.message==='string'&&/^骑(?:马|驴|骡|骷髅马|僵尸马|骆驼)行程 · /.test(facts.message))||
+             (target.mode==='horse'||target.mode==='camel')&&facts?.arrived&&!Number.isInteger(target.y))
             throw new PlayerToolError('invalidResult','骑行回执与本次行程不符，请重新查看坐骑。',true);
           if((target.mode==='boat')!==(typeof facts?.message==='string'&&facts.message.startsWith('木船航行 · ')))
             throw new PlayerToolError('invalidResult','航行结果与本次到达方式不符，请核对所乘木船。',true);
@@ -2058,9 +2058,11 @@ export function createPlayerApplication({ bots, allowedBotNames, defaultBotName,
             throw new PlayerToolError('actionUnavailable','当前角色没有矿车导航入口。');
           if(key==='navigate.reach'&&args.mode==='horse'&&!bot.motionControl?.prepareHorse)
             throw new PlayerToolError('actionUnavailable','当前角色没有骑马导航入口。');
+           if(key==='navigate.reach'&&args.mode==='camel'&&!bot.motionControl?.prepareCamel)
+             throw new PlayerToolError('actionUnavailable','当前角色没有骑骆驼导航入口。');
           if(key==='navigate.reach'&&args.mode==='boat'&&!bot.motionControl?.prepareBoat)
             throw new PlayerToolError('actionUnavailable','当前角色没有木船驾驶入口。');
-          if (key === 'navigate.reach' && args.mode !== 'rail' && args.mode !== 'boat' && args.mode !== 'horse' && !bot.motionControl?.reach) throw new PlayerToolError('actionUnavailable', '当前角色没有步行导航入口。');
+           if (key === 'navigate.reach' && args.mode !== 'rail' && args.mode !== 'boat' && args.mode !== 'horse' && args.mode !== 'camel' && !bot.motionControl?.reach) throw new PlayerToolError('actionUnavailable', '当前角色没有步行导航入口。');
           if((key==='use_item.sustain'||key==='use_item.defend')&&!bot.itemActions?.prepareSustain)
             throw new PlayerToolError('actionUnavailable','当前角色没有持续使用入口。');
           if (key === 'use_item.eat' && !bot.itemActions?.prepareEat) throw new PlayerToolError('actionUnavailable','当前角色没有进食操作入口。');
@@ -2184,6 +2186,7 @@ export function createPlayerApplication({ bots, allowedBotNames, defaultBotName,
             const treat=treatment?bot.blockActions?.prepareTreatment?.(treatment):undefined;
             const rail=walk?.mode==='rail'?bot.motionControl?.prepareRail?.(walk,args.launch===true):undefined;
             const horse=walk?.mode==='horse'?bot.motionControl?.prepareHorse?.(walk):undefined;
+             const camel=walk?.mode==='camel'?bot.motionControl?.prepareCamel?.(walk):undefined;
             const boat=walk?.mode==='boat'?bot.motionControl?.prepareBoat?.(walk):undefined;
             const travel=pearl?bot.motionControl?.preparePearl?.(pearl.request,pearl.receive):undefined;
             if(pearl&&typeof travel!=='function')throw new PlayerToolError('actionUnavailable','无法绑定末影珍珠的来源。');
@@ -2218,7 +2221,7 @@ export function createPlayerApplication({ bots, allowedBotNames, defaultBotName,
               if (walk||behavior||passage) {
                 if(admittedSession.sessionRef!==context.sessionRef||admittedSession.epoch!==context.epoch||
                   admittedSession.dimensionEpoch!==context.dimensionEpoch||admittedSession.executionGeneration!==context.executionGeneration)
-                  return createActionResult('unmet',{arrived:false,position:null,sentToServer:false,message:(walk?.mode==='horse'?'骑马行程 · ':walk?.mode==='boat'?'木船航行 · ':walk?.mode==='rail'?'矿车行程 · ':'')+'排队期间角色或维度已变化，请重新查看位置。'});
+                   return createActionResult('unmet',{arrived:false,position:null,sentToServer:false,message:(walk?.mode==='horse'?'骑马行程 · ':walk?.mode==='camel'?'骑骆驼行程 · ':walk?.mode==='boat'?'木船航行 · ':walk?.mode==='rail'?'矿车行程 · ':'')+'排队期间角色或维度已变化，请重新查看位置。'});
                 if(passage){
                   const traverse=bot.motionControl?.portal;
                   if(!traverse)throw new PlayerToolError('actionUnavailable','当前角色无法通行传送门。');
@@ -2242,6 +2245,10 @@ export function createPlayerApplication({ bots, allowedBotNames, defaultBotName,
                 if(walk?.mode==='horse'){
                   if(!horse)throw new PlayerToolError('actionUnavailable','骑马状态未就绪。');
                   return horse(context);
+                }
+                if(walk?.mode==='camel'){
+                  if(!camel)throw new PlayerToolError('actionUnavailable','骑骆驼状态未就绪。');
+                  return camel(context);
                 }
                 if(walk?.mode==='boat'){
                   if(!boat)throw new PlayerToolError('actionUnavailable','木船乘坐状态未就绪。');

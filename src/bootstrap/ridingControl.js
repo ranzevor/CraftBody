@@ -22,7 +22,7 @@ import { createMovementWatchdog } from '../safety/movementWatchdog.js';
 /** @typedef {Readonly<{view:{yaw:number,pitch:number},command:Command,stageStart?:boolean}>} Input */
 /** @typedef {Readonly<{origin:import('./vehicleNavigation.js').VehicleObservation,start:Point,end:Point,
  * inputs:readonly Input[],read:(written:number,revisionDeadline:number|null)=>Reading|null}>} Journey */
-/** @typedef {Readonly<{mode:'boat'|'horse',mount:string,changed:string,blocked:string,stalled:string,
+/** @typedef {Readonly<{mode:'boat'|'horse'|'camel',mount:string,changed:string,blocked:string,stalled:string,
  * control:(domain:Domain)=>Ride|null,plan:(domain:Domain,ride:Ride,goal:Goal,context:Context)=>Journey|{reason:string,position?:Point,species?:string}}>} Vehicle */
 
 export const ridingFrameMs=50,ridingStopTicks=8;
@@ -44,7 +44,7 @@ function controls(command){
   return {forward:forward===1,back:forward===-1,left:turn===-1,right:turn===1,jump:false,sprint:false,sneak:false};
 }
 
-/** 每帧只消费一组完整写出的输入，乘客资格与目标在排队前绑定。船和马各自负责物理与服务端回包核对。
+/** 每帧只消费一组完整写出的输入，乘客资格与目标在排队前绑定。载具导航各自负责物理与服务端回包核对。
  * @param {Ports} ports @param {Vehicle} vehicle */
 export function createRidingControl(ports,vehicle){
   /** @type {{drive:(scheduled?:number)=>void,read:(input:Frame|null)=>Drive|null}|null} */let active=null;
@@ -179,8 +179,9 @@ export function createRidingControl(ports,vehicle){
             return finish('剩余时间不足以完成上下台阶并停稳，请核对蹄位和行程。');
           lastTick=ticks;prior=p;priorYaw=observed.heading;
           const motion=ports.motion();
+          const commandKind=mode==='camel'?'horse':mode;
           if(!motion.lastSent||motion.pending||motion.disposed||motion.uncertain||motion.lastSentSneaking||
-            motion.lastSentSprinting||next.command.kind!==mode)return finish(changed,motion.uncertain);
+            motion.lastSentSprinting||next.command.kind!==commandKind)return finish(changed,motion.uncertain);
           const keys=controls(next.command);
           const applied=ports.controls.apply(lease,{keys,view:next.view,frameRevision:ports.nextRevision(),validUntilMonoMs},context);
           if(applied.status==='rejected'&&applied.reason==='invalidFrameDeadline'&&clock.nowMonoMs()+1>validUntilMonoMs){

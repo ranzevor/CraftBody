@@ -10,7 +10,7 @@ import { defaultWalkingDistance, horseTravel } from '../contracts/walking.js';
 /** @typedef {Readonly<{x:number,z:number}>} Barrier */
 /** @typedef {Readonly<{axis:'x'|'z',sign:number,edge:number,level:number,revision:number,turnAt?:number}>} Rise */
 /** @typedef {Readonly<{from:Point,to:Point,trace:readonly Point[],half:number,level:number,left:number,right:number,near:number,far:number,rise:Rise|null,jump:boolean}>} Lane */
-/** @typedef {Readonly<{height:number,offset:number,riderHeight:number,riderHalf:number}>} JumpClearance */
+/** @typedef {Readonly<{height:number,offset:number,riderHeight:number,riderHalf:number}>} RiderClearance */
 
 /** 支撑面必须覆盖整格，不能把冰面、减速面或非整格碰撞当作普通地面。
  * @param {Ground} ground @param {Point} position @param {import('../contracts/block-rules.js').BlockStateRule} rule */
@@ -160,8 +160,8 @@ export function hoofLevel(rise,point,half){
 
 /** 按当刻马身宽度核对支撑、马身和骑手净空。
  * @param {World} world @param {Read} context @param {Lane} lane @param {number} revision
- * @param {Ground} ground @param {(walls:readonly Barrier[])=>void} [blocked] */
-function inspect(world,context,lane,revision,ground,blocked){
+ * @param {Ground} ground @param {(walls:readonly Barrier[])=>void} [blocked] @param {RiderClearance|null} [clearance] */
+function inspect(world,context,lane,revision,ground,blocked,clearance){
   const {level,half,from,to,trace,left,right,near,far}=lane;
   const points=[from,...trace,to];
   /** @type {Barrier[]} */const walls=[];
@@ -170,10 +170,12 @@ function inspect(world,context,lane,revision,ground,blocked){
     if(!points.some((p,i)=>i>0&&sweptAlong(points[i-1],p,half,cell)))continue;
     const {rise}=lane;
     const upper=rise&&((rise.axis==='x'?x:z)+0.5-rise.edge)*rise.sign>0;
-    const floor=level-1+Number(!!upper);
+    const feet=level+Number(!!upper),floor=feet-1;
     let obstruction=false;
     const elevated=rise&&points.some((p,i)=>i>0&&(p.y>level||points[i-1].y>level)&&sweptAlong(points[i-1],p,half,cell));
-    for(let y=floor;y<=level+2+Number(!!elevated);y++){
+    const clearanceTop=clearance?Math.max(feet+clearance.height,feet+clearance.offset+clearance.riderHeight):level+2;
+    const ceiling=Math.max(level+2+Number(!!elevated),Math.ceil(clearanceTop)-1);
+    for(let y=floor;y<=ceiling;y++){
       if(context.signal.aborted||context.clock.nowMonoMs()>=context.deadlineMonoMs)return false;
       const row=world.readBlock({x,y,z},context),block=row.value,rule=block?.rule;
       if(!block||!rule||row.reason||row.stateRevision!==revision||row.epoch!==context.epoch||
@@ -255,7 +257,7 @@ function inspectJumpSupport(world,context,lane,revision,ground){
 
 /** 世界静态碰撞按马身与骑手各自的实际扫掠盒核对完整腾越弧线。
  * @param {World} world @param {Read} context @param {Lane} lane @param {number} revision
- * @param {Ground} ground @param {JumpClearance} clearance */
+ * @param {Ground} ground @param {RiderClearance} clearance */
 function inspectJumpObstacles(world,context,lane,revision,ground,clearance){
   if(![clearance.height,clearance.offset,clearance.riderHeight,clearance.riderHalf].every(Number.isFinite)||
     !(clearance.height>0&&clearance.offset>=0&&clearance.riderHeight>0&&clearance.riderHalf>0))return false;
@@ -287,7 +289,7 @@ function inspectJumpObstacles(world,context,lane,revision,ground,clearance){
 
 /** 服务器位置可以在既定量化容差内偏离计划，当前马身及骑手仍须按实位扫到下一帧。
  * @param {World} world @param {Read} context @param {Lane} lane @param {number} revision
- * @param {Ground} ground @param {JumpClearance} clearance @param {Point} actual @param {Point} next */
+ * @param {Ground} ground @param {RiderClearance} clearance @param {Point} actual @param {Point} next */
 function inspectJumpCurrentSweep(world,context,lane,revision,ground,clearance,actual,next){
   const sweep=limits(actual,next,[],lane.half,null,true,lane.level);
   if(!inspectJumpObstacles(world,context,sweep,revision,ground,clearance))return false;
@@ -300,8 +302,8 @@ function inspectJumpCurrentSweep(world,context,lane,revision,ground,clearance,ac
 
 /** @param {World} world @param {Read} context @param {Point} from @param {Point} goal
  * @param {readonly Point[]} trace @param {number} width @param {Ground} ground
- * @param {(walls:readonly Barrier[])=>void} [blocked] @param {Rise|null} [rise] @param {boolean} [jump] @param {JumpClearance|null} [jumpClearance] */
-export function horsePath(world,context,from,goal,trace,width,ground,blocked,rise=null,jump=false,jumpClearance=null){
+ * @param {(walls:readonly Barrier[])=>void} [blocked] @param {Rise|null} [rise] @param {boolean} [jump] @param {RiderClearance|null} [riderClearance] */
+export function horsePath(world,context,from,goal,trace,width,ground,blocked,rise=null,jump=false,riderClearance=null){
   if(!Number.isInteger(from.y)||!(width>0&&width<2)||trace.length>horseTravel.ticks)return null;
   if(jump){
     if(rise||goal.y!==from.y||trace.length<2)return null;
@@ -339,13 +341,14 @@ export function horsePath(world,context,from,goal,trace,width,ground,blocked,ris
   const lane=limits(from,goal,trace,width/2,rise,jump);
   const dim=world.readDimension(context),revision=dim.stateRevision;
   const high=Math.max(from.y,goal.y,...trace.map(point=>point.y));
+  const riderTop=riderClearance?high+riderClearance.offset+riderClearance.riderHeight:high+2;
   if(!dim.value||dim.reason||dim.epoch!==context.epoch||dim.dimensionEpoch!==context.dimensionEpoch||
      rise&&rise.revision!==revision||Math.min(from.y,goal.y)-1<dim.value.minY||
-    high+2>=dim.value.minY+dim.value.worldHeight||!horseBorderCurrent(world,context,lane,from,revision)||
-    !(jump?inspectJumpSupport(world,context,lane,revision,ground)&&!!jumpClearance&&
-      inspectJumpObstacles(world,context,lane,revision,ground,jumpClearance):inspect(world,context,lane,revision,ground,blocked))||
+    high+2>=dim.value.minY+dim.value.worldHeight||riderTop>dim.value.minY+dim.value.worldHeight||!horseBorderCurrent(world,context,lane,from,revision)||
+    !(jump?inspectJumpSupport(world,context,lane,revision,ground)&&!!riderClearance&&
+      inspectJumpObstacles(world,context,lane,revision,ground,riderClearance):inspect(world,context,lane,revision,ground,blocked,riderClearance))||
      !horseBorderCurrent(world,context,lane,from,revision))return null;
-  return {lane,revision,ground,remaining:lane,confirmed:0,jumpClearance:jump?jumpClearance:null};
+  return {lane,revision,ground,remaining:lane,confirmed:0,riderClearance,jumpClearance:jump?riderClearance:null};
 }
 
 /** @param {World} world @param {Read} context @param {NonNullable<ReturnType<typeof horsePath>>} path
@@ -382,13 +385,13 @@ export function horsePathCurrent(world,context,path,actual,expected,next,relativ
       const clearance=path.jumpClearance;
       if(!clearance||!inspectJumpSupport(world,context,path.remaining,revision,path.ground)||
         !inspectJumpObstacles(world,context,path.remaining,revision,path.ground,clearance))return false;
-    }else if(!inspect(world,context,path.remaining,revision,path.ground))return false;
+    }else if(!inspect(world,context,path.remaining,revision,path.ground,undefined,path.riderClearance))return false;
     path.revision=revision;
   }
   if(lane.jump){
     const clearance=path.jumpClearance;
     if(!clearance||!inspectJumpCurrentSweep(world,context,lane,revision,path.ground,clearance,actual,next))return false;
   }else if(extendsSweep(actual,expected,next,lane.half)&&
-    !inspect(world,context,limits(actual,next,[],lane.half,lane.rise),revision,path.ground))return false;
+    !inspect(world,context,limits(actual,next,[],lane.half,lane.rise),revision,path.ground,undefined,path.riderClearance))return false;
   return horseBorderCurrent(world,context,path.remaining,actual,revision);
 }

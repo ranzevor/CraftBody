@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 /** @typedef {typeof testMounts[number]} TestMount */
 export const testMounts=Object.freeze(/** @type {const} */([
   {group:'horse',typeId:53,species:'horse',animal:'马',seat:0.84375},
+  {group:'camel',typeId:14,species:'camel',animal:'骆驼',seat:1.4},
   {group:'donkey',typeId:25,species:'donkey',animal:'驴',seat:0.5125},
   {group:'mule',typeId:71,species:'mule',animal:'骡',seat:0.6125},
   {group:'skeleton-horse',typeId:92,species:'skeleton_horse',animal:'骷髅马',seat:0.71875},
