@@ -1675,6 +1675,12 @@ test('骆驼只接受独占、站稳且未冲刺的同高直线路线，并核�
   const points=movement?.map(frame=>frame.state),end=points?.at(-1);
   const path=read&&end&&points&&horsePath(f.domain.worldPort,f.context,origin,end,points,1.7,ground);
   const clear=read&&end&&points?unobstructed(f.domain,f.context,read,end,{low:64,high:64,trace:points}):null;
+  const ceilingPath=end&&points&&horsePath(f.domain.worldPort,f.context,origin,end,points,1.7,ground,undefined,null,false,
+    {height:2.375,offset:1.55,riderHeight:1.8,riderHalf:0.3});
+  assert.ok(ceilingPath);
+  f.put(4,67,6,'stone');
+  assert.equal(horsePathCurrent(f.domain.worldPort,f.context,ceilingPath,origin,origin,points?.[0]??end),false);
+  f.put(4,67,6,'air');
   assert.ok(f.preview().route,JSON.stringify({state:body()?.horse,preview:f.preview(),
     read:read&&{position:read.position,heading:read.heading,scale:read.actor.body.scale,
       riderView:read.actor.position.position,velocity:read.raw.velocity,speed:read.body.horse?.speed,
@@ -1695,6 +1701,20 @@ test('骆驼只接受独占、站稳且未冲刺的同高直线路线，并核�
   const waiting=stationary.start(here);
   for(let i=0;i<24&&!stationary.watch.result;i++)await stationary.tick();
   assert.equal((await waiting).outcome,'achieved');assert.equal(stationary.watch.writes,0);
+  const north=ranch(t,{type:14,mode:'camel',speed:0.09,seatOffset:1.4,riderYaw:-180,riderPitch:0});
+  north.send('entity_teleport',{entityId:41,x:origin.x,y:origin.y,z:origin.z,yaw:-128,pitch:0,onGround:true});
+  const northGoal={...north.goal,z:1.5,distance:0.2};
+  assert.ok(north.preview(northGoal).route?.length,'正负半圈角度等价时仍应预览北向直行。');
+  const northWork=north.start(northGoal);
+  for(let i=0;i<100&&!north.watch.result;i++)await north.tick();
+  assert.equal((await northWork).outcome,'achieved');assert.ok(north.watch.writes>=6);
+  const roof=ranch(t,{type:14,mode:'camel',speed:0.09,seatOffset:1.4,riderYaw:0,riderPitch:0});
+  roof.put(4,67,6,'stone');
+  assert.equal(roof.preview().route,null,'Camel 骑手头部所在第四层有实体顶板时应拒绝。');
+  const roofWork=roof.start();
+  for(let i=0;i<24&&!roof.watch.result;i++)await roof.tick();
+  assert.equal((await roofWork).outcome,'unmet');assert.equal(roof.watch.writes,0);
+  roof.put(4,67,6,'air');assert.ok(roof.preview().route?.length);
   const work=f.start();
   for(let i=0;i<100&&!f.watch.result;i++)await f.tick();
   const result=await work;

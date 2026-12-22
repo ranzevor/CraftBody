@@ -7,10 +7,11 @@ export async function testCamel(g){
   const {species}=testMounts.find(m=>m.species==='camel')??assert.fail('缺少本场骆驼类型');
   const {trace,selector,rider,near,identity,sameVehicle,stopped}=vehicleChecks(g,species);
   const target={mode:'camel',x:8.5,y:17,z:13.5,distance:0.2};
-  const preview=async()=>(await g.call('observe_world',{intent:'route_preview',...target})).data;
+  /** @param {object} [goal] */
+  const preview=async(goal=target)=>(await g.call('observe_world',{intent:'route_preview',...goal})).data;
   await g.scenario('无驯服状态的骆驼上车与同高直线导航',async()=>{
     await g.reset();trace.sent.length=trace.received.length=0;
-    const spawned=await command('summon minecraft:camel 8.5 17 10.5 {Tags:["cb_camel"],SaddleItem:{id:"minecraft:saddle",count:1},Rotation:[0f,0f]}');
+    const spawned=await command('summon minecraft:camel 8.5 17 10.5 {NoAI:1b,Tags:["cb_camel"],SaddleItem:{id:"minecraft:saddle",count:1},Rotation:[0f,0f]}');
     assert.match(spawned,/Summoned new Camel/i,spawned);
     await g.wait(async()=>{
       const age=await g.command('time query gametime'),changed=await command('data get entity '+selector+' LastPoseTick');
@@ -29,15 +30,24 @@ export async function testCamel(g){
     assert.deepEqual(trace.passengers,[]);
     const saddle=await command('data get entity '+selector+' SaddleItem');
     assert.ok(saddle.includes('minecraft:saddle'),saddle);
-    const mount=await g.done(await g.start('interact_entity',{intent:'mount',nearest:'camel',radius:5,fixedPosition:true,timeoutMs:6000}));
+    let mount;
+    for(let attempt=0;attempt<3;attempt++){
+      mount=await g.done(await g.start('interact_entity',{intent:'mount',nearest:'camel',radius:5,fixedPosition:true,timeoutMs:6000}));
+      if(mount.outcome==='achieved')break;
+      assert.equal(mount.outcome,'unmet',JSON.stringify(mount));
+      assert.equal(mount.data.sentToServer,false);
+      assert.ok(['角色或乘坐状态尚未同步，请重新查看。','角色或原载具状态已改变，请重新观察。'].includes(mount.data.message));
+      if(attempt<2)await g.afterTicks(6);
+    }
     const context=(await g.call('get_game_context',{intent:'player'})).data.player;
     const inventory=(await g.call('inspect_inventory',{intent:'inventory'})).data.inventory;
-    assert.equal(mount.outcome,'achieved',JSON.stringify({mount,age:await command('time query gametime'),
+    assert.equal(mount?.outcome,'achieved',JSON.stringify({mount,age:await command('time query gametime'),
       player:{gameMode:context?.gameMode,riding:context?.riding,position:context?.position},
       inventory:{selectedHotbarSlot:inventory?.selectedHotbarSlot,cursor:inventory?.cursor,
         occupied:inventory?.slots?.filter((/** @type {any} */slot)=>slot.status!=='empty').length},
       received:trace.received}));
     assert.equal(mount.data.mounted,true);assert.equal(mount.data.sentToServer,true);
+    await command('data merge entity '+selector+' {NoAI:0b}');
     await command('attribute '+selector+' minecraft:generic.movement_speed base set 0.09');
     assert.match(await command('attribute '+selector+' minecraft:generic.movement_speed get'),/0\.09/);
     await g.afterTicks(6);
@@ -54,6 +64,18 @@ export async function testCamel(g){
     assert.equal(writes.some(packet=>packet.name==='entity_action'),false,JSON.stringify(writes));
     assert.ok(writes.filter(packet=>packet.name==='steer_vehicle').every(packet=>packet.jump===0),JSON.stringify(writes));
     await stopped(actual);assert.equal((await rider()).riding,true);
+    const roof={mode:'camel',x:8.5,y:17,z:14.5,distance:0.2},roofBefore=trace.sent.length;
+    await command('setblock 8 20 14 minecraft:stone');
+    try{
+      assert.match(await command('execute if block 8 20 14 minecraft:stone'),/Test passed/);
+      await g.afterTicks(6);
+      const plan=await preview(roof);
+      assert.equal(plan.route,null,JSON.stringify(plan));assert.equal(plan.reason,'obstructed',JSON.stringify(plan));
+      const refused=await g.done(await g.start('navigate',{intent:'reach',...roof,timeoutMs:8000}));
+      assert.equal(refused.outcome,'unmet',JSON.stringify(refused));
+      assert.equal(refused.data.sentToServer,false);
+      assert.equal(trace.sent.length,roofBefore);
+    }finally{await command('setblock 8 20 14 air');}
   });
   await g.scenario('已有乘客的骆驼不发送第二次乘坐交互',async()=>{
     await g.reset();trace.sent.length=trace.received.length=0;trace.passengers=[];trace.passengersKnown=false;

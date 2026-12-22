@@ -70,14 +70,14 @@ function chartHorse(domain,context,read,goal,ground,view=read.actor.position.pos
       const movement=movementOverride&&index===0?movementOverride:down&&rise?planHorseDescent(current,target,speed,live,{...rise,half:width/2},waypoint):
         planHorseTravel(current,rise?{...target,y:current.y}:target,speed,live,bends,!!rise,waypoint);
       if(!movement||frames.length+movement.length>horseTravel.ticks)return null;
-      if(mode==='camel'&&movement.some(frame=>frame.state.yaw!==initial.yaw||frame.yaw!==initial.riderYaw))return null;
+      if(mode==='camel'&&movement.some(frame=>!headingMatches(frame.state.yaw,initial.yaw)||
+        !headingMatches(frame.yaw,initial.riderYaw)))return null;
       const segment=rise&&!down?movement.map(frame=>({...frame,state:{...frame.state,y:hoofLevel(rise,frame.state,width/2)}})):movement;
       const points=segment.map(frame=>frame.state),stop=points.at(-1)??current;
       if(!atWalkingGoal(stop,waypoint))return null;
       const from={x:current.x,y:current.y,z:current.z},end={x:stop.x,y:stop.y,z:stop.z};
       const jumped=segment.some(frame=>frame.jumpPower!==undefined),rider=playerPoseDimensions(0,1);
-      const clearance=jumped?{height:horseHeight,offset:riderOffset,
-        riderHeight:rider.height,riderHalf:rider.width/2}:null;
+      const clearance={height:horseHeight,offset:riderOffset,riderHeight:rider.height,riderHalf:rider.width/2};
       const path=horsePath(domain.worldPort,context,from,end,points,width,ground,rise?undefined:blocked,rise,jumped,clearance);
       if(!path)return null;
       for(const frame of segment){
