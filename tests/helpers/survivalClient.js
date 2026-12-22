@@ -73,7 +73,7 @@ function observeVehicle(trace,{name,params:p}){
     [p.x??p.dX,p.y??p.dY,p.z??p.dZ,p.yaw??p.headYaw,p.pitch,p.flags?._value];
   if(name==='entity_update_attributes')for(const entry of p.properties)
     if(entry.key==='generic.movement_speed'||entry.key==='generic.jump_strength'||entry.key==='generic.scale')values.push(entry.key,entry.value);
-  if(name==='entity_metadata')for(const entry of p.metadata)if(entry.key===16||entry.key===17)values.push(entry.key,entry.value);
+  if(name==='entity_metadata')for(const entry of p.metadata)if([16,17,18,19].includes(entry.key))values.push(entry.key,entry.type,entry.value);
   if(trace.received.length>=32)trace.received.shift();
   trace.received.push([trace.sent.length,name,trace.entityId,...values.filter(v=>v!==undefined)].join(' '));
 }

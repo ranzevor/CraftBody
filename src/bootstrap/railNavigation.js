@@ -39,12 +39,14 @@ const launchProblems={
 export function passengerSeat(domain,trig){
   /** @param {Read} context */
   return function seat(context){
-    const boat=domain.entityPort.boatControl?.(),pilot=boat??domain.entityPort.horseControl?.();
+    const boat=domain.entityPort.boatControl?.(),horse=domain.entityPort.horseControl?.(),pilot=boat??horse;
     // 驾驶资格随同船乘客变化。本人未离船时，乘坐关系和上船时的坐高仍然有效。
     const ride=domain.entityPort.passenger?.()?.ride;
     if(!ride)return null;
     if(pilot&&(ride.entityId!==pilot.entityId||ride.incarnation!==pilot.incarnation))return undefined;
-    const mode=boat?'boat':'horse';
+    const mount=horse?domain.entityPort.readClientSnapshot(context).value?.entities.find(row=>
+      row.entityId===horse.entityId&&row.incarnation===horse.incarnation):null;
+    const mode=boat?'boat':mount?.type==='minecraft:camel'?'camel':'horse';
     const vehicle=pilot?readDrivenVehicle(domain,pilot,context,mode):null;
     const read=pilot?vehicle:cart(domain,ride,context),point=vehicle?.position??read?.body.position;
     if(!read||!point)return undefined;

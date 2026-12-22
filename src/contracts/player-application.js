@@ -45,6 +45,7 @@
  * portal?:(request:import('./portal.js').PortalRequest,context:import('./kernel.js').ActionContext,receive:import('./portal.js').ReceiveArrival)=>Promise<import('./action-result.js').ActionResult>,
  * prepareRail?:(target:import('./walking.js').WalkingTarget,launch:boolean)=>(context:import('./kernel.js').ActionContext)=>Promise<import('./action-result.js').ActionResult>,
  * prepareHorse?:(target:import('./walking.js').WalkingTarget)=>(context:import('./kernel.js').ActionContext)=>Promise<import('./action-result.js').ActionResult>,
+ * prepareCamel?:(target:import('./walking.js').WalkingTarget)=>(context:import('./kernel.js').ActionContext)=>Promise<import('./action-result.js').ActionResult>,
  * prepareBoat?:(target:import('./walking.js').WalkingTarget)=>(context:import('./kernel.js').ActionContext)=>Promise<import('./action-result.js').ActionResult>,
  * reach?:(target:import('./walking.js').WalkingTarget,context:import('./kernel.js').ActionContext)=>Promise<import('./action-result.js').ActionResult>,
  * stopMotion:()=>Readonly<{stoppedDirectInput:boolean,stoppedOperations?:readonly string[]}>

@@ -320,6 +320,7 @@ listTools 发布 inputSchema、outputSchema 和 _meta 中的 craftbody/toolContr
 | `rail` | 乘坐普通矿车，沿直轨、弯轨或坡轨到指定的平直断电动力轨停稳。 |
 | `boat` | 独自坐在普通木船或运输船上，在同层静水中直航、转向或折返。直航遇到整块障碍或占道实体时可尝试绕行。 |
 | `horse` | 独自骑普通马、驴、骡、骷髅马或僵尸马，沿平地绕障或跨越起伏地形。服务端同步跳力可用且整段腾越净空可验证时，可规划一次窄障碍跳跃。上坡和下坡可以交替，可在中间平台转一至两次直角。 |
+| `camel` | 独自骑上成年装鞍骆驼后，仅沿当前朝向在同一高度直行，最多三格。 |
 
 浅水路线限同一整数脚位高度，水深一格，有连续支撑、足够净空和露出水面的眼位。干地和水中之间的涉水路线只通过已核对流向的静止水源。到达半径覆盖水岸两侧时仍须站稳在指定的一侧。
 
@@ -425,7 +426,15 @@ listTools 发布 inputSchema、outputSchema 和 _meta 中的 craftbody/toolContr
 {"intent":"reach","mode":"horse","x":8.5,"y":17,"z":13.5,"distance":0.2,"timeoutMs":15000}
 ```
 
-`position` 是原坐骑的服务端坐标。只有原坐骑在目标内停稳才返回 `arrived=true`。停止移动保留乘坐状态。鞍具、移速或乘坐发生变化后，先核对原操作和当前位置。暂不支持跳障或驾驶其他种类的坐骑。
+`position` 是原坐骑的服务端坐标。只有原坐骑在目标内停稳才返回 `arrived=true`。停止移动保留乘坐状态。鞍具、移速或乘坐发生变化后，先核对原操作和当前位置。
+
+**骑骆驼**
+
+先独自骑上成年且装鞍的骆驼。骆驼不要求驯服，当前只接受稳定站姿、没有其他乘客、服务端移速为原版的 `0.09` 且当前速度为零的状态。路线必须同高、沿骆驼和骑手当前朝向直行，最多三格。沿途需要连续支撑和四格净空。暂不支持转向、绕障、上下台阶、冲刺或跳跃。
+
+```json
+{"intent":"reach","mode":"camel","x":8.5,"y":17,"z":13.5,"distance":0.2,"timeoutMs":15000}
+```
 
 **步行到达**
 
@@ -755,7 +764,7 @@ listTools 发布 inputSchema、outputSchema 和 _meta 中的 craftbody/toolContr
 
 ## 乘坐载具
 
-`interact_entity.mount` 进入角色队列，返回操作引用。可传入本角色观察得到的 `entityRef`，或用 `nearest` 指定普通船 `boat`、运输船 `chest_boat`、普通矿车 `minecart`、普通马 `horse`、驴 `donkey`、骡 `mule`、骷髅马 `skeleton_horse` 或僵尸马 `zombie_horse`。省略目标和种类时仅查找普通船和普通矿车。按范围查找时 `radius` 为 1 至 16 格，默认 8 格。已指定实体时省略种类和搜索半径。可选 `roleRef`、`timeoutMs` 和 `fixedPosition`。
+`interact_entity.mount` 进入角色队列，返回操作引用。可传入本角色观察得到的 `entityRef`，或用 `nearest` 指定普通船 `boat`、运输船 `chest_boat`、普通矿车 `minecart`、普通马 `horse`、驴 `donkey`、骡 `mule`、骷髅马 `skeleton_horse`、僵尸马 `zombie_horse` 或骆驼 `camel`。省略目标和种类时仅查找普通船和普通矿车。按范围查找时 `radius` 为 1 至 16 格，默认 8 格。已指定实体时省略种类和搜索半径。可选 `roleRef`、`timeoutMs` 和 `fixedPosition`。
 
 运输船和竹运输筏只有一个座位。用实体引用或 `nearest:"chest_boat"` 选择空船，确认没有潜行、船顶已露出水面。上船后用 `navigate.reach` 的 `boat` 模式驾驶。
 
@@ -764,6 +773,8 @@ listTools 发布 inputSchema、outputSchema 和 _meta 中的 craftbody/toolContr
 ```
 
 骑乘前腾空主手，选择已驯服、已装鞍且体型正常的成年普通马、驴、骡、骷髅马或僵尸马。进食、扬蹄或已有乘客时请等待。骷髅马和僵尸马也按地面路线驾驶。
+
+骆驼只需成年且装鞍，但当前只开放单乘客驾驶。已有乘客、正在坐起或站起、移速有变化时不会发送上车或驾驶动作。骆驼使用 `mode:"camel"`，不使用 `horse` 模式。
 
 ```json
 {"intent":"mount","nearest":"horse","radius":5,"fixedPosition":true}

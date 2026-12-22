@@ -1,4 +1,4 @@
-import { ridingOffset } from '../world/horseState.js';
+import { camelPoseStable, ridingOffset } from '../world/horseState.js';
 import { createRidingControl, gap } from './ridingControl.js';
 import { readDrivenVehicle, vehiclePositionReady, riderScale, seatHeight, unobstructed, headingMatches, pitchMatches, riddenPose, trackVehicleFrames } from './vehicleNavigation.js';
 import { planHorseTravel, planHorseDescent, planHorseJumpTravel } from '../physics/horseTravel.js';
@@ -31,15 +31,20 @@ function quiet(read){
 }
 
 /** @param {Domain} domain @param {Read} context @param {Observation} read @param {Goal} goal
- * @param {Ground} ground @param {{yaw:number|null,pitch:number|null}} [view] */
-function chartHorse(domain,context,read,goal,ground,view=read.actor.position.position){
+ * @param {Ground} ground @param {{yaw:number|null,pitch:number|null}} [view] @param {'horse'|'camel'} [mode] */
+function chartHorse(domain,context,read,goal,ground,view=read.actor.position.position,mode='horse'){
   const {actor,position:start,heading,body}=read;
   const {yaw:riderYaw,pitch:riderPitch}=view,horse=body.horse;
   if(!quiet(read)||!horse?.speed||!horse.width||riderScale(actor)!==1||!Number.isInteger(start.y)||
     heading?.yaw==null||heading.pitch==null||riderYaw===null||riderPitch===null)return null;
-  const offset=seatHeight('horse',read.passenger,actor,start);
+  const offset=seatHeight(mode,read.passenger,actor,start);
   const expectedSeat=ridingOffset(read.raw.type.name);
   if(offset===null||expectedSeat===null||Math.abs(offset-expectedSeat)>0.01)return null;
+  if(mode==='camel'&&(!camelPoseStable(horse,domain.readWorldAge?.()?.age??null)||Math.fround(horse.speed)!==Math.fround(0.09)||
+    start.y!==goal.y||Math.hypot(goal.x-start.x,goal.z-start.z)>3||riderPitch!==0||heading.pitch!==0||!read.raw.velocity||
+    read.raw.velocity.x!==0||read.raw.velocity.y!==0||read.raw.velocity.z!==0||!headingMatches(riderYaw,heading.yaw)||
+    Math.hypot(goal.x-start.x,goal.z-start.z)>0&&
+      !headingMatches(Math.atan2(-(goal.x-start.x),goal.z-start.z)*180/Math.PI,heading.yaw)))return null;
   const horseHeight=horse?.height??0,riderOffset=(offset??0)+0.15;
   const live=()=>!context.signal.aborted&&context.clock.nowMonoMs()<context.deadlineMonoMs&&
     domain.entityPort.horseControl?.()===read.ride;
@@ -64,6 +69,7 @@ function chartHorse(domain,context,read,goal,ground,view=read.actor.position.pos
       const movement=movementOverride&&index===0?movementOverride:down&&rise?planHorseDescent(current,target,speed,live,{...rise,half:width/2},waypoint):
         planHorseTravel(current,rise?{...target,y:current.y}:target,speed,live,bends,!!rise,waypoint);
       if(!movement||frames.length+movement.length>horseTravel.ticks)return null;
+      if(mode==='camel'&&movement.some(frame=>frame.state.yaw!==initial.yaw||frame.yaw!==initial.riderYaw))return null;
       const segment=rise&&!down?movement.map(frame=>({...frame,state:{...frame.state,y:hoofLevel(rise,frame.state,width/2)}})):movement;
       const points=segment.map(frame=>frame.state),stop=points.at(-1)??current;
       if(!atWalkingGoal(stop,waypoint))return null;
@@ -105,6 +111,8 @@ function chartHorse(domain,context,read,goal,ground,view=read.actor.position.pos
     const direct=testRoute([null],[],obstacles=>{walls=obstacles;});
     if(direct||!live()||atWalkingGoal(start,goal))return current(direct);
   }
+  // A failed Camel direct path cannot fall through to the horse's grade, jump, or bend planner.
+  if(mode==='camel')return null;
   const edges=horseGrades(domain.worldPort,context,start,goal,width,ground);
   let best=edges?testRoute(edges,[]):null;
   for(const slopes of turningGrades(domain.worldPort,context,start,goal,width,ground)){
@@ -132,13 +140,16 @@ function chartHorse(domain,context,read,goal,ground,view=read.actor.position.pos
 
 /** @param {Domain} domain @param {Goal} goal @param {Read} context
  * @param {Ground} ground @returns {import('../contracts/walking.js').WalkingPlan} */
-export function previewHorse(domain,goal,context,ground){
+/** @param {Domain} domain @param {Goal} goal @param {Read} context @param {Ground} ground @param {'horse'|'camel'} mode
+ * @returns {import('../contracts/walking.js').WalkingPlan} */
+function previewRidingMount(domain,goal,context,ground,mode){
   try{
     const ride=domain.entityPort.horseControl?.();
     if(!ride)return {route:null,reason:'unsupported'};
-    const read=readDrivenVehicle(domain,ride,context,'horse');
-    if(!read||!vehiclePositionReady(read)||read.body.horse?.speed==null)return {route:null,reason:'not_synced'};
-    const plan=chartHorse(domain,context,read,goal,ground);
+    const read=readDrivenVehicle(domain,ride,context,mode);
+    if(!read||!vehiclePositionReady(read)||read.body.horse?.speed==null||
+      mode==='camel'&&!camelPoseStable(read.body.horse,domain.readWorldAge?.()?.age??null))return {route:null,reason:'not_synced'};
+    const plan=chartHorse(domain,context,read,goal,ground,undefined,mode);
     if(!plan)return {route:null,reason:'obstructed'};
     const route=[];
     // 直角转向或途中改变升降方向时，保留起点和各段真正的停点，供预览核对落脚距离。
@@ -175,23 +186,33 @@ export function previewHorse(domain,goal,context,ground){
   }catch{return {route:null,reason:'not_synced'};}
 }
 
-/** @param {import('./ridingControl.js').Ports & {ground:Ground}} ports */
-export function createHorseNavigation(ports){
+/** @param {Domain} domain @param {Goal} goal @param {Read} context
+ * @param {Ground} ground @returns {import('../contracts/walking.js').WalkingPlan} */
+export function previewHorse(domain,goal,context,ground){return previewRidingMount(domain,goal,context,ground,'horse');}
+/** @param {Domain} domain @param {Goal} goal @param {Read} context
+ * @param {Ground} ground @returns {import('../contracts/walking.js').WalkingPlan} */
+export function previewCamel(domain,goal,context,ground){return previewRidingMount(domain,goal,context,ground,'camel');}
+
+/** @param {import('./ridingControl.js').Ports & {ground:Ground}} ports @param {'horse'|'camel'} mode */
+function createRidingMountNavigation(ports,mode){
   return createRidingControl(ports,{
-    mode:'horse',changed,blocked,
-    mount:'请先独自骑上已驯服且装鞍的成年普通马、驴、骡、骷髅马或僵尸马。',
+    mode,changed,blocked,
+    mount:mode==='camel'?'请先独自骑上已装鞍且站稳的成年骆驼。':'请先独自骑上已驯服且装鞍的成年普通马、驴、骡、骷髅马或僵尸马。',
     stalled:'坐骑没有持续前进，请核对原坐骑和前方地面。',
     control:domain=>domain.entityPort.horseControl?.()??null,
     plan(domain,ride,goal,context){
-      const first=readDrivenVehicle(domain,ride,context,'horse');
-      if(!first)return {reason:changed};
+      const first=readDrivenVehicle(domain,ride,context,mode);
+      if(!first)return {reason:mode==='camel'?'原骆驼、单人乘坐和坐骑校正尚未同时同步，请重新查看。':changed};
       const species=first.raw.type.name;
       if(!vehiclePositionReady(first))return {species,reason:'上次骑行的位置尚未确认，请等待原坐骑同步。'};
+      if(mode==='camel'&&!camelPoseStable(first.body.horse,domain.readWorldAge?.()?.age??null))
+        return {species,reason:'骆驼站姿转场尚未结束，请等待服务端时间和姿态同步。'};
       // 上一帧可能只更新了玩家预测，马头必须使用实际已提交的骑手视角。
       const {lastSent,pending,uncertain,disposed}=ports.motion();
-      if(!lastSent||pending||uncertain||disposed)return {species,reason:changed};
-      const course=chartHorse(domain,context,first,goal,ports.ground,lastSent);
-      if(!course)return {species,reason:first.body.horse?.speed==null?'坐骑移速尚未同步，请稍后再试。':
+      if(!lastSent||pending||uncertain||disposed)return {species,reason:mode==='camel'?'骑手视角或运动回执尚未同步，请稍后重新查看。':changed};
+      const course=chartHorse(domain,context,first,goal,ports.ground,lastSent,mode);
+      if(!course)return {species,reason:first.body.horse?.speed==null?'坐骑移速尚未同步，请稍后再试。':mode==='camel'?
+        '骆驼仅支持站稳、未冲刺、同高且已对准的直线路线，长度不超过 3 格。':
         '请在普通整块上停稳，检查路线、逐级落脚处、净空与到达半径，行程最多 12 格。',position:first.position};
       const {start,end,legs,range,frames}=course;
       /** @param {Point} position @param {number} index */
@@ -232,7 +253,7 @@ export function createHorseNavigation(ports){
       const progress=trackVehicleFrames(first,poses,allowedVelocity,
         (read,position,stage,relative)=>clear(read,position,Math.ceil(stage/2),relative),position=>atWalkingGoal(position,goal));
       return {origin:first,start,end,inputs,read(written){
-        const read=readDrivenVehicle(domain,ride,context,'horse');
+        const read=readDrivenVehicle(domain,ride,context,mode);
         if(!read)return null;
         if(read.raw.type.name!==first.raw.type.name)return null;
         if(read.actor.scope!==first.actor.scope)return null;
@@ -244,6 +265,8 @@ export function createHorseNavigation(ports){
         if(read.body.horse?.speed!==speed)return null;
         if(read.body.horse?.jumpStrength!==jumpStrength)return null;
         const currentHorse=read.body.horse;
+        if(mode==='camel'&&(currentHorse?.poseChangeTick!==mount?.poseChangeTick||
+          !camelPoseStable(currentHorse,domain.readWorldAge?.()?.age??null)))return null;
         if(jumping?!currentHorse?.rideEligible||currentHorse?.rearing&&written<=jumpIndex:!quiet(read)){
           return null;
         }
@@ -262,6 +285,8 @@ export function createHorseNavigation(ports){
           unchanged:()=>{
             const latest=domain.entityPort.readClientSnapshot(context),currentHorse=latest.value?.entities.find(row=>row.entityId===ride.entityId)?.horse;
             return !latest.reason&&currentHorse?.rideEligible===true&&
+              (mode!=='camel'||currentHorse.poseChangeTick===mount?.poseChangeTick&&
+                camelPoseStable(currentHorse,domain.readWorldAge?.()?.age??null))&&
               currentHorse.speed===speed&&currentHorse.jumpStrength===jumpStrength&&
               riderScale(domain.playerPort.snapshot())===1&&
               domain.entityPort.vehicleFrameCurrent?.(context,ride,first.correction,client.revision,
@@ -271,3 +296,8 @@ export function createHorseNavigation(ports){
     }
   });
 }
+
+/** @param {import('./ridingControl.js').Ports & {ground:Ground}} ports */
+export function createHorseNavigation(ports){return createRidingMountNavigation(ports,'horse');}
+/** @param {import('./ridingControl.js').Ports & {ground:Ground}} ports */
+export function createCamelNavigation(ports){return createRidingMountNavigation(ports,'camel');}

@@ -25,7 +25,7 @@ const dimension='minecraft:overworld',ref='boat-A',cart='minecart-B',horse='hors
 const air=minecraftBlockRules.stateByName?.('air'),stone=minecraftBlockRules.stateByName?.('stone');
 assert.ok(air&&stone);
 
-/** @param {import('node:test').TestContext} t @param {string} [mode] @param {'horse'|'donkey'|'mule'|'skeleton_horse'|'zombie_horse'} [animal] */
+/** @param {import('node:test').TestContext} t @param {string} [mode] @param {'horse'|'donkey'|'mule'|'skeleton_horse'|'zombie_horse'|'camel'} [animal] */
 function fixture(t,mode='direct',animal='horse'){
   const clock=new FakeClock(),operation=new AbortController(),life=new AbortController();
   const binding={sessionRef:'mount',epoch:1,configurationEpoch:1,dimensionEpoch:1,worldRevision:1};
@@ -40,7 +40,7 @@ function fixture(t,mode='direct',animal='horse'){
   let sequence=0,window=1,lease=true,blocked=false,walks=0,writes=0,confirmed=0,queries=0;
   const state={submerged:false,busy:false,sneak:false,using:false,external:false,mode:0,available:true,reply:true};
   const cargo=mode.startsWith('cargo');
-  const equine=mode.startsWith('horse'),species='minecraft:'+animal;
+  const equine=mode.startsWith('horse')||mode.startsWith('camel'),species='minecraft:'+animal;
   const inventory=createPlayerInventory({scope:{sessionRef:'mount',epoch:1,configurationEpoch:1,dimensionEpoch:1,entityRevision:1},
     isCurrent:()=>true,windowLayout:id=>id===5?menuWindowLayout('minecraft:generic_9x3'):null,
     decodeItem:()=>({status:'complete',value:Object.freeze({id:'minecraft:wheat',count:1})})});
@@ -68,12 +68,13 @@ function fixture(t,mode='direct',animal='horse'){
   /** @param {number} key @param {unknown} value @param {string} [type] */
   const horseField=(key,value,type='byte')=>send('entity_metadata',{entityId:9,metadata:[{key,type,value}]});
   if(equine){
-    horseField(9,20,'float');horseField(17,6);
+    horseField(9,20,'float');horseField(17,animal==='camel'?4:6);
     inventory.applyWindowItems({sequence:++sequence,windowId:0,stateId:1,items:Array.from({length:46},empty),carriedItem:empty()});
     if(mode!=='horseInitial')select(0,'server');
   }
   const records=client.snapshot().entities;
   const domain=/** @type {NonNullable<ReturnType<Ports['getDomain']>>} */(/** @type {unknown} */({
+    readWorldAge:()=>({age:100n,sequence}),
     playerPort:{snapshot:()=>({scope,identity:{entityId:7,resolvedDimension:{dimensionRef:dimension}},coverage:{player:true},
       deathObserved:false,abilities:{gamemode:state.mode},metadataFlags:{living:{usingItemRequested:state.using},shared:{crouching:state.sneak}},
       position:{position:{...aim},lastCorrection:correction,replyCompleted:state.reply},body:{dimensions:{height:1.8},eyePosition:{...aim,y:65.62}},
@@ -295,6 +296,23 @@ test('只按精确引用或明确马匹类别上马，默认最近载具仍排�
     assert.deepEqual(await work,mountResult(id===10?cart:horse,null,null,true));
     assert.equal(f.stats().confirmed,1);
   }
+});
+
+test('成年骆驼无需驯服但必须已装鞍且没有既有乘客',async t=>{
+  const f=fixture(t,'camel','camel'),work=f.run({entityRef:horse});
+  await turn();
+  assert.equal(f.stats().writes,1);
+  f.ride();f.clock.advanceTo(25);
+  assert.deepEqual(await work,mountResult(horse,null,null,true));
+  const unsaddled=fixture(t,'camel','camel');unsaddled.horseField(17,0);
+  assert.deepEqual(await unsaddled.run({entityRef:horse}),mountResult(horse,'horseSaddle'));
+  const transitioning=fixture(t,'camel','camel');transitioning.horseField(19,49n,'varlong');
+  assert.deepEqual(await transitioning.run({entityRef:horse}),mountResult(horse,'horsePose'));
+  assert.equal(transitioning.stats().writes,0);
+  const occupied=fixture(t,'camelOccupied','camel');
+  occupied.send('set_passengers',{entityId:9,passengers:[999]});
+  assert.deepEqual(await occupied.run({entityRef:horse}),mountResult(horse,'occupied'));
+  assert.equal(occupied.stats().writes,0);
 });
 
 test('幼马、未驯服、无鞍、生命异常、进食或扬蹄及非标准体型各有明确原因',async t=>{

@@ -1,6 +1,47 @@
 import assert from 'node:assert/strict';
 import { testMounts, vehicleChecks } from './survivalVehicle.js';
 
+/** @param {import('./survivalGame.js').SurvivalGame} g */
+export async function testCamel(g){
+  const {command,player}=g;
+  const {species}=testMounts.find(m=>m.species==='camel')??assert.fail('缺少本场骆驼类型');
+  const {trace,selector,rider,near,identity,sameVehicle,stopped}=vehicleChecks(g,species);
+  const target={mode:'camel',x:8.5,y:17,z:13.5,distance:0.2};
+  const preview=async()=>(await g.call('observe_world',{intent:'route_preview',...target})).data;
+  await g.scenario('无驯服状态的骆驼上车与同高直线导航',async()=>{
+    await g.reset();trace.sent.length=trace.received.length=0;
+    await g.afterTicks(60);
+    await command('summon minecraft:camel 8.5 17 10.5 {Tags:["cb_camel"],SaddleItem:{id:"minecraft:saddle",count:1},Rotation:[0f,0f]}');
+    await command('tp '+player+' 8.5 17 10.5 0 0');
+    await g.afterTicks(6);
+    await g.wait(async()=>{
+      const page=await g.call('observe_world',{intent:'entities',shape:'sphere',radius:5,category:'mob',species});
+      return page.data.entities.some((/** @type {any} */row)=>row.species==='minecraft:'+species);
+    });
+    const saddle=await command('data get entity '+selector+' SaddleItem');
+    assert.ok(saddle.includes('minecraft:saddle'),saddle);
+    const mount=await g.done(await g.start('interact_entity',{intent:'mount',nearest:'camel',radius:5,fixedPosition:true,timeoutMs:6000}));
+    assert.equal(mount.outcome,'achieved',JSON.stringify({mount,age:await command('time query gametime'),received:trace.received}));
+    assert.equal(mount.data.mounted,true);assert.equal(mount.data.sentToServer,true);
+    await command('attribute '+selector+' minecraft:generic.movement_speed base set 0.09');
+    assert.match(await command('attribute '+selector+' minecraft:generic.movement_speed get'),/0\.09/);
+    await g.afterTicks(6);
+    const start=await sameVehicle(await identity());await stopped(start);
+    const route=await preview();
+    assert.equal(route.mode,'camel');assert.ok(route.route,JSON.stringify(route));
+    const before=trace.sent.length,operation=await g.done(await g.start('navigate',{intent:'reach',...target,timeoutMs:15000}));
+    assert.equal(operation.outcome,'achieved',JSON.stringify({operation,trace:trace.sent.slice(before),received:trace.received.slice(-20)}));
+    assert.equal(operation.data.arrived,true);assert.equal(operation.data.sentToServer,true);
+    const actual=await sameVehicle(await identity());near(actual,operation.data.position);
+    const writes=trace.sent.slice(before);
+    assert.ok(writes.some(packet=>packet.name==='steer_vehicle'));
+    assert.ok(writes.some(packet=>packet.name==='vehicle_move'));
+    assert.equal(writes.some(packet=>packet.name==='entity_action'),false,JSON.stringify(writes));
+    assert.ok(writes.filter(packet=>packet.name==='steer_vehicle').every(packet=>packet.jump===0),JSON.stringify(writes));
+    await stopped(actual);assert.equal((await rider()).riding,true);
+  });
+}
+
 /** @typedef {import('../../src/contracts/walking.js').Point} Point */
 /** @param {import('./survivalGame.js').SurvivalGame} g @param {boolean} [jumpOnly] */
 export async function testHorse(g,jumpOnly=false){

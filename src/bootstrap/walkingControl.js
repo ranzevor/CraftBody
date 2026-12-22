@@ -62,7 +62,7 @@ export function createWalkingControl(ports){
     const actor=ports.player();
     if(!actor)return refused(unavailable);
     const {scope,position:start}=actor;
-    if(target.mode==='rail'||target.mode==='boat'||target.mode==='horse')return refused(unavailable);
+    if(target.mode==='rail'||target.mode==='boat'||target.mode==='horse'||target.mode==='camel')return refused(unavailable);
     let crossing=target.mode&&target.mode!=='walk'?target.mode:null;
     if(crossing&&!planner.wadingStep)return refused('当前角色没有浅水路线入口。');
     const plan=planner.plan(target,context,stance);

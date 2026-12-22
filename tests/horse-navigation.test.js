@@ -1,15 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { matchesWalkingPreview } from '../src/contracts/walking.js';
-import { createHorseNavigation, previewHorse } from '../src/bootstrap/horseNavigation.js';
+import { createHorseNavigation, createCamelNavigation, previewHorse, previewCamel } from '../src/bootstrap/horseNavigation.js';
 import { passengerSeat } from '../src/bootstrap/railNavigation.js';
+import { readDrivenVehicle, seatHeight, unobstructed } from '../src/bootstrap/vehicleNavigation.js';
 import { createContextFactory } from '../src/application/actionContext.js';
 import { createControlArbiter } from '../src/scheduler/controlArbiter.js';
 import { createEntityClientStore } from '../src/physics/entityClientStore.js';
 import { createEntityCollisionQuery } from '../src/physics/entityCollisionQuery.js';
 import { createPlayerControlInput } from '../src/physics/playerControlInput.js';
 import { createPlayerMotionSamples } from '../src/physics/playerMotionSamples.js';
-import { planHorseJumpTravel } from '../src/physics/horseTravel.js';
+import { planHorseJumpTravel, planHorseTravel } from '../src/physics/horseTravel.js';
 import { createPhysicsContexts } from '../src/physics/physicsContext.js';
 import { createPlayerEntity } from '../src/world/playerEntity.js';
 import { minecraftBlockRules } from '../src/adapters/minecraft/blockRulesData.js';
@@ -31,8 +32,9 @@ const goal=Object.freeze({...origin,z:7.5,mode:/** @type {const} */('horse')});
 const halfWidth=1.396484375/2;
 const ground={rules:minecraftBlockRules,motion:minecraftBlockMotion};
 
-/** @param {import('node:test').TestContext} t @param {{speed?:number|null,jumpStrength?:number|null,timeout?:number,type?:number,seatOffset?:number}} [options] */
-function ranch(t,{speed=0.225,jumpStrength=null,timeout=6000,type=53,seatOffset=0.84375}={}){
+/** @param {import('node:test').TestContext} t @param {{speed?:number|null,jumpStrength?:number|null,timeout?:number,type?:number,seatOffset?:number,mode?:'horse'|'camel',saddleMask?:number,riderYaw?:number,riderPitch?:number}} [options] */
+function ranch(t,{speed=0.225,jumpStrength=null,timeout=6000,type=53,seatOffset=0.84375,mode='horse',saddleMask=mode==='camel'?4:6,riderYaw=90,riderPitch=12}={}){
+  const ridingGoal=Object.freeze({...goal,mode});
   const clock=new FakeClock(50),identity=playerLogin();
   const {scope,entityId:localId}=identity;
   const {entityRevision,...epochs}=scope,binding={...epochs,worldRevision:1};
@@ -49,7 +51,7 @@ function ranch(t,{speed=0.225,jumpStrength=null,timeout=6000,type=53,seatOffset=
   const store=createEntityClientStore({binding,clock,types:minecraftEntityTypes,localEntityId:localId,isCurrent:()=>true,
     validateRead:c=>contexts.validate(c).valid||physics.validate(c).valid,math:minecraftEntityMath,shulkerSupplier:minecraftShulkerSupplier});
   const client=store.clientPort??assert.fail();
-  let seq=3,revision=1;
+  let seq=3,revision=1,worldAge=100n;
   const entityId=41;
   /** @param {string} name @param {Record<string,unknown>} params */
   const send=(name,params)=>store.apply(entityNetworkPacketInput(name,params,++seq));
@@ -66,13 +68,13 @@ function ranch(t,{speed=0.225,jumpStrength=null,timeout=6000,type=53,seatOffset=
   function mount(){
     spawn(entityId,origin,type);
     send('entity_metadata',{entityId,metadata:[{key:9,type:'float',value:22}]});
-    saddle(6);
+    saddle(saddleMask);
     if(speed!==null)attribute('generic.movement_speed',speed);
     if(jumpStrength!==null)attribute('generic.jump_strength',jumpStrength);
     ride([localId]);
   }
   mount();
-  const correctRider=(y=origin.y+seatOffset)=>player.applyPosition({...origin,y,yaw:90,pitch:12,flags:0,
+  const correctRider=(y=origin.y+seatOffset)=>player.applyPosition({...origin,y,yaw:riderYaw,pitch:riderPitch,flags:0,
     sequence:++seq,teleportId:seq}).complete();
   correctRider();
   /** @type {Correction|null} */let correction=null;
@@ -90,6 +92,7 @@ function ranch(t,{speed=0.225,jumpStrength=null,timeout=6000,type=53,seatOffset=
   const collisions=createEntityCollisionQuery({binding,clock,entities:client,localEntityId:localId,world:{readDimension}});
   const domain=/** @type {Parameters<typeof previewHorse>[0]} */(/** @type {unknown} */({
     playerPort:player,
+    readWorldAge:()=>({age:worldAge,sequence:seq}),
     worldPort:{readDimension,readBorder:()=>({...stamp(),value:{bounds}}),
       /** @param {Point} position */
       readBlock(position){
@@ -118,15 +121,16 @@ function ranch(t,{speed=0.225,jumpStrength=null,timeout=6000,type=53,seatOffset=
   const watch={held:false,writes:0,result:/** @type {Result|null} */(null)};
   /** @type {Parameters<Ports['subscribe']>[0]|null} */let notify=null;
   let serial=0;
-  const nav=createHorseNavigation({ground,getDomain:()=>domain,getSession:()=>session,controls:arbiter.controlPort,
+  const navigation=mode==='camel'?createCamelNavigation:createHorseNavigation;
+  const nav=navigation({ground,getDomain:()=>domain,getSession:()=>session,controls:arbiter.controlPort,
     validate:contexts.validate,own:()=>{watch.held=true;},disown:()=>{watch.held=false;},
     subscribe:callback=>{notify=callback;return ()=>{notify=null;};},motion:motion.inspect,
     revokeVehicle:motion.revokeVehicle,discardExpiredVehicle:motion.discardExpiredVehicle,
     nextRevision:()=>++serial,maxInputDurationMs:100,contributed:input.contributed});
   /** @param {Goal} [target] */
-  const preview=(target=goal)=>previewHorse(domain,target,context,ground);
+  const preview=(target=ridingGoal)=>mode==='camel'?previewCamel(domain,target,context,ground):previewHorse(domain,target,context,ground);
   /** @param {Goal} [target] */
-  function start(target=goal){
+  function start(target=ridingGoal){
     const work=nav.prepare(target)(context);
     void work.then(result=>{watch.result=result;});
     return work;
@@ -195,7 +199,8 @@ function ranch(t,{speed=0.225,jumpStrength=null,timeout=6000,type=53,seatOffset=
     assert.equal(clock.pendingCount,0);
   });
   return {clock,context,domain,watch,preview,nav,start,tick,client,player,send,mount,ride,saddle,attribute,
-    correctHorse,correctRider,put,bounds,echo,spawn,seat:()=>seat(context)};
+    correctHorse,correctRider,put,bounds,echo,spawn,localId,setWorldAge:/** @param {bigint} value */value=>{worldAge=value;},
+    seat:()=>seat(context),goal:ridingGoal,motion:motion.inspect()};
 }
 
 test('五种马科坐骑各用首乘坐高和实测速度，不冒用其他坐骑的校正',async t=>{
@@ -1651,4 +1656,45 @@ test('邻马按有效体型占道，放大后身体已侵入路径不能继续�
   const other=f.client.snapshot().entities.find(row=>row.entityId===42);
   assert.ok(other?.possiblePickBounds&&other.possiblePickBounds.minX<origin.x+halfWidth);
   assert.equal(f.preview().route,null);
+});
+
+test('骆驼只接受独占、站稳且未冲刺的同高直线路线，并核对每帧原骆驼回包',async t=>{
+  const f=ranch(t,{type:14,mode:'camel',speed:0.09,seatOffset:1.4,riderYaw:0,riderPitch:0}),body=()=>
+    f.client.snapshot().entities.find(row=>row.entityId===41);
+  const crowded=ranch(t,{type:14,mode:'camel',speed:0.09,seatOffset:1.4,riderYaw:0,riderPitch:0});
+  crowded.ride([crowded.localId,999]);assert.equal(crowded.client.horseControl(),null);
+  assert.equal(body()?.horse?.requiresTame,false);
+  assert.equal(body()?.horse?.tamed,false);
+  assert.equal(body()?.horse?.saddled,true);
+  assert.equal(body()?.horse?.eligible,true);
+  f.send('entity_metadata',{entityId:41,metadata:[{key:19,type:'varlong',value:49n}]});
+  assert.equal(f.preview().reason,'not_synced');
+  f.send('entity_metadata',{entityId:41,metadata:[{key:19,type:'varlong',value:48n}]});
+  const ride=f.client.horseControl(),read=ride&&readDrivenVehicle(f.domain,ride,f.context,'camel');
+  const movement=planHorseTravel({...origin,yaw:0,pitch:0,riderYaw:90,riderPitch:12},f.goal,0.09,()=>true,[],false,f.goal);
+  const points=movement?.map(frame=>frame.state),end=points?.at(-1);
+  const path=read&&end&&points&&horsePath(f.domain.worldPort,f.context,origin,end,points,1.7,ground);
+  const clear=read&&end&&points?unobstructed(f.domain,f.context,read,end,{low:64,high:64,trace:points}):null;
+  assert.ok(f.preview().route,JSON.stringify({state:body()?.horse,preview:f.preview(),
+    read:read&&{position:read.position,heading:read.heading,scale:read.actor.body.scale,
+      riderView:read.actor.position.position,velocity:read.raw.velocity,speed:read.body.horse?.speed,
+      age:f.domain.readWorldAge?.(),offset:seatHeight('camel',read.passenger,read.actor,read.position),correction:read.correction},
+    movement:points?.length,end,path:!!path,clear},(_,value)=>typeof value==='bigint'?String(value):value));
+  assert.equal(f.preview({...f.goal,y:f.goal.y+1}).route,null);
+  const dashing=ranch(t,{type:14,mode:'camel',speed:0.09,seatOffset:1.4,riderYaw:0,riderPitch:0});
+  dashing.send('entity_metadata',{entityId:41,metadata:[{key:18,type:'boolean',value:true}]});
+  assert.equal(dashing.client.snapshot().entities.find(row=>row.entityId===41)?.horse?.dashing,true);
+  assert.equal(dashing.preview().route,null);
+  const turning=ranch(t,{type:14,mode:'camel',speed:0.09,seatOffset:1.4,riderYaw:0,riderPitch:0});
+  assert.equal(turning.preview({...turning.goal,x:turning.goal.x+1,z:origin.z+2}).route,null);
+  const alteredSpeed=ranch(t,{type:14,mode:'camel',speed:0.1,seatOffset:1.4,riderYaw:0,riderPitch:0});
+  assert.equal(alteredSpeed.preview().route,null);
+  const work=f.start();
+  for(let i=0;i<100&&!f.watch.result;i++)await f.tick();
+  const result=await work;
+  assert.equal(result.outcome,'achieved',JSON.stringify({result,writes:f.watch.writes,preview:f.preview(),
+    state:body()?.horse,ride:f.client.horseControl(),passenger:f.client.passenger(),motion:f.motion},
+  (_,value)=>typeof value==='bigint'?String(value):value));
+  assert.equal(Reflect.get(/** @type {object} */(result.data),'arrived'),true);
+  assert.ok(f.watch.writes>=6);
 });

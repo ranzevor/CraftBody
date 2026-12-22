@@ -19,13 +19,13 @@ test('精确引用与自动选择互斥，按种类和半径筛选仅用于寻�
     const spec=getPlayerToolSpecs({maxBytes}).find(tool=>tool.name==='interact_entity');assert.ok(spec);
     const check=new Ajv2020({strict:true}).compile(spec.inputSchema);
     for(const fields of [{},{fixedPosition:true},{radius:16},{nearest:'boat',radius:1},{nearest:'chest_boat',radius:4},{nearest:'minecart'},{nearest:'horse',fixedPosition:true},{nearest:'donkey',radius:9},{nearest:'mule'},
-      {nearest:'skeleton_horse'},{nearest:'zombie_horse',fixedPosition:true},
+      {nearest:'skeleton_horse'},{nearest:'zombie_horse',fixedPosition:true},{nearest:'camel'},
       {entityRef:'车'.repeat(64),roleRef:'player',timeoutMs:120000}]){
       const args={intent:'mount',...fields};
       assert.ok(check(args));assert.deepEqual(validatePlayerParameters(args,'interact_entity'),args);
     }
     for(const fields of [{entityRef:'a',nearest:'boat'},{entityRef:'a',radius:3},{entityRef:'车'.repeat(65)},{entityRef:''},
-      {radius:17},{radius:1.2},{radius:0},{nearest:'chest_boat',entityRef:'a'},{nearest:'chest_minecart'},{nearest:'camel'},{nearest:'skeleton'},{nearest:'skeleton_horses'},
+      {radius:17},{radius:1.2},{radius:0},{nearest:'chest_boat',entityRef:'a'},{nearest:'chest_minecart'},{nearest:'skeleton'},{nearest:'skeleton_horses'},
       {nearest:'skeleton_horse',entityRef:'skeleton1'},{nearest:'zombie_horse',entityRef:'zombie1'},{nearest:'donkey',entityRef:'donkey1'},{nearest:'horse',entityRef:'horse1'},{timeoutMs:1},{fixedPosition:1},
       {entityId:7},{deploy:true},{x:5},{hand:'both'}]){
       const args={intent:'mount',...fields};

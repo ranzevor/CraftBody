@@ -44,7 +44,7 @@
     },
     {
       "name": "observe_world",
-      "summary": "世界观察与预览",
+      "summary": "观察",
       "intents": [
         {
           "intent": "resolve",

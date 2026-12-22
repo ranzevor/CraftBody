@@ -81,7 +81,7 @@ import { createFishingControl } from './fishingControl.js';
 import { createPearlControl } from './pearlControl.js';
 import { createPortalControl } from './portalControl.js';
 import { createRailNavigation, passengerSeat } from './railNavigation.js';
-import { createHorseNavigation } from './horseNavigation.js';
+import { createHorseNavigation, createCamelNavigation } from './horseNavigation.js';
 import { createBoatNavigation } from './boatControl.js';
 import { createWalkingControl, walkingPolicy } from './walkingControl.js';
 import { createBlockApproach } from './blockApproach.js';
@@ -282,7 +282,7 @@ export function createRuntimeBot({ configuration, onEvent = () => {}, onIssue = 
               clock, player: current.playerPort, world: current.worldPort, blocks, movement, environment,
               entityCollisions: { query: (bounds, action) => current.entityPort.readCollisions(bounds, action) },
               rules: minecraftBlockRules, readEquipment: () => current.inventoryPort.equipment(),
-              controlInput: playerInput, motionIssuer: motionSamples.issuerPort,seat:passengerSeat(current,minecraftEntityMath),vehicleDrive:input=>boats.read(input)??horses.read(input),
+              controlInput: playerInput, motionIssuer: motionSamples.issuerPort,seat:passengerSeat(current,minecraftEntityMath),vehicleDrive:input=>boats.read(input)??horses.read(input)??camels.read(input),
               validateControl: action => physicsContexts.validate(action).valid
             });
             domain = current; physicsOwner = ownedPhysics;
@@ -384,6 +384,7 @@ export function createRuntimeBot({ configuration, onEvent = () => {}, onIssue = 
     revokeVehicle:motionSamples.revokeVehicle,discardExpiredVehicle:motionSamples.discardExpiredVehicle};
   const boats=createBoatNavigation({...ridingPorts,trig:minecraftEntityMath});
   const horses=createHorseNavigation({...ridingPorts,ground:{rules:minecraftBlockRules,motion:minecraftBlockMotion}});
+  const camels=createCamelNavigation({...ridingPorts,ground:{rules:minecraftBlockRules,motion:minecraftBlockMotion}});
   const behaviorPorts={...walkingPorts,reach:walkingControl.reach};
   const portal=createPortalControl({...behaviorPorts,getDomain:()=>domain,
     onReady:wake=>session.subscribeEvents(event=>{if(event.type==='ready')wake();})});
@@ -1003,7 +1004,7 @@ export function createRuntimeBot({ configuration, onEvent = () => {}, onIssue = 
       if(!current||!activePhysics)return;
       const notification=runClientFrame(physicsContexts,current,frame=>{
         walkingControl.beforeTick();
-        boats.beforeTick(scheduledMonoMs);horses.beforeTick(scheduledMonoMs);
+        boats.beforeTick(scheduledMonoMs);horses.beforeTick(scheduledMonoMs);camels.beforeTick(scheduledMonoMs);
         const tickResult=activePhysics.tick(frame,scheduledMonoMs);
         /** @type {MotionTick['sendPromise']} */let sendPromise=null;
         if(tickResult.motionToken){
@@ -1459,7 +1460,7 @@ export function createRuntimeBot({ configuration, onEvent = () => {}, onIssue = 
     orient:orientMotion,
     input:inputMotion,
     jump:jumpMotion,
-    reach:walkingControl.reach,prepareRail,prepareBoat:boats.prepare,prepareHorse:horses.prepare,portal:portal.traverse,preparePearl:pearl.prepare,follow:followControl.follow,patrol:patrolControl.patrol,flee:fleeControl.flee,
+     reach:walkingControl.reach,prepareRail,prepareBoat:boats.prepare,prepareHorse:horses.prepare,prepareCamel:camels.prepare,portal:portal.traverse,preparePearl:pearl.prepare,follow:followControl.follow,patrol:patrolControl.patrol,flee:fleeControl.flee,
     stopMotion
   }),eventConfiguration: config.events, viewer: Object.freeze({ open: openViewer }), dispose,
     inspect: () => Object.freeze({ closing, session: session.inspect(), connections: connections.size, queue: queue.inspect(), failureDiagnostic }) });

@@ -3,7 +3,7 @@ import { mountResult } from '../contracts/mount.js';
 import { defaultWalkingDistance } from '../contracts/walking.js';
 import { chooseEntityTarget } from './chooseEntityTarget.js';
 import { chestBoatBounds, pickVehicle, vehicleStance } from './vehicleTarget.js';
-import { horseBounds, ridingSpecies } from '../world/horseState.js';
+import { camelPoseStable, horseBounds, ridingSpecies } from '../world/horseState.js';
 import { sameEatingEntity } from '../inventory/eating.js';
 import { projectedPlayerSlot, sameHotbarSelection } from '../inventory/playerInventory.js';
 import { playerSource } from '../inventory/pickup.js';
@@ -43,9 +43,16 @@ function horseIssue(w){
   if(!body||body.incarnation!==target.incarnation||body.type!==target.species||!horse)return 'changed';
   if(!horse.metadataValid)return 'unavailable';
   if(!horse.visible)return 'occluded';
+  if(target.species==='minecraft:camel'){
+    const raw=domain.entityPort.readSnapshot(context).value?.entities.find(row=>
+      row.entityId===target.id&&row.incarnation===target.incarnation&&row.type.name===target.species);
+    if(!raw)return 'unavailable';
+    if(body.passengers.length!==0||raw.passengerInput?.length)return 'occupied';
+    if(!camelPoseStable(horse,domain.readWorldAge()?.age??null))return 'horsePose';
+  }
   if(!horse.adult)return 'horseYoung';
   if(!horse.healthy)return 'horseHealth';
-  if(!horse.tamed)return 'horseUntamed';
+  if(horse.requiresTame!==false&&!horse.tamed)return 'horseUntamed';
   if(!horse.saddled)return 'horseSaddle';
   if(horse.scale!==1)return 'horseScale';
   if(!horse.eligible)return 'horsePose';
