@@ -40,10 +40,11 @@ function chartHorse(domain,context,read,goal,ground,view=read.actor.position.pos
   const offset=seatHeight(mode,read.passenger,actor,start);
   const expectedSeat=ridingOffset(read.raw.type.name);
   if(offset===null||expectedSeat===null||Math.abs(offset-expectedSeat)>0.01)return null;
+  const alreadyThere=atWalkingGoal(start,goal);
   if(mode==='camel'&&(!camelPoseStable(horse,domain.readWorldAge?.()?.age??null)||Math.fround(horse.speed)!==Math.fround(0.09)||
-    start.y!==goal.y||Math.hypot(goal.x-start.x,goal.z-start.z)>3||riderPitch!==0||heading.pitch!==0||!read.raw.velocity||
-    read.raw.velocity.x!==0||read.raw.velocity.y!==0||read.raw.velocity.z!==0||!headingMatches(riderYaw,heading.yaw)||
-    Math.hypot(goal.x-start.x,goal.z-start.z)>0&&
+    start.y!==goal.y||!read.raw.velocity||read.raw.velocity.x!==0||read.raw.velocity.y!==0||read.raw.velocity.z!==0))return null;
+  if(mode==='camel'&&!alreadyThere&&(Math.hypot(goal.x-start.x,goal.z-start.z)>3||riderPitch!==0||heading.pitch!==0||
+    !headingMatches(riderYaw,heading.yaw)||Math.hypot(goal.x-start.x,goal.z-start.z)>0&&
       !headingMatches(Math.atan2(-(goal.x-start.x),goal.z-start.z)*180/Math.PI,heading.yaw)))return null;
   const horseHeight=horse?.height??0,riderOffset=(offset??0)+0.15;
   const live=()=>!context.signal.aborted&&context.clock.nowMonoMs()<context.deadlineMonoMs&&

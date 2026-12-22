@@ -44,6 +44,7 @@ function horseIssue(w){
   if(!horse.metadataValid)return 'unavailable';
   if(!horse.visible)return 'occluded';
   if(target.species==='minecraft:camel'){
+    // Vanilla 1.21.1 omits empty SetPassengers updates. The spawn baseline is empty, while every received rider list remains authoritative.
     const raw=domain.entityPort.readSnapshot(context).value?.entities.find(row=>
       row.entityId===target.id&&row.incarnation===target.incarnation&&row.type.name===target.species);
     if(!raw)return 'unavailable';

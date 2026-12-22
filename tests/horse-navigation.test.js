@@ -1689,6 +1689,12 @@ test('骆驼只接受独占、站稳且未冲刺的同高直线路线，并核�
   assert.equal(turning.preview({...turning.goal,x:turning.goal.x+1,z:origin.z+2}).route,null);
   const alteredSpeed=ranch(t,{type:14,mode:'camel',speed:0.1,seatOffset:1.4,riderYaw:0,riderPitch:0});
   assert.equal(alteredSpeed.preview().route,null);
+  const stationary=ranch(t,{type:14,mode:'camel',speed:0.09,seatOffset:1.4,riderYaw:90,riderPitch:12});
+  const here={...stationary.goal,x:origin.x,z:origin.z,distance:0.2};
+  assert.deepEqual(stationary.preview(here).route,[]);
+  const waiting=stationary.start(here);
+  for(let i=0;i<24&&!stationary.watch.result;i++)await stationary.tick();
+  assert.equal((await waiting).outcome,'achieved');assert.equal(stationary.watch.writes,0);
   const work=f.start();
   for(let i=0;i<100&&!f.watch.result;i++)await f.tick();
   const result=await work;

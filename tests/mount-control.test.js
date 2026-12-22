@@ -299,20 +299,32 @@ test('只按精确引用或明确马匹类别上马，默认最近载具仍排�
 });
 
 test('成年骆驼无需驯服但必须已装鞍且没有既有乘客',async t=>{
-  const f=fixture(t,'camel','camel'),work=f.run({entityRef:horse});
+  const f=fixture(t,'camel','camel');
+  const work=f.run({entityRef:horse});
   await turn();
   assert.equal(f.stats().writes,1);
   f.ride();f.clock.advanceTo(25);
   assert.deepEqual(await work,mountResult(horse,null,null,true));
-  const unsaddled=fixture(t,'camel','camel');unsaddled.horseField(17,0);
+  const knownEmpty=fixture(t,'camel','camel');
+  knownEmpty.send('set_passengers',{entityId:9,passengers:[]});
+  const knownEmptyWork=knownEmpty.run({entityRef:horse});
+  await turn();assert.equal(knownEmpty.stats().writes,1);
+  knownEmpty.ride();knownEmpty.clock.advanceTo(25);
+  assert.deepEqual(await knownEmptyWork,mountResult(horse,null,null,true));
+  const unsaddled=fixture(t,'camel','camel');unsaddled.send('set_passengers',{entityId:9,passengers:[]});unsaddled.horseField(17,0);
   assert.deepEqual(await unsaddled.run({entityRef:horse}),mountResult(horse,'horseSaddle'));
-  const transitioning=fixture(t,'camel','camel');transitioning.horseField(19,49n,'varlong');
+  const transitioning=fixture(t,'camel','camel');transitioning.send('set_passengers',{entityId:9,passengers:[]});
+  transitioning.horseField(19,49n,'varlong');
   assert.deepEqual(await transitioning.run({entityRef:horse}),mountResult(horse,'horsePose'));
   assert.equal(transitioning.stats().writes,0);
   const occupied=fixture(t,'camelOccupied','camel');
-  occupied.send('set_passengers',{entityId:9,passengers:[999]});
+  occupied.send('set_passengers',{entityId:9,passengers:[10]});
   assert.deepEqual(await occupied.run({entityRef:horse}),mountResult(horse,'occupied'));
   assert.equal(occupied.stats().writes,0);
+  const untrackedPassenger=fixture(t,'camelOccupied','camel');
+  untrackedPassenger.send('set_passengers',{entityId:9,passengers:[999]});
+  assert.deepEqual(await untrackedPassenger.run({entityRef:horse}),mountResult(horse,'occupied'));
+  assert.equal(untrackedPassenger.stats().writes,0);
 });
 
 test('幼马、未驯服、无鞍、生命异常、进食或扬蹄及非标准体型各有明确原因',async t=>{
